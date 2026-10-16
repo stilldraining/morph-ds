@@ -1,0 +1,314 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ai-native",
+  "homepage": "http://localhost:3000",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "AI-Native Theme",
+      "description": "Brand blue scale, semantic light/dark tokens (WCAG AA pairs), status colors, class-based dark mode and the Major Third type scale utilities.",
+      "cssVars": {
+        "theme": {
+          "color-brand-50": "var(--brand-50)",
+          "color-brand-100": "var(--brand-100)",
+          "color-brand-200": "var(--brand-200)",
+          "color-brand-300": "var(--brand-300)",
+          "color-brand-400": "var(--brand-400)",
+          "color-brand-500": "var(--brand-500)",
+          "color-brand-600": "var(--brand-600)",
+          "color-brand-700": "var(--brand-700)",
+          "color-brand-800": "var(--brand-800)",
+          "color-brand-900": "var(--brand-900)",
+          "ease-out-smooth": "cubic-bezier(0, 0, 0.2, 1)",
+          "color-surface": "var(--surface)",
+          "color-surface-raised": "var(--surface-raised)",
+          "color-fg": "var(--fg)",
+          "color-fg-muted": "var(--fg-muted)",
+          "color-line": "var(--line)",
+          "color-ring": "var(--ring)",
+          "color-action": "var(--action)",
+          "color-action-hover": "var(--action-hover)",
+          "color-action-fg": "var(--action-fg)",
+          "color-code-bg": "var(--code-bg)",
+          "color-success": "var(--success)",
+          "color-success-soft": "var(--success-soft)",
+          "color-warning": "var(--warning)",
+          "color-warning-soft": "var(--warning-soft)",
+          "color-danger": "var(--danger)",
+          "color-danger-soft": "var(--danger-soft)",
+          "color-danger-solid": "var(--danger-solid)",
+          "color-info": "var(--info)",
+          "color-info-soft": "var(--info-soft)"
+        },
+        "light": {
+          "brand-50": "#f0f7ff",
+          "brand-100": "#e0effe",
+          "brand-200": "#bae0fd",
+          "brand-300": "#7cc8fb",
+          "brand-400": "#36a9f7",
+          "brand-500": "#0c8ee9",
+          "brand-600": "#0270c7",
+          "brand-700": "#0359a1",
+          "brand-800": "#074b83",
+          "brand-900": "#0c3f6e",
+          "surface": "#f0f7ff",
+          "surface-raised": "#e0effe",
+          "fg": "#0c3f6e",
+          "fg-muted": "#0359a1",
+          "line": "#bae0fd",
+          "ring": "#0270c7",
+          "action": "#0c3f6e",
+          "action-hover": "#0359a1",
+          "action-fg": "#f0f7ff",
+          "code-bg": "rgb(12 63 110 / 0.06)",
+          "success": "#166534",
+          "success-soft": "#dcfce7",
+          "warning": "#854d0e",
+          "warning-soft": "#fef9c3",
+          "danger": "#b91c1c",
+          "danger-soft": "#fee2e2",
+          "danger-solid": "#b91c1c",
+          "info": "#0359a1",
+          "info-soft": "#e0effe"
+        },
+        "dark": {
+          "surface": "#0c3f6e",
+          "surface-raised": "#074b83",
+          "fg": "#f0f7ff",
+          "fg-muted": "#bae0fd",
+          "line": "#0359a1",
+          "ring": "#7cc8fb",
+          "action": "#e0effe",
+          "action-hover": "#f0f7ff",
+          "action-fg": "#0c3f6e",
+          "code-bg": "rgb(240 247 255 / 0.06)",
+          "success": "#86efac",
+          "success-soft": "#14532d",
+          "warning": "#fde047",
+          "warning-soft": "#713f12",
+          "danger": "#fca5a5",
+          "danger-soft": "#7f1d1d",
+          "danger-solid": "#dc2626",
+          "info": "#bae0fd",
+          "info-soft": "#0359a1"
+        }
+      },
+      "css": {
+        "@custom-variant dark (&:is(.dark *))": {},
+        "@utility text-h1": {
+          "font-size": "5rem",
+          "line-height": "1.2",
+          "font-weight": "700",
+          "letter-spacing": "-0.02em"
+        },
+        "@utility text-h2": {
+          "font-size": "3.052rem",
+          "line-height": "1.2",
+          "font-weight": "700",
+          "letter-spacing": "-0.01em"
+        },
+        "@utility text-h3": {
+          "font-size": "2.441rem",
+          "line-height": "1.2",
+          "font-weight": "600"
+        },
+        "@utility text-h4": {
+          "font-size": "1.953rem",
+          "line-height": "1.2",
+          "font-weight": "600"
+        },
+        "@utility text-h5": {
+          "font-size": "1.563rem",
+          "line-height": "1.2",
+          "font-weight": "600"
+        },
+        "@utility text-body-lg": {
+          "font-size": "1.25rem",
+          "line-height": "1.5"
+        },
+        "@utility text-body": {
+          "font-size": "1rem",
+          "line-height": "1.5"
+        },
+        "@utility text-caption": {
+          "font-size": "0.75rem",
+          "line-height": "1.5",
+          "font-weight": "500",
+          "text-transform": "uppercase",
+          "letter-spacing": "0.05em"
+        }
+      }
+    },
+    {
+      "name": "cn",
+      "type": "registry:lib",
+      "title": "cn",
+      "description": "Class name joiner with tailwind-merge configured for the theme's custom type-scale utilities.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "lib/cn.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Action primitive with primary, secondary, ghost and destructive variants and a loading state.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "tool-call-card",
+      "type": "registry:ui",
+      "title": "Tool Call Card",
+      "description": "Inspector for an agent tool call: arguments, live output, status, duration, errors and retry.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tool-call-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "agents"
+      ]
+    },
+    {
+      "name": "chain-of-thought",
+      "type": "registry:ui",
+      "title": "Chain of Thought",
+      "description": "Collapsible, nested tree of agent reasoning steps with per-step timing and token counts.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/chain-of-thought.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "agents"
+      ]
+    },
+    {
+      "name": "agent-plan",
+      "type": "registry:ui",
+      "title": "Agent Plan",
+      "description": "Ordered multi-step task plan with the current step marked and optional task selection.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-plan.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "agents"
+      ]
+    },
+    {
+      "name": "context-window",
+      "type": "registry:ui",
+      "title": "Context Window",
+      "description": "Token usage meter with per-source breakdown and a near-capacity warning.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/context-window.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "agents"
+      ]
+    },
+    {
+      "name": "inline-diff",
+      "type": "registry:ui",
+      "title": "Inline Diff",
+      "description": "Unified or split code diff viewer with accept/reject actions and non-color change markers.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/inline-diff.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "agents",
+        "code"
+      ]
+    },
+    {
+      "name": "inline-citation",
+      "type": "registry:ui",
+      "title": "Inline Citation",
+      "description": "Superscript citation badge that opens a source popover.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/inline-citation.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "citations"
+      ]
+    },
+    {
+      "name": "cited-answer",
+      "type": "registry:ui",
+      "title": "Cited Answer",
+      "description": "Answer text whose [n] markers become inline citations linked to a numbered source list.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/inline-citation"
+      ],
+      "files": [
+        {
+          "path": "components/ui/cited-answer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "citations"
+      ]
+    }
+  ]
+}

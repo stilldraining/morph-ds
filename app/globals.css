@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
+/*
+ * AI-native design system tokens.
+ * Keep in sync with the `theme` item in registry.json — that item is what
+ * consumers install, this file is what the local showcase app renders with.
+ */
+
+/* Class-based dark mode: add `.dark` to <html>. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Brand scale: a custom blue ramp (close to Tailwind's `sky`, not Material).
+ * Semantic tokens: every text/background pair below meets WCAG AA (4.5:1).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-50: #f0f7ff;
+  --brand-100: #e0effe;
+  --brand-200: #bae0fd;
+  --brand-300: #7cc8fb;
+  --brand-400: #36a9f7;
+  --brand-500: #0c8ee9;
+  --brand-600: #0270c7;
+  --brand-700: #0359a1;
+  --brand-800: #074b83;
+  --brand-900: #0c3f6e;
+
+  --surface: #f0f7ff;
+  --surface-raised: #e0effe;
+  --fg: #0c3f6e;
+  --fg-muted: #0359a1;
+  --line: #bae0fd;
+  --ring: #0270c7;
+  --action: #0c3f6e;
+  --action-hover: #0359a1;
+  --action-fg: #f0f7ff;
+  --code-bg: rgb(12 63 110 / 0.06);
+
+  --success: #166534;
+  --success-soft: #dcfce7;
+  --warning: #854d0e;
+  --warning-soft: #fef9c3;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --danger-solid: #b91c1c;
+  --info: #0359a1;
+  --info-soft: #e0effe;
+}
+
+.dark {
+  --surface: #0c3f6e;
+  --surface-raised: #074b83;
+  --fg: #f0f7ff;
+  --fg-muted: #bae0fd;
+  --line: #0359a1;
+  --ring: #7cc8fb;
+  --action: #e0effe;
+  --action-hover: #f0f7ff;
+  --action-fg: #0c3f6e;
+  --code-bg: rgb(240 247 255 / 0.06);
+
+  --success: #86efac;
+  --success-soft: #14532d;
+  --warning: #fde047;
+  --warning-soft: #713f12;
+  --danger: #fca5a5;
+  --danger-soft: #7f1d1d;
+  --danger-solid: #dc2626;
+  --info: #bae0fd;
+  --info-soft: #0359a1;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --ease-out-smooth: cubic-bezier(0, 0, 0.2, 1);
+
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-line: var(--line);
+  --color-ring: var(--ring);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-fg: var(--action-fg);
+  --color-code-bg: var(--code-bg);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-solid: var(--danger-solid);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+ * Type scale: 16px base, ×1.25 (Major Third) per step.
+ * H1 deliberately leaves the scale (80px) as a hero anchor; the next step
+ * on-scale would be 61.04px.
+ */
+@utility text-h1 {
+  font-size: 5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+@utility text-h2 {
+  font-size: 3.052rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@utility text-h3 {
+  font-size: 2.441rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+@utility text-h4 {
+  font-size: 1.953rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+@utility text-h5 {
+  font-size: 1.563rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+@utility text-body-lg {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+@utility text-body {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+@utility text-caption {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    @apply bg-surface text-fg font-sans;
+  }
 }

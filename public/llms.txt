@@ -1,0 +1,39 @@
+# AI-Native Design System
+
+> React 19 + TypeScript + Tailwind CSS v4 components for agent interfaces, distributed as a shadcn registry. Each component is one .tsx file you own after install.
+
+## Install
+
+- Registry index: /r/registry.json — items at /r/{name}.json
+- Add the namespace to your components.json: `"registries": { "@ai-native": "https://<host>/r/{name}.json" }`
+- Install: `npx shadcn@latest add @ai-native/<name>` (pulls in `@ai-native/theme` and `@ai-native/cn` automatically)
+- Requires Tailwind CSS v4. Runtime deps: `clsx`, `tailwind-merge` (installed by the `cn` item).
+
+## Foundations
+
+- [theme](/r/theme.json): semantic tokens as Tailwind colors — `surface`, `surface-raised`, `fg`, `fg-muted`, `line`, `ring`, `action`, `action-hover`, `action-fg`, `code-bg`, and `success|warning|danger|info` (+ `-soft`), `danger-solid`. Light values on `:root`, dark on `.dark`. Every text/background pair meets WCAG AA.
+- Brand scale: `brand-50` … `brand-900` (custom blue ramp). Prefer semantic tokens in components; use the brand scale only for data-vis or decoration.
+- Dark mode: class-based. Toggle `.dark` on `<html>`; use the `dark:` variant.
+- Type scale: 16px base × 1.25 per step. Utilities `text-h1` (80px, intentional off-scale hero), `text-h2` (48.83px), `text-h3` (39.06px), `text-h4` (31.25px), `text-h5` (25px), `text-body-lg` (20px), `text-body` (16px), `text-caption` (12px, uppercase, +0.05em). Headings 1.2 line-height, body 1.5.
+- Motion: `ease-out-smooth` = cubic-bezier(0, 0, 0.2, 1), 200ms for state changes. Wrap looping animation in `motion-safe:`.
+- [cn](/r/cn.json): `cn(...classes)` — clsx + tailwind-merge, configured so `text-h1`…`text-caption` merge as font sizes. Always use it for className composition.
+
+## Components
+
+- [button](/r/button.json): `components/ui/button.tsx` — `variant` primary|secondary|ghost|destructive, `size` sm|md|lg, `isLoading`.
+- [tool-call-card](/r/tool-call-card.json): `components/ui/tool-call-card.tsx` — tool call inspector. `status` idle|executing|streaming|completed|failed, `inputArgs`, `outputPayload`, `errorDetails`, `callerId`, `durationMs`, `onRetry`.
+- [chain-of-thought](/r/chain-of-thought.json): `components/ui/chain-of-thought.tsx` — nested reasoning steps (`subSteps`) with `durationMs` and `tokensConsumed`; `isThinking`, `defaultExpanded`.
+- [agent-plan](/r/agent-plan.json): `components/ui/agent-plan.tsx` — ordered plan, `currentTaskIndex` marked `aria-current="step"`, optional `onTaskClick`.
+- [context-window](/r/context-window.json): `components/ui/context-window.tsx` — token meter with `breakdown` (system/conversation/memory/free) and `warnThreshold` (default 0.85).
+- [inline-diff](/r/inline-diff.json): `components/ui/inline-diff.tsx` — unified/split diff of `DiffLine[]`, `onAcceptChange` / `onRejectChange`.
+- [inline-citation](/r/inline-citation.json): `components/ui/inline-citation.tsx` — `<sup>` citation badge with source popover.
+- [cited-answer](/r/cited-answer.json): `components/ui/cited-answer.tsx` — renders `[n]` markers in `content` as inline citations linked to a numbered source list.
+
+## Rules for agents editing these components
+
+- One component per file. Shared helpers come only from `@/lib/cn`; components may import other registry components (declare them in `registryDependencies`).
+- Style only with semantic tokens (`bg-surface`, `text-fg-muted`, `bg-danger-soft`…). Never hardcode hex values or Tailwind palette colors like `red-600`.
+- Never convey state by color alone: pair it with text, an icon, or `sr-only` text.
+- Interactive elements are `<button>` or `<a>` — never a clickable `<div>`. Disclosures set `aria-expanded` and `aria-controls`. Every focusable element shows `focus-visible:outline-ring`.
+- Components that use hooks or browser APIs start with `"use client"`.
+- After editing, run `npm run typecheck && npm run lint && npm run registry:build`.

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cn",
+  "title": "cn",
+  "description": "Class name joiner with tailwind-merge configured for the theme's custom type-scale utilities.",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "files": [
+    {
+      "path": "lib/cn.ts",
+      "content": "import { clsx, type ClassValue } from \"clsx\";\nimport { extendTailwindMerge } from \"tailwind-merge\";\n\n/**\n * tailwind-merge only knows Tailwind's built-in scale, so it reads custom\n * `text-h1` / `text-caption` utilities as text *colors* and silently drops\n * them next to `text-fg`. Registering them as font sizes fixes that.\n */\nconst twMerge = extendTailwindMerge({\n  extend: {\n    classGroups: {\n      \"font-size\": [\n        { text: [\"h1\", \"h2\", \"h3\", \"h4\", \"h5\", \"body-lg\", \"body\", \"caption\"] },\n      ],\n    },\n  },\n});\n\n/** Join class names; later classes win over conflicting earlier ones. */\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs));\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

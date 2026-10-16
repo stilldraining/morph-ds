@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "title": "Button",
+  "description": "Action primitive with primary, secondary, ghost and destructive variants and a loading state.",
+  "registryDependencies": [
+    "@ai-native/theme",
+    "@ai-native/cn"
+  ],
+  "files": [
+    {
+      "path": "components/ui/button.tsx",
+      "content": "import * as React from \"react\";\n\nimport { cn } from \"@/lib/cn\";\n\nconst variantClasses = {\n  primary: \"bg-action text-action-fg hover:bg-action-hover\",\n  secondary: \"bg-surface-raised text-fg hover:bg-brand-200 dark:hover:bg-brand-700\",\n  ghost: \"bg-transparent text-fg hover:bg-surface-raised\",\n  destructive: \"bg-danger-solid text-white hover:opacity-90\",\n} as const;\n\nconst sizeClasses = {\n  sm: \"h-8 gap-1.5 px-3 text-sm\",\n  md: \"h-10 gap-2 px-4 text-base\",\n  lg: \"h-12 gap-2 px-6 text-lg\",\n} as const;\n\nexport interface ButtonProps extends React.ComponentProps<\"button\"> {\n  variant?: keyof typeof variantClasses;\n  size?: keyof typeof sizeClasses;\n  /** Disables the button and announces it as busy while an action runs. */\n  isLoading?: boolean;\n}\n\nexport function Button({\n  className,\n  variant = \"primary\",\n  size = \"md\",\n  isLoading = false,\n  disabled,\n  type = \"button\",\n  children,\n  ...props\n}: ButtonProps) {\n  return (\n    <button\n      type={type}\n      disabled={disabled || isLoading}\n      aria-busy={isLoading || undefined}\n      className={cn(\n        \"inline-flex cursor-pointer items-center justify-center rounded-md font-medium\",\n        \"transition-colors duration-200 ease-out-smooth\",\n        \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\",\n        \"disabled:pointer-events-none disabled:opacity-50\",\n        variantClasses[variant],\n        sizeClasses[size],\n        className\n      )}\n      {...props}\n    >\n      {isLoading && (\n        <span\n          aria-hidden=\"true\"\n          className=\"size-4 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin\"\n        />\n      )}\n      {children}\n    </button>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ],
+  "type": "registry:ui"
+}
