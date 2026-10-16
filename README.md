@@ -46,4 +46,4 @@ Dependencies (`@ai-native/theme`, `@ai-native/cn`, `@ai-native/inline-citation`,
 - **Accessibility gaps closed.** The fixes cover real buttons instead of clickable divs, `aria-controls` and live regions, labeled progress bars, non-color diff markers, and citation popovers that close on Escape and return focus.
 - **Spec'd behavior implemented.** Nested reasoning steps, the context breakdown and the split diff view now work, and `[n]` markers render as inline citations.
 - **Registry via `shadcn build`.** It replaces the hand-written build script and outputs to `public/r/`, where Next serves it. Items reference each other through the `@ai-native` namespace rather than hard-coded URLs.
-- **Not yet built:** Reasoning Display, Approval Card, Decision Inbox, Memory Panel, Terminal, Stack Trace, Prompt Composer, Chat Composer.
+- **Decision Inbox uses checkboxes, not a listbox.** Each row needs its own Review button, and `role="option"` children can't contain interactive controls. Native checkboxes also behave the same in every screen reader.

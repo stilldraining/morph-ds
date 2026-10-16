@@ -309,6 +309,168 @@
       "categories": [
         "citations"
       ]
+    },
+    {
+      "name": "reasoning-display",
+      "type": "registry:ui",
+      "title": "Reasoning Display",
+      "description": "Compact thinking indicator with elapsed time and a collapsible, quietly announced thought.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/reasoning-display.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "agents"
+      ]
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:ui",
+      "title": "Approval Card",
+      "description": "Human-in-the-loop approval for one agent action: risk level, change summary, expiry, optional reject reason and a focus trap for critical risk.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/button"
+      ],
+      "files": [
+        {
+          "path": "components/ui/approval-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "agents",
+        "approvals"
+      ]
+    },
+    {
+      "name": "decision-inbox",
+      "type": "registry:ui",
+      "title": "Decision Inbox",
+      "description": "Checkbox list of pending agent decisions with an all/critical filter and batch approve/reject.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/button"
+      ],
+      "files": [
+        {
+          "path": "components/ui/decision-inbox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "agents",
+        "approvals"
+      ]
+    },
+    {
+      "name": "memory-panel",
+      "type": "registry:ui",
+      "title": "Memory Panel",
+      "description": "Searchable agent memory grouped by category, with inline edit and dialog-confirmed deletes.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/button"
+      ],
+      "files": [
+        {
+          "path": "components/ui/memory-panel.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "agents",
+        "memory"
+      ]
+    },
+    {
+      "name": "terminal",
+      "type": "registry:ui",
+      "title": "Terminal",
+      "description": "Streaming log viewer with a stream filter and auto-scroll that pauses when you scroll up.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/button"
+      ],
+      "files": [
+        {
+          "path": "components/ui/terminal.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "code"
+      ]
+    },
+    {
+      "name": "stack-trace",
+      "type": "registry:ui",
+      "title": "Stack Trace",
+      "description": "Error header and ordered frames with source-context disclosures and a vendor-frame toggle.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/button"
+      ],
+      "files": [
+        {
+          "path": "components/ui/stack-trace.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "code"
+      ]
+    },
+    {
+      "name": "prompt-composer",
+      "type": "registry:ui",
+      "title": "Prompt Composer",
+      "description": "Prompt template editor with {{variable}} fields, live preview and Ctrl/Cmd+Enter submit.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/button"
+      ],
+      "files": [
+        {
+          "path": "components/ui/prompt-composer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "input"
+      ]
+    },
+    {
+      "name": "chat-composer",
+      "type": "registry:ui",
+      "title": "Chat Composer",
+      "description": "Message box with drag-and-drop or picker attachments, Enter to send and a stop button while streaming.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/button"
+      ],
+      "files": [
+        {
+          "path": "components/ui/chat-composer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "input"
+      ]
     }
   ]
 }

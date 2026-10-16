@@ -28,6 +28,14 @@
 - [inline-diff](/r/inline-diff.json): `components/ui/inline-diff.tsx` — unified/split diff of `DiffLine[]`, `onAcceptChange` / `onRejectChange`.
 - [inline-citation](/r/inline-citation.json): `components/ui/inline-citation.tsx` — `<sup>` citation badge with source popover.
 - [cited-answer](/r/cited-answer.json): `components/ui/cited-answer.tsx` — renders `[n]` markers in `content` as inline citations linked to a numbered source list.
+- [reasoning-display](/r/reasoning-display.json): `components/ui/reasoning-display.tsx` — compact thinking indicator. `isReasoning`, `elapsedTimeMs`, `currentThought`, `collapsible` (default true), `defaultOpen`. Thought text is `aria-live="off"` while streaming and `"polite"` once settled.
+- [approval-card](/r/approval-card.json): `components/ui/approval-card.tsx` — approve/reject one action. `actionId`, `title`, `description`, `riskLevel` low|medium|high|critical, `mutationDiff` {path, changeSummary}, `expiresAt`, `onApprove(id)`, `onReject(id, reason?)`. Handlers may return a promise (submitting state). Buttons are `aria-describedby` the risk warning; critical risk traps Tab inside the card (Escape releases).
+- [decision-inbox](/r/decision-inbox.json): `components/ui/decision-inbox.tsx` — checkbox list of `decisions` {id, timestamp, title, riskLevel, payloadPreview} with all/critical filter, `onBatchApprove(ids)`, `onBatchReject(ids)`, `onSelectDecision(id)`. Batch actions only touch visible selected rows.
+- [memory-panel](/r/memory-panel.json): `components/ui/memory-panel.tsx` — `memories` {id, key, value, category user_preference|project_fact|system_instruction, createdAt} with search, inline edit (`onEditMemory(id, value)`), and `onDeleteMemory` / `onClearCategory` confirmed in a native `<dialog>`.
+- [terminal](/r/terminal.json): `components/ui/terminal.tsx` — `logs` {id, timestamp, stream stdout|stderr|system, message} in a `role="log"` region; stream filter, `autoScroll` (pauses when scrolled up), `maxHeight`, `onClear`.
+- [stack-trace](/r/stack-trace.json): `components/ui/stack-trace.tsx` — `errorType`, `errorMessage`, ordered `frames` {id, functionName, filePath, lineNumber, columnNumber, contextSnippet?, isApplicationCode}; snippet disclosures, vendor-frame toggle, `onFrameClick(frame)`.
+- [prompt-composer](/r/prompt-composer.json): `components/ui/prompt-composer.tsx` — template textarea with `{{key}}` substitution. `templateId`, `initialValue`, `variables` {key, label, defaultValue?}, `onSubmit(finalPrompt)`, `onSaveTemplate({templateId, template, values})`. Ctrl/Cmd+Enter submits.
+- [chat-composer](/r/chat-composer.json): `components/ui/chat-composer.tsx` — `onSubmit(message, attachments: File[])`, `isStreaming`, `onStopStreaming`, `placeholder`, `accept`. Drag-and-drop or picker attachments; Enter sends, Shift+Enter adds a newline.
 
 ## Rules for agents editing these components
 
