@@ -7,6 +7,7 @@
 //   4  one file per component, no CSS;     9  named layers, no z-index numbers
 //      Motion only via "motion/react"
 //   5  dark only: no `dark:` variants     10  icons only through <Icon>
+//                                         11  color tokens match their role
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,11 +32,17 @@ const utilities = "bg|text|border|ring|outline|fill|stroke|from|via|to|divide|ac
 const patternChecks = [
   { rule: 1, message: "pure black", re: /#0{3}(?:0{3})?(?![0-9a-fA-F])/g },
   {
-    // shadow-sm/md/lg/[...], drop-shadow and box-shadow. A bare `shadow` class is not
-    // matched, because the word also appears in ordinary copy.
+    // Shadows only through the depth channel: shadow-level-1 to 4 (or shadow-none).
+    // Matches shadow-sm/md/lg/[...], drop-shadow and box-shadow. A bare `shadow` class
+    // is not matched, because the word also appears in ordinary copy.
     rule: 2,
-    message: "shadow used for depth; lift the surface a level instead",
-    re: /(?<![\w-])(?:drop-)?shadow-(?!none(?![\w-]))[\w[\]/.%-]+|(?<![\w-])drop-shadow(?![\w-])|box-?shadow/gi,
+    message: "shadow outside the depth channel; use shadow-level-1 to shadow-level-4",
+    re: /(?<![\w-])(?:drop-)?shadow-(?!(?:none|level-[1-4])(?![\w-]))[\w[\]/.%-]+|(?<![\w-])drop-shadow(?![\w-])|box-?shadow/gi,
+  },
+  {
+    rule: 3,
+    message: "arbitrary colour value; use a semantic token",
+    re: /(?<![\w-])(?:bg|text|border|outline|divide|fill|stroke|from|via|to|accent|caret|decoration|placeholder)-\[(?:#|rgb|hsl|oklch|oklab|color-mix|var\()/g,
   },
   {
     // Tailwind draws rings with box-shadow.
@@ -63,8 +70,30 @@ const radiusUtility = /^rounded(?:-(t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?(?:-(.
 const layers = new Set(["sticky", "dropdown", "overlay", "popover", "toast", "tooltip", "0", "auto"]);
 const layerUtility = /^-?z-(.+)$/;
 
+// Rule 11: a color token only goes with the utilities of its role.
+const colorUtility =
+  /^(bg|text|border(?:-[trblxyse])?|divide(?:-[xy])?|outline|placeholder|decoration|caret|fill|stroke|from|via|to|accent)-(fg|line|surface|brand|positive|warning|danger|disabled|scrim)(?=$|[-/])/;
+const roleOf = (family) => (family === "fg" ? "fg" : family === "line" ? "line" : "fill");
+const roleUtilities = {
+  fg: ["text", "placeholder", "decoration", "caret", "fill", "stroke"],
+  line: ["border", "divide", "outline", "decoration"],
+  fill: ["bg", "from", "via", "to", "fill", "accent"],
+};
+const roleAdvice = {
+  fg: "fg-* tokens are text and icon colors: text-fg-*",
+  line: "line-* tokens are edges: border-line-*, divide-line-*, outline-line-*",
+  fill: "surface and fill tokens are backgrounds: bg-*",
+};
+
 function tokenProblems(cls) {
   const bare = cls.replace(/^(?:[a-z0-9-]+:)+/, "");
+
+  const color = colorUtility.exec(bare);
+  if (color) {
+    const utility = color[1].replace(/-.*$/, "");
+    const role = roleOf(color[2]);
+    if (!roleUtilities[role].includes(utility)) return [11, `${bare} uses a ${role} token with ${utility}-; ${roleAdvice[role]}`];
+  }
 
   const spacing = spacingUtility.exec(bare);
   if (spacing) {
