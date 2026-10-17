@@ -46,7 +46,14 @@
           "color-info": "var(--info)",
           "color-info-soft": "var(--info-soft)",
           "ease-out-smooth": "cubic-bezier(0, 0, 0.2, 1)",
-          "ease-press": "cubic-bezier(0.4, 0, 1, 1)"
+          "ease-press": "cubic-bezier(0.4, 0, 1, 1)",
+          "spacing-control-sm": "2rem",
+          "spacing-control-md": "2.5rem",
+          "spacing-control-lg": "3rem",
+          "radius-inline": "0.25rem",
+          "radius-control": "0.375rem",
+          "radius-card": "0.5rem",
+          "radius-overlay": "0.75rem"
         }
       },
       "css": {
@@ -91,7 +98,13 @@
           "--danger-hover": "#f6a8a1",
           "--danger-soft": "#3f2422",
           "--info": "var(--brand-300)",
-          "--info-soft": "#212d4a"
+          "--info-soft": "#212d4a",
+          "--layer-sticky": "10",
+          "--layer-dropdown": "20",
+          "--layer-overlay": "30",
+          "--layer-popover": "40",
+          "--layer-toast": "50",
+          "--layer-tooltip": "60"
         },
         "[data-theme=\"blue-tint\"]": {
           "--surface-base": "#1d1f24",
@@ -99,6 +112,24 @@
           "--surface-level-2": "#2b2d35",
           "--surface-level-3": "#32343d",
           "--surface-level-4": "#393b46"
+        },
+        "@utility z-sticky": {
+          "z-index": "var(--layer-sticky)"
+        },
+        "@utility z-dropdown": {
+          "z-index": "var(--layer-dropdown)"
+        },
+        "@utility z-overlay": {
+          "z-index": "var(--layer-overlay)"
+        },
+        "@utility z-popover": {
+          "z-index": "var(--layer-popover)"
+        },
+        "@utility z-toast": {
+          "z-index": "var(--layer-toast)"
+        },
+        "@utility z-tooltip": {
+          "z-index": "var(--layer-tooltip)"
         },
         "@utility transition-elevation": {
           "transition": "background-color 150ms var(--ease-out-smooth), border-color 150ms var(--ease-out-smooth), color 150ms var(--ease-out-smooth)",
@@ -167,319 +198,25 @@
       ]
     },
     {
-      "name": "button",
+      "name": "icon",
       "type": "registry:ui",
-      "title": "Button",
-      "description": "Action primitive with primary, secondary, ghost and destructive variants and a loading state.",
+      "title": "Icon",
+      "description": "Renders a Lucide icon at a size on the spacing grid, with a stroke tuned for dark surfaces, hidden from screen readers unless it has a label.",
+      "dependencies": [
+        "lucide-react@1.50.0"
+      ],
       "registryDependencies": [
         "@ai-native/theme",
         "@ai-native/cn"
       ],
       "files": [
         {
-          "path": "components/ui/button.tsx",
+          "path": "components/ui/icon.tsx",
           "type": "registry:ui"
         }
       ],
       "categories": [
-        "primitives"
-      ]
-    },
-    {
-      "name": "tool-call-card",
-      "type": "registry:ui",
-      "title": "Tool Call Card",
-      "description": "Inspector for an agent tool call: arguments, live output, status, duration, errors and retry.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
-      ],
-      "files": [
-        {
-          "path": "components/ui/tool-call-card.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "agents"
-      ]
-    },
-    {
-      "name": "chain-of-thought",
-      "type": "registry:ui",
-      "title": "Chain of Thought",
-      "description": "Collapsible, nested tree of agent reasoning steps with per-step timing and token counts.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
-      ],
-      "files": [
-        {
-          "path": "components/ui/chain-of-thought.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "agents"
-      ]
-    },
-    {
-      "name": "agent-plan",
-      "type": "registry:ui",
-      "title": "Agent Plan",
-      "description": "Ordered multi-step task plan with the current step marked and optional task selection.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
-      ],
-      "files": [
-        {
-          "path": "components/ui/agent-plan.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "agents"
-      ]
-    },
-    {
-      "name": "context-window",
-      "type": "registry:ui",
-      "title": "Context Window",
-      "description": "Token usage meter with per-source breakdown and a near-capacity warning.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
-      ],
-      "files": [
-        {
-          "path": "components/ui/context-window.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "agents"
-      ]
-    },
-    {
-      "name": "inline-diff",
-      "type": "registry:ui",
-      "title": "Inline Diff",
-      "description": "Unified or split code diff viewer with accept/reject actions and non-color change markers.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
-      ],
-      "files": [
-        {
-          "path": "components/ui/inline-diff.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "agents",
-        "code"
-      ]
-    },
-    {
-      "name": "inline-citation",
-      "type": "registry:ui",
-      "title": "Inline Citation",
-      "description": "Superscript citation badge that opens a source popover.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
-      ],
-      "files": [
-        {
-          "path": "components/ui/inline-citation.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "citations"
-      ]
-    },
-    {
-      "name": "cited-answer",
-      "type": "registry:ui",
-      "title": "Cited Answer",
-      "description": "Answer text whose [n] markers become inline citations linked to a numbered source list.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/inline-citation"
-      ],
-      "files": [
-        {
-          "path": "components/ui/cited-answer.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "citations"
-      ]
-    },
-    {
-      "name": "reasoning-display",
-      "type": "registry:ui",
-      "title": "Reasoning Display",
-      "description": "Compact thinking indicator with elapsed time and a collapsible, quietly announced thought.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
-      ],
-      "files": [
-        {
-          "path": "components/ui/reasoning-display.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "agents"
-      ]
-    },
-    {
-      "name": "approval-card",
-      "type": "registry:ui",
-      "title": "Approval Card",
-      "description": "Human-in-the-loop approval for one agent action: risk level, change summary, expiry, optional reject reason and a focus trap for critical risk.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/button"
-      ],
-      "files": [
-        {
-          "path": "components/ui/approval-card.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "agents",
-        "approvals"
-      ]
-    },
-    {
-      "name": "decision-inbox",
-      "type": "registry:ui",
-      "title": "Decision Inbox",
-      "description": "Checkbox list of pending agent decisions with an all/critical filter and batch approve/reject.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/button"
-      ],
-      "files": [
-        {
-          "path": "components/ui/decision-inbox.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "agents",
-        "approvals"
-      ]
-    },
-    {
-      "name": "memory-panel",
-      "type": "registry:ui",
-      "title": "Memory Panel",
-      "description": "Searchable agent memory grouped by category, with inline edit and dialog-confirmed deletes.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/button"
-      ],
-      "files": [
-        {
-          "path": "components/ui/memory-panel.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "agents",
-        "memory"
-      ]
-    },
-    {
-      "name": "terminal",
-      "type": "registry:ui",
-      "title": "Terminal",
-      "description": "Streaming log viewer with a stream filter and auto-scroll that pauses when you scroll up.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/button"
-      ],
-      "files": [
-        {
-          "path": "components/ui/terminal.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "code"
-      ]
-    },
-    {
-      "name": "stack-trace",
-      "type": "registry:ui",
-      "title": "Stack Trace",
-      "description": "Error header and ordered frames with source-context disclosures and a vendor-frame toggle.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/button"
-      ],
-      "files": [
-        {
-          "path": "components/ui/stack-trace.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "code"
-      ]
-    },
-    {
-      "name": "prompt-composer",
-      "type": "registry:ui",
-      "title": "Prompt Composer",
-      "description": "Prompt template editor with {{variable}} fields, live preview and Ctrl/Cmd+Enter submit.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/button"
-      ],
-      "files": [
-        {
-          "path": "components/ui/prompt-composer.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "input"
-      ]
-    },
-    {
-      "name": "chat-composer",
-      "type": "registry:ui",
-      "title": "Chat Composer",
-      "description": "Message box with drag-and-drop or picker attachments, Enter to send and a stop button while streaming.",
-      "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/button"
-      ],
-      "files": [
-        {
-          "path": "components/ui/chat-composer.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "categories": [
-        "input"
+        "foundations"
       ]
     }
   ]

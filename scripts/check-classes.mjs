@@ -27,8 +27,10 @@ const BACKSLASH = String.fromCharCode(92);
 const special = [":", "/", ".", "[", "]", "%", "(", ")", "#", ","];
 const escapeClass = (cls) => special.reduce((s, ch) => s.split(ch).join(BACKSLASH + ch), cls);
 
-const prefixes = "bg|text|border|ring|outline|divide|accent|placeholder|fill|stroke|from|to";
-const names = "surface|foreground|brand|action|interactive|success|warning|danger|info";
+// Colour token utilities, plus control heights (h-control-md). Radius roles and layers
+// are checked by rules:check, which rejects any value that is not a known name.
+const prefixes = "bg|text|border|ring|outline|divide|accent|placeholder|fill|stroke|from|to|h|min-h|max-h|size";
+const names = "surface|foreground|brand|action|interactive|success|warning|danger|info|control";
 const isTokenClass = new RegExp(`(?:^|:)(?:${prefixes})-(?:${names})`);
 const token = /[^\s"'`{}()<>=,;]+/g;
 
@@ -59,6 +61,7 @@ const misspelling = (cls) => {
 const missing = new Map();
 let total = 0;
 for (const dir of ["components/ui", "components/demo", "app"]) {
+  if (!existsSync(join(base, dir))) continue; // e.g. no components yet
   for (const file of readdirSync(join(base, dir), { recursive: true }).filter((f) => f.endsWith(".tsx"))) {
     const source = readFileSync(join(base, dir, file), "utf8");
     const where = `${dir}/${file}`.replaceAll(BACKSLASH, "/");

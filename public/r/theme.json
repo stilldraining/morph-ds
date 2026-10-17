@@ -41,7 +41,14 @@
       "color-info": "var(--info)",
       "color-info-soft": "var(--info-soft)",
       "ease-out-smooth": "cubic-bezier(0, 0, 0.2, 1)",
-      "ease-press": "cubic-bezier(0.4, 0, 1, 1)"
+      "ease-press": "cubic-bezier(0.4, 0, 1, 1)",
+      "spacing-control-sm": "2rem",
+      "spacing-control-md": "2.5rem",
+      "spacing-control-lg": "3rem",
+      "radius-inline": "0.25rem",
+      "radius-control": "0.375rem",
+      "radius-card": "0.5rem",
+      "radius-overlay": "0.75rem"
     }
   },
   "css": {
@@ -86,7 +93,13 @@
       "--danger-hover": "#f6a8a1",
       "--danger-soft": "#3f2422",
       "--info": "var(--brand-300)",
-      "--info-soft": "#212d4a"
+      "--info-soft": "#212d4a",
+      "--layer-sticky": "10",
+      "--layer-dropdown": "20",
+      "--layer-overlay": "30",
+      "--layer-popover": "40",
+      "--layer-toast": "50",
+      "--layer-tooltip": "60"
     },
     "[data-theme=\"blue-tint\"]": {
       "--surface-base": "#1d1f24",
@@ -94,6 +107,24 @@
       "--surface-level-2": "#2b2d35",
       "--surface-level-3": "#32343d",
       "--surface-level-4": "#393b46"
+    },
+    "@utility z-sticky": {
+      "z-index": "var(--layer-sticky)"
+    },
+    "@utility z-dropdown": {
+      "z-index": "var(--layer-dropdown)"
+    },
+    "@utility z-overlay": {
+      "z-index": "var(--layer-overlay)"
+    },
+    "@utility z-popover": {
+      "z-index": "var(--layer-popover)"
+    },
+    "@utility z-toast": {
+      "z-index": "var(--layer-toast)"
+    },
+    "@utility z-tooltip": {
+      "z-index": "var(--layer-tooltip)"
     },
     "@utility transition-elevation": {
       "transition": "background-color 150ms var(--ease-out-smooth), border-color 150ms var(--ease-out-smooth), color 150ms var(--ease-out-smooth)",

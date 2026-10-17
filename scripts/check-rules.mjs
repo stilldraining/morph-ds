@@ -1,10 +1,13 @@
-// Enforces the design system's rules on component source. They come from the Dark UI
-// Elevation spec's four AI directives, plus the accessibility conventions we added.
+// Enforces the design system's rules on component source. Rules 1 to 4 are the Dark UI
+// Elevation spec's AI directives; the rest are this system's own foundations.
 //
-//   1  no pure black                       4  one file per component, no CSS imports
-//   2  no shadows (depth is lightness)     5  dark only: no `dark:` variants
-//   3  no raw colours: tokens only         6  no clickable <div> or <span>
-import { readdirSync, readFileSync } from "node:fs";
+//   1  no pure black                       6  no clickable <div> or <span>
+//   2  no shadows or rings                 7  spacing on the 4px grid
+//   3  no raw colours: tokens only         8  radius by role
+//   4  one file per component, no CSS;     9  named layers, no z-index numbers
+//      Motion only via "motion/react"
+//   5  dark only: no `dark:` variants     10  icons only through <Icon>
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,8 +15,8 @@ import { root } from "./lib/css.mjs";
 
 const base = fileURLToPath(root);
 
-// components/ui is the published surface and gets every rule. The demo and the app
-// shell may import Next and each other, but still follow the colour and depth rules.
+// components/ui is the published surface and gets every rule. The app shell may
+// import Next and its own CSS, but still follows the visual rules.
 const targets = [
   { dir: "components/ui", strictImports: true, cssImports: false },
   { dir: "components/demo", strictImports: false, cssImports: false },
@@ -24,18 +27,18 @@ const palette =
   "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|white|black";
 const utilities = "bg|text|border|ring|outline|fill|stroke|from|via|to|divide|accent|caret|decoration|placeholder";
 
-const checks = [
+// Rules 1 to 6 match patterns anywhere in the source.
+const patternChecks = [
   { rule: 1, message: "pure black", re: /#0{3}(?:0{3})?(?![0-9a-fA-F])/g },
   {
-    // Matches shadow-sm/md/lg/[...], drop-shadow and box-shadow. A bare `shadow` class is
-    // not matched, because the word also appears in ordinary copy such as "casts a shadow".
+    // shadow-sm/md/lg/[...], drop-shadow and box-shadow. A bare `shadow` class is not
+    // matched, because the word also appears in ordinary copy.
     rule: 2,
     message: "shadow used for depth; lift the surface a level instead",
     re: /(?<![\w-])(?:drop-)?shadow-(?!none(?![\w-]))[\w[\]/.%-]+|(?<![\w-])drop-shadow(?![\w-])|box-?shadow/gi,
   },
   {
-    // Tailwind draws rings with box-shadow. Use a border or an outline instead, so the
-    // whole system computes to zero box-shadows.
+    // Tailwind draws rings with box-shadow.
     rule: 2,
     message: "ring renders as a box-shadow; use border or outline",
     re: /(?<![\w-])ring-[\w/[\].%-]+/g,
@@ -51,8 +54,47 @@ const checks = [
   { rule: 6, message: "clickable <div>/<span>; use <button> or <a>", re: /<(?:div|span)\b[^>]*\bonClick=/g },
 ];
 
+// Rules 7 to 9 look at each class token, with any variant prefix (hover:, md:) removed.
+const spacingSteps = new Set(["0", "0.5", "1", "1.5", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20", "24"]);
+const spacingUtility =
+  /^-?(gap-x|gap-y|space-x|space-y|px|py|pt|pr|pb|pl|ps|pe|mx|my|mt|mr|mb|ml|ms|me|gap|p|m)-(.+)$/;
+const radiusRoles = new Set(["none", "inline", "control", "card", "overlay", "full"]);
+const radiusUtility = /^rounded(?:-(t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?(?:-(.+))?$/;
+const layers = new Set(["sticky", "dropdown", "overlay", "popover", "toast", "tooltip", "0", "auto"]);
+const layerUtility = /^-?z-(.+)$/;
+
+function tokenProblems(cls) {
+  const bare = cls.replace(/^(?:[a-z0-9-]+:)+/, "");
+
+  const spacing = spacingUtility.exec(bare);
+  if (spacing) {
+    const [, utility, value] = spacing;
+    const auto = value === "auto" && /^m/.test(utility);
+    if (value.startsWith("[")) return [7, "arbitrary spacing; use a step on the 4px grid"];
+    if (!spacingSteps.has(value) && !auto) return [7, `spacing step ${value} is off the grid; use 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 or 24`];
+  }
+
+  const radius = radiusUtility.exec(bare);
+  if (radius) {
+    const value = radius[2];
+    if (!value) return [8, "bare rounded; name the role: rounded-inline, -control, -card, -overlay or -full"];
+    if (!radiusRoles.has(value)) return [8, `rounded-${value} is a size, not a role; use rounded-inline, -control, -card, -overlay or -full`];
+  }
+
+  const layer = layerUtility.exec(bare);
+  if (layer && !layers.has(layer[1])) {
+    return [9, "z-index number; use z-sticky, -dropdown, -overlay, -popover, -toast or -tooltip"];
+  }
+  return null;
+}
+
+// Motion is the animation runtime: components import it from "motion/react" only.
 const allowedImport = (spec) =>
-  spec === "react" || spec === "@/lib/cn" || /^@\/components\/ui\/[\w-]+$/.test(spec);
+  spec === "react" ||
+  spec === "lucide-react" ||
+  spec === "motion/react" ||
+  spec === "@/lib/cn" ||
+  /^@\/components\/ui\/[\w-]+$/.test(spec);
 
 /** Blanks out comments but keeps offsets, so reported line numbers stay right. */
 const blank = (s) => s.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, (m) => m.replace(/[^\n]/g, " "));
@@ -61,25 +103,52 @@ const problems = [];
 let scanned = 0;
 
 for (const { dir, strictImports, cssImports } of targets) {
+  if (!existsSync(join(base, dir))) continue; // e.g. no components yet
   const files = readdirSync(join(base, dir), { recursive: true }).filter((f) => /\.tsx?$/.test(f));
   for (const file of files) {
     const path = join(base, dir, file);
     const code = blank(readFileSync(path, "utf8"));
+    const isIconPrimitive = relative(base, path).replaceAll("\\", "/") === "components/ui/icon.tsx";
     scanned++;
     const lineOf = (index) => code.slice(0, index).split("\n").length;
     const report = (rule, message, index, snippet) =>
       problems.push(`${relative(base, path)}:${lineOf(index)}  rule ${rule}: ${message} (${snippet.trim().slice(0, 60)})`);
 
-    for (const { rule, message, re } of checks) {
+    for (const { rule, message, re } of patternChecks) {
       for (const m of code.matchAll(re)) report(rule, message, m.index, m[0]);
     }
 
-    for (const m of code.matchAll(/^\s*import\s+(?:[^"']*?from\s+)?["']([^"']+)["']/gm)) {
-      const spec = m[1];
+    for (const m of code.matchAll(/[^\s"'`{}()<>=,;]+/g)) {
+      const found = tokenProblems(m[0]);
+      if (found) report(found[0], found[1], m.index, m[0]);
+    }
+
+    for (const m of code.matchAll(/^\s*import\s+(type\s+)?(?:([^"']*?)\s+from\s+)?["']([^"']+)["']/gm)) {
+      const [, typeOnly, clause = "", spec] = m;
       if (/\.css$/.test(spec)) {
         if (!cssImports) report(4, "CSS import; styles live in tokens and utility classes", m.index, spec);
+      } else if (/^framer-motion(\/|$)/.test(spec)) {
+        report(4, 'framer-motion is Motion\'s old name; import from "motion/react"', m.index, spec);
       } else if (strictImports && !allowedImport(spec)) {
-        report(4, "components/ui may import only react, @/lib/cn and other @/components/ui files", m.index, spec);
+        report(4, "components/ui may import only react, lucide-react, motion/react, @/lib/cn and other @/components/ui files", m.index, spec);
+      }
+      // Motion's React API runs on the client, so its importers must be client components.
+      if (spec === "motion/react" && !/^\s*["']use client["']/.test(code)) {
+        report(4, 'a file importing "motion/react" must start with "use client"', m.index, spec);
+      }
+
+      // Rule 10: an icon imported from lucide-react must be rendered through <Icon>.
+      if (spec === "lucide-react" && !typeOnly && !isIconPrimitive) {
+        const names = (clause.match(/\{([^}]*)\}/)?.[1] ?? "")
+          .split(",")
+          .map((n) => n.trim())
+          .filter((n) => n && !n.startsWith("type "))
+          .map((n) => n.split(/\s+as\s+/).pop());
+        for (const name of names) {
+          for (const use of code.matchAll(new RegExp(`<${name}\\b`, "g"))) {
+            report(10, `render icons as <Icon icon={${name}} />, so size, stroke and labelling stay consistent`, use.index, `<${name}`);
+          }
+        }
       }
     }
   }

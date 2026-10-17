@@ -41,41 +41,63 @@ Surfaces rise by lightness: the closer a surface is to the user, the lighter it 
 - Brand ramp: `brand-50` to `brand-900`. Use it for charts and accents; prefer the semantic tokens in components.
 - `npm run tokens:check` measures every one of these pairs on the neutral and tinted surfaces.
 
+### Spacing
+
+- A 4px grid. Padding, margin and gap use only these steps: `0.5` (2px), `1` (4), `1.5` (6), `2` (8), `3` (12), `4` (16), `5` (20), `6` (24), `8` (32), `10` (40), `12` (48), `16` (64), `20` (80), `24` (96). No arbitrary values such as `p-[13px]`. `m-auto` is allowed.
+- Control heights are named so every control lines up: `h-control-sm` (32px), `h-control-md` (40px, default), `h-control-lg` (48px). Buttons, inputs and selects of the same size share one height.
+
+### Radius
+
+Radius is named by role, never by size. Tailwind's `rounded-sm`, `rounded-lg` and friends are not used.
+
+| Class | Size | Use |
+| --- | --- | --- |
+| `rounded-inline` | 4px | Kbd, inline code, small chips, tooltips |
+| `rounded-control` | 6px | Buttons, inputs, selects, menu items |
+| `rounded-card` | 8px | Cards, panels, popovers, menus |
+| `rounded-overlay` | 12px | Dialogs and drawers |
+| `rounded-full` | pill | Badges, avatars, switches |
+
+Directional forms keep the role: `rounded-t-card`. A nested surface uses a smaller role than the one it sits in.
+
+### Layering
+
+- Layer order mirrors elevation: a lighter surface also stacks higher.
+- Prefer the browser's top layer: native `<dialog>` with `showModal()`, and the Popover API. Those need no z-index.
+- Otherwise use a named layer, never a number: `z-sticky` (10), `z-dropdown` (20), `z-overlay` (30, drawers and backdrops), `z-popover` (40), `z-toast` (50), `z-tooltip` (60). `z-0` and `z-auto` are allowed for resets.
+
+### Icons
+
+- [icon](/r/icon.json): `components/ui/icon.tsx`. Lucide icons (`lucide-react`, pinned at 1.50.0), always rendered through `<Icon icon={Search} />`, never as `<Search />`.
+- `size`: `xs` 12px, `sm` 16px (default, beside body text), `md` 20px, `lg` 24px. The stroke is 1.75, slightly thinner than Lucide's default, because light strokes on a dark surface read heavier.
+- An icon beside visible text is decorative and hidden from screen readers. An icon that stands alone (an icon-only button) needs `label="..."`, or the button needs its own `aria-label`.
+- Color comes from `currentColor`: set a text token on the icon or its parent.
+
 ### Type, motion, helpers
 
 - Type scale: 16px base x 1.25 per step. `text-h1` (80px, an intentional off-scale hero), `text-h2` (48.83px), `text-h3` (39.06px), `text-h4` (31.25px), `text-h5` (25px), `text-body-lg` (20px), `text-body` (16px), `text-caption` (12px, uppercase, +0.05em). Headings 1.2 line-height, body 1.5.
 - Motion: `transition-elevation` is 150ms ease-out on background, border and text color, and 50ms on press. Chevron rotations use `duration-150 ease-out-smooth`. Wrap looping animation in `motion-safe:`.
+- Motion runtime: [Motion](https://motion.dev) (`motion`, pinned at 14.0.0). Components animate with it for anything CSS transitions can't do well: entering and leaving, layout changes, springs and interruptible motion. Import from `motion/react`, never from `framer-motion` (Motion's old name), and only in files that start with `"use client"`. Prefer springs for physical movement that can be interrupted. Motion is part of every component's design, not decoration added afterwards.
 - [cn](/r/cn.json): `cn(...classes)`, clsx plus tailwind-merge, configured so `text-h1` to `text-caption` merge as font sizes. Always use it to compose className.
 
 ## Components
 
-- [button](/r/button.json): `components/ui/button.tsx` — `variant` primary|secondary|ghost|destructive, `size` sm|md|lg, `isLoading`.
-- [tool-call-card](/r/tool-call-card.json): `components/ui/tool-call-card.tsx` — tool call inspector. `status` idle|executing|streaming|completed|failed, `inputArgs`, `outputPayload`, `errorDetails`, `callerId`, `durationMs`, `onRetry`.
-- [chain-of-thought](/r/chain-of-thought.json): `components/ui/chain-of-thought.tsx` — nested reasoning steps (`subSteps`) with `durationMs` and `tokensConsumed`; `isThinking`, `defaultExpanded`.
-- [agent-plan](/r/agent-plan.json): `components/ui/agent-plan.tsx` — ordered plan, `currentTaskIndex` marked `aria-current="step"`, optional `onTaskClick`.
-- [context-window](/r/context-window.json): `components/ui/context-window.tsx` — token meter with `breakdown` (system/conversation/memory/free) and `warnThreshold` (default 0.85).
-- [inline-diff](/r/inline-diff.json): `components/ui/inline-diff.tsx` — unified/split diff of `DiffLine[]`, `onAcceptChange` / `onRejectChange`.
-- [inline-citation](/r/inline-citation.json): `components/ui/inline-citation.tsx` — `<sup>` citation badge with source popover.
-- [cited-answer](/r/cited-answer.json): `components/ui/cited-answer.tsx` — renders `[n]` markers in `content` as inline citations linked to a numbered source list.
-- [reasoning-display](/r/reasoning-display.json): `components/ui/reasoning-display.tsx` — compact thinking indicator. `isReasoning`, `elapsedTimeMs`, `currentThought`, `collapsible` (default true), `defaultOpen`. Thought text is `aria-live="off"` while streaming and `"polite"` once settled.
-- [approval-card](/r/approval-card.json): `components/ui/approval-card.tsx` — approve/reject one action. `actionId`, `title`, `description`, `riskLevel` low|medium|high|critical, `mutationDiff` {path, changeSummary}, `expiresAt`, `onApprove(id)`, `onReject(id, reason?)`. Handlers may return a promise (submitting state). Buttons are `aria-describedby` the risk warning; critical risk traps Tab inside the card (Escape releases).
-- [decision-inbox](/r/decision-inbox.json): `components/ui/decision-inbox.tsx` — checkbox list of `decisions` {id, timestamp, title, riskLevel, payloadPreview} with all/critical filter, `onBatchApprove(ids)`, `onBatchReject(ids)`, `onSelectDecision(id)`. Batch actions only touch visible selected rows.
-- [memory-panel](/r/memory-panel.json): `components/ui/memory-panel.tsx` — `memories` {id, key, value, category user_preference|project_fact|system_instruction, createdAt} with search, inline edit (`onEditMemory(id, value)`), and `onDeleteMemory` / `onClearCategory` confirmed in a native `<dialog>`.
-- [terminal](/r/terminal.json): `components/ui/terminal.tsx` — `logs` {id, timestamp, stream stdout|stderr|system, message} in a `role="log"` region; stream filter, `autoScroll` (pauses when scrolled up), `maxHeight`, `onClear`.
-- [stack-trace](/r/stack-trace.json): `components/ui/stack-trace.tsx` — `errorType`, `errorMessage`, ordered `frames` {id, functionName, filePath, lineNumber, columnNumber, contextSnippet?, isApplicationCode}; snippet disclosures, vendor-frame toggle, `onFrameClick(frame)`.
-- [prompt-composer](/r/prompt-composer.json): `components/ui/prompt-composer.tsx` — template textarea with `{{key}}` substitution. `templateId`, `initialValue`, `variables` {key, label, defaultValue?}, `onSubmit(finalPrompt)`, `onSaveTemplate({templateId, template, values})`. Ctrl/Cmd+Enter submits.
-- [chat-composer](/r/chat-composer.json): `components/ui/chat-composer.tsx` — `onSubmit(message, attachments: File[])`, `isStreaming`, `onStopStreaming`, `placeholder`, `accept`. Drag-and-drop or picker attachments; Enter sends, Shift+Enter adds a newline.
+None yet apart from the `icon` primitive above: the component set is being rebuilt on these foundations. The earlier set is in git history at commit b5face9.
 
 ## Rules for agents editing these components
 
-`npm run rules:check` enforces 1 to 6 and fails the build on a violation.
+`npm run rules:check` enforces 1 to 10 and fails the build on a violation.
 
 1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
 2. No shadows: no `shadow-*`, `drop-shadow` or `box-shadow`, and no `ring-*` (Tailwind draws rings with box-shadow). Express depth with the surface level, and edges with a border or an outline.
 3. Tokens only: no hex or `rgb()`, `hsl()`, `oklch()` literals, and no Tailwind palette colors such as `bg-red-500` or `text-white`. Use `surface-N`, `foreground-*`, `brand-N`, `action` and the status colors.
-4. One component per file. Inside `components/ui`, import only `react`, `@/lib/cn` and other `@/components/ui/*` files. No CSS imports.
+4. One component per file. Inside `components/ui`, import only `react`, `lucide-react`, `motion/react`, `@/lib/cn` and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
 5. Dark only: no `dark:` variants.
 6. Interactive elements are `<button>` or `<a>`, never a clickable `<div>` or `<span>`.
+7. Spacing stays on the 4px grid steps listed above, with no arbitrary values.
+8. Radius by role: `rounded-inline`, `-control`, `-card`, `-overlay` or `-full`. Never a size name, and never bare `rounded`.
+9. Layers by name: `z-sticky`, `-dropdown`, `-overlay`, `-popover`, `-toast` or `-tooltip`. Never a z-index number.
+10. Icons only through `<Icon icon={...} />`.
 
 Also:
 

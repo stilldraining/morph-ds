@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon",
+  "title": "Icon",
+  "description": "Renders a Lucide icon at a size on the spacing grid, with a stroke tuned for dark surfaces, hidden from screen readers unless it has a label.",
+  "dependencies": [
+    "lucide-react@1.50.0"
+  ],
+  "registryDependencies": [
+    "@ai-native/theme",
+    "@ai-native/cn"
+  ],
+  "files": [
+    {
+      "path": "components/ui/icon.tsx",
+      "content": "import * as React from \"react\";\nimport type { LucideIcon, LucideProps } from \"lucide-react\";\n\nimport { cn } from \"@/lib/cn\";\n\n/** Icon sizes follow the spacing grid: 12, 16, 20 and 24px. */\nconst sizeClasses = {\n  xs: \"size-3\",\n  sm: \"size-4\",\n  md: \"size-5\",\n  lg: \"size-6\",\n} as const;\n\nexport type IconSize = keyof typeof sizeClasses;\n\nexport interface IconProps extends Omit<LucideProps, \"size\" | \"ref\"> {\n  /** Any Lucide icon, e.g. `import { Search } from \"lucide-react\"`. */\n  icon: LucideIcon;\n  /** xs 12px, sm 16px (default, beside body text), md 20px, lg 24px. */\n  size?: IconSize;\n  /**\n   * Accessible name, for an icon that carries meaning on its own. Omit it for an\n   * icon beside visible text; the icon is then hidden from screen readers.\n   */\n  label?: string;\n}\n\n/**\n * The one way to render an icon. Colour comes from the surrounding text\n * (`currentColor`), so set it with a text token on the icon or its parent.\n */\nexport function Icon({ icon: Glyph, size = \"sm\", label, strokeWidth = 1.75, className, ...props }: IconProps) {\n  return (\n    <Glyph\n      // Light strokes on a dark surface read heavier than they are, so the\n      // stroke is a little thinner than Lucide's default of 2.\n      strokeWidth={strokeWidth}\n      aria-hidden={label ? undefined : true}\n      aria-label={label}\n      role={label ? \"img\" : undefined}\n      focusable=\"false\"\n      className={cn(\"shrink-0\", sizeClasses[size], className)}\n      {...props}\n    />\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ],
+  "type": "registry:ui"
+}
