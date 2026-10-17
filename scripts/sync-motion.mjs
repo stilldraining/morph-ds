@@ -1,0 +1,70 @@
+// Generates lib/motion-tokens.ts from the motion box in app/globals.css, so Motion
+// (JavaScript) and CSS transitions run on the same numbers.
+//
+//   node scripts/sync-motion.mjs           rewrite lib/motion-tokens.ts
+//   node scripts/sync-motion.mjs --check   fail if lib/motion-tokens.ts is out of date
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+import { readTokens, root } from "./lib/css.mjs";
+
+const out = new URL("lib/motion-tokens.ts", root);
+const { root: rootVars, themeVars } = readTokens();
+
+const seconds = (value, name) => {
+  const m = /^(\d+(?:\.\d+)?)ms$/.exec(value);
+  if (!m) throw new Error(`${name} must be in ms, got "${value}"`);
+  return +(+m[1] / 1000).toFixed(4);
+};
+
+const durations = Object.entries(rootVars)
+  .map(([name, value]) => [/^--duration-(\d+)$/.exec(name)?.[1], value, name])
+  .filter(([step]) => step !== undefined)
+  .map(([step, value, name]) => {
+    if (seconds(value, name) * 1000 !== +step) throw new Error(`${name} is named ${step} but is ${value}`);
+    return [+step, seconds(value, name)];
+  })
+  .sort((a, b) => a[0] - b[0]);
+if (!durations.length) throw new Error("no --duration-* tokens found in app/globals.css");
+
+const curveNames = { "ease-out": "out", "ease-in": "in", "ease-in-out": "inOut" };
+const curves = Object.entries(curveNames).map(([token, key]) => {
+  const m = /^cubic-bezier\(([^)]+)\)$/.exec(themeVars[token] ?? "");
+  if (!m) throw new Error(`--${token} must be a cubic-bezier() in @theme`);
+  const points = m[1].split(",").map(Number);
+  if (points.length !== 4 || points.some(Number.isNaN)) throw new Error(`--${token} is not a valid cubic-bezier`);
+  return [key, points];
+});
+
+const staggerStep = seconds(rootVars["--stagger-step"] ?? "", "--stagger-step");
+
+const ts = `// Generated from app/globals.css by \`npm run tokens:sync\`. Do not edit by hand:
+// change the token in globals.css and re-run the sync.
+
+/** Durations in seconds, keyed by their name in milliseconds: duration[150] is --duration-150. */
+export const duration = {
+${durations.map(([step, s]) => `  ${step}: ${s},`).join("\n")}
+} as const;
+
+/** Curves as cubic-bezier points: ease.out is --ease-out. */
+export const ease = {
+${curves.map(([key, p]) => `  ${key}: [${p.join(", ")}],`).join("\n")}
+} as const satisfies Record<string, readonly [number, number, number, number]>;
+
+/** Seconds between siblings that arrive as a group. */
+export const staggerStep = ${staggerStep};
+
+export type DurationStep = keyof typeof duration;
+export type Curve = keyof typeof ease;
+`;
+
+const current = existsSync(out) ? readFileSync(out, "utf8") : "";
+if (process.argv.includes("--check")) {
+  if (current !== ts) {
+    console.error("lib/motion-tokens.ts is out of date with app/globals.css. Run: npm run tokens:sync");
+    process.exit(1);
+  }
+  console.log(`lib/motion-tokens.ts matches app/globals.css (${durations.length} durations, ${curves.length} curves).`);
+} else {
+  writeFileSync(out, ts);
+  console.log(current === ts ? "lib/motion-tokens.ts already up to date." : "lib/motion-tokens.ts regenerated from app/globals.css.");
+}

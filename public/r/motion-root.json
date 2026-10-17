@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-root",
+  "title": "Motion Root",
+  "description": "Wraps the app once and sets the reduced-motion policy: with Reduced Motion on, movement becomes a fade. Can force reduced motion for an in-app setting.",
+  "dependencies": [
+    "motion@14.0.0"
+  ],
+  "registryDependencies": [
+    "@ai-native/theme"
+  ],
+  "files": [
+    {
+      "path": "components/ui/motion-root.tsx",
+      "content": "\"use client\";\n\nimport { MotionConfig } from \"motion/react\";\nimport { useEffect, type ReactNode } from \"react\";\n\ntype MotionRootProps = {\n  children: ReactNode;\n  /**\n   * Force reduced motion whatever the device says, for an in-app setting. When\n   * false, the device's own Reduced Motion setting decides.\n   */\n  reduce?: boolean;\n};\n\n/**\n * Wrap the whole app in this once, in the root layout. It sets the system's\n * reduced-motion policy: with Reduced Motion on, transforms and layout animations\n * jump to their end while opacity and colour still change, so movement becomes a\n * fade. `reduce` also sets data-motion=\"reduce\" on <html> for the CSS loops.\n */\nexport function MotionRoot({ children, reduce = false }: MotionRootProps) {\n  useEffect(() => {\n    const html = document.documentElement;\n    if (reduce) html.dataset.motion = \"reduce\";\n    else delete html.dataset.motion;\n  }, [reduce]);\n\n  return <MotionConfig reducedMotion={reduce ? \"always\" : \"user\"}>{children}</MotionConfig>;\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ],
+  "type": "registry:ui"
+}

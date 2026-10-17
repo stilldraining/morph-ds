@@ -41,12 +41,14 @@ Color is the one place product code also stays on the menu: raw color ramps are 
 
 | Path | What it holds |
 | --- | --- |
-| `app/globals.css` | Every token: color primitives and semantics, the depth channel, type primitives and roles, spacing, radius, layers, transitions. **The only place a token is edited.** |
+| `app/globals.css` | Every token: color primitives and semantics, the depth channel, type primitives and roles, spacing, radius, layers, the motion box and the CSS motion roles. **The only place a token is edited.** |
 | `registry.json` | The shadcn registry. Its `theme` item is generated from `globals.css` by `npm run tokens:sync`; never edit it by hand. |
 | `components/ui/` | The system's components, one file each. |
 | `lib/cn.ts` | `cn()`, the class joiner, taught the system's own names so later classes win correctly. |
+| `lib/motion.ts` | The motion roles for Motion, and the box helpers `spring()` and `tween()`. Where a role is tuned. |
+| `lib/motion-tokens.ts` | The motion box as numbers for Motion. Generated from `globals.css` by `npm run tokens:sync`; never edit it by hand. |
 | `scripts/` | The checks and the token sync. |
-| `public/llms.txt` | The reference AI tools read: tokens, roles, the twelve rules. |
+| `public/llms.txt` | The reference AI tools read: tokens, roles, the fourteen rules. |
 | `docs/how-it-works.md` | This document. |
 
 ## 4. Color and depth
@@ -265,22 +267,95 @@ To promote a box value to the menu, add a `@utility text-<role>` in `app/globals
 - `npm run rules:check` applies rule 12 to every file, with the stricter version for `components/ui`.
 - `cn()` knows every role and size, so `cn("text-body-md", className)` with `className="text-size-18"` resolves to the 18px size instead of keeping both.
 
-## 6. Spacing, radius, layers, icons and motion
+## 6. States and motion
+
+States say what a control is doing. Motion says how it got there and where it came from. They are one foundation, because every state change is also a small movement in time. Every value here is a first pass, expected to be tuned once real components exist; each lives in exactly one place so that tuning is cheap.
+
+### States
+
+Every component uses the same states, and each state is switched on by the attribute that already describes it to assistive technology. A toggle looks pressed because it has `aria-pressed="true"`, so what it looks like and what a screen reader hears can never disagree.
+
+| State | Set by | What changes | Timing |
+| --- | --- | --- | --- |
+| Hover | `:hover`, on devices that can hover | Surface up one step; solid fills brighten one step | 150ms ease-out |
+| Pressed | `:active` | Surface up two steps; solid fills deepen one step | 50ms in, 150ms back |
+| Focus | `:focus-visible` | The `focus-ring` utility: 2px `line-focus` outline with a 2px gap, on top of every other state | Instant |
+| Selected | `aria-pressed`, `aria-selected`, `aria-checked`, `aria-current` | Brand tint fill and its "on" text; hover and press still apply on top | 150ms ease-out |
+| Open | `aria-expanded` | The trigger keeps its pressed look while what it opened is showing | 150ms ease-out |
+| Invalid | `aria-invalid` | Danger edge plus a message saying how to fix it; the focus ring is unchanged | 150ms ease-out |
+| Disabled | `disabled`, or `aria-disabled` when it must stay focusable to explain why | Disabled fill and text; hover and press off | None |
+| Loading | `aria-busy` | Keeps its size; a spinner replaces the label; clicks are ignored | The spinner waits 150ms, then shows for at least 400ms |
+| Read-only | `readonly` | Looks like content at rest; text can be selected; no hover | None |
+
+When states meet, disabled wins, then loading, then pressed, then hover. Selected, open and invalid sit underneath and combine with those. Focus always draws on top. Tailwind's `hover:` already applies only on devices that can hover, so nothing stays stuck in hover after a tap.
+
+### The box
+
+- **Durations**, named by their milliseconds: `--duration-0`, `50`, `100`, `150`, `200`, `250`, `300`, `350`, `400`, `500`, and `800` and `1600` for loops. Nothing a person waits on runs longer than 400ms. Product code uses them as `duration-150`; Tailwind accepts any number there, so rule 13 holds it to these.
+- **Curves**, under Tailwind's own names so AI tools already know them: `ease-out` (arriving and responding), `ease-in` (leaving), `ease-in-out` (moving across the screen). `ease-linear` is for loops only.
+- **Springs** are set by how long they take to arrive (a duration from above). They settle without overshoot: there is no bounce in the system for now.
+- **Stagger**: `--stagger-step`, 30ms between siblings that arrive as a group, capped at six so the last never waits more than 150ms.
+
+Motion runs in JavaScript, so it gets the same numbers through `lib/motion-tokens.ts`, generated from `globals.css`. `tokens:check` fails if the two drift.
+
+### The menu: eight roles
+
+Components animate only through roles. Each role sets entering, leaving and reduced motion together.
+
+| Role | For | Entering | Leaving | Lives in |
+| --- | --- | --- | --- | --- |
+| `state` | Hover, press, selection, validity | 150ms ease-out; press 50ms ease-in | 150ms ease-out | `transition-state` (CSS) |
+| `press` | Buttons and anything acting as one | Shrinks to 97%, 100ms spring | Back, 250ms spring | `motionRole.press` |
+| `reveal` | Menus, popovers, tooltips, select lists | Fades and grows from 96%, 4px toward its trigger, 150ms ease-out | Fades, 100ms ease-in | `motionRole.reveal(side)` |
+| `overlay` | Dialogs, command palette | Rises 8px and grows from 96%, 250ms spring; `scrim` fades in 200ms | Fades and settles to 98%, 150ms ease-in | `motionRole.overlay`, `motionRole.scrim` |
+| `sheet` | Drawers, side panels, bottom sheets | Slides in from its edge, 350ms spring | Back to its edge, 250ms ease-in | `motionRole.sheet(edge)` |
+| `layout` | Size and position changes, hand-offs, neighbours | 300ms spring | 300ms spring | `motionRole.layout` |
+| `notify` | Toasts and banners that arrive unasked | Slides in from its edge, 400ms spring | Fades and drifts 24px, 200ms ease-in | `motionRole.notify(edge)` |
+| `loop` | Spinners, skeletons | `animate-spin` 800ms linear; `animate-pulse` 1600ms | Stops | CSS |
+
+A role is used by spreading it on a Motion component, `<motion.div {...motionRole.reveal("bottom")} />`, or as a transition, `<motion.div layout transition={motionRole.layout} />`. Exits are faster than entrances because the person has already moved on.
+
+`transition-state` animates background, border, text colour and the shadow channel, never opacity or transforms. Those belong to Motion, so CSS and Motion never fight over one property.
+
+### In context
+
+These rules govern how a component moves in relation to what is around it.
+
+- **Things come from where they belong.** Menus grow from their trigger, sheets from their edge, dialogs from just below centre, toasts from their corner.
+- **Hand-offs travel.** When a selection moves between siblings (tabs, segmented controls, navigation), the highlight slides across with `layoutId` instead of fading out and in.
+- **Neighbours make room.** Items added or removed in a list move their siblings with `layout`, never jump.
+- **Parent first, children after.** A container arrives, then its items follow `staggerDelay(index)` apart. Leaving happens all at once.
+- **Everything can be interrupted.** Changing your mind halfway turns an animation back from wherever it is. Nothing queues, no animation blocks a click or a keypress, and focus moves at once, not after the animation.
+- **Only position, size and opacity move.** Colours and shadows change through states.
+
+### Reduced motion
+
+`<MotionRoot>` wraps the app once, in the root layout. With the device's Reduced Motion setting on, Motion makes transforms and layout animations jump to their end while opacity still animates. Every role that moves something large also fades it, so with reduced motion a sheet, dialog or toast fades in place. Colour feedback stays, because it is not movement. The spinner keeps turning because it says something is happening; the pulse stops.
+
+A product can force reduced motion for an in-app setting with `<MotionRoot reduce>`, which also sets `data-motion="reduce"` on `<html>` for the CSS loops.
+
+### Tuning
+
+- A raw value (a duration, a curve): edit `app/globals.css`, then `npm run tokens:sync`.
+- How a role moves (its distance, scale, which duration it uses): edit `lib/motion.ts`. Every component using the role follows.
+- A new duration: add it to the box first. Rule 13 rejects a duration that is not there, and the role types will not accept one either.
+
+## 7. Spacing, radius, layers and icons
 
 - **Spacing** is a 4px grid using Tailwind's numbers, because AI tools already write them: padding, margin and gap use only 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 and 24 (2px to 96px). Controls of one size share a height: `h-control-sm` (32), `h-control-md` (40), `h-control-lg` (48).
 - **Radius** is named by role, never by size: `rounded-inline` (4px), `rounded-control` (6px), `rounded-card` (8px), `rounded-overlay` (12px) and `rounded-full`. Changing what a card looks like is one token, not a search-and-replace.
 - **Layers** mirror elevation, so a lighter surface also stacks higher: `z-sticky`, `z-dropdown`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`. The browser's top layer (`<dialog>`, the Popover API) is preferred and needs none of them.
 - **Icons** are Lucide, pinned at 1.50.0, always drawn through the `Icon` component: 12, 16, 20 or 24px, a 1.75 stroke (light strokes on dark backgrounds read heavier than they are), hidden from screen readers unless they carry a label.
-- **Motion** runs on Motion (`motion`, pinned at 14.0.0), imported from `motion/react` in client files only. Motion is part of every component's design, not decoration added afterwards. State transitions today are 150ms ease-out, 50ms on press; the full motion foundation is next to be built.
+- **Motion** runs on Motion (`motion`, pinned at 14.0.0), imported from `motion/react` in client files only. See section 6.
 
-## 7. The twelve rules
+## 8. The fourteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
 
 1. No pure black.
 2. Shadows only through the depth channel; no rings.
 3. Semantic tokens only: no hex, no color functions, no arbitrary colors, no Tailwind palette colors.
-4. One file per component; components import only React, Lucide, Motion, `cn` and other components.
+4. One file per component; components import only React, Lucide, Motion, `cn`, the motion roles and other components.
 5. Dark only: no `dark:` variants.
 6. Real controls: no clickable `<div>` or `<span>`.
 7. Spacing on the 4px grid steps.
@@ -289,15 +364,17 @@ To promote a box value to the menu, add a `@utility text-<role>` in `app/globals
 10. Icons only through `Icon`.
 11. A color token goes with the utilities of its role.
 12. Type: roles in components, primitives allowed in product code, never arbitrary.
+13. Motion: roles in components (`motionRole`, `transition-state`, the two loops), the box allowed in product code (`duration-150`, `ease-out`, `spring(300)`), never made-up timing or hand-set spring physics.
+14. Motion stays cheap and accessible: no `transition-all` or arbitrary transition lists, no `motion-safe:` or `motion-reduce:` variants, no `MotionConfig` outside `<MotionRoot>`, and the root layout renders `<MotionRoot>`.
 
-## 8. The checks
+## 9. The checks
 
 | Command | What it proves |
 | --- | --- |
 | `npm run check` | Typecheck, lint, the rules and the tokens, in one command. |
-| `npm run rules:check` | The twelve rules, on every file. |
-| `npm run tokens:check` | The registry's theme matches `globals.css`; every color pair clears its threshold on every surface; the type tokens are on the grid and complete. |
+| `npm run rules:check` | The fourteen rules, on every file. |
+| `npm run tokens:check` | The registry's theme and `lib/motion-tokens.ts` match `globals.css`; every color pair clears its threshold on every surface; the type tokens are on the grid and complete. |
 | `npm run classes:check` | After `npx next build`: every token class used in the code exists in the built CSS, and no class is a misspelled token. Tailwind otherwise drops unknown classes without an error. |
-| `npm run registry:build` | Regenerates the theme item and builds the installable registry files. |
+| `npm run registry:build` | Regenerates the theme item and the motion tokens, and builds the installable registry files. |
 
 The rules, type and class checks have each been run against deliberately broken code to prove they catch what they should; a check that has never failed has never been tested.

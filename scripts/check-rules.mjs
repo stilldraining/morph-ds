@@ -10,13 +10,22 @@
 //                                         11  color tokens match their role
 //                                         12  type: roles in components, primitives
 //                                             allowed in product code, never arbitrary
+//                                         13  motion: roles in components, box values
+//                                             in product code, never made-up timing
+//                                         14  motion stays cheap and accessible: no
+//                                             transition-all, one reduced-motion root
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { root } from "./lib/css.mjs";
+import { readTokens, root } from "./lib/css.mjs";
 
 const base = fileURLToPath(root);
+const durationSteps = new Set(
+  Object.keys(readTokens().root)
+    .map((name) => /^--duration-(\d+)$/.exec(name)?.[1])
+    .filter(Boolean),
+);
 
 // components/ui is the published surface and gets every rule. The app shell may
 // import Next and its own CSS, but still follows the visual rules.
@@ -61,6 +70,34 @@ const patternChecks = [
   },
   { rule: 5, message: "dark: variant; the system is dark only", re: /(?<![\w-])dark:/g },
   { rule: 6, message: "clickable <div>/<span>; use <button> or <a>", re: /<(?:div|span)\b[^>]*\bonClick=/g },
+  {
+    // Spring physics are never hand-tuned in place: springs come from spring(step) or a role.
+    rule: 13,
+    message: "hand-set spring physics; use a role from @/lib/motion, or spring(step) in product code",
+    re: /\b(?:visualDuration|stiffness|damping|bounce|mass|restDelta|restSpeed)\s*:\s*-?[\d.]/g,
+  },
+  {
+    rule: 14,
+    message: "MotionConfig outside <MotionRoot> can override the reduced-motion policy; wrap the app in <MotionRoot> once",
+    re: /<MotionConfig\b/g,
+    except: "components/ui/motion-root.tsx",
+  },
+  {
+    rule: 14,
+    message: "motion-safe:/motion-reduce: follow only the device and ignore data-motion; use the system's loops or a Motion role",
+    re: /(?<![\w-])motion-(?:safe|reduce):/g,
+  },
+];
+
+// Rule 13 in components: timing comes only from motionRole and transition-state.
+const strictMotionChecks = [
+  {
+    message: "literal timing in a component; use a role from motionRole",
+    re: /\b(?:duration|delay|ease|repeatDelay)\s*:\s*(?:-?[\d.]|\[|["'`])/g,
+  },
+  { message: 'hand-set animation type in a component; use a role from motionRole', re: /\btype\s*:\s*["'](?:spring|tween|inertia|keyframes)["']/g },
+  { message: "spring() and tween() are the box; components use motionRole", re: /(?<![\w.])(?:spring|tween)\(/g },
+  { message: "inline CSS transition in a component; use transition-state", re: /\btransition\s*:\s*["'`]/g },
 ];
 
 // Rules 7 to 9 look at each class token, with any variant prefix (hover:, md:) removed.
@@ -110,11 +147,38 @@ function typeProblems(bare, strict) {
   return null;
 }
 
+// Rules 13 and 14: motion classes. Components use transition-state and the two loops;
+// product code may also use the box's durations and Tailwind's curves.
+const loops = new Set(["spin", "pulse", "none"]);
+
+function motionProblems(bare, strict) {
+  if (bare === "transition-all") return [14, "transition-all animates layout properties too; use transition-state"];
+  if (/^transition-\[/.test(bare)) return [14, "arbitrary transition list; use transition-state, or Motion for movement"];
+  if (bare === "transition-elevation") return [13, "transition-elevation is now transition-state"];
+  if (/^(?:duration|delay|ease)-\[/.test(bare)) return [13, "arbitrary timing; use a duration from the box (duration-150) or a role"];
+  const step = /^(?:duration|delay)-(\d+)$/.exec(bare);
+  if (step && !durationSteps.has(step[1])) {
+    return [13, `${bare} is not in the box; durations are ${[...durationSteps].join(", ")}`];
+  }
+  const animate = /^animate-(.+)$/.exec(bare);
+  if (animate && !loops.has(animate[1])) return [13, `${bare} is not one of the system's loops; use animate-spin or animate-pulse`];
+  if (strict) {
+    if (/^(?:duration|delay|ease)-/.test(bare)) return [13, `${bare} in a component; use transition-state or a role from motionRole`];
+    if (/^transition(?:-(?:colors|opacity|shadow|transform|discrete))?$/.test(bare)) {
+      return [13, `${bare} in a component; use transition-state for colour changes, Motion roles for movement`];
+    }
+  }
+  return null;
+}
+
 function tokenProblems(cls, strict) {
   const bare = cls.replace(/^(?:[a-z0-9-]+:)+/, "");
 
   const type = typeProblems(bare, strict);
   if (type) return type;
+
+  const motion = motionProblems(bare, strict);
+  if (motion) return motion;
 
   const color = colorUtility.exec(bare);
   if (color) {
@@ -151,6 +215,7 @@ const allowedImport = (spec) =>
   spec === "lucide-react" ||
   spec === "motion/react" ||
   spec === "@/lib/cn" ||
+  spec === "@/lib/motion" ||
   /^@\/components\/ui\/[\w-]+$/.test(spec);
 
 /** Blanks out comments but keeps offsets, so reported line numbers stay right. */
@@ -171,11 +236,19 @@ for (const { dir, strictImports, cssImports } of targets) {
     const report = (rule, message, index, snippet) =>
       problems.push(`${relative(base, path)}:${lineOf(index)}  rule ${rule}: ${message} (${snippet.trim().slice(0, 60)})`);
 
-    for (const { rule, message, re } of patternChecks) {
+    const where = relative(base, path).replaceAll("\\", "/");
+    for (const { rule, message, re, except } of patternChecks) {
+      if (except === where) continue;
       for (const m of code.matchAll(re)) report(rule, message, m.index, m[0]);
+    }
+    if (strictImports) {
+      for (const { message, re } of strictMotionChecks) {
+        for (const m of code.matchAll(re)) report(13, message, m.index, m[0]);
+      }
     }
 
     for (const m of code.matchAll(/[^\s"'`{}()<>=,;]+/g)) {
+      if (code[m.index + m[0].length] === "=") continue; // a JSX prop name such as transition=, not a class
       const found = tokenProblems(m[0], strictImports);
       if (found) report(found[0], found[1], m.index, m[0]);
     }
@@ -187,7 +260,7 @@ for (const { dir, strictImports, cssImports } of targets) {
       } else if (/^framer-motion(\/|$)/.test(spec)) {
         report(4, 'framer-motion is Motion\'s old name; import from "motion/react"', m.index, spec);
       } else if (strictImports && !allowedImport(spec)) {
-        report(4, "components/ui may import only react, lucide-react, motion/react, @/lib/cn and other @/components/ui files", m.index, spec);
+        report(4, "components/ui may import only react, lucide-react, motion/react, @/lib/cn, @/lib/motion and other @/components/ui files", m.index, spec);
       }
       // Motion's React API runs on the client, so its importers must be client components.
       if (spec === "motion/react" && !/^\s*["']use client["']/.test(code)) {
@@ -209,6 +282,12 @@ for (const { dir, strictImports, cssImports } of targets) {
       }
     }
   }
+}
+
+// Rule 14: the reduced-motion policy is set once, at the root of the app.
+const layout = join(base, "app", "layout.tsx");
+if (existsSync(layout) && !/<MotionRoot\b/.test(blank(readFileSync(layout, "utf8")))) {
+  problems.push("app/layout.tsx  rule 14: the root layout must wrap the app in <MotionRoot> so reduced motion applies everywhere");
 }
 
 if (problems.length) {

@@ -7,10 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "registry:build": "node scripts/sync-theme.mjs && shadcn build",
+    "registry:build": "npm run tokens:sync && shadcn build",
     "typecheck": "next typegen && tsc --noEmit",
-    "tokens:sync": "node scripts/sync-theme.mjs",
-    "tokens:check": "node scripts/sync-theme.mjs --check && node scripts/check-contrast.mjs && node scripts/check-type.mjs",
+    "tokens:sync": "node scripts/sync-theme.mjs && node scripts/sync-motion.mjs",
+    "tokens:check": "node scripts/sync-theme.mjs --check && node scripts/sync-motion.mjs --check && node scripts/check-contrast.mjs && node scripts/check-type.mjs",
     "rules:check": "node scripts/check-rules.mjs",
     "check": "npm run typecheck && npm run lint && npm run rules:check && npm run tokens:check",
     "classes:check": "node scripts/check-classes.mjs"

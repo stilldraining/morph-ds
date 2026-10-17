@@ -27,10 +27,10 @@ const BACKSLASH = String.fromCharCode(92);
 const special = [":", "/", ".", "[", "]", "%", "(", ")", "#", ","];
 const escapeClass = (cls) => special.reduce((s, ch) => s.split(ch).join(BACKSLASH + ch), cls);
 
-// Colour token utilities, plus control heights (h-control-md). Radius roles and layers
-// are checked by rules:check, which rejects any value that is not a known name.
-const prefixes = "bg|text|border|ring|outline|divide|accent|placeholder|fill|stroke|from|to|h|min-h|max-h|size|shadow";
-const names = "surface|fg|line|brand|positive|warning|danger|disabled|scrim|control|level|size|display|title|heading|body|label|caption|code";
+// Colour token utilities, control heights (h-control-md) and transition-state. Radius
+// roles and layers are checked by rules:check, which rejects any value that is not a known name.
+const prefixes = "bg|text|border|ring|outline|divide|accent|placeholder|fill|stroke|from|to|h|min-h|max-h|size|shadow|transition";
+const names = "surface|fg|line|brand|positive|warning|danger|disabled|scrim|control|level|size|display|title|heading|body|label|caption|code|state";
 const isTokenClass = new RegExp(`(?:^|:)(?:${prefixes})-(?:${names})`);
 const token = /[^\s"'`{}()<>=,;]+/g;
 
@@ -38,7 +38,7 @@ const token = /[^\s"'`{}()<>=,;]+/g;
 // never be looked up. Flag any class whose name is within two edits of a real one.
 const tokenNames = names.split("|");
 // Our own type utilities, and Tailwind keywords that sit within two edits of a token name.
-const ownUtilities = ["none", "left"];
+const ownUtilities = ["none", "left", "start"];
 const nameSegment = new RegExp(`(?:^|:)(?:${prefixes})-([a-z]+)`);
 function editDistance(a, b) {
   const row = Array.from({ length: b.length + 1 }, (_, j) => j);

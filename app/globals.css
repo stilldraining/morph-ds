@@ -314,8 +314,18 @@
 }
 
 @theme {
-  --ease-out-smooth: cubic-bezier(0, 0, 0.2, 1);
-  --ease-press: cubic-bezier(0.4, 0, 1, 1);
+  /*
+   * Motion curves, under Tailwind's own names so ease-out, ease-in and ease-in-out
+   * use them. Out for arriving and responding, in for leaving, in-out for moving
+   * across the screen. ease-linear is Tailwind's and is for loops only.
+   */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Loops: the spinner keeps turning under reduced motion; the pulse stops. */
+  --animate-spin: spin var(--duration-800) linear infinite;
+  --animate-pulse: pulse var(--duration-1600) var(--ease-in-out) infinite;
 
   /*
    * Spacing: a 4px grid (Tailwind's own --spacing multiplier). Padding, margin
@@ -372,22 +382,66 @@
 }
 
 /*
- * State transitions: 150ms ease-out on surface, border, text colour and the
- * shadow channel, and a quicker 50ms on press. Reworked with the motion foundation.
+ * Motion. Two tiers, like color and type.
+ *   Box: the durations below, the curves in @theme (ease-out, ease-in, ease-in-out)
+ *   and the stagger step. Product UI may use them: duration-150 ease-out.
+ *   Menu: the roles. transition-state (below) for every colour change, and
+ *   lib/motion.ts for everything that moves. Components use only the menu.
+ * lib/motion-tokens.ts is generated from this block by `npm run tokens:sync`, so
+ * Motion runs on exactly these numbers. Springs settle without overshoot (no bounce).
  */
-@utility transition-elevation {
-  transition:
-    background-color 150ms var(--ease-out-smooth),
-    border-color 150ms var(--ease-out-smooth),
-    color 150ms var(--ease-out-smooth),
-    box-shadow 150ms var(--ease-out-smooth);
+:root {
+  --duration-0: 0ms;
+  --duration-50: 50ms; /* press in */
+  --duration-100: 100ms; /* reveal leaving; press spring */
+  --duration-150: 150ms; /* state changes; reveal arriving */
+  --duration-200: 200ms; /* scrim; notify leaving */
+  --duration-250: 250ms; /* overlay arriving; sheet leaving; press release */
+  --duration-300: 300ms; /* layout */
+  --duration-350: 350ms; /* sheet arriving */
+  --duration-400: 400ms; /* notify arriving. Nothing a person waits on is longer. */
+  --duration-500: 500ms; /* product use only */
+  --duration-800: 800ms; /* spinner turn */
+  --duration-1600: 1600ms; /* pulse */
+
+  /* Between siblings that arrive as a group; capped at six siblings. */
+  --stagger-step: 30ms;
+}
+
+/*
+ * State changes: surface, border, text colour and the shadow channel follow the
+ * pointer in 150ms, and a press lands in 50ms. Opacity and transforms are left to
+ * Motion, so the two never fight over one property.
+ */
+@utility transition-state {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: var(--duration-150);
+  transition-timing-function: var(--ease-out);
   &:active {
-    transition:
-      background-color 50ms var(--ease-press),
-      border-color 50ms var(--ease-press),
-      color 50ms var(--ease-press),
-      box-shadow 50ms var(--ease-press);
+    transition-duration: var(--duration-50);
+    transition-timing-function: var(--ease-in);
   }
+}
+
+/* The focus ring: drawn on top of every other state, and instant. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--line-focus);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Reduced motion. Motion components follow it through <MotionRoot>; this covers
+ * the CSS loops. data-motion="reduce" on <html> forces it, for an in-app setting.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none;
+  }
+}
+[data-motion="reduce"] .animate-pulse {
+  animation: none;
 }
 
 /*
