@@ -1,0 +1,303 @@
+# How the design system works
+
+This document explains how the design system is built and why it behaves the way it does. It is written for the people who shape the system and for the AI coding tools that build with it. The token reference and the rules in short form live in [`public/llms.txt`](../public/llms.txt); this is the reasoning underneath them.
+
+## 1. What the system is for
+
+It produces user interfaces: for the web, mobile web, desktop apps and native apps. Nothing else.
+
+It lives in code. There is no design file that the code copies. The codebase is the source of truth, it is built and maintained with AI coding tools (Claude Code, Cursor, Codex), and the parts people need to look at are shown as artifacts generated from the code.
+
+Three consequences shape everything below:
+
+- **Every decision is a token or a rule in code**, because that is the only place an AI tool can reliably find it.
+- **Every rule is checked by a script**, because an AI tool that has never seen this document must still be unable to break it.
+- **Names follow what AI tools already know** wherever a good name already exists (Tailwind's spacing numbers and weight names), and are invented only where the system needs a concept Tailwind does not have (surfaces, roles, the depth channel).
+
+## 2. The one idea: a box and a menu
+
+Every foundation has two tiers.
+
+- **The box (primitives)**: every raw value the system might ever need. Color ramps, type sizes, weights, typefaces. Values in the box are correct (on the grid, readable, checked), but they carry no meaning. A size of 18px says nothing about what it is for.
+- **The menu (semantic tokens and roles)**: a short list of named choices, each pointing into the box. `fg-secondary` means "supporting text" and happens to be `blue-200`. `text-label-md` means "the label on a medium control" and happens to be 14/20 at weight 500.
+
+Who may use what is fixed:
+
+| | Menu | Box | Made-up values |
+| --- | --- | --- | --- |
+| The system's own components (`components/ui`) | Yes | No | Never |
+| Product UI built with the system | Yes, first | Yes, when the menu has no fit | Never |
+
+Why this split works:
+
+- **Components stay consistent.** They are the pieces everything else is built from, so they can only speak the menu.
+- **Product work never hits a wall.** A screen that needs an 18px line of text can have one, from the box, still on the grid.
+- **Nothing drifts.** A value that is not in the box does not exist. If a screen needs one, it is added to the box properly, with all its supporting values, and checked.
+- **The menu grows from evidence.** When the same box value keeps being used for the same job in product code, that is the signal to give it a name on the menu.
+
+Color is the one place product code also stays on the menu: raw color ramps are not exposed as utilities at all, because a raw color has no safe use without its pairing rules.
+
+## 3. Where things live
+
+| Path | What it holds |
+| --- | --- |
+| `app/globals.css` | Every token: color primitives and semantics, the depth channel, type primitives and roles, spacing, radius, layers, transitions. **The only place a token is edited.** |
+| `registry.json` | The shadcn registry. Its `theme` item is generated from `globals.css` by `npm run tokens:sync`; never edit it by hand. |
+| `components/ui/` | The system's components, one file each. |
+| `lib/cn.ts` | `cn()`, the class joiner, taught the system's own names so later classes win correctly. |
+| `scripts/` | The checks and the token sync. |
+| `public/llms.txt` | The reference AI tools read: tokens, roles, the twelve rules. |
+| `docs/how-it-works.md` | This document. |
+
+## 4. Color and depth
+
+### Two tiers
+
+- **Primitives** are ramps: `--neutral-100` to `--neutral-1000`, `--blue-50` to `--blue-900`, and green, yellow and red from 100 to 900, plus `--ink`, a near-black used only for shadows and scrims. Primitives are CSS variables only. They are deliberately not Tailwind utilities, so there is no `bg-blue-400` to reach for.
+- **Semantic tokens** only ever point at primitives, and they are what components use. Changing a brand color means changing a primitive; every semantic token that uses it follows.
+
+### The naming grammar
+
+Semantic names read role first, then intent, then emphasis or state. Knowing the grammar is enough to guess a token without looking it up.
+
+- **Surfaces**, `surface-0` to `surface-5`: the elevation ladder.
+- **Text and icons**, `fg-*`: `fg-default`, `fg-secondary`, `fg-tertiary`, `fg-disabled`, the intent colors `fg-brand`, `fg-positive`, `fg-warning`, `fg-danger`, and the "on" pairs described below.
+- **Fills**, by intent: `brand`, `positive`, `warning`, `danger`, each with `-hover`, `-pressed`, `-subtle`, `-subtle-hover` and `-subtle-pressed`. Plus `disabled` and `scrim`.
+- **Lines**, `line-*`: `line-subtle`, `line-default`, `line-strong`, `line-focus`, the intent lines, and `line-disabled`.
+
+Rule 11 binds each family to its kind of utility: `fg-*` goes with `text-`, `line-*` with `border-`, `divide-` and `outline-`, and surfaces and fills with `bg-`. This catches the easiest mistake to make, `text-brand`, which would paint text in the fill color.
+
+### Surfaces and elevation
+
+Depth comes from lightness. The closer a surface is to the user, the lighter it is.
+
+| Surface | Use | Neutral |
+| --- | --- | --- |
+| 0 | App canvas | `#1e1f22` |
+| 1 | Cards and panels | `#252629` |
+| 2 | Inputs, controls, code blocks | `#2c2d32` |
+| 3 | Dialogs and drawers; hover of a level-2 control | `#323438` |
+| 4 | Popovers, menus, tooltips; press of a level-2 control | `#393c41` |
+| 5 | Level 4 plus the focus ring (same shade) | `#393c41` |
+
+Each step is about 2.9 OKLab lightness points, so the steps read as even. A surface is never darker than the one it sits on. Hover lifts a control one level and press lifts it two; nothing ever steps darker.
+
+An optional blue tint (`data-theme="blue-tint"`) replaces the five surface shades with blue-tinted ones at the same perceptual lightness. It works on `<html>` or on any part of a page.
+
+### Fills and their states
+
+- **Solid fills** brighten one ramp step on hover and deepen one step on press.
+- **Subtle fills** are translucent tints of the intent color (12%, 18% and 24%). Because they are translucent they sit correctly on whatever surface is under them, instead of being tuned for one.
+
+### "On" pairs
+
+Every fill has text made for it. `fg-on-brand` goes on `bg-brand`; `fg-on-brand-subtle` goes on `bg-brand-subtle`. Text is never chosen independently of what it sits on, which is how "works on every color" is guaranteed rather than hoped for.
+
+### Lines
+
+`line-strong` exists so inputs can be found by their edge alone: it clears 3:1 against levels 0 to 3. `line-focus` is the focus outline and clears 4.07:1 everywhere.
+
+### What is measured
+
+`npm run tokens:check` measures every pair on every surface it can sit on, compositing the translucent fills first, for both the neutral and the tinted surfaces:
+
+| Pair | Worst case | Threshold |
+| --- | --- | --- |
+| `fg-default` on surfaces 0 to 4 | 9.66:1 | 7 (AAA) |
+| `fg-secondary` on surfaces 0 to 4 | 6.71:1 | 4.5 |
+| `fg-tertiary` on surfaces 0 to 3 / on 4 | 4.58:1 / 4.07:1 | 4.5 / 3 (large text only) |
+| `fg-disabled` on surfaces 0 to 4 | 3.19:1 | 3 |
+| Intent text on surfaces 0 to 3 | 5.22:1 | 4.5 |
+| "On" text on solid fills, every state | 4.62:1 | 4.5 |
+| "On" text on subtle fills, every state, every surface | 4.58:1 | 4.5 |
+| `line-strong` on surfaces 0 to 3 | 3.59:1 | 3 |
+| `line-focus` on surfaces 0 to 4 | 4.07:1 | 3 |
+
+### The depth channel
+
+Shadows are allowed, through one channel only: `shadow-level-1` to `shadow-level-4`, matching the surface level.
+
+- **Off by default.** The channel tokens are transparent, so depth comes from lightness alone. (They are a zero, transparent shadow rather than `none`, because Tailwind combines shadows in a list and `none` would invalidate it.)
+- **On with `data-depth="shadow"`**, on `<html>` or any part of a page. The shadows are tuned for dark interfaces: denser and wider than light-mode shadows, with a faint top highlight on levels 2 to 4 so an edge still reads.
+- **Components always carry their level**, so a whole layout gains depth when the channel is switched on, with no other change.
+
+Rule 2 allows no other shadow: no `shadow-lg`, no `drop-shadow`, no `box-shadow`, and no `ring-*` (Tailwind draws rings with box-shadow).
+
+## 5. Type, in depth
+
+### What the type system has to do
+
+Interfaces are not documents. Most text in a product is 12 to 16 pixels: labels, values, table cells, menu items. Large sizes appear rarely, on page titles, onboarding and empty states. Text also has to sit inside controls of fixed height, line up with the spacing grid, scale with the user's system text settings, and work on screens from a phone to a desktop.
+
+### The box: sizes
+
+There are 17 sizes. Each is a pair: a font size and the line height that belongs to it.
+
+| Size | Line height | Line height ÷ size | Tracking |
+| --- | --- | --- | --- |
+| 12 | 16 | 1.33 | |
+| 13 | 20 | 1.54 | |
+| 14 | 20 | 1.43 | |
+| 15 | 24 | 1.60 | |
+| 16 | 24 | 1.50 | |
+| 18 | 28 | 1.56 | |
+| 20 | 28 | 1.40 | -0.01em |
+| 24 | 32 | 1.33 | -0.015em |
+| 28 | 36 | 1.29 | -0.02em |
+| 32 | 40 | 1.25 | -0.02em |
+| 36 | 44 | 1.22 | -0.025em |
+| 40 | 48 | 1.20 | -0.025em |
+| 48 | 56 | 1.17 | -0.025em |
+| 56 | 64 | 1.14 | -0.025em |
+| 64 | 72 | 1.13 | -0.025em |
+| 72 | 80 | 1.11 | -0.025em |
+| 80 | 88 | 1.10 | -0.025em |
+
+How the sizes were chosen:
+
+- **Fine steps where interface text lives.** Between 12 and 16 a single pixel is visible, so 12, 13, 14, 15 and 16 are all available. 13 and 15 exist for dense interfaces and for fine-tuning; the roles only use 12, 14 and 16.
+- **Wider steps above 16**, where sizes are rare and small differences don't read: 18, 20, 24, 28, 32, 36, 40, then 48, 56, 64, 72, 80.
+- **12px is the floor.** Nothing in an interface should be smaller. The type check fails on anything below it.
+
+How the line heights were chosen:
+
+- **Every line height is a multiple of 4px.** Text boxes then land on the same grid as spacing and control heights. A block of three lines of 14/20 text is 60px, a clean grid value, and sits flush with 4px-based spacing above and below it.
+- **The ratio tightens as text grows**, from about 1.5 for small text to 1.1 for the largest. Small text needs air between lines to stay readable; large text set loosely looks like separate lines rather than one heading.
+- **Each size takes the nearest grid value that keeps that ratio sensible.** That is why 13 gets 20 (1.54) while 14 also gets 20 (1.43): 16 would be too tight for 13px running text.
+
+How tracking was chosen:
+
+- **Large text is tightened.** Letter spacing designed for reading sizes looks loose when scaled up, so sizes from 20px up are tightened progressively, to -0.025em at 36px and above.
+- **Body sizes are untouched.**
+- **Small labels and captions get a hair of extra space** in their roles (+0.005em and +0.01em), which helps 12px text stay legible on dark backgrounds.
+
+All sizes are in rem, so a person's system text-size setting scales the whole interface, on every platform.
+
+### The box: weights
+
+Weights use Tailwind's own names, because AI tools already write them fluently: `font-light` (300), `font-normal` (400), `font-medium` (500), `font-semibold` (600), `font-bold` (700), `font-extrabold` (800). Geist is a variable font, so every weight costs the same to load as one.
+
+Thin (100), extralight (200) and black (900) are outside the range. They are hard to read on dark backgrounds at interface sizes, and rule 12 rejects them.
+
+### The box: typefaces and families
+
+Typefaces never appear in a role directly. There is one layer between them:
+
+1. **Typefaces** are primitives: `--typeface-geist`, `--typeface-geist-mono`, and `--typeface-system` and `--typeface-system-mono` as the second set.
+2. **Families** are what roles point at: `--family-text`, `--family-display` and `--family-code`.
+3. **Roles** use a family, never a typeface.
+
+So swapping typefaces changes three lines, not sixteen roles. `data-typeface="system"` on `<html>` or any part of a page remaps all three families, and every role follows. A new typeface for the system's identity is two steps: add it as a typeface primitive, then add a `data-typeface` mapping that points the families at it. Today text and display both use Geist; giving display its own face later is a one-line change.
+
+### The menu: roles
+
+A role sets everything about a piece of text in one class: family, size, line height, weight and tracking.
+
+| Role | Size / line height | Weight | Family | Use |
+| --- | --- | --- | --- | --- |
+| `text-display-lg` | 64/72 (48/56 on small screens) | 600 | display | Hero moments |
+| `text-display-md` | 48/56 (40/48) | 600 | display | Onboarding, large empty states |
+| `text-display-sm` | 40/48 (32/40) | 600 | display | Smaller hero moments |
+| `text-title-md` | 32/40 | 600 | display | Page and screen titles |
+| `text-title-sm` | 24/32 | 600 | display | Smaller page titles |
+| `text-heading-md` | 20/28 | 600 | text | Section headings, dialog titles |
+| `text-heading-sm` | 16/24 | 600 | text | Card and group headings |
+| `text-body-lg` | 20/28 | 400 | text | Lead paragraphs |
+| `text-body-md` | 16/24 | 400 | text | Default reading text |
+| `text-body-sm` | 14/20 | 400 | text | Dense reading text, table cells |
+| `text-label-lg` | 16/24 | 500 | text | Large controls |
+| `text-label-md` | 14/20 | 500 | text | Buttons, inputs, tabs, menu items |
+| `text-label-sm` | 12/16 | 500 | text | Small controls, badges |
+| `text-caption` | 12/16 | 400 | text | Timestamps, helper text, metadata |
+| `text-code-md` | 14/20 | 400 | code | Code blocks, keys |
+| `text-code-sm` | 12/16 | 400 | code | IDs, hashes, inline numbers |
+
+Why weights carry meaning: there are only three in the roles, and each says what the text is. 400 is for reading, 500 is for things you operate, 600 is for things that organise the page. A reader learns this without being told, and an AI tool can't pick the wrong weight for a label because the label role already has it.
+
+### Why line heights on the grid replace "single-line" styles
+
+Many systems, Figma's SDS among them, keep a second set of text styles at a line height of 1 so text centres inside buttons. They need it because their normal line height is a fraction (1.4 × 16 = 22.4px), which can never centre exactly in a whole-pixel control.
+
+Here every line height is a whole multiple of 4, and so is every control height, so the centring is exact with the normal styles:
+
+| Control | Label role | Space above, text, space below |
+| --- | --- | --- |
+| `h-control-sm` (32px) | `text-label-sm` (16px line) | 8 + 16 + 8 |
+| `h-control-md` (40px) | `text-label-md` (20px line) | 10 + 20 + 10 |
+| `h-control-lg` (48px) | `text-label-lg` (24px line) | 12 + 24 + 12 |
+
+One set of styles, no exceptions. That is fewer things to choose between and nothing for an AI tool to pick wrongly.
+
+### Small screens
+
+Below 640px only the display roles step down one size, each to a pair that is still on the grid. Everything else stays put: 16px body text is already right on a phone, and titles at 32px still fit.
+
+The steps are deliberate rather than fluid. Fluid type (`clamp()`) produces sizes like 17.3px whose line heights fall between grid lines, which would break the alignment everything else depends on.
+
+### Inline text
+
+Inside running text, `<strong>` is semibold and `<code>`, `<kbd>`, `<samp>` and `<pre>` use the code family automatically. They are part of the reading roles rather than one-off overrides.
+
+### What is not allowed, and why
+
+| Not allowed | Why |
+| --- | --- |
+| Tailwind's own sizes (`text-sm`, `text-2xl`...) | They are a different scale with line heights off our grid. Their names look valid, which makes them the easiest mistake. |
+| Arbitrary sizes and line heights (`text-[17px]`, `leading-[1.3]`) | They bypass the box. If a size is needed, it is added to the box with its line height. |
+| Line-height overrides (`leading-6`, `leading-tight`...) | Every size already carries its line height. `leading-none` is allowed for icon-only and single-glyph cases. |
+| Thin, extralight and black weights | Unreadable on dark backgrounds at interface sizes. |
+| Size primitives, weights or tracking inside `components/ui` | Components speak the menu only. |
+
+### Growing the type system
+
+To add a size to the box:
+
+1. Add `--size-N` and `--leading-N` to the `:root` block in `app/globals.css`, with the line height on the 4px grid.
+2. Add `--text-size-N`, `--text-size-N--line-height` and, from 20px up, `--text-size-N--letter-spacing` to the `@theme inline` block.
+3. Add `size-N` to the list in `lib/cn.ts` so it merges correctly.
+4. Run `npm run tokens:sync` and `npm run check`.
+
+To promote a box value to the menu, add a `@utility text-<role>` in `app/globals.css` built from primitives and families, add its name to `lib/cn.ts`, and list it in `public/llms.txt` and this document.
+
+### How type is enforced
+
+- `npm run tokens:check` runs the type check: every size has a line height on the 4px grid, nothing is under 12px, a size's name matches its value, and every role points at tokens that exist, including the small-screen display sizes.
+- `npm run rules:check` applies rule 12 to every file, with the stricter version for `components/ui`.
+- `cn()` knows every role and size, so `cn("text-body-md", className)` with `className="text-size-18"` resolves to the 18px size instead of keeping both.
+
+## 6. Spacing, radius, layers, icons and motion
+
+- **Spacing** is a 4px grid using Tailwind's numbers, because AI tools already write them: padding, margin and gap use only 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 and 24 (2px to 96px). Controls of one size share a height: `h-control-sm` (32), `h-control-md` (40), `h-control-lg` (48).
+- **Radius** is named by role, never by size: `rounded-inline` (4px), `rounded-control` (6px), `rounded-card` (8px), `rounded-overlay` (12px) and `rounded-full`. Changing what a card looks like is one token, not a search-and-replace.
+- **Layers** mirror elevation, so a lighter surface also stacks higher: `z-sticky`, `z-dropdown`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`. The browser's top layer (`<dialog>`, the Popover API) is preferred and needs none of them.
+- **Icons** are Lucide, pinned at 1.50.0, always drawn through the `Icon` component: 12, 16, 20 or 24px, a 1.75 stroke (light strokes on dark backgrounds read heavier than they are), hidden from screen readers unless they carry a label.
+- **Motion** runs on Motion (`motion`, pinned at 14.0.0), imported from `motion/react` in client files only. Motion is part of every component's design, not decoration added afterwards. State transitions today are 150ms ease-out, 50ms on press; the full motion foundation is next to be built.
+
+## 7. The twelve rules
+
+`npm run rules:check` enforces these on every file and fails on a violation.
+
+1. No pure black.
+2. Shadows only through the depth channel; no rings.
+3. Semantic tokens only: no hex, no color functions, no arbitrary colors, no Tailwind palette colors.
+4. One file per component; components import only React, Lucide, Motion, `cn` and other components.
+5. Dark only: no `dark:` variants.
+6. Real controls: no clickable `<div>` or `<span>`.
+7. Spacing on the 4px grid steps.
+8. Radius by role.
+9. Layers by name.
+10. Icons only through `Icon`.
+11. A color token goes with the utilities of its role.
+12. Type: roles in components, primitives allowed in product code, never arbitrary.
+
+## 8. The checks
+
+| Command | What it proves |
+| --- | --- |
+| `npm run check` | Typecheck, lint, the rules and the tokens, in one command. |
+| `npm run rules:check` | The twelve rules, on every file. |
+| `npm run tokens:check` | The registry's theme matches `globals.css`; every color pair clears its threshold on every surface; the type tokens are on the grid and complete. |
+| `npm run classes:check` | After `npx next build`: every token class used in the code exists in the built CSS, and no class is a misspelled token. Tailwind otherwise drops unknown classes without an error. |
+| `npm run registry:build` | Regenerates the theme item and builds the installable registry files. |
+
+The rules, type and class checks have each been run against deliberately broken code to prove they catch what they should; a check that has never failed has never been tested.

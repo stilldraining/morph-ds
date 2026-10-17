@@ -1,3 +1,37 @@
+# Design system: how we work
+
+This repository is a design system that lives in code. It produces user interfaces for the web, mobile web, desktop apps and native apps. The codebase is the source of truth; it is built and maintained with AI coding tools.
+
+## Read first
+
+- [`docs/how-it-works.md`](docs/how-it-works.md): how the system is built and why, in depth.
+- [`public/llms.txt`](public/llms.txt): the token reference, the roles and the twelve rules.
+
+## Working agreements
+
+- **The owner leads; the AI proposes.** Decisions about direction are the owner's. Propose with reasoning and alternatives in plain English, then build what is agreed.
+- **Build slowly and properly.** Foundations first, then the most basic components, each with every state, on every color, in layout, with its motion and icons, before moving on.
+- **Show work as artifacts.** The owner reviews through generated pages, not through code. Keep them low on noise: specimen grids, few words.
+- **Nothing leaves the machine.** No pushing, publishing or hosting unless the owner asks. Commits are local, and only when asked.
+- **Motion is part of the system's DNA.** Every component is designed with its motion: alone, and in relation to what is around it.
+- **Prove, don't assume.** Run the checks, build it, look at it, and say plainly what was and was not verified.
+
+## Principles
+
+- **Two tiers everywhere: a box and a menu.** Primitives hold every raw value; semantic tokens and roles are the named choices. The system's components use the menu only; product UI may also use the box; nobody uses made-up values.
+- **Use names AI tools already know** (Tailwind's spacing numbers and weight names); invent names only for concepts Tailwind lacks.
+- **Every decision is a token or a rule, and every rule is a check.** If it is not enforced by a script, assume it will drift.
+- **Tokens are edited in one place,** `app/globals.css`. The registry's theme is generated from it.
+
+## Before finishing any change
+
+```bash
+npm run check              # typecheck, lint, rules, tokens
+npx next build             # then:
+npm run classes:check      # token classes exist in the built CSS
+npm run registry:build     # regenerate the theme and registry files
+```
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
