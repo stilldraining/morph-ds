@@ -105,15 +105,15 @@ export function MemoryPanel({
   return (
     <section
       aria-labelledby={headingId}
-      className={cn("rounded-lg border border-line bg-surface text-sm text-fg", className)}
+      className={cn("rounded-lg border border-surface-2 bg-surface-1 text-sm text-foreground-primary", className)}
       {...props}
     >
-      <header className="space-y-2 border-b border-line bg-surface-raised p-3">
+      <header className="space-y-2 border-b border-surface-2 bg-surface-2 p-3">
         <div className="flex items-baseline justify-between gap-2">
           <h3 id={headingId} className="font-semibold">
             {title}
           </h3>
-          <span className="font-mono text-xs text-fg-muted">
+          <span className="font-mono text-xs text-foreground-secondary">
             {memories.length} saved
           </span>
         </div>
@@ -127,7 +127,7 @@ export function MemoryPanel({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search memories"
-          className="block w-full rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-ring"
+          className="block w-full rounded-md border border-surface-3 bg-surface-2 px-3 py-1.5 text-sm text-foreground-primary placeholder:text-foreground-muted focus-visible:outline-2 focus-visible:outline-interactive-focus"
         />
       </header>
 
@@ -135,7 +135,7 @@ export function MemoryPanel({
         Press Control or Command plus Enter to save, Escape to cancel.
       </p>
 
-      <div className="divide-y divide-line">
+      <div className="divide-y divide-surface-3">
         {categories.map((category) => {
           const all = memories.filter((m) => m.category === category.value);
           const shown = matches.filter((m) => m.category === category.value);
@@ -144,13 +144,13 @@ export function MemoryPanel({
           return (
             <section key={category.value} aria-labelledby={groupHeadingId} className="p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <h4 id={groupHeadingId} className="text-caption text-fg-muted">
+                <h4 id={groupHeadingId} className="text-caption text-foreground-secondary">
                   {category.label} <span className="font-mono">({all.length})</span>
                 </h4>
                 <button
                   type="button"
                   onClick={() => setPending({ kind: "category", category: category.value, count: all.length })}
-                  className="rounded px-1 text-xs font-medium text-danger underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                  className="rounded px-1 text-xs font-medium text-danger underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-interactive-focus"
                 >
                   Clear all<span className="sr-only"> {category.label.toLowerCase()}</span>
                 </button>
@@ -161,13 +161,13 @@ export function MemoryPanel({
                   const isEditing = editingId === memory.id;
                   const editorId = `${baseId}-edit-${memory.id}`;
                   return (
-                    <li key={memory.id} className="rounded-md border border-line p-2.5">
+                    <li key={memory.id} className="rounded-md border border-surface-3 p-2.5">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                         <p className="font-mono text-xs font-semibold wrap-anywhere">{memory.key}</p>
                         <time
                           dateTime={memory.createdAt.toISOString()}
                           suppressHydrationWarning
-                          className="text-xs text-fg-muted"
+                          className="text-xs text-foreground-secondary"
                         >
                           Saved {dateFormat.format(memory.createdAt)}
                         </time>
@@ -200,7 +200,7 @@ export function MemoryPanel({
                                 finishEdit(memory, true);
                               }
                             }}
-                            className="block w-full rounded-md border border-line bg-surface p-2 text-sm text-fg focus-visible:outline-2 focus-visible:outline-ring"
+                            className="block w-full rounded-md border border-surface-3 bg-surface-2 p-2 text-sm text-foreground-primary focus-visible:outline-2 focus-visible:outline-interactive-focus"
                           />
                           <div className="flex gap-2">
                             <Button type="submit" size="sm" disabled={!draft.trim()}>
@@ -222,14 +222,14 @@ export function MemoryPanel({
                               }}
                               type="button"
                               onClick={() => startEdit(memory)}
-                              className="rounded px-1 text-xs font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                              className="rounded px-1 text-xs font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-interactive-focus"
                             >
                               Edit<span className="sr-only"> {memory.key}</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => setPending({ kind: "memory", id: memory.id, key: memory.key })}
-                              className="rounded px-1 text-xs font-medium text-danger underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                              className="rounded px-1 text-xs font-medium text-danger underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-interactive-focus"
                             >
                               Delete<span className="sr-only"> {memory.key}</span>
                             </button>
@@ -246,7 +246,7 @@ export function MemoryPanel({
       </div>
 
       {!matches.length && (
-        <p className="p-6 text-center text-fg-muted">
+        <p className="p-6 text-center text-foreground-secondary">
           {memories.length ? `No memories match “${query.trim()}”.` : "No memories saved yet."}
         </p>
       )}
@@ -264,16 +264,16 @@ export function MemoryPanel({
           // Clicks on the backdrop land on the <dialog> itself.
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-line bg-surface p-0 text-fg shadow-lg backdrop:bg-surface/70 backdrop:backdrop-blur-sm"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-surface-4 bg-surface-3 p-0 text-foreground-primary backdrop:bg-surface-0/70 backdrop:backdrop-blur-sm"
       >
         <div className="space-y-2 p-5">
           <h3 id={dialogTitleId} className="font-semibold">
             {pending?.kind === "category" ? `Clear ${pendingCategory?.label.toLowerCase()}?` : "Delete memory?"}
           </h3>
-          <p id={dialogDescId} className="text-sm text-fg-muted">
+          <p id={dialogDescId} className="text-sm text-foreground-secondary">
             {pending?.kind === "memory" && (
               <>
-                <span className="font-mono font-semibold text-fg">{pending.key}</span> will be removed. The agent
+                <span className="font-mono font-semibold text-foreground-primary">{pending.key}</span> will be removed. The agent
                 won&apos;t recall it in future sessions.
               </>
             )}
@@ -283,7 +283,13 @@ export function MemoryPanel({
               }. This can't be undone.`}
           </p>
           <div className="flex justify-end gap-2 pt-3">
-            <Button variant="secondary" size="sm" onClick={() => dialogRef.current?.close()}>
+            {/* Controls inside a level-3 dialog step up to level 4, so they stay lighter than the dialog. */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => dialogRef.current?.close()}
+              className="hover:bg-surface-4 active:bg-surface-4"
+            >
               Cancel
             </Button>
             <Button variant="destructive" size="sm" onClick={confirmDelete}>

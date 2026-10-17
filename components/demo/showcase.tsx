@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ThemeToggle } from "@/components/demo/theme-toggle";
+import { TintToggle } from "@/components/demo/tint-toggle";
 import { AgentPlan, type PlanTask } from "@/components/ui/agent-plan";
 import { ApprovalCard } from "@/components/ui/approval-card";
 import { Button } from "@/components/ui/button";
@@ -36,15 +36,21 @@ const brandSwatch: Record<(typeof brandSteps)[number], string> = {
   500: "bg-brand-500", 600: "bg-brand-600", 700: "bg-brand-700", 800: "bg-brand-800", 900: "bg-brand-900",
 };
 
-const semanticPairs = [
-  { name: "surface / fg", className: "bg-surface text-fg ring-1 ring-line" },
-  { name: "surface-raised / fg-muted", className: "bg-surface-raised text-fg-muted" },
-  { name: "action / action-fg", className: "bg-action text-action-fg" },
-  { name: "info-soft / info", className: "bg-info-soft text-info" },
-  { name: "success-soft / success", className: "bg-success-soft text-success" },
-  { name: "warning-soft / warning", className: "bg-warning-soft text-warning" },
-  { name: "danger-soft / danger", className: "bg-danger-soft text-danger" },
-  { name: "danger-solid / white", className: "bg-danger-solid text-white" },
+const levels = [
+  { n: 0, dp: "0dp", role: "App canvas", className: "bg-surface-0" },
+  { n: 1, dp: "1dp", role: "Cards and panels", className: "bg-surface-1" },
+  { n: 2, dp: "3dp", role: "Inputs, controls, code", className: "bg-surface-2" },
+  { n: 3, dp: "6dp", role: "Dialogs and drawers", className: "bg-surface-3" },
+  { n: 4, dp: "8dp", role: "Popovers and menus", className: "bg-surface-4" },
+] as const;
+
+const statusPairs = [
+  { name: "action", className: "bg-action text-action-fg" },
+  { name: "success", className: "bg-success-soft text-success" },
+  { name: "warning", className: "bg-warning-soft text-warning" },
+  { name: "danger", className: "bg-danger-soft text-danger" },
+  { name: "info", className: "bg-info-soft text-info" },
+  { name: "danger fill", className: "bg-danger text-surface-0" },
 ];
 
 const reasoningSteps: ReasoningStep[] = [
@@ -284,7 +290,7 @@ function ApprovalDemo() {
         <Button size="sm" variant="secondary" onClick={reset}>
           Reset approval demos
         </Button>
-        <p role="status" className="text-sm text-fg-muted">
+        <p role="status" className="text-sm text-foreground-secondary">
           {log}
         </p>
       </div>
@@ -314,14 +320,14 @@ function AgentInputDemos() {
           onSaveTemplate={(draft) => console.log("save template", draft)}
         />
         {submitted && (
-          <pre className="rounded bg-code-bg p-2 font-mono text-xs whitespace-pre-wrap">{submitted}</pre>
+          <pre className="rounded bg-surface-2 p-2 font-mono text-xs whitespace-pre-wrap">{submitted}</pre>
         )}
       </Section>
       <Section title="Chat composer">
         {chat.length > 0 && (
           <ul aria-label="Sent messages" className="space-y-1 text-sm">
             {chat.map((m, i) => (
-              <li key={i} className="rounded-md bg-surface-raised px-3 py-2 whitespace-pre-wrap">
+              <li key={i} className="rounded-md bg-surface-2 px-3 py-2 whitespace-pre-wrap">
                 {m}
               </li>
             ))}
@@ -339,7 +345,7 @@ function AgentInputDemos() {
             streamTimer.current = setTimeout(() => setIsStreaming(false), 4000);
           }}
         />
-        <p className="text-xs text-fg-muted">Sending simulates a 4-second streamed reply, so the Stop button appears.</p>
+        <p className="text-xs text-foreground-secondary">Sending simulates a 4-second streamed reply, so the Stop button appears.</p>
       </Section>
     </div>
   );
@@ -372,35 +378,35 @@ export function Showcase() {
     <div className="mx-auto max-w-5xl space-y-14 px-4 py-10 sm:px-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl space-y-2">
-          <p className="text-caption text-fg-muted">Registry · shadcn · Tailwind v4</p>
+          <p className="text-caption text-foreground-secondary">Dark only · shadcn registry · Tailwind v4</p>
           <h1 className="text-h3 sm:text-h2">AI-native design system</h1>
-          <p className="text-body-lg text-fg-muted">
-            Agent UI components you install as source. Built from the blueprint, with its accessibility and
-            dependency gaps fixed.
+          <p className="text-body-lg text-foreground-secondary">
+            Agent UI components you install as source. Surfaces rise by lightness, never by shadow: the closer a
+            surface is to you, the lighter it is.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <a
             href="/r/registry.json"
-            className="text-sm font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+            className="rounded text-sm font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-interactive-focus"
           >
             registry.json
           </a>
           <a
             href="/llms.txt"
-            className="text-sm font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+            className="rounded text-sm font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-interactive-focus"
           >
             llms.txt
           </a>
-          <ThemeToggle />
+          <TintToggle />
         </div>
       </header>
 
       <Section title="Type scale">
-        <div className="divide-y divide-line overflow-hidden rounded-lg border border-line">
+        <div className="divide-y divide-surface-3 overflow-hidden rounded-lg border border-surface-3">
           {typeScale.map((t) => (
             <div key={t.label} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-baseline sm:gap-6">
-              <span className="w-40 shrink-0 font-mono text-xs text-fg-muted">
+              <span className="w-40 shrink-0 font-mono text-xs text-foreground-secondary">
                 {t.label} · {t.spec}
               </span>
               <span className={`${t.className} min-w-0 break-words`}>Agents that show their work</span>
@@ -409,16 +415,79 @@ export function Showcase() {
         </div>
       </Section>
 
-      <Section title="Color">
-        <div className="grid grid-cols-5 overflow-hidden rounded-lg ring-1 ring-line sm:grid-cols-10">
-          {brandSteps.map((step) => (
-            <div key={step} className={`${brandSwatch[step]} h-14 p-1.5`}>
-              <span className={`font-mono text-[10px] ${step >= 600 ? "text-white" : "text-black"}`}>{step}</span>
+      <Section title="Elevation">
+        <p className="max-w-prose text-foreground-secondary">
+          Each level is about 1.1:1 lighter than the one below. Nothing casts a shadow, so the only cue is the
+          step in lightness.
+        </p>
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Levels stacked the way a real screen stacks them. */}
+          <div className="space-y-3 rounded-lg bg-surface-0 p-4">
+            <p className="text-caption text-foreground-secondary">Level 0 · canvas</p>
+            <div className="space-y-3 rounded-lg border border-surface-2 bg-surface-1 p-4">
+              <p className="text-caption text-foreground-secondary">Level 1 · card</p>
+              <div className="space-y-3 rounded-md border border-surface-3 bg-surface-2 p-3">
+                <p className="text-caption text-foreground-secondary">Level 2 · input or control</p>
+                <div className="space-y-3 rounded-md border border-surface-4 bg-surface-3 p-3">
+                  <p className="text-caption text-foreground-secondary">Level 3 · dialog</p>
+                  <div className="rounded-md border border-surface-3 bg-surface-4 p-3">
+                    <p className="text-caption text-foreground-secondary">Level 4 · popover</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul className="divide-y divide-surface-3 overflow-hidden rounded-lg border border-surface-3">
+            {levels.map((level) => (
+              <li key={level.n} className="flex items-center gap-3 p-3">
+                <span className={`${level.className} size-10 shrink-0 rounded-md border border-surface-3`} aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">
+                    Level {level.n} · {level.role}
+                  </span>
+                  <span className="block font-mono text-xs text-foreground-secondary">
+                    bg-surface-{level.n} · {level.dp}
+                  </span>
+                </span>
+              </li>
+            ))}
+            <li className="flex items-center gap-3 p-3">
+              <span className="size-10 shrink-0 rounded-md border-2 border-interactive-focus bg-surface-4" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">Level 5 · focus</span>
+                <span className="block font-mono text-xs text-foreground-secondary">
+                  bg-surface-5 · 12dp · level 4 plus the focus ring
+                </span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </Section>
+
+      <Section title="Text on every level">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {levels.map((level) => (
+            <div key={level.n} className={`${level.className} space-y-1 rounded-lg border border-surface-3 p-3 text-sm`}>
+              <p className="text-caption text-foreground-secondary">Level {level.n}</p>
+              <p className="text-foreground-primary">Primary text</p>
+              <p className="text-foreground-secondary">Secondary text</p>
+              <p className="text-foreground-muted">Muted, non-essential</p>
             </div>
           ))}
         </div>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4">
-          {semanticPairs.map((p) => (
+      </Section>
+
+      <Section title="Brand and status">
+        <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+          {brandSteps.map((step) => (
+            <div key={step} className="space-y-1">
+              <div className={`${brandSwatch[step]} h-12 rounded-md`} />
+              <p className="text-center font-mono text-xs text-foreground-secondary">{step}</p>
+            </div>
+          ))}
+        </div>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
+          {statusPairs.map((p) => (
             <li key={p.name} className={`rounded-md p-3 font-mono text-xs ${p.className}`}>
               {p.name}
             </li>
@@ -499,13 +568,13 @@ export function Showcase() {
           onAcceptChange={() => setDiffDecision("accepted")}
           onRejectChange={() => setDiffDecision("rejected")}
         />
-        <p role="status" className="text-sm text-fg-muted">
+        <p role="status" className="text-sm text-foreground-secondary">
           {diffDecision && `Change ${diffDecision}.`}
         </p>
       </Section>
 
       <Section title="Cited answer">
-        <div className="rounded-lg border border-line p-4">
+        <div className="rounded-lg border border-surface-3 p-4">
           <CitedAnswer
             content={
               "Body text should meet a contrast ratio of at least 4.5:1 against its background [1]. Every token pair in this theme is checked against that threshold.\n\nCollapsible panels follow the disclosure pattern: the toggle is a real button that reports aria-expanded and points at the panel it controls [2]."
@@ -545,7 +614,7 @@ export function Showcase() {
           <Button size="sm" variant="secondary" onClick={() => setInbox(inboxSeed)}>
             Reset inbox
           </Button>
-          <p role="status" className="text-sm text-fg-muted">
+          <p role="status" className="text-sm text-foreground-secondary">
             {inboxMessage}
           </p>
         </div>
@@ -579,7 +648,7 @@ export function Showcase() {
           frames={stackFrames}
           onFrameClick={(frame) => setFrameMessage(`Open ${frame.filePath}:${frame.lineNumber}`)}
         />
-        <p role="status" className="text-sm text-fg-muted">
+        <p role="status" className="text-sm text-foreground-secondary">
           {frameMessage}
         </p>
       </Section>

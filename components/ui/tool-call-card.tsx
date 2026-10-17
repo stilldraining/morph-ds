@@ -22,7 +22,7 @@ export interface ToolCallCardProps extends Omit<React.ComponentProps<"section">,
 }
 
 const statusStyles: Record<ToolCallStatus, { label: string; className: string }> = {
-  idle: { label: "Idle", className: "bg-surface text-fg-muted ring-1 ring-line" },
+  idle: { label: "Idle", className: "bg-surface-3 text-foreground-secondary" },
   executing: { label: "Executing", className: "bg-info-soft text-info motion-safe:animate-pulse" },
   streaming: { label: "Streaming", className: "bg-info-soft text-info motion-safe:animate-pulse" },
   completed: { label: "Completed", className: "bg-success-soft text-success" },
@@ -84,12 +84,12 @@ export function ToolCallCard({
       aria-busy={isLive || undefined}
       data-status={status}
       className={cn(
-        "overflow-hidden rounded-lg border border-line bg-surface text-sm text-fg",
+        "overflow-hidden rounded-lg border border-surface-2 bg-surface-1 text-sm text-foreground-primary",
         className
       )}
       {...props}
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 bg-surface-raised p-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 bg-surface-2 p-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h3 id={headingId} className="truncate font-mono font-bold">
             {toolName}
@@ -97,11 +97,11 @@ export function ToolCallCard({
           <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", statusClassName)}>
             {statusLabel}
           </span>
-          {callerId && <span className="text-xs text-fg-muted">by {callerId}</span>}
+          {callerId && <span className="text-xs text-foreground-secondary">by {callerId}</span>}
         </div>
         <div className="flex items-center gap-2">
           {durationMs !== undefined && (
-            <span className="font-mono text-xs text-fg-muted">
+            <span className="font-mono text-xs text-foreground-secondary">
               <span className="sr-only">Duration: </span>
               {formatDuration(durationMs)}
             </span>
@@ -112,7 +112,7 @@ export function ToolCallCard({
               onClick={() => setIsOpen((open) => !open)}
               aria-expanded={isOpen}
               aria-controls={bodyId}
-              className="rounded px-2 py-1 text-xs font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring"
+              className="rounded px-2 py-1 text-xs font-medium transition-elevation hover:bg-surface-3 active:bg-surface-4 focus-visible:outline-2 focus-visible:outline-interactive-focus"
             >
               {isOpen ? "Collapse" : "Expand"}
               <span className="sr-only"> {toolName} details</span>
@@ -121,22 +121,22 @@ export function ToolCallCard({
         </div>
       </header>
 
-      <div id={bodyId} hidden={!expanded} className="space-y-3 border-t border-line p-3">
+      <div id={bodyId} hidden={!expanded} className="space-y-3 border-t border-surface-3 p-3">
         <div>
-          <h4 className="mb-1 text-caption text-fg-muted">Input arguments</h4>
-          <pre className="overflow-x-auto rounded bg-code-bg p-2 font-mono text-xs">
+          <h4 className="mb-1 text-caption text-foreground-secondary">Input arguments</h4>
+          <pre className="overflow-x-auto rounded bg-surface-2 p-2 font-mono text-xs">
             {JSON.stringify(inputArgs, null, 2)}
           </pre>
         </div>
 
         <div>
           <div className="mb-1 flex items-center justify-between gap-2">
-            <h4 className="text-caption text-fg-muted">Output payload</h4>
+            <h4 className="text-caption text-foreground-secondary">Output payload</h4>
             {hasOutput && (
               <button
                 type="button"
                 onClick={handleCopy}
-                className="rounded px-1 text-xs font-medium text-fg underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                className="rounded px-1 text-xs font-medium text-foreground-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-interactive-focus"
               >
                 {copyState === "copied" ? "Copied" : copyState === "error" ? "Copy failed" : "Copy call JSON"}
               </button>
@@ -145,7 +145,7 @@ export function ToolCallCard({
           {/* Announces streamed output without re-reading the whole payload. */}
           <pre
             aria-live={isLive ? "polite" : "off"}
-            className="overflow-x-auto rounded bg-code-bg p-2 font-mono text-xs"
+            className="overflow-x-auto rounded bg-surface-2 p-2 font-mono text-xs"
           >
             {hasOutput ? formatPayload(outputPayload) : isLive ? "Waiting for output…" : "No output"}
           </pre>
@@ -161,7 +161,7 @@ export function ToolCallCard({
           <button
             type="button"
             onClick={() => onRetry(callId)}
-            className="rounded-md bg-danger-solid px-3 py-1 text-xs font-medium text-white transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="rounded-md bg-danger px-3 py-1 text-xs font-medium text-surface-0 transition-elevation hover:bg-danger-hover active:bg-danger/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-focus"
           >
             Retry {toolName}
           </button>

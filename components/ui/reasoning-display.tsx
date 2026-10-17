@@ -56,7 +56,7 @@ export function ReasoningDisplay({
       </span>
       <span className="font-medium">{isReasoning ? "Thinking" : "Thought for"}</span>
       {/* The timer ticks constantly while reasoning; keep it out of the accessible name until it settles. */}
-      <span aria-hidden={isReasoning || undefined} className="font-mono text-xs text-fg-muted tabular-nums">
+      <span aria-hidden={isReasoning || undefined} className="font-mono text-xs text-foreground-secondary tabular-nums">
         {formatElapsed(elapsedTimeMs)}
       </span>
     </>
@@ -66,7 +66,7 @@ export function ReasoningDisplay({
     <div
       data-state={isReasoning ? "reasoning" : "done"}
       aria-busy={isReasoning || undefined}
-      className={cn("rounded-lg border border-line bg-surface text-sm text-fg", className)}
+      className={cn("rounded-lg border border-surface-2 bg-surface-1 text-sm text-foreground-primary", className)}
       {...props}
     >
       <div className="flex min-w-0 items-center gap-2 px-3 py-2">
@@ -76,9 +76,9 @@ export function ReasoningDisplay({
             onClick={() => setIsOpen((open) => !open)}
             aria-expanded={isOpen}
             aria-controls={panelId}
-            className="flex shrink-0 items-center gap-1.5 rounded focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex shrink-0 items-center gap-1.5 rounded focus-visible:outline-2 focus-visible:outline-interactive-focus"
           >
-            <span aria-hidden="true" className={cn("text-fg-muted transition-transform duration-200 ease-out-smooth", isOpen && "rotate-90")}>
+            <span aria-hidden="true" className={cn("text-foreground-secondary transition-transform duration-150 ease-out-smooth", isOpen && "rotate-90")}>
               ▸
             </span>
             {summary}
@@ -88,16 +88,16 @@ export function ReasoningDisplay({
           <div className="flex shrink-0 items-center gap-1.5">{summary}</div>
         )}
         {collapsible && !isOpen && preview && (
-          <span aria-hidden="true" className="min-w-0 truncate text-xs text-fg-muted">
+          <span aria-hidden="true" className="min-w-0 truncate text-xs text-foreground-secondary">
             {preview}
           </span>
         )}
       </div>
 
       {thought && (
-        <div id={panelId} hidden={!expanded} className="border-t border-line px-3 py-2">
+        <div id={panelId} hidden={!expanded} className="border-t border-surface-3 px-3 py-2">
           {/* Streaming tokens would flood a screen reader, so only announce once the step settles. */}
-          <p aria-live={isReasoning ? "off" : "polite"} className="whitespace-pre-wrap font-mono text-xs text-fg-muted">
+          <p aria-live={isReasoning ? "off" : "polite"} className="whitespace-pre-wrap font-mono text-xs text-foreground-secondary">
             {thought}
           </p>
         </div>

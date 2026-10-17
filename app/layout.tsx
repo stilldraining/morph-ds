@@ -17,8 +17,9 @@ export const metadata: Metadata = {
   description: "Agent UI components distributed as a shadcn registry.",
 };
 
-// Applies the saved (or system) theme before first paint to avoid a flash.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+// Applies the saved surface tint before first paint to avoid a flash. The system is
+// dark only; the single choice is neutral gray (default) or the blue-tinted variant.
+const tintScript = `try{if(localStorage.getItem("surface-tint")==="blue-tint")document.documentElement.dataset.theme="blue-tint"}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: tintScript }} />
       </head>
       <body className="min-h-full">{children}</body>
     </html>

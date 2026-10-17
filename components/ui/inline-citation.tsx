@@ -86,11 +86,11 @@ export function InlineCitation({
         aria-describedby={describedById}
         aria-label={`Source ${index}: ${citation.title}`}
         className={cn(
-          "mx-0.5 rounded px-1 py-0.5 font-mono font-semibold transition-colors",
+          "mx-0.5 rounded px-1 py-0.5 font-mono font-semibold transition-elevation",
           // Grow the hit area past the small visual badge.
           "relative before:absolute before:-inset-x-1 before:-inset-y-2 before:content-['']",
           "bg-info-soft text-info hover:bg-action hover:text-action-fg",
-          "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+          "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-interactive-focus",
           isOpen && "bg-action text-action-fg"
         )}
       >
@@ -103,20 +103,20 @@ export function InlineCitation({
           role="dialog"
           aria-labelledby={titleId}
           className={cn(
-            "absolute top-full z-50 mt-1 block w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-line bg-surface p-3 text-left align-baseline font-sans text-xs leading-normal text-fg shadow-lg",
+            "absolute top-full z-50 mt-1 block w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-surface-3 bg-surface-4 p-3 text-left align-baseline font-sans text-xs leading-normal text-foreground-primary",
             alignRight ? "right-0" : "left-0"
           )}
         >
           <span id={titleId} className="block font-semibold">
             [{index}] {citation.title}
           </span>
-          {citation.author && <span className="mt-0.5 block text-fg-muted">{citation.author}</span>}
-          <span className="mt-1.5 block text-fg-muted">{citation.snippet}</span>
+          {citation.author && <span className="mt-0.5 block text-foreground-secondary">{citation.author}</span>}
+          <span className="mt-1.5 block text-foreground-secondary">{citation.snippet}</span>
           <a
             href={citation.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 inline-block font-medium text-fg underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-ring"
+            className="mt-2 inline-block font-medium text-foreground-primary underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-interactive-focus"
           >
             Open source<span className="sr-only"> (opens in a new tab)</span>
           </a>

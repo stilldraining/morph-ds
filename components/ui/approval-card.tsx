@@ -186,8 +186,8 @@ export function ApprovalCard({
       onKeyDown={handleKeyDown}
       onFocus={handleFocus}
       className={cn(
-        "space-y-3 rounded-lg border bg-surface p-4 text-sm text-fg",
-        riskLevel === "critical" ? "border-2 border-danger" : "border-line",
+        "space-y-3 rounded-lg border bg-surface-1 p-4 text-sm text-foreground-primary",
+        riskLevel === "critical" ? "border-2 border-danger" : "border-surface-2",
         className
       )}
       {...props}
@@ -202,11 +202,11 @@ export function ApprovalCard({
         </span>
       </div>
 
-      <p className="text-fg-muted">{description}</p>
+      <p className="text-foreground-secondary">{description}</p>
 
       {mutationDiff && (
-        <div className="rounded bg-code-bg p-2">
-          <p className="text-caption text-fg-muted">Change</p>
+        <div className="rounded bg-surface-2 p-2">
+          <p className="text-caption text-foreground-secondary">Change</p>
           <p className="font-mono text-xs font-semibold wrap-anywhere">{mutationDiff.path}</p>
           <p className="mt-1 text-xs">{mutationDiff.changeSummary}</p>
         </div>
@@ -226,7 +226,7 @@ export function ApprovalCard({
       )}
 
       {expiresAt && remainingMs !== null && decision === null && (
-        <p className="text-xs text-fg-muted">
+        <p className="text-xs text-foreground-secondary">
           <time dateTime={expiresAt.toISOString()} suppressHydrationWarning>
             {isExpired ? "Expired. This request can no longer be answered." : `Expires in ${formatRemaining(remainingMs)}`}
           </time>
@@ -234,14 +234,14 @@ export function ApprovalCard({
       )}
 
       {decision ? (
-        <p ref={outcomeRef} tabIndex={-1} className="flex gap-2 font-medium focus-visible:outline-2 focus-visible:outline-ring">
+        <p ref={outcomeRef} tabIndex={-1} className="flex gap-2 font-medium focus-visible:outline-2 focus-visible:outline-interactive-focus">
           <span aria-hidden="true" className={decision === "approved" ? "text-success" : "text-danger"}>
             {decision === "approved" ? "✓" : "✕"}
           </span>
           <span>
             {decision === "approved" ? "Approved" : "Rejected"}
             {decision === "rejected" && reason.trim() && (
-              <span className="font-normal text-fg-muted"> — {reason.trim()}</span>
+              <span className="font-normal text-foreground-secondary"> — {reason.trim()}</span>
             )}
           </span>
         </p>
@@ -288,7 +288,7 @@ export function ApprovalCard({
             className="space-y-2"
           >
             <label htmlFor={reasonId} className="block text-xs font-medium">
-              Reason for rejecting <span className="font-normal text-fg-muted">(optional)</span>
+              Reason for rejecting <span className="font-normal text-foreground-secondary">(optional)</span>
             </label>
             <textarea
               ref={reasonRef}
@@ -297,7 +297,7 @@ export function ApprovalCard({
               onChange={(event) => setReason(event.target.value)}
               disabled={isLocked}
               rows={2}
-              className="block w-full rounded-md border border-line bg-surface p-2 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              className="block w-full rounded-md border border-surface-3 bg-surface-2 p-2 text-sm text-foreground-primary placeholder:text-foreground-muted focus-visible:outline-2 focus-visible:outline-interactive-focus"
               placeholder="Tell the agent what to do instead"
             />
             <div className="flex flex-wrap gap-2">

@@ -29,7 +29,7 @@ type Filter = "all" | LogStream;
 const streamMeta: Record<LogStream, { tag: string; srLabel: string; className: string }> = {
   stdout: { tag: "OUT", srLabel: "Output: ", className: "" },
   stderr: { tag: "ERR", srLabel: "Error: ", className: "bg-danger-soft text-danger" },
-  system: { tag: "SYS", srLabel: "System: ", className: "italic text-fg-muted" },
+  system: { tag: "SYS", srLabel: "System: ", className: "italic text-foreground-secondary" },
 };
 
 const filters: { value: Filter; label: string }[] = [
@@ -85,15 +85,15 @@ export function Terminal({
   return (
     <section
       aria-labelledby={headingId}
-      className={cn("overflow-hidden rounded-lg border border-line bg-surface text-sm text-fg", className)}
+      className={cn("overflow-hidden rounded-lg border border-surface-2 bg-surface-1 text-sm text-foreground-primary", className)}
       {...props}
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 bg-surface-raised px-3 py-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 bg-surface-2 px-3 py-2">
         <h3 id={headingId} className="font-mono text-xs font-bold">
           {title}
         </h3>
         <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Filter by stream" className="flex flex-wrap gap-0.5 rounded-md bg-surface p-0.5 ring-1 ring-line">
+          <div role="group" aria-label="Filter by stream" className="flex flex-wrap gap-0.5 rounded-md bg-surface-3 p-0.5">
             {filters.map((f) => {
               const count = f.value === "all" ? logs.length : logs.filter((l) => l.stream === f.value).length;
               return (
@@ -103,9 +103,9 @@ export function Terminal({
                   aria-pressed={filter === f.value}
                   onClick={() => setFilter(f.value)}
                   className={cn(
-                    "rounded px-2 py-0.5 font-mono text-xs transition-colors duration-200 ease-out-smooth",
-                    "focus-visible:outline-2 focus-visible:outline-ring",
-                    filter === f.value ? "bg-action text-action-fg" : "text-fg hover:bg-surface-raised"
+                    "rounded px-2 py-0.5 font-mono text-xs transition-elevation",
+                    "focus-visible:outline-2 focus-visible:outline-interactive-focus",
+                    filter === f.value ? "bg-action text-action-fg" : "text-foreground-primary hover:bg-surface-4"
                   )}
                 >
                   {f.label} <span aria-hidden="true">{count}</span>
@@ -115,7 +115,7 @@ export function Terminal({
             })}
           </div>
           {onClear && (
-            <Button size="sm" variant="ghost" onClick={onClear} className="h-7 px-2 text-xs">
+            <Button size="sm" variant="ghost" onClick={onClear} className="h-7 px-2 text-xs hover:bg-surface-3 active:bg-surface-4">
               Clear<span className="sr-only"> {title}</span>
             </Button>
           )}
@@ -133,7 +133,7 @@ export function Terminal({
           tabIndex={0}
           onScroll={handleScroll}
           style={{ maxHeight }}
-          className="overflow-y-auto bg-code-bg py-2 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          className="overflow-y-auto border-t border-surface-3 py-2 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-interactive-focus"
         >
           {visible.length ? (
             visible.map((log) => {
@@ -143,7 +143,7 @@ export function Terminal({
                   <time
                     dateTime={log.timestamp.toISOString()}
                     suppressHydrationWarning
-                    className={cn("shrink-0", log.stream !== "stderr" && "text-fg-muted")}
+                    className={cn("shrink-0", log.stream !== "stderr" && "text-foreground-secondary")}
                   >
                     {formatTime(log.timestamp)}
                   </time>
@@ -158,7 +158,7 @@ export function Terminal({
               );
             })
           ) : (
-            <p className="px-3 text-fg-muted">{logs.length ? "No lines on this stream." : "No output yet."}</p>
+            <p className="px-3 text-foreground-secondary">{logs.length ? "No lines on this stream." : "No output yet."}</p>
           )}
         </div>
 
@@ -167,7 +167,7 @@ export function Terminal({
             size="sm"
             variant="secondary"
             onClick={() => setIsPinned(true)}
-            className="absolute right-3 bottom-3 h-7 px-2 text-xs shadow-md"
+            className="absolute right-3 bottom-3 h-7 px-2 text-xs"
           >
             <span aria-hidden="true">↓</span>
             Auto-scroll paused{unseen ? ` · ${unseen} new` : ""}

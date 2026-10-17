@@ -59,12 +59,12 @@ export function CitedAnswer({
   }
 
   return (
-    <article className={cn("space-y-4 text-sm text-fg", className)} {...props}>
+    <article className={cn("space-y-4 text-sm text-foreground-primary", className)} {...props}>
       <div className="space-y-3 leading-relaxed">{paragraphs.map(renderParagraph)}</div>
 
       {citations.length > 0 && (
-        <section aria-labelledby={sourcesHeadingId} className="border-t border-line pt-3">
-          <h3 id={sourcesHeadingId} className="mb-2 text-caption text-fg-muted">
+        <section aria-labelledby={sourcesHeadingId} className="border-t border-surface-3 pt-3">
+          <h3 id={sourcesHeadingId} className="mb-2 text-caption text-foreground-secondary">
             {sourcesLabel}
           </h3>
           <ol className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -75,13 +75,13 @@ export function CitedAnswer({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => onCitationClick?.(cite)}
-                  className="block h-full rounded border border-line p-2 transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-ring"
+                  className="block h-full rounded border border-surface-2 p-2 transition-elevation hover:bg-surface-2 active:bg-surface-3 focus-visible:outline-2 focus-visible:outline-interactive-focus"
                 >
                   <span className="block truncate text-xs font-semibold">
                     [{cite.id}] {cite.title}
                   </span>
-                  {cite.author && <span className="block text-[11px] text-fg-muted">{cite.author}</span>}
-                  <span className="mt-0.5 line-clamp-2 block text-[11px] text-fg-muted">{cite.snippet}</span>
+                  {cite.author && <span className="block text-[11px] text-foreground-secondary">{cite.author}</span>}
+                  <span className="mt-0.5 line-clamp-2 block text-[11px] text-foreground-secondary">{cite.snippet}</span>
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>

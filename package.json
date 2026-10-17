@@ -1,5 +1,5 @@
 {
-  "name": "code-exploration",
+  "name": "design-system",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,8 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "registry:build": "node scripts/check-theme-sync.mjs && shadcn build",
-    "typecheck": "tsc --noEmit"
+    "registry:build": "node scripts/sync-theme.mjs && shadcn build",
+    "typecheck": "next typegen && tsc --noEmit",
+    "tokens:sync": "node scripts/sync-theme.mjs",
+    "tokens:check": "node scripts/sync-theme.mjs --check && node scripts/check-contrast.mjs",
+    "rules:check": "node scripts/check-rules.mjs",
+    "check": "npm run typecheck && npm run lint && npm run rules:check && npm run tokens:check",
+    "classes:check": "node scripts/check-classes.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

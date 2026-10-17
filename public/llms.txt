@@ -1,6 +1,6 @@
 # AI-Native Design System
 
-> React 19 + TypeScript + Tailwind CSS v4 components for agent interfaces, distributed as a shadcn registry. Each component is one .tsx file you own after install.
+> React 19 + TypeScript + Tailwind CSS v4 components for agent interfaces, distributed as a shadcn registry. Dark only: depth comes from surface lightness, never from shadows. Each component is one .tsx file you own after install.
 
 ## Install
 
@@ -8,15 +8,44 @@
 - Add the namespace to your components.json: `"registries": { "@ai-native": "https://<host>/r/{name}.json" }`
 - Install: `npx shadcn@latest add @ai-native/<name>` (pulls in `@ai-native/theme` and `@ai-native/cn` automatically)
 - Requires Tailwind CSS v4. Runtime deps: `clsx`, `tailwind-merge` (installed by the `cn` item).
+- The theme adds tokens to your globals.css `:root`, including `--background`. If your project defines `--background` itself, make sure nothing later in the cascade overrides it, or your canvas will not be level 0.
 
 ## Foundations
 
-- [theme](/r/theme.json): semantic tokens as Tailwind colors — `surface`, `surface-raised`, `fg`, `fg-muted`, `line`, `ring`, `action`, `action-hover`, `action-fg`, `code-bg`, and `success|warning|danger|info` (+ `-soft`), `danger-solid`. Light values on `:root`, dark on `.dark`. Every text/background pair meets WCAG AA.
-- Brand scale: `brand-50` … `brand-900` (custom blue ramp). Prefer semantic tokens in components; use the brand scale only for data-vis or decoration.
-- Dark mode: class-based. Toggle `.dark` on `<html>`; use the `dark:` variant.
-- Type scale: 16px base × 1.25 per step. Utilities `text-h1` (80px, intentional off-scale hero), `text-h2` (48.83px), `text-h3` (39.06px), `text-h4` (31.25px), `text-h5` (25px), `text-body-lg` (20px), `text-body` (16px), `text-caption` (12px, uppercase, +0.05em). Headings 1.2 line-height, body 1.5.
-- Motion: `ease-out-smooth` = cubic-bezier(0, 0, 0.2, 1), 200ms for state changes. Wrap looping animation in `motion-safe:`.
-- [cn](/r/cn.json): `cn(...classes)` — clsx + tailwind-merge, configured so `text-h1`…`text-caption` merge as font sizes. Always use it for className composition.
+### Elevation
+
+Surfaces rise by lightness: the closer a surface is to the user, the lighter it is. Tailwind `bg-surface-N`, CSS `--surface-level-N`.
+
+| Level | Use | dp | Neutral |
+| --- | --- | --- | --- |
+| 0 | App canvas, page background (`bg-surface-0`, alias `bg-surface-base`) | 0 | `#1e1f22` |
+| 1 | Cards and panels | 1 | `#252629` |
+| 2 | Inputs, buttons, code blocks, inset areas | 3 | `#2c2d32` |
+| 3 | Dialogs and drawers | 6 | `#323438` |
+| 4 | Popovers, tooltips, menus | 8 | `#393c41` |
+| 5 | Level 4 plus the focus ring; not a separate shade (`bg-surface-5` equals level 4) | 12 | `#393c41` |
+
+- Each step is about 2.9 OKLab lightness points (roughly 1.1:1 contrast). The measured HSL lightness above level 0 is +2.7, +5.9, +8.2 and +11.4 points.
+- Optional blue tint: set `data-theme="blue-tint"` on `<html>`. Same class names, same perceptual steps, hue 230 at 10% saturation.
+- Nesting rule: a surface is never darker than the surface it sits on. Card (1), then a control or code block inside it (2), then a dialog (3), then a popover (4). A control inside a level-3 dialog steps up to level 4.
+- Interaction: hover steps up one level (`hover:bg-surface-3` on a level-2 control), press steps up two (`active:bg-surface-4`). Never step darker.
+- Borders: a container's border is one level above its own surface (`border-surface-2` on a card, `border-surface-3` on a control or divider). A level-4 popover uses `border-surface-3`.
+- Pure black is never used. The canvas is level 0.
+
+### Color
+
+- Text: `text-foreground-primary` (`#e8f0fe`, at least 9.6:1 on levels 0 to 4), `text-foreground-secondary` (`#aecbfa`, at least 6.7:1), `text-foreground-muted` (`#669df6`; 4.58:1 on level 3 and 4.07:1 on level 4, so only for placeholders, disabled text, line numbers and large text).
+- Focus: `focus-visible:outline-2 focus-visible:outline-interactive-focus` (brand-400). Never remove an outline without replacing it.
+- Action: `bg-action text-action-fg hover:bg-action-hover active:bg-brand-500`. Fills carry level-0 text (`text-surface-0`).
+- Status: `success`, `warning`, `danger`, `info` as text, with `-soft` backgrounds (`bg-danger-soft text-danger`). A solid destructive fill is `bg-danger text-surface-0 hover:bg-danger-hover`.
+- Brand ramp: `brand-50` to `brand-900`. Use it for charts and accents; prefer the semantic tokens in components.
+- `npm run tokens:check` measures every one of these pairs on the neutral and tinted surfaces.
+
+### Type, motion, helpers
+
+- Type scale: 16px base x 1.25 per step. `text-h1` (80px, an intentional off-scale hero), `text-h2` (48.83px), `text-h3` (39.06px), `text-h4` (31.25px), `text-h5` (25px), `text-body-lg` (20px), `text-body` (16px), `text-caption` (12px, uppercase, +0.05em). Headings 1.2 line-height, body 1.5.
+- Motion: `transition-elevation` is 150ms ease-out on background, border and text color, and 50ms on press. Chevron rotations use `duration-150 ease-out-smooth`. Wrap looping animation in `motion-safe:`.
+- [cn](/r/cn.json): `cn(...classes)`, clsx plus tailwind-merge, configured so `text-h1` to `text-caption` merge as font sizes. Always use it to compose className.
 
 ## Components
 
@@ -39,9 +68,19 @@
 
 ## Rules for agents editing these components
 
-- One component per file. Shared helpers come only from `@/lib/cn`; components may import other registry components (declare them in `registryDependencies`).
-- Style only with semantic tokens (`bg-surface`, `text-fg-muted`, `bg-danger-soft`…). Never hardcode hex values or Tailwind palette colors like `red-600`.
-- Never convey state by color alone: pair it with text, an icon, or `sr-only` text.
-- Interactive elements are `<button>` or `<a>` — never a clickable `<div>`. Disclosures set `aria-expanded` and `aria-controls`. Every focusable element shows `focus-visible:outline-ring`.
+`npm run rules:check` enforces 1 to 6 and fails the build on a violation.
+
+1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
+2. No shadows: no `shadow-*`, `drop-shadow` or `box-shadow`, and no `ring-*` (Tailwind draws rings with box-shadow). Express depth with the surface level, and edges with a border or an outline.
+3. Tokens only: no hex or `rgb()`, `hsl()`, `oklch()` literals, and no Tailwind palette colors such as `bg-red-500` or `text-white`. Use `surface-N`, `foreground-*`, `brand-N`, `action` and the status colors.
+4. One component per file. Inside `components/ui`, import only `react`, `@/lib/cn` and other `@/components/ui/*` files. No CSS imports.
+5. Dark only: no `dark:` variants.
+6. Interactive elements are `<button>` or `<a>`, never a clickable `<div>` or `<span>`.
+
+Also:
+
+- Never convey state by color alone: pair it with text, an icon or `sr-only` text.
+- Disclosures set `aria-expanded` and `aria-controls`. Every focusable element shows `focus-visible:outline-interactive-focus`.
 - Components that use hooks or browser APIs start with `"use client"`.
-- After editing, run `npm run typecheck && npm run lint && npm run registry:build`.
+- To add a color, put it in `app/globals.css`, then run `npm run tokens:sync`. Do not edit the `theme` item in registry.json by hand; it is generated.
+- After editing run `npm run check`, then `npx next build && npm run classes:check` (Tailwind silently drops a misspelled class), then `npm run registry:build`.

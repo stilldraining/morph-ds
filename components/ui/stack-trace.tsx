@@ -68,7 +68,7 @@ export function StackTrace({ errorMessage, errorType, frames, onFrameClick, clas
   return (
     <section
       aria-labelledby={headingId}
-      className={cn("overflow-hidden rounded-lg border border-line bg-surface text-sm text-fg", className)}
+      className={cn("overflow-hidden rounded-lg border border-surface-2 bg-surface-1 text-sm text-foreground-primary", className)}
       {...props}
     >
       <header className="space-y-1 bg-danger-soft p-3 text-danger">
@@ -79,8 +79,8 @@ export function StackTrace({ errorMessage, errorType, frames, onFrameClick, clas
         <p className="font-mono text-xs whitespace-pre-wrap wrap-anywhere">{errorMessage}</p>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-line px-3 py-2">
-        <p className="text-xs text-fg-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-surface-3 px-3 py-2">
+        <p className="text-xs text-foreground-secondary">
           {frames.length} frame{frames.length === 1 ? "" : "s"} · {appFrameCount} in your code
         </p>
         {vendorCount > 0 && (
@@ -96,10 +96,10 @@ export function StackTrace({ errorMessage, errorType, frames, onFrameClick, clas
         )}
       </div>
 
-      <ol aria-label="Stack frames, innermost first" className="divide-y divide-line">
+      <ol aria-label="Stack frames, innermost first" className="divide-y divide-surface-3">
         {rows.map((row) =>
           row.kind === "hidden" ? (
-            <li key={row.key} className="px-3 py-1.5 font-mono text-xs text-fg-muted">
+            <li key={row.key} className="px-3 py-1.5 font-mono text-xs text-foreground-secondary">
               <span aria-hidden="true">⋯ </span>
               {row.count} vendor frame{row.count === 1 ? "" : "s"} hidden
             </li>
@@ -135,7 +135,7 @@ function FrameRow({
   const snippetId = React.useId();
   const location = `${frame.filePath}:${frame.lineNumber}:${frame.columnNumber}`;
   const name = (
-    <span className={cn("font-mono text-xs", frame.isApplicationCode ? "font-bold" : "text-fg-muted")}>
+    <span className={cn("font-mono text-xs", frame.isApplicationCode ? "font-bold" : "text-foreground-secondary")}>
       {frame.functionName}
     </span>
   );
@@ -143,7 +143,7 @@ function FrameRow({
   return (
     <li data-application={frame.isApplicationCode || undefined} className="px-3 py-2">
       <div className="flex items-start gap-2">
-        <span aria-hidden="true" className="w-5 shrink-0 text-right font-mono text-xs text-fg-muted">
+        <span aria-hidden="true" className="w-5 shrink-0 text-right font-mono text-xs text-foreground-secondary">
           {index}
         </span>
         <div className="min-w-0 flex-1 space-y-0.5">
@@ -154,9 +154,9 @@ function FrameRow({
                 onClick={() => onToggle(frame.id)}
                 aria-expanded={isOpen}
                 aria-controls={snippetId}
-                className="flex items-center gap-1 rounded text-left hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex items-center gap-1 rounded text-left hover:underline focus-visible:outline-2 focus-visible:outline-interactive-focus"
               >
-                <span aria-hidden="true" className={cn("text-fg-muted transition-transform duration-200 ease-out-smooth", isOpen && "rotate-90")}>
+                <span aria-hidden="true" className={cn("text-foreground-secondary transition-transform duration-150 ease-out-smooth", isOpen && "rotate-90")}>
                   ▸
                 </span>
                 {name}
@@ -168,18 +168,18 @@ function FrameRow({
             <span
               className={cn(
                 "rounded px-1.5 text-xs font-semibold",
-                frame.isApplicationCode ? "bg-info-soft text-info" : "text-fg-muted ring-1 ring-line"
+                frame.isApplicationCode ? "bg-info-soft text-info" : "bg-surface-3 text-foreground-secondary"
               )}
             >
               {frame.isApplicationCode ? "Your code" : "Vendor"}
             </span>
           </div>
-          <div className="pl-4 font-mono text-xs text-fg-muted wrap-anywhere">
+          <div className="pl-4 font-mono text-xs text-foreground-secondary wrap-anywhere">
             {onFrameClick ? (
               <button
                 type="button"
                 onClick={() => onFrameClick(frame)}
-                className="rounded text-left underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-ring"
+                className="rounded text-left underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-interactive-focus"
               >
                 <span className="sr-only">Open </span>
                 {location}
@@ -191,7 +191,7 @@ function FrameRow({
         </div>
       </div>
       {frame.contextSnippet && (
-        <pre id={snippetId} hidden={!isOpen} className="mt-2 ml-7 overflow-x-auto rounded bg-code-bg p-2 font-mono text-xs">
+        <pre id={snippetId} hidden={!isOpen} className="mt-2 ml-7 overflow-x-auto rounded bg-surface-2 p-2 font-mono text-xs">
           {frame.contextSnippet}
         </pre>
       )}

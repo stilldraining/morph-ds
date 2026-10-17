@@ -26,7 +26,7 @@ export interface ChainOfThoughtProps extends Omit<React.ComponentProps<"section"
 }
 
 const statusMeta: Record<ReasoningStepStatus, { icon: string; label: string; className: string }> = {
-  pending: { icon: "○", label: "Pending", className: "text-fg-muted" },
+  pending: { icon: "○", label: "Pending", className: "text-foreground-secondary" },
   "in-progress": { icon: "◐", label: "In progress", className: "text-info motion-safe:animate-pulse" },
   complete: { icon: "✓", label: "Complete", className: "text-success" },
   failed: { icon: "✕", label: "Failed", className: "text-danger" },
@@ -69,7 +69,7 @@ export function ChainOfThought({
     <section
       aria-labelledby={headingId}
       aria-busy={isThinking || undefined}
-      className={cn("rounded-lg border border-line bg-surface p-4 text-sm text-fg", className)}
+      className={cn("rounded-lg border border-surface-2 bg-surface-1 p-4 text-sm text-foreground-primary", className)}
       {...props}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -80,15 +80,15 @@ export function ChainOfThought({
               onClick={() => setIsMainExpanded((open) => !open)}
               aria-expanded={isMainExpanded}
               aria-controls={listId}
-              className="flex items-center gap-1.5 rounded focus-visible:outline-2 focus-visible:outline-ring"
+              className="flex items-center gap-1.5 rounded focus-visible:outline-2 focus-visible:outline-interactive-focus"
             >
-              <span aria-hidden="true" className={cn("transition-transform", isMainExpanded && "rotate-90")}>
+              <span aria-hidden="true" className={cn("transition-transform duration-150 ease-out-smooth", isMainExpanded && "rotate-90")}>
                 ▸
               </span>
               {title}
             </button>
           </h3>
-          <span role="status" className="flex items-center gap-1.5 text-xs text-fg-muted">
+          <span role="status" className="flex items-center gap-1.5 text-xs text-foreground-secondary">
             {isThinking && (
               <>
                 <span aria-hidden="true" className="relative flex size-2">
@@ -101,7 +101,7 @@ export function ChainOfThought({
           </span>
         </div>
         {totalTokens != null && (
-          <span className="font-mono text-xs text-fg-muted">
+          <span className="font-mono text-xs text-foreground-secondary">
             {totalTokens.toLocaleString()} tokens
           </span>
         )}
@@ -122,7 +122,7 @@ interface StepListProps {
 
 function StepList({ steps, expandedIds, onToggle }: StepListProps) {
   return (
-    <ol className="ml-2 space-y-2 border-l-2 border-line pl-3">
+    <ol className="ml-2 space-y-2 border-l-2 border-surface-3 pl-3">
       {steps.map((step) => (
         <StepItem key={step.id} step={step} expandedIds={expandedIds} onToggle={onToggle} />
       ))}
@@ -159,14 +159,14 @@ function StepItem({
             onClick={() => onToggle(step.id)}
             aria-expanded={isExpanded}
             aria-controls={panelId}
-            className="flex items-start gap-2 rounded text-left font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex items-start gap-2 rounded text-left font-medium hover:underline focus-visible:outline-2 focus-visible:outline-interactive-focus"
           >
             {label}
           </button>
         ) : (
           <div className="flex items-start gap-2 font-medium">{label}</div>
         )}
-        <div className="flex shrink-0 gap-2 font-mono text-xs text-fg-muted">
+        <div className="flex shrink-0 gap-2 font-mono text-xs text-foreground-secondary">
           {step.durationMs != null && <span>{step.durationMs}ms</span>}
           {step.tokensConsumed != null && (
             <span>
@@ -181,7 +181,7 @@ function StepItem({
       {hasChildren && (
         <div id={panelId} hidden={!isExpanded} className="mt-1.5 space-y-2">
           {step.details && (
-            <p className="rounded bg-surface-raised p-2 font-mono text-xs text-fg-muted">
+            <p className="rounded bg-surface-2 p-2 font-mono text-xs text-foreground-secondary">
               {step.details}
             </p>
           )}

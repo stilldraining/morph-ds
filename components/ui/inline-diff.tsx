@@ -58,7 +58,7 @@ function toSplitRows(lines: DiffLine[]): SplitRow[] {
 
 function Gutter({ value }: { value?: number }) {
   return (
-    <span aria-hidden="true" className="w-8 shrink-0 select-none pr-2 text-right text-fg-muted opacity-70">
+    <span aria-hidden="true" className="w-8 shrink-0 select-none pr-2 text-right text-foreground-muted">
       {value ?? ""}
     </span>
   );
@@ -96,18 +96,18 @@ export function InlineDiff({
     <section
       aria-labelledby={headingId}
       data-language={language}
-      className={cn("overflow-hidden rounded-lg border border-line bg-surface font-mono text-xs text-fg", className)}
+      className={cn("overflow-hidden rounded-lg border border-surface-2 bg-surface-1 font-mono text-xs text-foreground-primary", className)}
       {...props}
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-raised p-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-3 bg-surface-2 p-2">
         <div className="flex min-w-0 items-center gap-2">
           <h3 id={headingId} className="truncate font-bold">
             {filePath}
           </h3>
-          <span className="rounded bg-surface px-1.5 py-0.5 text-[11px] text-fg-muted ring-1 ring-line">
+          <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[11px] text-foreground-secondary">
             {language}
           </span>
-          <span className="text-fg-muted">
+          <span className="text-foreground-secondary">
             <span className="text-success">+{added}</span> <span className="text-danger">−{removed}</span>
             <span className="sr-only">
               {" "}
@@ -116,7 +116,7 @@ export function InlineDiff({
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <div role="group" aria-label="Diff view" className="flex rounded ring-1 ring-line">
+          <div role="group" aria-label="Diff view" className="flex rounded border border-surface-3">
             {(["unified", "split"] as const).map((m) => (
               <button
                 key={m}
@@ -124,8 +124,8 @@ export function InlineDiff({
                 aria-pressed={viewMode === m}
                 onClick={() => setViewMode(m)}
                 className={cn(
-                  "px-2 py-0.5 capitalize first:rounded-l last:rounded-r focus-visible:outline-2 focus-visible:outline-ring",
-                  viewMode === m ? "bg-action text-action-fg" : "hover:bg-surface"
+                  "px-2 py-0.5 capitalize transition-elevation first:rounded-l last:rounded-r focus-visible:outline-2 focus-visible:outline-interactive-focus",
+                  viewMode === m ? "bg-action text-action-fg" : "hover:bg-surface-3 active:bg-surface-4"
                 )}
               >
                 {m}
@@ -136,7 +136,7 @@ export function InlineDiff({
             <button
               type="button"
               onClick={onRejectChange}
-              className="rounded bg-danger-soft px-2 py-0.5 font-sans font-medium text-danger hover:opacity-80 focus-visible:outline-2 focus-visible:outline-ring"
+              className="rounded bg-surface-3 px-2 py-0.5 font-sans font-medium text-danger transition-elevation hover:bg-surface-4 focus-visible:outline-2 focus-visible:outline-interactive-focus"
             >
               Reject
             </button>
@@ -145,7 +145,7 @@ export function InlineDiff({
             <button
               type="button"
               onClick={onAcceptChange}
-              className="rounded bg-success-soft px-2 py-0.5 font-sans font-medium text-success hover:opacity-80 focus-visible:outline-2 focus-visible:outline-ring"
+              className="rounded bg-surface-3 px-2 py-0.5 font-sans font-medium text-success transition-elevation hover:bg-surface-4 focus-visible:outline-2 focus-visible:outline-interactive-focus"
             >
               Accept
             </button>
@@ -165,7 +165,7 @@ export function InlineDiff({
             ))}
           </div>
         ) : (
-          <div className="grid min-w-max grid-cols-2 divide-x divide-line">
+          <div className="grid min-w-max grid-cols-2 divide-x divide-surface-3">
             {(["left", "right"] as const).map((side) => (
               <div key={side} aria-label={side === "left" ? "Original" : "Modified"} role="group">
                 {splitRows.map((row, idx) => {

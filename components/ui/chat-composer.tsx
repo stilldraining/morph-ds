@@ -115,8 +115,8 @@ export function ChatComposer({
         addFiles(event.dataTransfer.files);
       }}
       className={cn(
-        "relative rounded-lg border border-line bg-surface text-sm text-fg transition-colors duration-200 ease-out-smooth",
-        isDragging && "border-dashed border-action bg-surface-raised",
+        "relative rounded-lg border border-surface-2 bg-surface-1 text-sm text-foreground-primary transition-elevation",
+        isDragging && "border-dashed border-action bg-surface-2",
         className
       )}
       {...props}
@@ -126,15 +126,15 @@ export function ChatComposer({
           {attachments.map((file) => (
             <li
               key={fileKey(file)}
-              className="flex max-w-full items-center gap-1.5 rounded-md bg-surface-raised py-1 pr-1 pl-2 text-xs"
+              className="flex max-w-full items-center gap-1.5 rounded-md bg-surface-2 py-1 pr-1 pl-2 text-xs"
             >
               <span className="min-w-0 truncate font-medium">{file.name}</span>
-              <span className="shrink-0 text-fg-muted">{formatSize(file.size)}</span>
+              <span className="shrink-0 text-foreground-secondary">{formatSize(file.size)}</span>
               <button
                 type="button"
                 onClick={() => removeFile(file)}
                 aria-label={`Remove ${file.name}`}
-                className="flex size-6 shrink-0 items-center justify-center rounded hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex size-6 shrink-0 items-center justify-center rounded transition-elevation hover:bg-surface-3 active:bg-surface-4 focus-visible:outline-2 focus-visible:outline-interactive-focus"
               >
                 <span aria-hidden="true">✕</span>
               </button>
@@ -156,7 +156,7 @@ export function ChatComposer({
         rows={1}
         aria-describedby={hintId}
         aria-keyshortcuts="Enter Shift+Enter"
-        className="block max-h-48 min-h-11 w-full resize-none rounded-lg bg-transparent px-3 py-2.5 text-body text-fg field-sizing-content placeholder:text-fg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className="block max-h-48 min-h-11 w-full resize-none rounded-lg bg-transparent px-3 py-2.5 text-body text-foreground-primary field-sizing-content placeholder:text-foreground-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-interactive-focus"
       />
 
       <div className="flex items-center justify-between gap-2 px-2 pb-2">
@@ -177,7 +177,7 @@ export function ChatComposer({
             <span aria-hidden="true">+</span>
             Attach<span className="sr-only"> files</span>
           </Button>
-          <p id={hintId} className="sr-only text-xs text-fg-muted sm:not-sr-only sm:truncate">
+          <p id={hintId} className="sr-only text-xs text-foreground-secondary sm:not-sr-only sm:truncate">
             Enter to send, Shift+Enter for a new line. Drop files to attach.
           </p>
         </div>
@@ -197,7 +197,7 @@ export function ChatComposer({
       {isDragging && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-surface-raised/90 font-medium"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-surface-2/90 font-medium"
         >
           Drop files to attach
         </div>

@@ -101,7 +101,7 @@ export function PromptComposer({
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className={cn("space-y-4 rounded-lg border border-line bg-surface p-4 text-sm text-fg", className)}
+      className={cn("space-y-4 rounded-lg border border-surface-2 bg-surface-1 p-4 text-sm text-foreground-primary", className)}
       {...props}
     >
       <div className="space-y-1.5">
@@ -109,7 +109,7 @@ export function PromptComposer({
           <label htmlFor={templateFieldId} className="font-semibold">
             {label}
           </label>
-          {templateId && <span className="font-mono text-xs text-fg-muted">{templateId}</span>}
+          {templateId && <span className="font-mono text-xs text-foreground-secondary">{templateId}</span>}
         </div>
         <textarea
           id={templateFieldId}
@@ -120,21 +120,21 @@ export function PromptComposer({
           aria-describedby={hintId}
           aria-keyshortcuts="Control+Enter Meta+Enter"
           aria-invalid={(error !== null && !template.trim()) || undefined}
-          className="block w-full rounded-md border border-line bg-surface p-2.5 font-mono text-sm text-fg placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-ring"
+          className="block w-full rounded-md border border-surface-3 bg-surface-2 p-2.5 font-mono text-sm text-foreground-primary placeholder:text-foreground-muted focus-visible:outline-2 focus-visible:outline-interactive-focus"
           placeholder="Summarize {{file}} for {{audience}}"
         />
-        <p id={hintId} className="text-xs text-fg-muted">
-          Insert variables with <code className="rounded bg-code-bg px-1 font-mono">{"{{name}}"}</code>. Press{" "}
-          <kbd className="rounded border border-line px-1 font-mono">Ctrl</kbd>+
-          <kbd className="rounded border border-line px-1 font-mono">Enter</kbd> (
-          <kbd className="rounded border border-line px-1 font-mono">⌘</kbd>+
-          <kbd className="rounded border border-line px-1 font-mono">Enter</kbd> on Mac) to submit.
+        <p id={hintId} className="text-xs text-foreground-secondary">
+          Insert variables with <code className="rounded bg-surface-2 px-1 font-mono">{"{{name}}"}</code>. Press{" "}
+          <kbd className="rounded border border-surface-3 px-1 font-mono">Ctrl</kbd>+
+          <kbd className="rounded border border-surface-3 px-1 font-mono">Enter</kbd> (
+          <kbd className="rounded border border-surface-3 px-1 font-mono">⌘</kbd>+
+          <kbd className="rounded border border-surface-3 px-1 font-mono">Enter</kbd> on Mac) to submit.
         </p>
       </div>
 
       {fields.length > 0 && (
         <fieldset className="space-y-2">
-          <legend className="mb-1 text-caption text-fg-muted">Variables</legend>
+          <legend className="mb-1 text-caption text-foreground-secondary">Variables</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {fields.map((field) => {
               const isUsed = usedKeys.includes(field.key);
@@ -143,8 +143,8 @@ export function PromptComposer({
                 <div key={field.key} className="space-y-1">
                   <label htmlFor={fieldId(field.key)} className="flex flex-wrap items-baseline gap-x-2 text-xs font-medium">
                     {field.label}
-                    <code className="font-mono font-normal text-fg-muted">{`{{${field.key}}}`}</code>
-                    {!isUsed && <span className="font-normal text-fg-muted">(not in template)</span>}
+                    <code className="font-mono font-normal text-foreground-secondary">{`{{${field.key}}}`}</code>
+                    {!isUsed && <span className="font-normal text-foreground-secondary">(not in template)</span>}
                   </label>
                   <input
                     id={fieldId(field.key)}
@@ -153,7 +153,7 @@ export function PromptComposer({
                     onKeyDown={handleShortcut}
                     aria-invalid={isInvalid || undefined}
                     aria-describedby={isInvalid ? errorId : undefined}
-                    className="block w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-fg aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger focus-visible:outline-2 focus-visible:outline-ring"
+                    className="block w-full rounded-md border border-surface-3 bg-surface-2 px-2.5 py-1.5 text-sm text-foreground-primary aria-invalid:border-danger focus-visible:outline-2 focus-visible:outline-interactive-focus"
                   />
                 </div>
               );
@@ -163,9 +163,9 @@ export function PromptComposer({
       )}
 
       <div className="space-y-1">
-        <p className="text-caption text-fg-muted">Preview</p>
-        <pre className="max-h-48 overflow-auto rounded bg-code-bg p-2.5 font-mono text-xs whitespace-pre-wrap wrap-anywhere">
-          {finalPrompt || <span className="text-fg-muted">Nothing to preview yet.</span>}
+        <p className="text-caption text-foreground-secondary">Preview</p>
+        <pre className="max-h-48 overflow-auto rounded bg-surface-2 p-2.5 font-mono text-xs whitespace-pre-wrap wrap-anywhere">
+          {finalPrompt || <span className="text-foreground-secondary">Nothing to preview yet.</span>}
         </pre>
       </div>
 

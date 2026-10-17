@@ -21,9 +21,9 @@ export interface ContextWindowProps extends Omit<React.ComponentProps<"section">
 }
 
 const segments = [
-  { key: "systemTokens", label: "System prompt", className: "bg-brand-700 dark:bg-brand-300" },
-  { key: "conversationTokens", label: "Conversation", className: "bg-brand-500 dark:bg-brand-400" },
-  { key: "memoryTokens", label: "Memory", className: "bg-brand-300 dark:bg-brand-600" },
+  { key: "systemTokens", label: "System prompt", className: "bg-brand-200" },
+  { key: "conversationTokens", label: "Conversation", className: "bg-brand-400" },
+  { key: "memoryTokens", label: "Memory", className: "bg-brand-600" },
 ] as const;
 
 export function ContextWindow({
@@ -47,7 +47,7 @@ export function ContextWindow({
   return (
     <section
       aria-labelledby={labelId}
-      className={cn("rounded-lg border border-line bg-surface-raised p-4 text-fg", className)}
+      className={cn("rounded-lg border border-surface-2 bg-surface-1 p-4 text-foreground-primary", className)}
       {...props}
     >
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs">
@@ -66,10 +66,10 @@ export function ContextWindow({
         aria-valuemax={tokenCapacity}
         aria-valuenow={Math.min(tokensUsed, tokenCapacity)}
         aria-valuetext={`${tokensUsed.toLocaleString()} of ${tokenCapacity.toLocaleString()} tokens used, ${percent}%`}
-        className="flex h-2 w-full overflow-hidden rounded-full bg-surface ring-1 ring-line"
+        className="flex h-2.5 w-full overflow-hidden rounded-full border border-surface-3 bg-surface-2"
       >
         {isWarning ? (
-          <div className="h-full bg-danger-solid transition-[width] duration-300" style={{ width: `${percent}%` }} />
+          <div className="h-full bg-danger transition-[width] duration-300" style={{ width: `${percent}%` }} />
         ) : breakdown ? (
           segments.map((s) => (
             <div
@@ -97,7 +97,7 @@ export function ContextWindow({
             onClick={() => setShowBreakdown((open) => !open)}
             aria-expanded={showBreakdown}
             aria-controls={breakdownId}
-            className="rounded px-1 font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            className="rounded px-1 font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-interactive-focus"
           >
             {showBreakdown ? "Hide breakdown" : "Show breakdown"}
           </button>
@@ -106,13 +106,13 @@ export function ContextWindow({
 
       {breakdown && (
         <dl id={breakdownId} hidden={!showBreakdown} className="mt-2 space-y-1 text-xs">
-          {[...segments, { key: "freeTokens", label: "Free", className: "bg-surface ring-1 ring-line" } as const].map((s) => (
+          {[...segments, { key: "freeTokens", label: "Free", className: "border border-surface-3 bg-surface-2" } as const].map((s) => (
             <div key={s.key} className="flex items-center justify-between gap-2">
               <dt className="flex items-center gap-2">
                 <span aria-hidden="true" className={cn("size-2.5 rounded-sm", s.className)} />
                 {s.label}
               </dt>
-              <dd className="font-mono text-fg-muted">{breakdown[s.key].toLocaleString()}</dd>
+              <dd className="font-mono text-foreground-secondary">{breakdown[s.key].toLocaleString()}</dd>
             </div>
           ))}
         </dl>

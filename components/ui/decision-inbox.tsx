@@ -109,9 +109,9 @@ export function DecisionInbox({
       aria-pressed={filter === value}
       onClick={() => setFilter(value)}
       className={cn(
-        "rounded px-2.5 py-1 text-xs font-medium transition-colors duration-200 ease-out-smooth",
-        "focus-visible:outline-2 focus-visible:outline-ring",
-        filter === value ? "bg-action text-action-fg" : "text-fg hover:bg-surface-raised"
+        "rounded px-2.5 py-1 text-xs font-medium transition-elevation",
+        "focus-visible:outline-2 focus-visible:outline-interactive-focus",
+        filter === value ? "bg-action text-action-fg" : "text-foreground-primary hover:bg-surface-4"
       )}
     >
       {label} <span className="font-mono">({count})</span>
@@ -121,20 +121,20 @@ export function DecisionInbox({
   return (
     <section
       aria-labelledby={headingId}
-      className={cn("overflow-hidden rounded-lg border border-line bg-surface text-sm text-fg", className)}
+      className={cn("overflow-hidden rounded-lg border border-surface-2 bg-surface-1 text-sm text-foreground-primary", className)}
       {...props}
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 bg-surface-raised p-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 bg-surface-2 p-3">
         <h3 id={headingId} className="font-semibold">
           {title}
         </h3>
-        <div role="group" aria-label="Filter decisions" className="flex gap-1 rounded-md bg-surface p-0.5 ring-1 ring-line">
+        <div role="group" aria-label="Filter decisions" className="flex gap-1 rounded-md bg-surface-3 p-0.5">
           {filterButton("all", "All", decisions.length)}
           {filterButton("critical", "Critical", criticalCount)}
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-line px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-surface-3 px-3 py-2">
         <label className="flex items-center gap-2 text-xs font-medium">
           <input
             ref={selectAllRef}
@@ -142,7 +142,7 @@ export function DecisionInbox({
             checked={allSelected}
             onChange={toggleAll}
             disabled={!visible.length}
-            className="size-4 accent-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="size-4 accent-brand-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-focus"
           />
           {visibleSelected.length ? `${visibleSelected.length} selected` : "Select all"}
         </label>
@@ -170,21 +170,21 @@ export function DecisionInbox({
       </div>
 
       {visible.length ? (
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-surface-3">
           {visible.map((d) => {
             const checkboxId = `${baseId}-${d.id}`;
             const previewId = `${baseId}-${d.id}-preview`;
             const meta = riskMeta[d.riskLevel];
             const isSelected = selectedIds.has(d.id);
             return (
-              <li key={d.id} className={cn("flex items-start gap-3 p-3", isSelected && "bg-surface-raised")}>
+              <li key={d.id} className={cn("flex items-start gap-3 p-3", isSelected && "bg-surface-2")}>
                 <input
                   id={checkboxId}
                   type="checkbox"
                   checked={isSelected}
                   onChange={() => toggle(d.id)}
                   aria-describedby={previewId}
-                  className="mt-0.5 size-4 shrink-0 accent-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="mt-0.5 size-4 shrink-0 accent-brand-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-focus"
                 />
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -197,14 +197,14 @@ export function DecisionInbox({
                       <span className="sr-only"> risk</span>
                     </span>
                   </div>
-                  <p id={previewId} className="truncate font-mono text-xs text-fg-muted">
+                  <p id={previewId} className="truncate font-mono text-xs text-foreground-secondary">
                     {d.payloadPreview}
                   </p>
-                  <time dateTime={d.timestamp.toISOString()} suppressHydrationWarning className="block text-xs text-fg-muted">
+                  <time dateTime={d.timestamp.toISOString()} suppressHydrationWarning className="block text-xs text-foreground-secondary">
                     {timeFormat.format(d.timestamp)}
                   </time>
                 </div>
-                <Button size="sm" variant="ghost" onClick={() => onSelectDecision(d.id)} className="shrink-0">
+                <Button size="sm" variant="ghost" onClick={() => onSelectDecision(d.id)} className="shrink-0 hover:bg-surface-3 active:bg-surface-4">
                   Review<span className="sr-only"> {d.title}</span>
                 </Button>
               </li>
@@ -212,7 +212,7 @@ export function DecisionInbox({
           })}
         </ul>
       ) : (
-        <p className="p-6 text-center text-fg-muted">
+        <p className="p-6 text-center text-foreground-secondary">
           {filter === "critical" ? "No critical decisions waiting." : "No decisions waiting."}
         </p>
       )}

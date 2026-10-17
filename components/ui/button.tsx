@@ -2,11 +2,16 @@ import * as React from "react";
 
 import { cn } from "@/lib/cn";
 
+/*
+ * Controls sit at level 2 and step up one level on hover and two on press.
+ * Filled variants brighten instead, and carry level-0 text.
+ */
 const variantClasses = {
-  primary: "bg-action text-action-fg hover:bg-action-hover",
-  secondary: "bg-surface-raised text-fg hover:bg-brand-200 dark:hover:bg-brand-700",
-  ghost: "bg-transparent text-fg hover:bg-surface-raised",
-  destructive: "bg-danger-solid text-white hover:opacity-90",
+  primary: "bg-action text-action-fg hover:bg-action-hover active:bg-brand-500",
+  secondary:
+    "border-surface-3 bg-surface-2 text-foreground-primary hover:bg-surface-3 active:bg-surface-4",
+  ghost: "bg-transparent text-foreground-primary hover:bg-surface-2 active:bg-surface-3",
+  destructive: "bg-danger text-surface-0 hover:bg-danger-hover active:bg-danger/80",
 } as const;
 
 const sizeClasses = {
@@ -38,9 +43,9 @@ export function Button({
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
       className={cn(
-        "inline-flex cursor-pointer items-center justify-center rounded-md font-medium",
-        "transition-colors duration-200 ease-out-smooth",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "inline-flex cursor-pointer items-center justify-center rounded-md border border-transparent font-medium",
+        "transition-elevation",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive-focus",
         "disabled:pointer-events-none disabled:opacity-50",
         variantClasses[variant],
         sizeClasses[size],
