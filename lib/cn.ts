@@ -1,17 +1,34 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
+const typeRoles = [
+  "display-lg", "display-md", "display-sm",
+  "title-md", "title-sm",
+  "heading-md", "heading-sm",
+  "body-lg", "body-md", "body-sm",
+  "label-lg", "label-md", "label-sm",
+  "caption",
+  "code-md", "code-sm",
+];
+const typeSizes = [12, 13, 14, 15, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 80].map((s) => `size-${s}`);
+
 /**
- * tailwind-merge only knows Tailwind's built-in scale, so it reads custom
- * `text-h1` / `text-caption` utilities as text *colors* and silently drops
- * them next to `text-fg`. Registering them as font sizes fixes that.
+ * tailwind-merge only knows Tailwind's built-in scales. Without this it reads
+ * `text-body-md` or `text-size-18` as a text *colour* and drops it next to
+ * `text-fg-default`, and it can't tell that `rounded-card`, `shadow-level-2`,
+ * `h-control-md` or `z-popover` conflict with their siblings. Registering the
+ * system's own names makes later classes win correctly.
  */
 const twMerge = extendTailwindMerge({
   extend: {
+    theme: {
+      text: [...typeRoles, ...typeSizes],
+      radius: ["inline", "control", "card", "overlay"],
+      shadow: ["level-1", "level-2", "level-3", "level-4"],
+      spacing: ["control-sm", "control-md", "control-lg"],
+    },
     classGroups: {
-      "font-size": [
-        { text: ["h1", "h2", "h3", "h4", "h5", "body-lg", "body", "caption"] },
-      ],
+      z: [{ z: ["sticky", "dropdown", "overlay", "popover", "toast", "tooltip"] }],
     },
   },
 });

@@ -8,6 +8,8 @@
 //      Motion only via "motion/react"
 //   5  dark only: no `dark:` variants     10  icons only through <Icon>
 //                                         11  color tokens match their role
+//                                         12  type: roles in components, primitives
+//                                             allowed in product code, never arbitrary
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -85,8 +87,34 @@ const roleAdvice = {
   fill: "surface and fill tokens are backgrounds: bg-*",
 };
 
-function tokenProblems(cls) {
+// Rule 12: type. Components use roles only; product code may also use the size
+// primitives and Tailwind's weights; nobody uses Tailwind's own sizes or arbitrary values.
+const twSizes = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)$/;
+const sizePrimitive = /^text-size-\d+$/;
+const weightUtility = /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/;
+const offWeights = new Set(["thin", "extralight", "black"]);
+
+function typeProblems(bare, strict) {
+  if (twSizes.test(bare)) return [12, `${bare} is Tailwind's scale, not ours; use a role (text-body-md) or, in product code, a size (text-size-14)`];
+  if (/^text-\[\d/.test(bare)) return [12, "arbitrary font size; use a role, or add a size primitive"];
+  if (/^font-\[/.test(bare)) return [12, "arbitrary font value; use a role, a family (font-sans, font-display, font-mono) or a weight"];
+  if (/^leading-/.test(bare) && bare !== "leading-none") return [12, "line height override; roles and sizes carry their line height (leading-none is allowed)"];
+  if (/^tracking-\[/.test(bare)) return [12, "arbitrary letter spacing; roles and sizes carry their tracking"];
+  const weight = weightUtility.exec(bare);
+  if (weight && offWeights.has(weight[1])) return [12, `${bare} is outside the weight range; use font-light to font-extrabold`];
+  if (strict) {
+    if (sizePrimitive.test(bare)) return [12, `${bare} is a primitive; components use roles (text-body-md, text-label-sm...)`];
+    if (weight) return [12, `${bare} in a component; the role carries the weight`];
+    if (/^tracking-/.test(bare)) return [12, `${bare} in a component; the role carries the tracking`];
+  }
+  return null;
+}
+
+function tokenProblems(cls, strict) {
   const bare = cls.replace(/^(?:[a-z0-9-]+:)+/, "");
+
+  const type = typeProblems(bare, strict);
+  if (type) return type;
 
   const color = colorUtility.exec(bare);
   if (color) {
@@ -148,7 +176,7 @@ for (const { dir, strictImports, cssImports } of targets) {
     }
 
     for (const m of code.matchAll(/[^\s"'`{}()<>=,;]+/g)) {
-      const found = tokenProblems(m[0]);
+      const found = tokenProblems(m[0], strictImports);
       if (found) report(found[0], found[1], m.index, m[0]);
     }
 

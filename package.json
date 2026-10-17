@@ -10,7 +10,7 @@
     "registry:build": "node scripts/sync-theme.mjs && shadcn build",
     "typecheck": "next typegen && tsc --noEmit",
     "tokens:sync": "node scripts/sync-theme.mjs",
-    "tokens:check": "node scripts/sync-theme.mjs --check && node scripts/check-contrast.mjs",
+    "tokens:check": "node scripts/sync-theme.mjs --check && node scripts/check-contrast.mjs && node scripts/check-type.mjs",
     "rules:check": "node scripts/check-rules.mjs",
     "check": "npm run typecheck && npm run lint && npm run rules:check && npm run tokens:check",
     "classes:check": "node scripts/check-classes.mjs"

@@ -100,12 +100,42 @@ Directional forms keep the role: `rounded-t-card`. A nested surface uses a small
 - An icon beside visible text is decorative and hidden from screen readers. An icon that stands alone (an icon-only button) needs `label="..."`, or the button needs its own `aria-label`.
 - Color comes from `currentColor`: set a text token on the icon or its parent.
 
-### Type, motion, helpers
+### Type
 
-- Type scale: 16px base x 1.25 per step. `text-h1` (80px, an intentional off-scale hero), `text-h2` (48.83px), `text-h3` (39.06px), `text-h4` (31.25px), `text-h5` (25px), `text-body-lg` (20px), `text-body` (16px), `text-caption` (12px, uppercase, +0.05em). Headings 1.2 line-height, body 1.5.
+Built for interfaces on web, mobile web, desktop and native apps. Two tiers, like color.
+
+**Roles**: the named styles, and the only type the system's own components use. A role sets family, size, line height, weight and tracking in one class.
+
+| Role | Size / line height | Weight | Use |
+| --- | --- | --- | --- |
+| `text-display-lg` / `-md` / `-sm` | 64/72, 48/56, 40/48 | 600 | Hero moments, onboarding, empty states. Steps down one size below 640px. |
+| `text-title-md` / `-sm` | 32/40, 24/32 | 600 | Page and screen titles |
+| `text-heading-md` / `-sm` | 20/28, 16/24 | 600 | Sections, cards, dialogs |
+| `text-body-lg` / `-md` / `-sm` | 20/28, 16/24, 14/20 | 400 | Reading text; `body-md` is the default |
+| `text-label-lg` / `-md` / `-sm` | 16/24, 14/20, 12/16 | 500 | Buttons, inputs, tabs, menu items, form labels |
+| `text-caption` | 12/16 | 400 | Timestamps, helper text, metadata |
+| `text-code-md` / `-sm` | 14/20, 12/16 | 400, mono | Code, keys, IDs |
+
+**Primitives**: for product UI when no role fits.
+
+- Sizes: `text-size-12`, `13`, `14`, `15`, `16`, `18`, `20`, `24`, `28`, `32`, `36`, `40`, `48`, `56`, `64`, `72`, `80`. Each carries its own line height on the 4px grid, and tracking at 20px and up. 12px is the floor.
+- Weights: Tailwind's own `font-light` (300) to `font-extrabold` (800).
+- Families: `font-sans` (text), `font-display`, `font-mono` (code).
+- When the same primitive keeps being used for the same job, promote it to a role.
+
+**Why the grid**: every line height is a multiple of 4px, so text lines up with spacing and control heights. A `text-label-md` label (20px line) sits exactly centred in a 40px control.
+
+**Typefaces**: Geist and Geist Mono today. Roles point at three families (`--family-text`, `--family-display`, `--family-code`), and typefaces are primitives (`--typeface-*`). `data-typeface="system"` on `<html>` or any subtree swaps every role; a new typeface is a new primitive plus one such mapping.
+
+**Inline**: `<strong>` is semibold and `<code>`, `<kbd>`, `<pre>` use the code family automatically.
+
+`npm run tokens:check` proves every size sits on the grid and every role points at tokens that exist.
+
+### Motion and helpers
+
 - Motion: `transition-elevation` is 150ms ease-out on background, border and text color, and 50ms on press. Chevron rotations use `duration-150 ease-out-smooth`. Wrap looping animation in `motion-safe:`.
 - Motion runtime: [Motion](https://motion.dev) (`motion`, pinned at 14.0.0). Components animate with it for anything CSS transitions can't do well: entering and leaving, layout changes, springs and interruptible motion. Import from `motion/react`, never from `framer-motion` (Motion's old name), and only in files that start with `"use client"`. Prefer springs for physical movement that can be interrupted. Motion is part of every component's design, not decoration added afterwards.
-- [cn](/r/cn.json): `cn(...classes)`, clsx plus tailwind-merge, configured so `text-h1` to `text-caption` merge as font sizes. Always use it to compose className.
+- [cn](/r/cn.json): `cn(...classes)`, clsx plus tailwind-merge, configured so the system's own names merge correctly: type roles and sizes, radius roles, `shadow-level-N`, control heights and named layers. Always use it to compose className.
 
 ## Components
 
@@ -113,7 +143,7 @@ None yet apart from the `icon` primitive above: the component set is being rebui
 
 ## Rules for agents editing these components
 
-`npm run rules:check` enforces 1 to 11 and fails the build on a violation.
+`npm run rules:check` enforces 1 to 12 and fails the build on a violation.
 
 1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
 2. Shadows only through the depth channel: `shadow-level-1` to `shadow-level-4` (or `shadow-none`). No other `shadow-*`, no `drop-shadow`, `box-shadow` or `ring-*` (Tailwind draws rings with box-shadow). Edges are borders or outlines.
@@ -126,6 +156,7 @@ None yet apart from the `icon` primitive above: the component set is being rebui
 9. Layers by name: `z-sticky`, `-dropdown`, `-overlay`, `-popover`, `-toast` or `-tooltip`. Never a z-index number.
 10. Icons only through `<Icon icon={...} />`.
 11. A color token goes with the utilities of its role: `fg-*` with `text-`, `line-*` with `border-`, `divide-` or `outline-`, surfaces and fills with `bg-`. `text-brand` is a mistake; `text-fg-brand` is right.
+12. Type: components use roles only (`text-body-md`, `text-label-sm`...). Product UI may also use size primitives (`text-size-18`), weights (`font-light` to `font-extrabold`) and families. Nobody uses Tailwind's own sizes (`text-sm`, `text-2xl`), arbitrary values (`text-[17px]`, `leading-[1.3]`), line-height overrides other than `leading-none`, or the thin, extralight and black weights.
 
 Also:
 

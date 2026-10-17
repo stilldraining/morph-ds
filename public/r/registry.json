@@ -7,7 +7,7 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "Dark Elevation Theme",
-      "description": "Dark-only foundations: color primitives and semantic tokens (surfaces, text, fills with hover/pressed/subtle, lines), a shadow channel switched on with data-depth=\"shadow\", an optional blue tint, spacing, radius, layering, 150ms state transitions and the type scale.",
+      "description": "Dark-only foundations: color primitives and semantic tokens (surfaces, text, fills with hover/pressed/subtle, lines), a shadow channel switched on with data-depth=\"shadow\", an optional blue tint, type primitives and 16 roles on the 4px grid with swappable typefaces, spacing, radius, layering and 150ms state transitions.",
       "cssVars": {
         "theme": {
           "color-surface-0": "var(--surface-0)",
@@ -71,6 +71,51 @@
           "shadow-level-2": "var(--depth-2)",
           "shadow-level-3": "var(--depth-3)",
           "shadow-level-4": "var(--depth-4)",
+          "text-size-12": "var(--size-12)",
+          "text-size-12--line-height": "var(--leading-12)",
+          "text-size-13": "var(--size-13)",
+          "text-size-13--line-height": "var(--leading-13)",
+          "text-size-14": "var(--size-14)",
+          "text-size-14--line-height": "var(--leading-14)",
+          "text-size-15": "var(--size-15)",
+          "text-size-15--line-height": "var(--leading-15)",
+          "text-size-16": "var(--size-16)",
+          "text-size-16--line-height": "var(--leading-16)",
+          "text-size-18": "var(--size-18)",
+          "text-size-18--line-height": "var(--leading-18)",
+          "text-size-20": "var(--size-20)",
+          "text-size-20--line-height": "var(--leading-20)",
+          "text-size-20--letter-spacing": "-0.01em",
+          "text-size-24": "var(--size-24)",
+          "text-size-24--line-height": "var(--leading-24)",
+          "text-size-24--letter-spacing": "-0.015em",
+          "text-size-28": "var(--size-28)",
+          "text-size-28--line-height": "var(--leading-28)",
+          "text-size-28--letter-spacing": "-0.02em",
+          "text-size-32": "var(--size-32)",
+          "text-size-32--line-height": "var(--leading-32)",
+          "text-size-32--letter-spacing": "-0.02em",
+          "text-size-36": "var(--size-36)",
+          "text-size-36--line-height": "var(--leading-36)",
+          "text-size-36--letter-spacing": "-0.025em",
+          "text-size-40": "var(--size-40)",
+          "text-size-40--line-height": "var(--leading-40)",
+          "text-size-40--letter-spacing": "-0.025em",
+          "text-size-48": "var(--size-48)",
+          "text-size-48--line-height": "var(--leading-48)",
+          "text-size-48--letter-spacing": "-0.025em",
+          "text-size-56": "var(--size-56)",
+          "text-size-56--line-height": "var(--leading-56)",
+          "text-size-56--letter-spacing": "-0.025em",
+          "text-size-64": "var(--size-64)",
+          "text-size-64--line-height": "var(--leading-64)",
+          "text-size-64--letter-spacing": "-0.025em",
+          "text-size-72": "var(--size-72)",
+          "text-size-72--line-height": "var(--leading-72)",
+          "text-size-72--letter-spacing": "-0.025em",
+          "text-size-80": "var(--size-80)",
+          "text-size-80--line-height": "var(--leading-80)",
+          "text-size-80--letter-spacing": "-0.025em",
           "ease-out-smooth": "cubic-bezier(0, 0, 0.2, 1)",
           "ease-press": "cubic-bezier(0.4, 0, 1, 1)",
           "spacing-control-sm": "2rem",
@@ -201,7 +246,67 @@
           "--layer-overlay": "30",
           "--layer-popover": "40",
           "--layer-toast": "50",
-          "--layer-tooltip": "60"
+          "--layer-tooltip": "60",
+          "--typeface-geist": "var(--font-geist-sans, \"Geist\"), system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "--typeface-geist-mono": "var(--font-geist-mono, \"Geist Mono\"), ui-monospace, \"Cascadia Mono\", Consolas, monospace",
+          "--typeface-system": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+          "--typeface-system-mono": "ui-monospace, \"SF Mono\", \"Cascadia Mono\", Consolas, monospace",
+          "--family-text": "var(--typeface-geist)",
+          "--family-display": "var(--typeface-geist)",
+          "--family-code": "var(--typeface-geist-mono)",
+          "--size-12": "0.75rem",
+          "--leading-12": "1rem",
+          "--size-13": "0.8125rem",
+          "--leading-13": "1.25rem",
+          "--size-14": "0.875rem",
+          "--leading-14": "1.25rem",
+          "--size-15": "0.9375rem",
+          "--leading-15": "1.5rem",
+          "--size-16": "1rem",
+          "--leading-16": "1.5rem",
+          "--size-18": "1.125rem",
+          "--leading-18": "1.75rem",
+          "--size-20": "1.25rem",
+          "--leading-20": "1.75rem",
+          "--size-24": "1.5rem",
+          "--leading-24": "2rem",
+          "--size-28": "1.75rem",
+          "--leading-28": "2.25rem",
+          "--size-32": "2rem",
+          "--leading-32": "2.5rem",
+          "--size-36": "2.25rem",
+          "--leading-36": "2.75rem",
+          "--size-40": "2.5rem",
+          "--leading-40": "3rem",
+          "--size-48": "3rem",
+          "--leading-48": "3.5rem",
+          "--size-56": "3.5rem",
+          "--leading-56": "4rem",
+          "--size-64": "4rem",
+          "--leading-64": "4.5rem",
+          "--size-72": "4.5rem",
+          "--leading-72": "5rem",
+          "--size-80": "5rem",
+          "--leading-80": "5.5rem",
+          "--weight-regular": "400",
+          "--weight-medium": "500",
+          "--weight-semibold": "600",
+          "--display-lg-size": "var(--size-64)",
+          "--display-lg-leading": "var(--leading-64)",
+          "--display-md-size": "var(--size-48)",
+          "--display-md-leading": "var(--leading-48)",
+          "--display-sm-size": "var(--size-40)",
+          "--display-sm-leading": "var(--leading-40)"
+        },
+        "@media (width < 40rem)": {
+          ":root": {
+            "--display-lg-size": "var(--size-48)",
+            "--display-lg-leading": "var(--leading-48)",
+            "--display-md-size": "var(--size-40)",
+            "--display-md-leading": "var(--leading-40)",
+            "--display-sm-size": "var(--size-32)",
+            "--display-sm-leading": "var(--leading-32)"
+          }
         },
         "[data-theme=\"blue-tint\"]": {
           "--neutral-800": "#393b46",
@@ -220,6 +325,11 @@
           "--depth-2": "inset 0 1px 0 color-mix(in srgb, var(--neutral-100) 4%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 40%, transparent), 0 4px 8px color-mix(in srgb, var(--ink) 30%, transparent)",
           "--depth-3": "inset 0 1px 0 color-mix(in srgb, var(--neutral-100) 5%, transparent), 0 2px 4px color-mix(in srgb, var(--ink) 40%, transparent), 0 12px 24px color-mix(in srgb, var(--ink) 40%, transparent)",
           "--depth-4": "inset 0 1px 0 color-mix(in srgb, var(--neutral-100) 6%, transparent), 0 4px 8px color-mix(in srgb, var(--ink) 45%, transparent), 0 24px 48px color-mix(in srgb, var(--ink) 50%, transparent)"
+        },
+        "[data-typeface=\"system\"]": {
+          "--family-text": "var(--typeface-system)",
+          "--family-display": "var(--typeface-system)",
+          "--family-code": "var(--typeface-system-mono)"
         },
         "@utility z-sticky": {
           "z-index": "var(--layer-sticky)"
@@ -245,47 +355,109 @@
             "transition": "background-color 50ms var(--ease-press), border-color 50ms var(--ease-press), color 50ms var(--ease-press), box-shadow 50ms var(--ease-press)"
           }
         },
-        "@utility text-h1": {
-          "font-size": "5rem",
-          "line-height": "1.2",
-          "font-weight": "700",
+        "@utility text-display-lg": {
+          "font-family": "var(--family-display)",
+          "font-size": "var(--display-lg-size)",
+          "line-height": "var(--display-lg-leading)",
+          "font-weight": "var(--weight-semibold)",
+          "letter-spacing": "-0.025em"
+        },
+        "@utility text-display-md": {
+          "font-family": "var(--family-display)",
+          "font-size": "var(--display-md-size)",
+          "line-height": "var(--display-md-leading)",
+          "font-weight": "var(--weight-semibold)",
+          "letter-spacing": "-0.025em"
+        },
+        "@utility text-display-sm": {
+          "font-family": "var(--family-display)",
+          "font-size": "var(--display-sm-size)",
+          "line-height": "var(--display-sm-leading)",
+          "font-weight": "var(--weight-semibold)",
           "letter-spacing": "-0.02em"
         },
-        "@utility text-h2": {
-          "font-size": "3.052rem",
-          "line-height": "1.2",
-          "font-weight": "700",
+        "@utility text-title-md": {
+          "font-family": "var(--family-display)",
+          "font-size": "var(--size-32)",
+          "line-height": "var(--leading-32)",
+          "font-weight": "var(--weight-semibold)",
+          "letter-spacing": "-0.02em"
+        },
+        "@utility text-title-sm": {
+          "font-family": "var(--family-display)",
+          "font-size": "var(--size-24)",
+          "line-height": "var(--leading-24)",
+          "font-weight": "var(--weight-semibold)",
+          "letter-spacing": "-0.015em"
+        },
+        "@utility text-heading-md": {
+          "font-family": "var(--family-text)",
+          "font-size": "var(--size-20)",
+          "line-height": "var(--leading-20)",
+          "font-weight": "var(--weight-semibold)",
           "letter-spacing": "-0.01em"
         },
-        "@utility text-h3": {
-          "font-size": "2.441rem",
-          "line-height": "1.2",
-          "font-weight": "600"
-        },
-        "@utility text-h4": {
-          "font-size": "1.953rem",
-          "line-height": "1.2",
-          "font-weight": "600"
-        },
-        "@utility text-h5": {
-          "font-size": "1.563rem",
-          "line-height": "1.2",
-          "font-weight": "600"
+        "@utility text-heading-sm": {
+          "font-family": "var(--family-text)",
+          "font-size": "var(--size-16)",
+          "line-height": "var(--leading-16)",
+          "font-weight": "var(--weight-semibold)"
         },
         "@utility text-body-lg": {
-          "font-size": "1.25rem",
-          "line-height": "1.5"
+          "font-family": "var(--family-text)",
+          "font-size": "var(--size-20)",
+          "line-height": "var(--leading-20)",
+          "font-weight": "var(--weight-regular)"
         },
-        "@utility text-body": {
-          "font-size": "1rem",
-          "line-height": "1.5"
+        "@utility text-body-md": {
+          "font-family": "var(--family-text)",
+          "font-size": "var(--size-16)",
+          "line-height": "var(--leading-16)",
+          "font-weight": "var(--weight-regular)"
+        },
+        "@utility text-body-sm": {
+          "font-family": "var(--family-text)",
+          "font-size": "var(--size-14)",
+          "line-height": "var(--leading-14)",
+          "font-weight": "var(--weight-regular)"
+        },
+        "@utility text-label-lg": {
+          "font-family": "var(--family-text)",
+          "font-size": "var(--size-16)",
+          "line-height": "var(--leading-16)",
+          "font-weight": "var(--weight-medium)"
+        },
+        "@utility text-label-md": {
+          "font-family": "var(--family-text)",
+          "font-size": "var(--size-14)",
+          "line-height": "var(--leading-14)",
+          "font-weight": "var(--weight-medium)"
+        },
+        "@utility text-label-sm": {
+          "font-family": "var(--family-text)",
+          "font-size": "var(--size-12)",
+          "line-height": "var(--leading-12)",
+          "font-weight": "var(--weight-medium)",
+          "letter-spacing": "0.005em"
         },
         "@utility text-caption": {
-          "font-size": "0.75rem",
-          "line-height": "1.5",
-          "font-weight": "500",
-          "text-transform": "uppercase",
-          "letter-spacing": "0.05em"
+          "font-family": "var(--family-text)",
+          "font-size": "var(--size-12)",
+          "line-height": "var(--leading-12)",
+          "font-weight": "var(--weight-regular)",
+          "letter-spacing": "0.01em"
+        },
+        "@utility text-code-md": {
+          "font-family": "var(--family-code)",
+          "font-size": "var(--size-14)",
+          "line-height": "var(--leading-14)",
+          "font-weight": "var(--weight-regular)"
+        },
+        "@utility text-code-sm": {
+          "font-family": "var(--family-code)",
+          "font-size": "var(--size-12)",
+          "line-height": "var(--leading-12)",
+          "font-weight": "var(--weight-regular)"
         }
       }
     },

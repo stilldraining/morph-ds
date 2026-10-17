@@ -18,8 +18,8 @@ npx next build          # production build of the showcase
 | Script | What it does |
 | --- | --- |
 | `tokens:sync` | Regenerates the `theme` item in `registry.json` from `app/globals.css`. `registry:build` runs it for you. |
-| `tokens:check` | Fails if `registry.json` is stale, or if any token pair misses its WCAG threshold on the neutral or the blue-tinted surfaces. |
-| `rules:check` | Fails on pure black, shadows outside the depth channel, rings, raw or arbitrary colors, color tokens used with the wrong kind of utility, `dark:` variants, clickable `<div>`s, disallowed imports (including `framer-motion`, and `motion/react` outside a `"use client"` file), off-grid spacing, size-named radius, z-index numbers and icons not rendered through `<Icon>`. |
+| `tokens:check` | Fails if `registry.json` is stale, if any color pair misses its WCAG threshold on the neutral or the blue-tinted surfaces, or if a type size is off the 4px grid or a type role points at a token that does not exist. |
+| `rules:check` | Fails on pure black, shadows outside the depth channel, rings, raw or arbitrary colors, color tokens used with the wrong kind of utility, `dark:` variants, clickable `<div>`s, disallowed imports (including `framer-motion`, and `motion/react` outside a `"use client"` file), off-grid spacing, size-named radius, z-index numbers, icons not rendered through `<Icon>`, and type outside the rules (components use roles only; nobody uses Tailwind's sizes or arbitrary values). |
 | `classes:check` | After `npx next build`, fails if a token class used in source is missing from the built CSS, or looks like a misspelled token name. Tailwind otherwise drops unknown classes without an error. |
 | `typecheck` | Runs `next typegen` first, so it works on a fresh clone. |
 
@@ -27,10 +27,10 @@ npx next build          # production build of the showcase
 
 | Path | What it is |
 | --- | --- |
-| `app/globals.css` | The tokens: surface levels, brand ramp, text, action and status colors, transitions and type scale. The one place to edit them. |
+| `app/globals.css` | The tokens: color primitives and semantic colors, the shadow channel, type primitives and roles, spacing, radius, layers and transitions. The one place to edit them. |
 | `registry.json` | Registry items. The `theme` item is generated from `globals.css`; edit the rest by hand. |
 | `components/ui/*.tsx` | Registry components. Only the `icon` primitive so far. |
-| `lib/cn.ts` | `cn()`: clsx plus tailwind-merge, aware of the `text-h1` to `text-caption` utilities |
+| `lib/cn.ts` | `cn()`: clsx plus tailwind-merge, taught the system's own names (type roles and sizes, radius roles, shadow levels, control heights, layers) so overrides merge correctly |
 | `scripts/` | Token sync, contrast check and rules check |
 | `public/llms.txt` | Machine-readable index for AI coding agents |
 | `public/r/` | Built registry output (generated) |

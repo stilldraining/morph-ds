@@ -100,8 +100,17 @@ export function readTokens() {
     if (r.selector.startsWith("[")) attributeBlocks[r.selector] = { ...attributeBlocks[r.selector], ...parseBody(r.body).decls };
   }
 
+  // Media-scoped overrides such as the small-screen display sizes: { query: { selector: decls } }.
+  const mediaBlocks = {};
+  for (const r of rules) {
+    if (!r.selector.startsWith("@media")) continue;
+    const { nested } = parseBody(r.body);
+    mediaBlocks[r.selector] = { ...mediaBlocks[r.selector], ...nested };
+  }
+
   return {
     root: merged(":root"),
+    mediaBlocks,
     tint: merged('[data-theme="blue-tint"]'),
     depth: merged('[data-depth="shadow"]'),
     attributeBlocks,

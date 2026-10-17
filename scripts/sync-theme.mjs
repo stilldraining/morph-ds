@@ -12,16 +12,17 @@ const registry = JSON.parse(readFileSync(registryUrl, "utf8"));
 const theme = registry.items.find((item) => item.name === "theme");
 if (!theme) throw new Error('registry.json has no "theme" item');
 
-const { root: rootVars, attributeBlocks, themeVars, utilities } = readTokens();
+const { root: rootVars, attributeBlocks, mediaBlocks, themeVars, utilities } = readTokens();
 
 const next = {
   ...theme,
   title: "Dark Elevation Theme",
   description:
-    "Dark-only foundations: color primitives and semantic tokens (surfaces, text, fills with hover/pressed/subtle, lines), a shadow channel switched on with data-depth=\"shadow\", an optional blue tint, spacing, radius, layering, 150ms state transitions and the type scale.",
+    "Dark-only foundations: color primitives and semantic tokens (surfaces, text, fills with hover/pressed/subtle, lines), a shadow channel switched on with data-depth=\"shadow\", an optional blue tint, type primitives and 16 roles on the 4px grid with swappable typefaces, spacing, radius, layering and 150ms state transitions.",
   cssVars: { theme: themeVars },
   css: {
     ":root": rootVars,
+    ...mediaBlocks,
     ...attributeBlocks,
     ...utilities,
   },
