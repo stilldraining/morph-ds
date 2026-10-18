@@ -32,6 +32,7 @@
   --neutral-900: #18181a;
   --neutral-950: #111113;
   --neutral-1000: #0b0b0d;
+  --neutral-1100: #060607; /* one step below the canvas: the recess */
   --white: #ffffff;
 
   /* The accent: violet, as vivid as the chosen intensity allows at each step. 500 is the
@@ -66,7 +67,11 @@
 
 /* Semantic tokens */
 :root {
-  /* Surfaces: the closer to the user, the lighter. Each step about 3 OKLab points. */
+  /* Surfaces: the closer to the user, the lighter. Each step about 3 OKLab points.
+     Controls never step darker than what they sit on. Content may recess one step
+     below its parent to quieten it: inside a card that is surface-0; on the canvas
+     it is surface-recess. */
+  --surface-recess: var(--neutral-1100); /* de-emphasised regions on the canvas */
   --surface-0: var(--neutral-1000); /* app canvas */
   --surface-1: var(--neutral-950); /* cards, panels */
   --surface-2: var(--neutral-900); /* inputs, controls, code */
@@ -122,6 +127,13 @@
   --danger-subtle-hover: color-mix(in srgb, var(--red-400) 18%, transparent);
   --danger-subtle-pressed: color-mix(in srgb, var(--red-400) 24%, transparent);
 
+  /* Lift: a translucent light one step above whatever surface is beneath, so a
+     neutral control (a secondary or ghost button) never steps darker than its
+     background, on the canvas, in a card, a dialog or a menu. */
+  --lift: color-mix(in srgb, var(--neutral-100) 4%, transparent);
+  --lift-hover: color-mix(in srgb, var(--neutral-100) 7%, transparent);
+  --lift-pressed: color-mix(in srgb, var(--neutral-100) 10%, transparent);
+
   --disabled: var(--neutral-850);
   --scrim: color-mix(in srgb, var(--ink) 70%, transparent);
 
@@ -155,6 +167,8 @@
   --neutral-900: #17181e;
   --neutral-950: #111117;
   --neutral-1000: #0a0b10;
+  --neutral-1100: #05050a;
+  --surface-recess: var(--neutral-1100);
   --surface-0: var(--neutral-1000);
   --surface-1: var(--neutral-950);
   --surface-2: var(--neutral-900);
@@ -182,6 +196,7 @@
 
 /* Only semantic tokens become Tailwind utilities; primitives stay out of reach. */
 @theme inline {
+  --color-surface-recess: var(--surface-recess);
   --color-surface-0: var(--surface-0);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
@@ -232,6 +247,9 @@
   --color-danger-subtle-pressed: var(--danger-subtle-pressed);
   --color-disabled: var(--disabled);
   --color-scrim: var(--scrim);
+  --color-lift: var(--lift);
+  --color-lift-hover: var(--lift-hover);
+  --color-lift-pressed: var(--lift-pressed);
 
   --color-line-subtle: var(--line-subtle);
   --color-line-default: var(--line-default);

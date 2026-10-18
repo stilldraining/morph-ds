@@ -19,7 +19,7 @@ Three consequences shape everything below:
 Every foundation has two tiers.
 
 - **The box (primitives)**: every raw value the system might ever need. Color ramps, type sizes, weights, typefaces. Values in the box are correct (on the grid, readable, checked), but they carry no meaning. A size of 18px says nothing about what it is for.
-- **The menu (semantic tokens and roles)**: a short list of named choices, each pointing into the box. `fg-secondary` means "supporting text" and happens to be `blue-200`. `text-label-md` means "the label on a medium control" and happens to be 14/20 at weight 500.
+- **The menu (semantic tokens and roles)**: a short list of named choices, each pointing into the box. `fg-secondary` means "supporting text" and happens to be `neutral-300`. `text-label-md` means "the label on a medium control" and happens to be 14/20 at weight 500.
 
 Who may use what is fixed:
 
@@ -76,6 +76,7 @@ Depth comes from lightness. The closer a surface is to the user, the lighter it 
 
 | Surface | Use | Near-black |
 | --- | --- | --- |
+| recess | Quietened content on the canvas (see below) | `#060607` |
 | 0 | App canvas | `#0b0b0d` |
 | 1 | Cards and panels | `#111113` |
 | 2 | Inputs, controls, code blocks | `#18181a` |
@@ -83,7 +84,14 @@ Depth comes from lightness. The closer a surface is to the user, the lighter it 
 | 4 | Popovers, menus, tooltips; press of a level-2 control | `#262628` |
 | 5 | Level 4 plus the focus ring (same shade) | `#262628` |
 
-Each step is 3 OKLab lightness points, so the steps read as even. A surface is never darker than the one it sits on. Hover lifts a control one level and press lifts it two; nothing ever steps darker. Default text is `#eeeef1`, a touch below white, so it doesn't shimmer against the black.
+Each step is 3 OKLab lightness points, so the steps read as even. Hover lifts a control one level and press lifts it two. Default text is `#eeeef1`, a touch below white, so it doesn't shimmer against the black.
+
+**Up and down.** Raising something brings it forward; recessing it moves it back and quietens it. Both are allowed, with one rule each:
+
+- **Controls never step darker** than what they sit on. Anything you press, type into or choose is always at or above its surface. Neutral controls use **lift** (`bg-lift`, `-hover`, `-pressed`): translucent light at 4%, 7% and 10%, so a secondary button is one step above the canvas, a card, a dialog or a menu alike. A solid surface step can't do that: a `surface-2` button inside a `surface-3` dialog would be darker than its background.
+- **Content may recess one step** below its parent: a de-emphasised sidebar, a code well, an archived section, a footer. Inside a card that is `surface-0`; on the canvas, which has nothing below it, it is `surface-recess` (`#060607`, the same 3-point step down). One step only: near-black has little room before pure black, and a second level of recess adds confusion rather than hierarchy.
+
+A translucent dark layer was considered for recess, mirroring lift, and rejected: darkening multiplies, so 30% black barely changes the canvas (1.7 points) but drops a menu surface by 4.8. Light adds evenly; dark doesn't.
 
 An optional violet tint (`data-theme="violet-tint"`) replaces the five surface shades with faintly violet ones at the same perceptual lightness (`#0a0b10` for the canvas). It works on `<html>` or on any part of a page.
 
@@ -303,7 +311,7 @@ When states meet, disabled wins, then loading, then pressed, then hover. Selecte
 
 Motion runs in JavaScript, so it gets the same numbers through `lib/motion-tokens.ts`, generated from `globals.css`. `tokens:check` fails if the two drift.
 
-### The menu: eight roles
+### The menu: nine roles
 
 Components animate only through roles. Each role sets entering, leaving and reduced motion together.
 
@@ -316,6 +324,7 @@ Components animate only through roles. Each role sets entering, leaving and redu
 | `sheet` | Drawers, side panels, bottom sheets | Slides in from its edge, 350ms spring | Back to its edge, 250ms ease-in | `motionRole.sheet(edge)` |
 | `layout` | Size and position changes, hand-offs, neighbours | 300ms spring | 300ms spring | `motionRole.layout` |
 | `notify` | Toasts and banners that arrive unasked | Slides in from its edge, 400ms spring | Fades and drifts 24px, 200ms ease-in | `motionRole.notify(edge)` |
+| `fade` | Opacity inside a component: a label giving way to a spinner, an icon swap | 150ms ease-out | 150ms ease-out | `motionRole.fade` |
 | `loop` | Spinners, skeletons | `animate-spin` 800ms linear; `animate-pulse` 1600ms | Stops | CSS |
 
 A role is used by spreading it on a Motion component, `<motion.div {...motionRole.reveal("bottom")} />`, or as a transition, `<motion.div layout transition={motionRole.layout} />`. Exits are faster than entrances because the person has already moved on.
@@ -449,7 +458,23 @@ Icons are `currentColor`: they match the text beside them, so a danger menu item
 
 Rule 10: icons render only through `<Icon>`, and are never sized or stroked by hand. Size classes, `width`, `height` and `strokeWidth` on an `<Icon>` fail the check, so the size and stroke logic can't be bypassed.
 
-## 10. The sixteen rules
+## 10. Components
+
+Each component is built only from the foundations above, with every state, and appears in the library rendered from its real source.
+
+### Button
+
+`components/ui/button.tsx`. The first component, and the pattern the others follow.
+
+- **Variants**: `secondary` (the default), `primary`, `ghost` and `danger`. Secondary is the default so a primary button is always a deliberate choice; one primary per view.
+- **Sizes**: the control heights, `sm` 32, `md` 40, `lg` 48, so a button lines up with the inputs beside it. Labels use `text-label-md` (`text-label-lg` at `lg`); icons size themselves from the label (16px, 20px at `lg`), or take a standalone size when the button is icon only.
+- **Shape**: `rounded-control`, 6px, matching inputs.
+- **States**: hover and press change the fill (the lift steps for secondary and ghost); focus draws the ring; `pressed` turns a secondary or ghost button into a toggle with the violet tint; `loading` keeps the width, shows a spinner after 150ms for at least 400ms and ignores clicks; `disabled` switches off hover, press and motion.
+- **Why the colours are picked in code**: Tailwind orders `hover:` after `disabled:`, so a disabled button styled with variants would still change colour under the pointer. The component chooses its class list from its state instead, so disabled always wins.
+- **Motion**: the `press` role (a 97% spring) on tap, `fade` between the label and the spinner. With reduced motion the press is colour only.
+- **Behaviour**: the type defaults to `button`, so it never submits a form by accident; `href` renders a real link; `touch-target` gives every size a 44px tap area on touch screens.
+
+## 11. The sixteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
 
@@ -470,7 +495,7 @@ Rule 10: icons render only through `<Icon>`, and are never sized or stroked by h
 15. Components respond to their container, never the screen: no screen-size variants in `components/ui`.
 16. Sizes from the system: no `h-screen`, `vh` or `vw`, and no arbitrary widths, heights or offsets; percentages are allowed.
 
-## 11. The checks
+## 12. The checks
 
 | Command | What it proves |
 | --- | --- |
@@ -479,6 +504,6 @@ Rule 10: icons render only through `<Icon>`, and are never sized or stroked by h
 | `npm run tokens:check` | The registry's theme and `lib/motion-tokens.ts` match `globals.css`; every color pair clears its threshold on every surface; the type tokens are on the grid and complete. |
 | `npm run classes:check` | After `npx next build`: every token class used in the code exists in the built CSS, and no class is a misspelled token. Tailwind otherwise drops unknown classes without an error. |
 | `npm run registry:build` | Regenerates the theme item and the motion tokens, and builds the installable registry files. |
-| `npm run library:build` | Builds the library page, `public/library.html`, from the code: the tokens and utilities from `globals.css`, the motion roles from `lib/motion.ts`, the rules from `llms.txt`, and the results of the contrast, type and rule checks. It is generated, so it is not committed; `next dev` serves it at `/library.html`. |
+| `npm run library:build` | Runs a production build, then builds the library page, `public/library.html`, from the code: the tokens and utilities from `globals.css`, the motion roles from `lib/motion.ts`, the rules from `llms.txt`, each component rendered from its source with the production stylesheet (every state held still), and the results of the contrast, type and rule checks. It is generated, so it is not committed; `next dev` serves it at `/library.html`. |
 
 The rules, type and class checks have each been run against deliberately broken code to prove they catch what they should; a check that has never failed has never been tested.

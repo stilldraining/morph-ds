@@ -5,9 +5,9 @@
 //
 //   npm run library:build   writes public/library.html (served at /library.html by `next dev`)
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import ts from "typescript";
@@ -121,6 +121,73 @@ async function loadMotion() {
 }
 const motion = await loadMotion();
 
+/* ---------- Components, rendered from their real source ---------- */
+// The component files are compiled into node_modules/.cache, so their imports of react,
+// motion and lucide resolve to the project's own copies, then rendered to HTML on the server.
+const cacheDir = join(base, "node_modules", ".cache", "ds-library");
+async function loadComponents() {
+  rmSync(cacheDir, { recursive: true, force: true });
+  const sources = ["lib/cn.ts", "lib/motion-tokens.ts", "lib/motion.ts", ...readdirSync(join(base, "components/ui")).filter((f) => /\.tsx?$/.test(f)).map((f) => `components/ui/${f}`)];
+  for (const rel of sources) {
+    const out = join(cacheDir, rel.replace(/\.tsx?$/, ".mjs"));
+    mkdirSync(dirname(out), { recursive: true });
+    const js = ts
+      .transpileModule(read(rel), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } })
+      .outputText.replace(/from\s+["']@\/(lib|components\/ui)\/([\w-]+)["']/g, (m, dir, name) => `from "${pathToFileURL(join(cacheDir, dir, `${name}.mjs`)).href}"`)
+      .replace(/from\s+["']\.\/([\w-]+)["']/g, (m, name) => `from "./${name}.mjs"`);
+    writeFileSync(out, js);
+  }
+  const React = (await import("react")).default;
+  const server = await import("react-dom/server");
+  const { Button } = await import(pathToFileURL(join(cacheDir, "components/ui/button.mjs")).href);
+  const lucide = await import("lucide-react");
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, lucide };
+}
+const { h, render, Button, lucide } = await loadComponents();
+
+// The CSS the components actually ship with: the production build's stylesheet.
+const staticDir = join(base, ".next", "static");
+let builtCss = "";
+try {
+  builtCss = readdirSync(staticDir, { recursive: true }).filter((f) => f.endsWith(".css")).map((f) => readFileSync(join(staticDir, f), "utf8")).join("\n");
+} catch {}
+if (!builtCss.includes(".bg-lift")) throw new Error("The production build is missing or stale. Run `npm run library:build`, which builds first.");
+// Held-still states: a copy of every hover, press and focus rule that a data-force attribute switches on.
+const forcedCss = [...builtCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter(([, sel]) => !sel.trim().startsWith("@") && /:(hover|active|focus-visible)/.test(sel))
+  .map(([, sel, body]) => `${sel.trim().replace(/:hover/g, '[data-force~="hover"]').replace(/:active/g, '[data-force~="active"]').replace(/:focus-visible/g, '[data-force~="focus"]')}{${body}}`)
+  .join("\n");
+
+const btn = (props, text) => render(h(Button, props, text));
+const buttonVariants = [["primary", "Save"], ["secondary", "Cancel"], ["ghost", "Skip"], ["danger", "Delete"]];
+const buttonStates = [
+  ["Rest", {}],
+  ["Hover", { "data-force": "hover" }],
+  ["Pressed", { "data-force": "active" }],
+  ["Focus", { "data-force": "focus" }],
+  ["Selected", { pressed: true }],
+  ["Loading", { loading: true }],
+  ["Disabled", { disabled: true }],
+];
+const buttonGrid = buttonVariants
+  .map(([variant, text]) => `<tr><th scope="row" class="meta">${variant}</th>${buttonStates.map(([name, extra]) =>
+    name === "Selected" && !["secondary", "ghost"].includes(variant) ? `<td><span class="meta">n/a</span></td>` : `<td>${btn({ variant, ...extra }, text)}</td>`).join("")}</tr>`)
+  .join("");
+const buttonSizes = ["sm", "md", "lg"]
+  .map((size) => `<tr><th scope="row" class="meta">${size}</th><td>${btn({ size, icon: lucide.Plus }, "New")}</td><td>${btn({ size, icon: lucide.Settings, label: "Settings" })}</td><td class="meta">${px(`var(--control-${size})`)}</td></tr>`)
+  .join("");
+const buttonIcons = [
+  btn({ variant: "primary", icon: lucide.Plus }, "New project"),
+  btn({ icon: lucide.Download }, "Export"),
+  btn({ variant: "ghost", iconEnd: lucide.ArrowRight, directional: true }, "Continue"),
+  btn({ iconEnd: lucide.ChevronDown }, "Sort"),
+  btn({ variant: "ghost", icon: lucide.Ellipsis, label: "More actions" }),
+].join("");
+const surfaceSteps = ["surface-recess", ...[0, 1, 2, 3, 4].map((n) => `surface-${n}`)];
+const buttonSurfaces = surfaceSteps
+  .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${btn({ variant: "primary", size: "sm" }, "Save")}${btn({ size: "sm" }, "Cancel")}${btn({ variant: "ghost", size: "sm" }, "Skip")}</div>`)
+  .join("");
+
 /* ---------- Icons, from lucide-react ---------- */
 const iconDir = join(base, "node_modules/lucide-react/dist/esm/icons");
 const iconData = (name) => {
@@ -161,11 +228,11 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
-const surfaceUse = ["Canvas", "Cards, panels", "Inputs, controls", "Dialogs, drawers", "Menus, popovers"];
+const surfaceUse = { recess: "Quietened content", 0: "Canvas", 1: "Cards, panels", 2: "Inputs, controls", 3: "Dialogs, drawers", 4: "Menus, popovers" };
 const sample = { display: "Ship it", title: "Projects", heading: "Recent activity", body: "The quick brown fox jumps over the lazy dog.", label: "Save changes", caption: "Edited 2 minutes ago", code: "npm run check" };
 const roleSample = (name) => sample[Object.keys(sample).find((k) => name.includes(k))] ?? "Aa";
 
@@ -173,6 +240,7 @@ const html = `<title>Design System Library</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap">
 <style>
+${builtCss}
 /* Generated by scripts/build-library.mjs from commit ${commit}${dirty ? " (with uncommitted changes)" : ""} on ${built}. Do not edit: run npm run library:build. */
 ${tokenCss}
 
@@ -186,7 +254,7 @@ ${tokenCss}
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--surface-0); color: var(--fg-default); font-family: var(--family-text); font-size: var(--size-14); line-height: var(--leading-14); }
-button { font: inherit; color: inherit; }
+.seg button { font: inherit; color: inherit; }
 code { font-family: var(--family-code); font-size: 0.8125rem; background: var(--surface-2); border: 1px solid var(--line-subtle); border-radius: var(--radius-inline); padding: 0 4px; }
 .shell { max-width: 1240px; margin: 0 auto; padding-block: 40px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
 .side { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; display: flex; flex-direction: column; gap: 28px; }
@@ -231,7 +299,7 @@ thead th { border-top: 0; background: var(--surface-1); font-size: var(--size-12
 .tile span { color: var(--fg-tertiary); font-size: var(--size-13); }
 
 /* Colour */
-.ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
+.ladder { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
 .ladder div { padding: 12px; min-height: 104px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
 .ladder b { font-weight: 600; } .ladder span { font-size: var(--size-12); color: var(--fg-secondary); }
 .cell { display: flex; flex-direction: column; gap: 2px; }
@@ -329,6 +397,12 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 }
 @media (max-width: 520px) { .bars { grid-template-columns: minmax(0, 1fr); gap: 4px; } .ramp { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.bsurf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
+.bsurf > div { padding: 14px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.brow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 860px) { .bsurf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Held-still states for the component specimens */
+${forcedCss}
 </style>
 
 <div class="shell">
@@ -357,6 +431,7 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
         <a class="tile focus-ring" href="#layout"><b>Layout</b><span>4 spacing roles · ${containers.length} widths</span></a>
         <a class="tile focus-ring" href="#icons"><b>Icons</b><span>Sized from text · ${iconSizes.length} standalone sizes</span></a>
         <a class="tile focus-ring" href="#motion"><b>Motion</b><span>${Object.keys(motion.roles).length - 1} roles · ${Object.keys(motion.duration).length} durations</span></a>
+        <a class="tile focus-ring" href="#button"><b>Button</b><span>${buttonVariants.length} variants · ${buttonStates.length} states · 3 sizes</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="block"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -364,9 +439,9 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 
     <section id="colour">
       <h2>Colour</h2>
-      <div class="block"><h3>Surfaces</h3><div class="ladder" id="ladder">${[0, 1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n})"><b>surface-${n}</b><span>${surfaceUse[n]}</span><span class="meta" data-hex="${n}"></span></div>`).join("")}</div></div>
+      <div class="block"><h3>Surfaces</h3><div class="ladder" id="ladder">${["recess", 0, 1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n})"><b>surface-${n}</b><span>${surfaceUse[n]}</span><span class="meta" data-hex="${n}"></span></div>`).join("")}</div></div>
       <div class="block"><h3>Text on surfaces</h3><div class="scroll"><table><thead><tr><th></th>${[0, 1, 2, 3, 4].map((n) => `<th>surface-${n}</th>`).join("")}</tr></thead><tbody>${fgTokens.map(([t, min]) => `<tr><th scope="row" class="meta">${t}</th>${[0, 1, 2, 3, 4].map((n) => `<td style="background:var(--surface-${n})"><div class="cell" data-ratio="${t === "fg-tertiary" && n === 4 ? 3 : min}" style="color:var(--${t})"><span class="aa">Aa</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
-      <div class="block"><h3>Fills</h3><div class="scroll"><table><thead><tr><th></th>${["Rest", "Hover", "Pressed", "Subtle", "Subtle hover", "Subtle pressed"].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${intents.map((i) => `<tr><th scope="row" class="meta">${i}</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i})">${i === "brand" ? "Save" : "Label"}</span><span class="meta"></span></div></td>`).join("")}${["-subtle", "-subtle-hover", "-subtle-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i}-subtle)">Label</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+      <div class="block"><h3>Fills</h3><div class="scroll"><table><thead><tr><th></th>${["Rest", "Hover", "Pressed", "Subtle", "Subtle hover", "Subtle pressed"].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${intents.map((i) => `<tr><th scope="row" class="meta">${i}</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i})">${i === "brand" ? "Save" : "Label"}</span><span class="meta"></span></div></td>`).join("")}${["-subtle", "-subtle-hover", "-subtle-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i}-subtle)">Label</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}<tr><th scope="row" class="meta">lift</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="7" data-chip><span class="chip" style="background:var(--lift${s});color:var(--fg-default)">Cancel</span><span class="meta"></span></div></td>`).join("")}<td colspan="3"><span class="meta">translucent: one step above any surface</span></td></tr></tbody></table></div></div>
       <div class="block"><h3>Lines</h3><div class="lines">${lineTokens.map((t) => `<div class="line" data-line="${t}" style="border:${t === "line-focus" ? 2 : 1}px solid var(--${t})"><span class="meta" style="color:var(--fg-secondary)">${t}</span><span class="meta" data-r></span></div>`).join("")}</div></div>
       <div class="block"><h3>Depth</h3><p class="note">Lightness first. Switch Shadows on to see the shadow channel.</p><div class="depth">${[1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n});box-shadow:var(--depth-${n})">level ${n}</div>`).join("")}</div></div>
       <div class="block"><h3>Ramps</h3><div class="ramps">${Object.entries(ramps).map(([name, steps]) => `<div class="ramp"><span>${name}</span><div class="swatches">${steps.map(([k, v]) => `<i title="${name}-${k} ${v}" style="background:var(--${name}-${k})"></i>`).join("")}</div></div>`).join("")}</div></div>
@@ -417,6 +492,15 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
         <tr><th scope="row">Neutral</th>${["", "hover", "press", "focus", "sel", "inv", "dis"].map((c) => `<td><span class="sbtn ${c}">Cancel</span></td>`).join("")}</tr>
         <tr><th scope="row">Primary</th>${["", "hover", "press", "focus", "", "", "dis"].map((c, i) => `<td>${i === 4 || i === 5 ? `<span class="meta">n/a</span>` : `<span class="sbtn p ${c}">Save</span>`}</td>`).join("")}</tr>
       </tbody></table></div>
+    </section>
+
+    <section id="button">
+      <h2>Button</h2>
+      <p class="note">Rendered from <code>components/ui/button.tsx</code> with the production stylesheet, so this is exactly what ships. Secondary is the default; one primary per view.</p>
+      <div class="block"><h3>Every state</h3><div class="scroll"><table><thead><tr><th></th>${buttonStates.map(([n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${buttonGrid}</tbody></table></div></div>
+      <div class="block"><h3>Sizes</h3><div class="scroll"><table><thead><tr><th>Size</th><th>Button</th><th>Icon only</th><th>Height</th></tr></thead><tbody>${buttonSizes}</tbody></table></div></div>
+      <div class="block"><h3>With icons</h3><div class="panel brow">${buttonIcons}</div></div>
+      <div class="block"><h3>On every surface</h3><p class="note">Secondary and ghost use lift, so they always sit just above their background, the recess included.</p><div class="bsurf">${buttonSurfaces}</div></div>
     </section>
 
     <section id="rules">

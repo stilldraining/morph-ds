@@ -20,6 +20,7 @@ Two tiers. Primitives (`--neutral-*`, `--violet-*`, `--green-*`, `--yellow-*`, `
 
 | Level | Use | Near-black |
 | --- | --- | --- |
+| recess | Quietened content on the canvas (see below) | `#060607` |
 | 0 | App canvas | `#0b0b0d` |
 | 1 | Cards and panels | `#111113` |
 | 2 | Inputs, controls, code blocks | `#18181a` |
@@ -27,7 +28,11 @@ Two tiers. Primitives (`--neutral-*`, `--violet-*`, `--green-*`, `--yellow-*`, `
 | 4 | Popovers, menus, tooltips; press of a level-2 control | `#262628` |
 | 5 | Level 4 plus the focus ring (same shade) | `#262628` |
 
-- Each step is 3 OKLab points. A surface is never darker than the one it sits on; a control inside a level-3 dialog steps up to level 4. Hover lifts one level, press two. Never step darker.
+- Each step is 3 OKLab points. Hover lifts a control one level, press two.
+- **Controls never step darker** than what they sit on. Neutral controls (secondary and ghost buttons) use the lift fills, so they always sit just above whatever surface is beneath.
+- **Content may recess one step** below its parent to quieten it: a de-emphasised sidebar, a code well, an archived section, a footer. Inside a card that is `bg-surface-0`; on the canvas it is `bg-surface-recess` (`#060607`). One step only, never for controls.
+
+**Lift**: `bg-lift`, `bg-lift-hover`, `bg-lift-pressed`. Translucent light at 4%, 7% and 10%: one step above any surface, the recess included. Text on lift uses `text-fg-default` (at least 9.8:1) or `text-fg-secondary`.
 - Optional violet tint: `data-theme="violet-tint"` on `<html>` or any subtree. Faintly violet surfaces at the same lightness. Same class names, same steps.
 
 **The accent**: Iris, a violet. Primary buttons are a deep violet fill (`#6846f1`) with white text; hover is only slightly brighter so the text keeps its contrast. No glow.
@@ -207,6 +212,7 @@ Runtime: [Motion](https://motion.dev) (`motion`, pinned at 14.0.0). Import from 
 | `sheet` | Drawers, side panels, bottom sheets | `{...motionRole.sheet("right")}`: the edge it belongs to |
 | `layout` | Size and position changes, hand-offs, neighbours | `<motion.div layout transition={motionRole.layout}>`; shared highlights use `layoutId` |
 | `notify` | Toasts and banners that arrive unasked | `{...motionRole.notify("right")}` |
+| `fade` | Opacity inside a component (a label giving way to a spinner, an icon swap) | `transition={motionRole.fade}` on the fading element |
 | `loop` | Spinners, skeletons | `animate-spin` (800ms, keeps turning under reduced motion), `animate-pulse` (1600ms, stops under reduced motion) (CSS) |
 
 Presence roles (`reveal`, `overlay`, `scrim`, `sheet`, `notify`) need `<AnimatePresence>` around the conditional element so they can leave.
@@ -222,7 +228,30 @@ Presence roles (`reveal`, `overlay`, `scrim`, `sheet`, `notify`) need `<AnimateP
 
 ## Components
 
-None yet apart from the `icon` and `motion-root` primitives above: the component set is being rebuilt on these foundations. The earlier set is in git history at commit b5face9.
+Built on the foundations above, each with every state. The library page (`npm run library:build`) shows each one rendered from its real source.
+
+### Button
+
+[button](/r/button.json): `components/ui/button.tsx`. `import { Button } from "@/components/ui/button"`.
+
+```tsx
+<Button>Cancel</Button>                                         // secondary is the default
+<Button variant="primary">Save changes</Button>                 // one primary per view
+<Button variant="ghost" size="sm" iconEnd={ArrowRight} directional>Continue</Button>
+<Button variant="danger" loading={deleting}>Delete</Button>
+<Button icon={Settings} label="Settings" />                     // icon only: label required
+<Button icon={Star} pressed={starred} onPressedChange={setStarred}>Star</Button>
+<Button href="/billing">Billing</Button>                        // renders a real link
+<Button type="submit" variant="primary" fullWidth>Create account</Button>
+```
+
+- `variant`: `secondary` (default), `primary`, `ghost`, `danger`. `size`: `sm` 32, `md` 40 (default), `lg` 48, matching the control heights.
+- `icon` before the label says what the action is; `iconEnd` after it says where it goes. Icons size themselves from the label.
+- `loading`: keeps its width, shows a spinner once the wait passes 150ms and for at least 400ms, ignores clicks, sets `aria-busy`.
+- `pressed` with `onPressedChange` makes a secondary or ghost button a toggle (`aria-pressed`); on, it takes the violet tint.
+- `disabled`: no hover, press or motion. `href` renders an `<a>`. The type defaults to `button`, so it never submits a form by accident.
+- Press shrinks it to 97% on the `press` motion role; it has `focus-ring` and `touch-target` built in.
+- Rounded with `rounded-control` (6px) to match inputs. Don't restyle it with colour or size classes; choose a variant and size.
 
 ## Rules for agents editing these components
 

@@ -47,7 +47,9 @@ const summary = [];
 for (const [themeName, overrides] of [["neutral", {}], ["violet-tint", tint]]) {
   const get = resolver(overrides);
   const surfaces = [0, 1, 2, 3, 4].map((n) => get(`surface-${n}`).rgb);
-  const on = (levels) => levels.map((n) => [n, surfaces[n]]);
+  // "r" is the recess, one step below the canvas: quietened content sits on it.
+  const recess = get("surface-recess").rgb;
+  const on = (levels) => levels.map((n) => [n, n === "r" ? recess : surfaces[n]]);
 
   /** fg on each background; a background may be translucent, so composite per surface. */
   const group = (label, min, pairs) => {
@@ -62,35 +64,39 @@ for (const [themeName, overrides] of [["neutral", {}], ["violet-tint", tint]]) {
     }
     summary.push({ themeName, label, min, worst });
   };
-  const all = [0, 1, 2, 3, 4];
-  const lower = [0, 1, 2, 3];
+  const all = ["r", 0, 1, 2, 3, 4];
+  const lower = ["r", 0, 1, 2, 3];
   const intents = ["brand", "positive", "warning", "danger"];
 
-  group("fg-default on surfaces 0-4 (AAA)", 7, [["fg-default", null, all]]);
-  group("fg-secondary on surfaces 0-4", 4.5, [["fg-secondary", null, all]]);
-  group("fg-tertiary on surfaces 0-3", 4.5, [["fg-tertiary", null, lower]]);
+  group("fg-default on recess and surfaces 0-4 (AAA)", 7, [["fg-default", null, all]]);
+  group("fg-secondary on recess and surfaces 0-4", 4.5, [["fg-secondary", null, all]]);
+  group("fg-tertiary on recess and surfaces 0-3", 4.5, [["fg-tertiary", null, lower]]);
   group("fg-tertiary on surface 4 (large text only)", 3, [["fg-tertiary", null, [4]]]);
-  group("fg-disabled on surfaces 0-4 (perceivable)", 3, [["fg-disabled", null, all]]);
-  group("intent text on surfaces 0-3", 4.5, intents.map((i) => [`fg-${i}`, null, lower]));
+  group("fg-disabled on recess and surfaces 0-4 (perceivable)", 3, [["fg-disabled", null, all]]);
+  group("intent text on recess and surfaces 0-3", 4.5, intents.map((i) => [`fg-${i}`, null, lower]));
+  group("fg-default on lift fills, all states, every surface (AAA)", 7, ["", "-hover", "-pressed"].map((s) => ["fg-default", `lift${s}`, all]));
+  group("fg-secondary on lift fills, all states, every surface", 4.5, ["", "-hover", "-pressed"].map((s) => ["fg-secondary", `lift${s}`, all]));
   group("on-text on solid fills, all states", 4.5, intents.flatMap((i) =>
     ["", "-hover", "-pressed"].map((s) => [`fg-on-${i}`, `${i}${s}`, [0]])
   ));
-  group("on-subtle text on subtle fills, all states, levels 0-4", 4.5, intents.flatMap((i) =>
+  group("on-subtle text on subtle fills, all states, every surface", 4.5, intents.flatMap((i) =>
     ["", "-hover", "-pressed"].map((s) => [`fg-on-${i}-subtle`, `${i}-subtle${s}`, all])
   ));
   group("fg-disabled on the disabled fill", 3, [["fg-disabled", "disabled", [0]]]);
-  group("line-strong on surfaces 0-3 (input edge)", 3, [["line-strong", null, lower]]);
-  group("line-focus on surfaces 0-4 (focus ring)", 3, [["line-focus", null, all]]);
-  group("intent lines on surfaces 0-3", 3, intents.map((i) => [`line-${i}`, null, lower]));
+  group("line-strong on recess and surfaces 0-3 (input edge)", 3, [["line-strong", null, lower]]);
+  group("line-focus on recess and surfaces 0-4 (focus ring)", 3, [["line-focus", null, all]]);
+  group("intent lines on recess and surfaces 0-3", 3, intents.map((i) => [`line-${i}`, null, lower]));
 
-  // Depth only reads if every step up is visibly lighter; pure black is never a surface.
-  const steps = [1, 2, 3, 4].map((n) => oklabL(surfaces[n]) - oklabL(surfaces[n - 1]));
+  // Depth only reads if every step is visible, the recess included; pure black is never a surface.
+  const ladder = [recess, ...surfaces];
+  const steps = ladder.slice(1).map((s, i) => oklabL(s) - oklabL(ladder[i]));
+  const names = ["recess", "surface 0", "surface 1", "surface 2", "surface 3", "surface 4"];
   steps.forEach((s, i) => {
-    if (s < 2) failures.push(`${themeName}: surface ${i + 1} is only ${s.toFixed(1)} OKLab points lighter than surface ${i}, needs 2`);
+    if (s < 2) failures.push(`${themeName}: ${names[i + 1]} is only ${s.toFixed(1)} OKLab points lighter than ${names[i]}, needs 2`);
   });
-  summary.push({ themeName, label: "lightness step between surfaces (OKLab)", min: 2, worst: Math.min(...steps) });
-  surfaces.forEach((s, n) => {
-    if (s.every((c) => c === 0)) failures.push(`${themeName}: surface ${n} is pure black`);
+  summary.push({ themeName, label: "lightness step between surfaces, recess included (OKLab)", min: 2, worst: Math.min(...steps) });
+  ladder.forEach((s, n) => {
+    if (s.every((c) => c === 0)) failures.push(`${themeName}: ${names[n]} is pure black`);
   });
 }
 

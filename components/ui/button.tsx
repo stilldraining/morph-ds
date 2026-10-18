@@ -1,0 +1,230 @@
+"use client";
+
+import * as React from "react";
+import { LoaderCircle, type LucideIcon } from "lucide-react";
+import { motion } from "motion/react";
+
+import { cn } from "@/lib/cn";
+import { motionRole } from "@/lib/motion";
+import { Icon, type IconSize } from "@/components/ui/icon";
+
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg";
+
+/** Each size is a control height, so a button lines up with the inputs beside it. */
+const sizes: Record<ButtonSize, { box: string; square: string; text: string; gap: string; icon: IconSize }> = {
+  sm: { box: "h-control-sm px-3", square: "w-control-sm px-0", text: "text-label-md", gap: "gap-1.5", icon: "sm" },
+  md: { box: "h-control-md px-4", square: "w-control-md px-0", text: "text-label-md", gap: "gap-2", icon: "md" },
+  lg: { box: "h-control-lg px-5", square: "w-control-lg px-0", text: "text-label-lg", gap: "gap-2", icon: "lg" },
+};
+
+/*
+ * Colours by state. The class list is picked from the button's state in code rather
+ * than with disabled: and aria-pressed: variants, because Tailwind orders hover: after
+ * disabled:, which would let a disabled button still react to the pointer.
+ */
+const rest: Record<ButtonVariant, string> = {
+  primary: "border-transparent bg-brand text-fg-on-brand",
+  secondary: "border-line-default bg-lift text-fg-default",
+  ghost: "border-transparent bg-transparent text-fg-default",
+  danger: "border-transparent bg-danger text-fg-on-danger",
+};
+const interactive: Record<ButtonVariant, string> = {
+  primary: "hover:bg-brand-hover active:bg-brand-pressed",
+  secondary: "hover:bg-lift-hover active:bg-lift-pressed",
+  ghost: "hover:bg-lift-hover active:bg-lift-pressed",
+  danger: "hover:bg-danger-hover active:bg-danger-pressed",
+};
+/** A toggle that is on: secondary and ghost only. */
+const selected = "bg-brand-subtle text-fg-on-brand-subtle";
+const selectedInteractive = "hover:bg-brand-subtle-hover active:bg-brand-subtle-pressed";
+const disabledLook: Record<ButtonVariant, string> = {
+  primary: "border-transparent bg-disabled text-fg-disabled",
+  secondary: "border-line-disabled bg-disabled text-fg-disabled",
+  ghost: "border-transparent bg-transparent text-fg-disabled",
+  danger: "border-transparent bg-disabled text-fg-disabled",
+};
+
+/**
+ * Loading shows a spinner only once the wait passes 150ms, then keeps it at least
+ * 400ms, so quick actions never flash. A button that mounts already loading shows it
+ * at once.
+ */
+function useVisibleBusy(loading: boolean) {
+  const [shown, setShown] = React.useState(loading);
+  const shownAt = React.useRef(0);
+  React.useEffect(() => {
+    if (loading) {
+      if (shown) return;
+      const timer = setTimeout(() => {
+        shownAt.current = performance.now();
+        setShown(true);
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+    if (!shown) return;
+    const timer = setTimeout(() => setShown(false), Math.max(0, 400 - (performance.now() - shownAt.current)));
+    return () => clearTimeout(timer);
+  }, [loading, shown]);
+  return shown;
+}
+
+type CommonProps = {
+  /** secondary (the default), primary for the one main action, ghost, or danger. */
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** An icon before the label: what the action is. */
+  icon?: LucideIcon;
+  /** An icon after the label: where it goes. */
+  iconEnd?: LucideIcon;
+  /** Flip the icons in right-to-left languages, for arrows and chevrons. */
+  directional?: boolean;
+  /** Busy: keeps its width, shows a spinner, ignores clicks. */
+  loading?: boolean;
+  /** Makes it a toggle (secondary and ghost). On, it takes the violet tint. */
+  pressed?: boolean;
+  onPressedChange?: (pressed: boolean) => void;
+  /** Fill the width of the container, for stacked actions on small screens. */
+  fullWidth?: boolean;
+  className?: string;
+};
+
+/** Text, or an icon with a label for screen readers. */
+type Content = { children: React.ReactNode; label?: string } | { children?: never; label: string; icon: LucideIcon };
+
+// Motion redefines these handlers, so the native ones are left out.
+type MotionConflicts = "onAnimationStart" | "onAnimationEnd" | "onAnimationIteration" | "onDrag" | "onDragStart" | "onDragEnd" | "style";
+
+type AsButton = CommonProps & Content & Omit<React.ComponentProps<"button">, keyof CommonProps | "children" | MotionConflicts> & { href?: undefined };
+type AsLink = CommonProps &
+  Content &
+  Omit<React.ComponentProps<"a">, keyof CommonProps | "children" | MotionConflicts> & {
+    /** Renders a link that looks like a button, so navigation stays a real link. */
+    href: string;
+    disabled?: boolean;
+  };
+
+export type ButtonProps = AsButton | AsLink;
+
+/** The button's own props, which are not passed on to the element. */
+const own = ["variant", "size", "icon", "iconEnd", "directional", "loading", "pressed", "onPressedChange", "fullWidth", "className", "children", "label", "disabled"] as const;
+function elementProps<P extends object>(props: P): Omit<P, (typeof own)[number]> {
+  const out = { ...props } as Record<string, unknown>;
+  for (const key of own) delete out[key];
+  return out as Omit<P, (typeof own)[number]>;
+}
+
+/**
+ * The button. Defaults to secondary, so primary is always a deliberate choice; one
+ * primary per view. Never submits a form by accident: pass type="submit" to submit.
+ */
+export function Button(props: ButtonProps) {
+  const {
+    variant = "secondary",
+    size = "md",
+    icon,
+    iconEnd,
+    directional = false,
+    loading = false,
+    pressed,
+    onPressedChange,
+    fullWidth = false,
+    className,
+    children,
+    label,
+    disabled = false,
+  } = props;
+
+  const busy = useVisibleBusy(loading);
+  const s = sizes[size];
+  const iconOnly = children === undefined || children === null;
+  const isToggle = pressed !== undefined && (variant === "secondary" || variant === "ghost");
+  const on = isToggle && pressed;
+  const live = !disabled && !loading;
+
+  const classes = cn(
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-control border select-none transition-state focus-ring touch-target",
+    s.box,
+    s.text,
+    iconOnly && s.square,
+    fullWidth && "w-full",
+    disabled ? cn(disabledLook[variant], "cursor-not-allowed") : cn(rest[variant], on && selected, on && variant === "secondary" && "border-line-brand"),
+    live && (on ? selectedInteractive : interactive[variant]),
+    loading && "cursor-progress",
+    className,
+  );
+
+  const inner = (
+    <>
+      <motion.span className={cn("inline-flex items-center", s.gap)} initial={false} animate={{ opacity: busy ? 0 : 1 }} transition={motionRole.fade}>
+        {iconOnly ? (
+          icon && <Icon icon={icon} size={s.icon} directional={directional} />
+        ) : (
+          <>
+            {icon && <Icon icon={icon} directional={directional} />}
+            {children}
+            {iconEnd && <Icon icon={iconEnd} directional={directional} />}
+          </>
+        )}
+      </motion.span>
+      <motion.span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 grid place-items-center"
+        initial={false}
+        animate={{ opacity: busy ? 1 : 0 }}
+        transition={motionRole.fade}
+      >
+        <Icon icon={LoaderCircle} className={busy ? "animate-spin" : undefined} />
+      </motion.span>
+    </>
+  );
+
+  const shared = {
+    className: classes,
+    "aria-label": iconOnly ? label : undefined,
+    "aria-busy": loading || undefined,
+    "aria-pressed": isToggle ? Boolean(pressed) : undefined,
+    whileTap: live ? motionRole.press.whileTap : undefined,
+    transition: motionRole.press.transition,
+  };
+
+  if (props.href !== undefined) {
+    const { onClick, ...anchor } = elementProps(props);
+    return (
+      <motion.a
+        {...anchor}
+        {...shared}
+        aria-disabled={disabled || undefined}
+        onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+          if (!live) {
+            event.preventDefault();
+            return;
+          }
+          onClick?.(event);
+        }}
+      >
+        {inner}
+      </motion.a>
+    );
+  }
+
+  const { onClick, type, ...button } = elementProps(props);
+  return (
+    <motion.button
+      {...button}
+      {...shared}
+      type={type ?? "button"}
+      disabled={disabled}
+      onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+        if (!live) {
+          event.preventDefault();
+          return;
+        }
+        if (isToggle) onPressedChange?.(!pressed);
+        onClick?.(event);
+      }}
+    >
+      {inner}
+    </motion.button>
+  );
+}

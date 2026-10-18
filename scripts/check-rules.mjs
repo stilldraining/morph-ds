@@ -124,7 +124,7 @@ const layerUtility = /^-?z-(.+)$/;
 
 // Rule 11: a color token only goes with the utilities of its role.
 const colorUtility =
-  /^(bg|text|border(?:-[trblxyse])?|divide(?:-[xy])?|outline|placeholder|decoration|caret|fill|stroke|from|via|to|accent)-(fg|line|surface|brand|positive|warning|danger|disabled|scrim)(?=$|[-/])/;
+  /^(bg|text|border(?:-[trblxyse])?|divide(?:-[xy])?|outline|placeholder|decoration|caret|fill|stroke|from|via|to|accent)-(fg|line|surface|brand|positive|warning|danger|disabled|scrim|lift)(?=$|[-/])/;
 const roleOf = (family) => (family === "fg" ? "fg" : family === "line" ? "line" : "fill");
 const roleUtilities = {
   fg: ["text", "placeholder", "decoration", "caret", "fill", "stroke"],

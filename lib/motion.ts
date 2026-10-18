@@ -104,6 +104,12 @@ export const motionRole = {
    */
   layout: spring(300),
 
+  /**
+   * Opacity changes inside a component: a label giving way to a spinner, one icon
+   * swapping for another. Use as the transition of the fading element.
+   */
+  fade: tween(150, "out"),
+
   /** Toasts and banners that arrive unasked: slide in from their edge, drift out. */
   notify: (edge: Side = "right"): Presence => ({
     initial: { opacity: 0, ...towardEdge(edge, "100%") },
