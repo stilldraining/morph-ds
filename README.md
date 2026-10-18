@@ -18,7 +18,7 @@ npx next build          # production build of the showcase
 | Script | What it does |
 | --- | --- |
 | `tokens:sync` | Regenerates the `theme` item in `registry.json` from `app/globals.css`. `registry:build` runs it for you. |
-| `tokens:check` | Fails if `registry.json` is stale, if any color pair misses its WCAG threshold on the neutral or the blue-tinted surfaces, or if a type size is off the 4px grid or a type role points at a token that does not exist. |
+| `tokens:check` | Fails if `registry.json` is stale, if any color pair misses its WCAG threshold on the neutral or the violet-tinted surfaces, or if a type size is off the 4px grid or a type role points at a token that does not exist. |
 | `rules:check` | Fails on pure black, shadows outside the depth channel, rings, raw or arbitrary colors, color tokens used with the wrong kind of utility, `dark:` variants, clickable `<div>`s, disallowed imports (including `framer-motion`, and `motion/react` outside a `"use client"` file), off-grid spacing, size-named radius, z-index numbers, icons not rendered through `<Icon>`, and type outside the rules (components use roles only; nobody uses Tailwind's sizes or arbitrary values). |
 | `classes:check` | After `npx next build`, fails if a token class used in source is missing from the built CSS, or looks like a misspelled token name. Tailwind otherwise drops unknown classes without an error. |
 | `typecheck` | Runs `next typegen` first, so it works on a fresh clone. |
@@ -62,6 +62,8 @@ Two NotebookLM reports: a blueprint for the component set and registry, and the 
 
 **From the elevation spec**
 
+> The palette described here has since been replaced (October 2026) by a near-black canvas and a violet accent (Iris), with a violet tint in place of the blue one. The spec's structure still holds: depth from lightness, an even surface ladder, and a switchable shadow channel. The colour notes below are kept as history. Current values are in `docs/how-it-works.md`.
+
 - **The surface hex values are the spec's, and its labels are corrected.** The spec labels the levels +4, +6, +8 and +10 percent lightness. The hexes actually measure +2.7, +5.9, +8.2 and +11.4 points in HSL, with even perceptual steps of about 2.9 OKLab points, so the hexes stay and the labels are fixed.
 - **The blue tint is regenerated.** The spec's tinted hexes drift from hue 232 to 213 across the levels, although its algorithm holds hue fixed. The new ones keep hue 230 and saturation 10% at the same perceptual lightness as the neutral levels. 8-bit rounding moves the measured hue by about 4 degrees.
 - **The tertiary text color is restricted.** `fg-tertiary` (the spec's muted text) is 4.07:1 on level 4, below AA for body copy. It is used only for placeholders, metadata and large text.
@@ -75,5 +77,5 @@ Two NotebookLM reports: a blueprint for the component set and registry, and the 
 ## Known limits
 
 - The spec's input boundaries are about 1.1:1 against their container. Here inputs use `line-strong`, at least 3:1, so they are findable by their edge alone.
-- The registry theme writes `:root` custom properties and a `[data-theme="blue-tint"]` rule, so it is meant for a project that adopts the dark system outright. It is not a drop-in addition to a light theme.
+- The registry theme writes `:root` custom properties and a `[data-theme="violet-tint"]` rule, so it is meant for a project that adopts the dark system outright. It is not a drop-in addition to a light theme.
 - `classes:check` needs a production build first, so it is not part of `npm run check`. It covers token classes only; a typo in an ordinary Tailwind utility is still dropped without an error.

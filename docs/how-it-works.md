@@ -55,7 +55,8 @@ Color is the one place product code also stays on the menu: raw color ramps are 
 
 ### Two tiers
 
-- **Primitives** are ramps: `--neutral-100` to `--neutral-1000`, `--blue-50` to `--blue-900`, and green, yellow and red from 100 to 900, plus `--ink`, a near-black used only for shadows and scrims. Primitives are CSS variables only. They are deliberately not Tailwind utilities, so there is no `bg-blue-400` to reach for.
+- **Primitives** are ramps: `--neutral-100` to `--neutral-1000`, `--violet-50` to `--violet-900` (with `--violet-450`, the hover step), green, yellow and red at 200, 300 and 400, `--white`, and `--ink`, pure black used only for shadows and scrims. Primitives are CSS variables only. They are deliberately not Tailwind utilities, so there is no `bg-violet-500` to reach for.
+- **How the ramps are made.** Each ramp is built in OKLCH, a perceptual colour space: lightness steps look even, and each step is pushed as colourful as a screen can show at that lightness. The neutrals carry a whisper of cool (chroma 0.004) so black doesn't look dead. The accent is Iris, a violet at hue 284, at the "Refined" intensity: a little below maximum saturation, with a deep fill for white text. The generator and its candidates live outside the repository; the values are what `globals.css` holds.
 - **Semantic tokens** only ever point at primitives, and they are what components use. Changing a brand color means changing a primitive; every semantic token that uses it follows.
 
 ### The naming grammar
@@ -71,24 +72,28 @@ Rule 11 binds each family to its kind of utility: `fg-*` goes with `text-`, `lin
 
 ### Surfaces and elevation
 
-Depth comes from lightness. The closer a surface is to the user, the lighter it is.
+Depth comes from lightness. The closer a surface is to the user, the lighter it is. The canvas is near-black, not pure black: it reads as black and keeps nearly all of the OLED battery saving, without text shimmering at its edges or smearing as you scroll.
 
-| Surface | Use | Neutral |
+| Surface | Use | Near-black |
 | --- | --- | --- |
-| 0 | App canvas | `#1e1f22` |
-| 1 | Cards and panels | `#252629` |
-| 2 | Inputs, controls, code blocks | `#2c2d32` |
-| 3 | Dialogs and drawers; hover of a level-2 control | `#323438` |
-| 4 | Popovers, menus, tooltips; press of a level-2 control | `#393c41` |
-| 5 | Level 4 plus the focus ring (same shade) | `#393c41` |
+| 0 | App canvas | `#0b0b0d` |
+| 1 | Cards and panels | `#111113` |
+| 2 | Inputs, controls, code blocks | `#18181a` |
+| 3 | Dialogs and drawers; hover of a level-2 control | `#1f1f21` |
+| 4 | Popovers, menus, tooltips; press of a level-2 control | `#262628` |
+| 5 | Level 4 plus the focus ring (same shade) | `#262628` |
 
-Each step is about 2.9 OKLab lightness points, so the steps read as even. A surface is never darker than the one it sits on. Hover lifts a control one level and press lifts it two; nothing ever steps darker.
+Each step is 3 OKLab lightness points, so the steps read as even. A surface is never darker than the one it sits on. Hover lifts a control one level and press lifts it two; nothing ever steps darker. Default text is `#eeeef1`, a touch below white, so it doesn't shimmer against the black.
 
-An optional blue tint (`data-theme="blue-tint"`) replaces the five surface shades with blue-tinted ones at the same perceptual lightness. It works on `<html>` or on any part of a page.
+An optional violet tint (`data-theme="violet-tint"`) replaces the five surface shades with faintly violet ones at the same perceptual lightness (`#0a0b10` for the canvas). It works on `<html>` or on any part of a page.
+
+### The accent
+
+The brand colour is Iris, a violet. Primary buttons are "Electric": a deep, saturated violet fill (`#6846f1`) with white text. Hover steps only slightly brighter (`#6e4ffa`, the 450 step) so white text never drops below 4.5:1, and press deepens (`#592edc`). Violet as text (`fg-brand`) and as the focus ring uses the lighter 300 and 400 steps, which clear contrast on every surface. There is no glow; it was considered and left out.
 
 ### Fills and their states
 
-- **Solid fills** brighten one ramp step on hover and deepen one step on press.
+- **Solid fills** brighten on hover and deepen on press. Status fills move one ramp step; the brand fill moves to its own 450 hover step, so its white text keeps its contrast.
 - **Subtle fills** are translucent tints of the intent color (12%, 18% and 24%). Because they are translucent they sit correctly on whatever surface is under them, instead of being tuned for one.
 
 ### "On" pairs
@@ -97,7 +102,7 @@ Every fill has text made for it. `fg-on-brand` goes on `bg-brand`; `fg-on-brand-
 
 ### Lines
 
-`line-strong` exists so inputs can be found by their edge alone: it clears 3:1 against levels 0 to 3. `line-focus` is the focus outline and clears 4.07:1 everywhere.
+`line-strong` exists so inputs can be found by their edge alone: it clears 3:1 against levels 0 to 3. `line-focus` is the violet focus outline and clears 5.81:1 everywhere.
 
 ### What is measured
 
@@ -105,15 +110,15 @@ Every fill has text made for it. `fg-on-brand` goes on `bg-brand`; `fg-on-brand-
 
 | Pair | Worst case | Threshold |
 | --- | --- | --- |
-| `fg-default` on surfaces 0 to 4 | 9.66:1 | 7 (AAA) |
-| `fg-secondary` on surfaces 0 to 4 | 6.71:1 | 4.5 |
-| `fg-tertiary` on surfaces 0 to 3 / on 4 | 4.58:1 / 4.07:1 | 4.5 / 3 (large text only) |
-| `fg-disabled` on surfaces 0 to 4 | 3.19:1 | 3 |
-| Intent text on surfaces 0 to 3 | 5.22:1 | 4.5 |
-| "On" text on solid fills, every state | 4.62:1 | 4.5 |
-| "On" text on subtle fills, every state, every surface | 4.58:1 | 4.5 |
-| `line-strong` on surfaces 0 to 3 | 3.59:1 | 3 |
-| `line-focus` on surfaces 0 to 4 | 4.07:1 | 3 |
+| `fg-default` on surfaces 0 to 4 | 12.99:1 | 7 (AAA) |
+| `fg-secondary` on surfaces 0 to 4 | 8.03:1 | 4.5 |
+| `fg-tertiary` on surfaces 0 to 3 / on 4 | 5.93:1 / 5.43:1 | 4.5 / 3 (large text only) |
+| `fg-disabled` on surfaces 0 to 4 | 3.37:1 | 3 |
+| Intent text on surfaces 0 to 3 | 6.90:1 | 4.5 |
+| "On" text on solid fills, every state | 5.05:1 | 4.5 |
+| "On" text on subtle fills, every state, every surface | 6.85:1 | 4.5 |
+| `line-strong` on surfaces 0 to 3 | 3.68:1 | 3 |
+| `line-focus` on surfaces 0 to 4 | 5.81:1 | 3 |
 
 ### The depth channel
 

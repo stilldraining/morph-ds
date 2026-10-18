@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 };
 
 // Applies the saved surface tint before first paint to avoid a flash. The system is
-// dark only; the single choice is neutral gray (default) or the blue-tinted variant.
-const tintScript = `try{if(localStorage.getItem("surface-tint")==="blue-tint")document.documentElement.dataset.theme="blue-tint"}catch(e){}`;
+// dark only; the single choice is near-black (default) or the violet-tinted variant.
+const tintScript = `try{if(localStorage.getItem("surface-tint")==="violet-tint")document.documentElement.dataset.theme="violet-tint"}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

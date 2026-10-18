@@ -94,7 +94,7 @@ export function readTokens() {
     }
   }
 
-  // Attribute-scoped overrides such as [data-theme="blue-tint"] and [data-depth="shadow"].
+  // Attribute-scoped overrides such as [data-theme="violet-tint"] and [data-depth="shadow"].
   const attributeBlocks = {};
   for (const r of rules) {
     if (r.selector.startsWith("[")) attributeBlocks[r.selector] = { ...attributeBlocks[r.selector], ...parseBody(r.body).decls };
@@ -111,7 +111,7 @@ export function readTokens() {
   return {
     root: merged(":root"),
     mediaBlocks,
-    tint: merged('[data-theme="blue-tint"]'),
+    tint: merged('[data-theme="violet-tint"]'),
     depth: merged('[data-depth="shadow"]'),
     attributeBlocks,
     themeVars,

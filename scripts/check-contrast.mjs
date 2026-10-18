@@ -1,5 +1,5 @@
 // Measures every semantic color pair in app/globals.css on every surface it can sit
-// on, for the neutral surfaces and the blue tint. Translucent fills are composited
+// on, for the neutral surfaces and the violet tint. Translucent fills are composited
 // over each surface first. Fails below the threshold noted beside each group.
 import { readTokens } from "./lib/css.mjs";
 
@@ -44,7 +44,7 @@ function resolver(overrides) {
 const failures = [];
 const summary = [];
 
-for (const [themeName, overrides] of [["neutral", {}], ["blue-tint", tint]]) {
+for (const [themeName, overrides] of [["neutral", {}], ["violet-tint", tint]]) {
   const get = resolver(overrides);
   const surfaces = [0, 1, 2, 3, 4].map((n) => get(`surface-${n}`).rgb);
   const on = (levels) => levels.map((n) => [n, surfaces[n]]);
