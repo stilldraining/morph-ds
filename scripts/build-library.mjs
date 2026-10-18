@@ -1,0 +1,528 @@
+// Builds the library: one page that shows the whole system, generated from the code so
+// it can never drift from what ships. It reads the tokens and utilities from
+// app/globals.css, the motion roles from lib/motion.ts, the rules from public/llms.txt,
+// the icons from lucide-react, and the results of the checks.
+//
+//   npm run library:build   writes public/library.html (served at /library.html by `next dev`)
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+import ts from "typescript";
+
+import { readTokens, root } from "./lib/css.mjs";
+
+const base = fileURLToPath(root);
+const read = (p) => readFileSync(join(base, p), "utf8");
+const run = (args) => {
+  try {
+    return { ok: true, out: execFileSync("node", args, { cwd: base, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }) };
+  } catch (e) {
+    return { ok: false, out: `${e.stdout ?? ""}${e.stderr ?? ""}` };
+  }
+};
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const code = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+/* ---------- Tokens, as real CSS ---------- */
+const tokens = readTokens();
+const declBlock = (decls) => Object.entries(decls).map(([k, v]) => `  ${k}: ${v};`).join("\n");
+const cssParts = [];
+cssParts.push(`:root {\n${declBlock(tokens.root)}\n${Object.entries(tokens.themeVars).map(([k, v]) => `  --${k}: ${v};`).join("\n")}\n}`);
+for (const [sel, decls] of Object.entries(tokens.attributeBlocks)) cssParts.push(`${sel} {\n${declBlock(decls)}\n}`);
+for (const [query, blocks] of Object.entries(tokens.mediaBlocks)) {
+  cssParts.push(`${query} {\n${Object.entries(blocks).map(([sel, d]) => `${sel} {\n${declBlock(d)}\n}`).join("\n")}\n}`);
+}
+// The system's own utilities (text roles, icon, transition-state, focus-ring...) become classes.
+for (const [key, body] of Object.entries(tokens.utilities)) {
+  const name = key.replace(/^@utility /, "");
+  const sel = `.${name}`;
+  const own = {}, nested = {};
+  for (const [k, v] of Object.entries(body)) (typeof v === "object" ? nested : own)[k] = v;
+  cssParts.push(`${sel} {\n${declBlock(own)}\n}`);
+  for (const [n, d] of Object.entries(nested)) cssParts.push(`${n.replaceAll("&", sel)} {\n${declBlock(d)}\n}`);
+}
+const tokenCss = cssParts.join("\n");
+
+/** Resolves a custom property to its final value, following var() chains. */
+const vars = { ...tokens.root, ...Object.fromEntries(Object.entries(tokens.themeVars).map(([k, v]) => [`--${k}`, v])) };
+const resolve = (value, depth = 0) =>
+  depth > 10 ? value : value.replace(/var\((--[\w-]+)(?:,[^)]*)?\)/g, (m, name) => (vars[name] ? resolve(vars[name], depth + 1) : m));
+const px = (v) => {
+  const r = resolve(v).trim();
+  const m = /^(-?[\d.]+)(rem|px)$/.exec(r);
+  return m ? +(m[2] === "rem" ? +m[1] * 16 : +m[1]).toFixed(2) : r;
+};
+
+/* ---------- Type roles and primitives ---------- */
+const roles = Object.entries(tokens.utilities)
+  .filter(([k]) => /^@utility text-/.test(k))
+  .map(([k, d]) => ({
+    name: k.replace("@utility ", ""),
+    size: px(d["font-size"]),
+    leading: px(d["line-height"]),
+    weight: resolve(d["font-weight"]),
+    family: d["font-family"].replace(/var\(--family-(\w+)\)/, "$1"),
+    tracking: d["letter-spacing"] ?? "",
+  }));
+const sizes = Object.keys(tokens.root)
+  .map((k) => /^--size-(\d+)$/.exec(k)?.[1])
+  .filter(Boolean)
+  .map((n) => ({ n: +n, leading: px(`var(--leading-${n})`) }));
+const smallScreenDisplay = Object.values(tokens.mediaBlocks["@media (width < 40rem)"] ?? {})[0] ?? {};
+
+/* ---------- Layout ---------- */
+const spaceRoles = ["related", "group", "section", "gutter"].map((r) => {
+  const steps = [["Phone", px(`var(--space-${r})`)]];
+  for (const [q, label] of [["@media (width >= 40rem)", "From 640"], ["@media (width >= 64rem)", "From 1024"]]) {
+    const v = tokens.mediaBlocks[q]?.[":root"]?.[`--space-${r}`];
+    steps.push([label, v ? px(v) : steps[steps.length - 1][1]]);
+  }
+  return { r, steps };
+});
+const controls = ["sm", "md", "lg"].map((s) => ({ s, h: px(`var(--control-${s})`) }));
+const containers = Object.entries(tokens.themeVars).filter(([k]) => k.startsWith("container-")).map(([k, v]) => ({ name: k.replace("container-", ""), v: px(v) }));
+const regionsH = ["header", "tabbar"].map((n) => ({ name: n, v: px(tokens.themeVars[`spacing-${n}`]) }));
+const radii = Object.entries(tokens.themeVars).filter(([k]) => k.startsWith("radius-")).map(([k, v]) => ({ name: k.replace("radius-", ""), v: px(v) }));
+const layers = Object.entries(tokens.root).filter(([k]) => k.startsWith("--layer-")).map(([k, v]) => ({ name: k.replace("--layer-", ""), v }));
+const iconSizes = ["xs", "sm", "md", "lg", "xl", "2xl"].map((s) => ({ s, v: px(`var(--icon-${s})`) }));
+
+/* ---------- Colour ---------- */
+const ramps = {};
+for (const [k, v] of Object.entries(tokens.root)) {
+  const m = /^--(neutral|violet|green|yellow|red)-(\d+)$/.exec(k);
+  if (m) (ramps[m[1]] ??= []).push([+m[2], v]);
+}
+for (const r of Object.values(ramps)) r.sort((a, b) => a[0] - b[0]);
+
+/* ---------- Motion roles, from lib/motion.ts itself ---------- */
+async function loadMotion() {
+  const dir = mkdtempSync(join(tmpdir(), "ds-library-"));
+  const transpile = (src) => ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  writeFileSync(join(dir, "motion-tokens.mjs"), transpile(read("lib/motion-tokens.ts")));
+  writeFileSync(join(dir, "motion.mjs"), transpile(read("lib/motion.ts")).replace(/from ["']\.\/motion-tokens["']/, `from "./motion-tokens.mjs"`));
+  const m = await import(pathToFileURL(join(dir, "motion.mjs")).href);
+  return {
+    duration: m.duration,
+    ease: m.ease,
+    staggerStep: m.staggerStep,
+    roles: {
+      press: m.motionRole.press,
+      reveal: m.motionRole.reveal("bottom"),
+      overlay: m.motionRole.overlay,
+      scrim: m.motionRole.scrim,
+      sheet: m.motionRole.sheet("right"),
+      layout: m.motionRole.layout,
+      notify: m.motionRole.notify("right"),
+    },
+  };
+}
+const motion = await loadMotion();
+
+/* ---------- Icons, from lucide-react ---------- */
+const iconDir = join(base, "node_modules/lucide-react/dist/esm/icons");
+const iconData = (name) => {
+  let src = readFileSync(join(iconDir, `${name}.mjs`), "utf8");
+  for (let a; (a = /export \{ default \} from '\.\/([\w-]+)\.mjs'/.exec(src)); ) src = readFileSync(join(iconDir, `${a[1]}.mjs`), "utf8");
+  const { node } = Function(`return ${/const __iconData = (\{[\s\S]*?\n\});/.exec(src)[1]}`)();
+  return node.map(([tag, attrs]) => [tag, Object.fromEntries(Object.entries(attrs).filter(([k]) => k !== "key"))]);
+};
+const iconNames = ["search", "bell", "mail", "calendar", "settings", "user", "folder", "inbox", "house", "plus", "x", "check", "chevron-down", "chevron-right", "arrow-right", "pencil", "copy", "trash-2", "download", "funnel", "ellipsis", "star", "info", "triangle-alert", "circle-check", "lock", "eye", "sparkles", "file-text", "users", "message-square", "clock"];
+const icons = Object.fromEntries(iconNames.map((n) => [n, iconData(n)]));
+
+/* ---------- Rules and states, from llms.txt ---------- */
+const llms = read("public/llms.txt");
+const rules = [...llms.slice(llms.indexOf("## Rules for agents")).matchAll(/^(\d+)\. (.+)$/gm)].map(([, n, text]) => {
+  const cut = text.search(/[:.](\s|$)/);
+  return { n, title: cut > 0 ? text.slice(0, cut) : text, text };
+});
+
+/* ---------- Components ---------- */
+const components = readdirSync(join(base, "components/ui")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(".tsx", ""));
+
+/* ---------- Health: the checks, run now ---------- */
+const contrast = run(["scripts/check-contrast.mjs"]);
+const type = run(["scripts/check-type.mjs"]);
+const rulesRun = run(["scripts/check-rules.mjs"]);
+const pairings = (contrast.out.match(/^ok /gm) || []).length;
+const git = (args) => { try { return execFileSync("git", args, { cwd: base, encoding: "utf8" }).trim(); } catch { return ""; } };
+const commit = git(["rev-parse", "--short", "HEAD"]);
+const dirty = git(["status", "--porcelain"]).length > 0;
+const built = new Date().toISOString().slice(0, 16).replace("T", " ");
+const health = [
+  [contrast.ok, contrast.ok ? `${pairings} contrast groups pass on both canvases` : "Contrast check failing"],
+  [type.ok, type.ok ? `${sizes.length} type sizes on the 4px grid, ${roles.length} roles` : "Type check failing"],
+  [rulesRun.ok, rulesRun.ok ? `${rules.length} rules, no violations` : "Rule violations"],
+];
+
+const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js"), "utf8");
+if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
+
+/* ---------- The page ---------- */
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["rules", "Rules"]];
+const intents = ["brand", "positive", "warning", "danger"];
+const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
+const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
+const surfaceUse = ["Canvas", "Cards, panels", "Inputs, controls", "Dialogs, drawers", "Menus, popovers"];
+const sample = { display: "Ship it", title: "Projects", heading: "Recent activity", body: "The quick brown fox jumps over the lazy dog.", label: "Save changes", caption: "Edited 2 minutes ago", code: "npm run check" };
+const roleSample = (name) => sample[Object.keys(sample).find((k) => name.includes(k))] ?? "Aa";
+
+const html = `<title>Design System Library</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Generated by scripts/build-library.mjs from commit ${commit}${dirty ? " (with uncommitted changes)" : ""} on ${built}. Do not edit: run npm run library:build. */
+${tokenCss}
+
+/* Page */
+:root { --font-geist-sans: "Geist"; --font-geist-mono: "Geist Mono"; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes pulse { 50% { opacity: 0.5; } }
+.animate-spin { animation: var(--animate-spin); }
+.animate-pulse { animation: var(--animate-pulse); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--surface-0); color: var(--fg-default); font-family: var(--family-text); font-size: var(--size-14); line-height: var(--leading-14); }
+button { font: inherit; color: inherit; }
+code { font-family: var(--family-code); font-size: 0.8125rem; background: var(--surface-2); border: 1px solid var(--line-subtle); border-radius: var(--radius-inline); padding: 0 4px; }
+.shell { max-width: 1240px; margin: 0 auto; padding-block: 40px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
+.side { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; display: flex; flex-direction: column; gap: 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: var(--size-16); }
+.mark { width: 22px; height: 22px; border-radius: var(--radius-control); background: var(--brand); }
+.eyebrow { margin: 0 0 8px; font-size: var(--size-12); line-height: var(--leading-12); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-tertiary); }
+.side nav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.side nav a { display: block; padding: 6px 10px; border-radius: var(--radius-control); color: var(--fg-secondary); text-decoration: none; font-weight: 500; }
+.side nav a:hover { background: var(--surface-2); color: var(--fg-default); }
+.switches { display: flex; flex-direction: column; gap: 14px; }
+.sw { display: flex; flex-direction: column; gap: 6px; }
+.sw > span { font-size: var(--size-12); line-height: var(--leading-12); color: var(--fg-secondary); }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--radius-card); background: var(--surface-2); border: 1px solid var(--line-default); align-self: flex-start; }
+.seg button { border: 0; background: transparent; border-radius: 5px; padding: 4px 10px; cursor: pointer; font-size: var(--size-13); font-weight: 500; color: var(--fg-secondary); }
+.seg button:hover { color: var(--fg-default); }
+.seg button[aria-pressed="true"] { background: var(--brand); color: var(--fg-on-brand); }
+main { min-width: 0; display: flex; flex-direction: column; }
+main > section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line-subtle); scroll-margin-top: 16px; display: flex; flex-direction: column; gap: 20px; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+h1, h2, h3 { margin: 0; }
+h2 { font-size: var(--size-24); line-height: var(--leading-24); font-weight: 600; letter-spacing: -0.015em; }
+h3 { font-size: var(--size-14); line-height: var(--leading-14); font-weight: 500; color: var(--fg-secondary); }
+p { margin: 0; }
+.note { color: var(--fg-secondary); max-width: 68ch; }
+.block { display: flex; flex-direction: column; gap: 10px; }
+.panel { border: 1px solid var(--line-default); border-radius: var(--radius-card); background: var(--surface-1); padding: 16px; min-width: 0; }
+.scroll { overflow-x: auto; border: 1px solid var(--line-default); border-radius: var(--radius-card); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line-subtle); vertical-align: middle; }
+thead th { border-top: 0; background: var(--surface-1); font-size: var(--size-12); line-height: var(--leading-12); font-weight: 500; color: var(--fg-tertiary); white-space: nowrap; }
+.meta { font-family: var(--family-code); font-size: var(--size-12); line-height: var(--leading-12); color: var(--fg-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ok { color: var(--fg-positive); } .bad { color: var(--fg-danger); }
+
+/* Overview */
+.hero { display: flex; flex-direction: column; gap: 12px; }
+.health { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.health span { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-secondary); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); border: 1px solid var(--line-default); text-decoration: none; color: inherit; }
+.tile:hover { background: var(--surface-2); }
+.tile b { font-size: var(--size-16); line-height: var(--leading-16); font-weight: 600; }
+.tile span { color: var(--fg-tertiary); font-size: var(--size-13); }
+
+/* Colour */
+.ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
+.ladder div { padding: 12px; min-height: 104px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.ladder b { font-weight: 600; } .ladder span { font-size: var(--size-12); color: var(--fg-secondary); }
+.cell { display: flex; flex-direction: column; gap: 2px; }
+.aa { font-weight: 500; font-size: var(--size-16); }
+.chip { display: inline-flex; align-items: center; height: var(--control-sm); padding: 0 10px; border-radius: var(--radius-control); font-weight: 500; white-space: nowrap; }
+.ramps { display: flex; flex-direction: column; gap: 10px; }
+.ramp { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; }
+.ramp > span { font-family: var(--family-code); font-size: var(--size-12); color: var(--fg-secondary); }
+.swatches { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+.swatches i { display: block; height: 32px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--fg-default) 8%, transparent); }
+.lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 10px; }
+.line { padding: 12px; border-radius: var(--radius-control); background: var(--surface-1); display: flex; flex-direction: column; gap: 4px; }
+.depth { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 24px; border-radius: var(--radius-card); background: var(--surface-0); border: 1px solid var(--line-subtle); }
+.depth div { height: 80px; border-radius: var(--radius-card); display: flex; align-items: flex-end; padding: 10px; font-size: var(--size-12); color: var(--fg-secondary); }
+
+/* Type */
+.roles { display: flex; flex-direction: column; }
+.role { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--line-subtle); }
+.role:first-child { border-top: 0; }
+.role > :nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+.sizes { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; }
+
+/* Layout */
+.bars { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px 16px; align-items: center; }
+.bar { height: 14px; border-radius: 3px; background: var(--brand-subtle); border: 1px solid var(--line-brand); max-width: 100%; }
+.boxes { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.box { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.box i { display: block; background: var(--surface-3); border: 1px solid var(--line-default); }
+
+/* Icons */
+.iset { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.iset div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 8px; border-radius: var(--radius-control); background: var(--surface-1); border: 1px solid var(--line-subtle); min-width: 0; }
+.iset small { font-family: var(--family-code); font-size: 10px; color: var(--fg-tertiary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+svg.icon > * { vector-effect: non-scaling-stroke; }
+.with-icon { display: flex; align-items: flex-start; gap: 8px; }
+
+/* Motion */
+.mroles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 12px; }
+.mrole { border: 1px solid var(--line-default); border-radius: var(--radius-card); background: var(--surface-1); display: flex; flex-direction: column; min-width: 0; }
+.mrole header { padding: 12px 14px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mrole header b { font-family: var(--family-code); font-weight: 500; color: var(--fg-brand); }
+.stage { position: relative; height: 160px; overflow: hidden; margin: 0 10px 10px; border-radius: var(--radius-control); background: var(--surface-0); border: 1px solid var(--line-subtle); }
+.stage .act { position: absolute; left: 10px; top: 10px; z-index: 1; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: var(--control-sm); padding: 0 12px; border-radius: var(--radius-control); border: 1px solid var(--line-default); background: var(--surface-2); font-weight: 500; cursor: pointer; }
+.btn:hover { background: var(--surface-3); } .btn:active { background: var(--surface-4); }
+.btn.primary { background: var(--brand); color: var(--fg-on-brand); border-color: transparent; }
+.btn.primary:hover { background: var(--brand-hover); } .btn.primary:active { background: var(--brand-pressed); }
+.pop { position: absolute; left: 10px; top: 52px; width: 160px; padding: 4px; border-radius: var(--radius-card); background: var(--surface-4); border: 1px solid var(--line-default); box-shadow: var(--depth-4); transform-origin: top left; z-index: 3; }
+.pop span { display: block; padding: 6px 8px; border-radius: 4px; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 4; }
+.dialog { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(240px, calc(100% - 24px)); padding: 14px; border-radius: var(--radius-overlay); background: var(--surface-3); border: 1px solid var(--line-default); box-shadow: var(--depth-3); z-index: 5; display: flex; flex-direction: column; gap: 6px; }
+.panelx { position: absolute; top: 0; right: 0; bottom: 0; width: 60%; padding: 12px; background: var(--surface-3); border-left: 1px solid var(--line-default); box-shadow: var(--depth-3); z-index: 5; }
+.toasts { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 6; width: min(200px, calc(100% - 20px)); }
+.toast { padding: 8px 10px; border-radius: var(--radius-card); background: var(--surface-4); border: 1px solid var(--line-default); font-size: var(--size-13); }
+.lane { position: absolute; left: 10px; right: 10px; top: 72px; height: 44px; border-radius: 22px; background: var(--surface-2); border: 1px solid var(--line-subtle); }
+.dot { position: absolute; left: 4px; top: 4px; height: 34px; padding: 0 14px; display: grid; place-items: center; border-radius: 17px; background: var(--brand); color: var(--fg-on-brand); font-weight: 500; }
+.loops { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 24px; }
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--fg-brand) 28%, transparent); border-top-color: var(--fg-brand); }
+.skeleton { width: 120px; display: flex; flex-direction: column; gap: 8px; }
+.skeleton i { height: 10px; border-radius: 5px; background: var(--surface-3); }
+.curves { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: 10px; }
+.curve { padding: 10px; border-radius: var(--radius-control); background: var(--surface-1); border: 1px solid var(--line-subtle); display: flex; flex-direction: column; gap: 6px; }
+.durs { display: flex; flex-wrap: wrap; gap: 6px; }
+.durs span { padding: 4px 8px; border-radius: var(--radius-inline); background: var(--surface-2); font-family: var(--family-code); font-size: var(--size-12); }
+
+/* States */
+.states th[scope="row"] { font-weight: 500; white-space: nowrap; }
+.sbtn { display: inline-flex; align-items: center; height: var(--control-md); padding: 0 16px; border-radius: var(--radius-control); border: 1px solid var(--line-default); background: var(--surface-2); font-weight: 500; }
+.sbtn.hover { background: var(--surface-3); } .sbtn.press { background: var(--surface-4); }
+.sbtn.focus { outline: 2px solid var(--line-focus); outline-offset: 2px; }
+.sbtn.sel { background: var(--brand-subtle); border-color: var(--line-brand); color: var(--fg-on-brand-subtle); }
+.sbtn.dis { background: var(--disabled); border-color: var(--line-disabled); color: var(--fg-disabled); }
+.sbtn.inv { border-color: var(--line-danger); }
+.sbtn.p { background: var(--brand); border-color: transparent; color: var(--fg-on-brand); }
+.sbtn.p.hover { background: var(--brand-hover); } .sbtn.p.press { background: var(--brand-pressed); }
+.sbtn.p.dis { background: var(--disabled); color: var(--fg-disabled); }
+
+/* Rules */
+.rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rules li { border-top: 1px solid var(--line-subtle); }
+.rules li:first-child { border-top: 0; }
+.rules details > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding: 10px 4px; }
+.rules details > summary::-webkit-details-marker { display: none; }
+.rules summary b { font-family: var(--family-code); color: var(--fg-tertiary); font-weight: 500; }
+.rules details p { padding: 0 4px 12px 44px; color: var(--fg-secondary); max-width: 80ch; }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .side { position: static; }
+  .side nav ol { flex-direction: row; flex-wrap: wrap; }
+  .ladder { grid-template-columns: minmax(0, 1fr); }
+  .ladder div { min-height: 0; }
+  .depth { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .role { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (max-width: 520px) { .bars { grid-template-columns: minmax(0, 1fr); gap: 4px; } .ramp { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="mark"></span>Design System</div>
+    <nav aria-label="Sections"><ol>${nav.map(([id, l]) => `<li><a href="#${id}" class="focus-ring">${l}</a></li>`).join("")}</ol></nav>
+    <div class="switches">
+      <p class="eyebrow">View</p>
+      <div class="sw"><span id="l-canvas">Canvas</span><div class="seg" role="group" aria-labelledby="l-canvas" data-attr="theme"><button type="button" class="focus-ring" data-v="" aria-pressed="true">Black</button><button type="button" class="focus-ring" data-v="violet-tint" aria-pressed="false">Violet tint</button></div></div>
+      <div class="sw"><span id="l-depth">Shadows</span><div class="seg" role="group" aria-labelledby="l-depth" data-attr="depth"><button type="button" class="focus-ring" data-v="" aria-pressed="true">Off</button><button type="button" class="focus-ring" data-v="shadow" aria-pressed="false">On</button></div></div>
+      <div class="sw"><span id="l-motion">Motion</span><div class="seg" role="group" aria-labelledby="l-motion" data-attr="motion"><button type="button" class="focus-ring" data-v="" aria-pressed="true">Full</button><button type="button" class="focus-ring" data-v="reduce" aria-pressed="false">Reduced</button></div></div>
+    </div>
+  </aside>
+
+  <main>
+    <section id="overview">
+      <div class="hero">
+        <p class="eyebrow">Library</p>
+        <h1 class="text-title-md">Design System</h1>
+        <p class="note text-body-md">Dark product UI for web, mobile web, desktop and native apps. Near-black canvas, Iris violet accent. Everything on this page is generated from the code, so it always matches what ships.</p>
+      </div>
+      <div class="health">${health.map(([ok, t]) => `<span><svg class="icon icon-sm ${ok ? "ok" : "bad"}" data-i="${ok ? "circle-check" : "triangle-alert"}"></svg>${esc(t)}</span>`).join("")}<span class="meta">${esc(commit)}${dirty ? " + uncommitted" : ""} · ${built}</span></div>
+      <div class="tiles">
+        <a class="tile focus-ring" href="#colour"><b>Colour</b><span>5 surfaces · ${intents.length} intents · ${Object.keys(ramps).length} ramps</span></a>
+        <a class="tile focus-ring" href="#type"><b>Type</b><span>${roles.length} roles · ${sizes.length} sizes</span></a>
+        <a class="tile focus-ring" href="#layout"><b>Layout</b><span>4 spacing roles · ${containers.length} widths</span></a>
+        <a class="tile focus-ring" href="#icons"><b>Icons</b><span>Sized from text · ${iconSizes.length} standalone sizes</span></a>
+        <a class="tile focus-ring" href="#motion"><b>Motion</b><span>${Object.keys(motion.roles).length - 1} roles · ${Object.keys(motion.duration).length} durations</span></a>
+        <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
+      </div>
+      <div class="block"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
+    </section>
+
+    <section id="colour">
+      <h2>Colour</h2>
+      <div class="block"><h3>Surfaces</h3><div class="ladder" id="ladder">${[0, 1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n})"><b>surface-${n}</b><span>${surfaceUse[n]}</span><span class="meta" data-hex="${n}"></span></div>`).join("")}</div></div>
+      <div class="block"><h3>Text on surfaces</h3><div class="scroll"><table><thead><tr><th></th>${[0, 1, 2, 3, 4].map((n) => `<th>surface-${n}</th>`).join("")}</tr></thead><tbody>${fgTokens.map(([t, min]) => `<tr><th scope="row" class="meta">${t}</th>${[0, 1, 2, 3, 4].map((n) => `<td style="background:var(--surface-${n})"><div class="cell" data-ratio="${t === "fg-tertiary" && n === 4 ? 3 : min}" style="color:var(--${t})"><span class="aa">Aa</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+      <div class="block"><h3>Fills</h3><div class="scroll"><table><thead><tr><th></th>${["Rest", "Hover", "Pressed", "Subtle", "Subtle hover", "Subtle pressed"].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${intents.map((i) => `<tr><th scope="row" class="meta">${i}</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i})">${i === "brand" ? "Save" : "Label"}</span><span class="meta"></span></div></td>`).join("")}${["-subtle", "-subtle-hover", "-subtle-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i}-subtle)">Label</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+      <div class="block"><h3>Lines</h3><div class="lines">${lineTokens.map((t) => `<div class="line" data-line="${t}" style="border:${t === "line-focus" ? 2 : 1}px solid var(--${t})"><span class="meta" style="color:var(--fg-secondary)">${t}</span><span class="meta" data-r></span></div>`).join("")}</div></div>
+      <div class="block"><h3>Depth</h3><p class="note">Lightness first. Switch Shadows on to see the shadow channel.</p><div class="depth">${[1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n});box-shadow:var(--depth-${n})">level ${n}</div>`).join("")}</div></div>
+      <div class="block"><h3>Ramps</h3><div class="ramps">${Object.entries(ramps).map(([name, steps]) => `<div class="ramp"><span>${name}</span><div class="swatches">${steps.map(([k, v]) => `<i title="${name}-${k} ${v}" style="background:var(--${name}-${k})"></i>`).join("")}</div></div>`).join("")}</div></div>
+    </section>
+
+    <section id="type">
+      <h2>Type</h2>
+      <div class="block"><h3>Roles</h3><div class="panel roles">${roles.map((r) => `<div class="role"><span class="meta">${r.name}</span><span class="${r.name}">${esc(roleSample(r.name))}</span><span class="meta">${r.size}/${r.leading} · ${r.weight} · ${r.family}</span></div>`).join("")}</div></div>
+      <div class="block"><h3>Sizes, for product UI</h3><div class="panel sizes">${sizes.map((s) => `<span style="font-size:${s.n}px;line-height:${s.leading}px">${s.n}</span>`).join("")}</div></div>
+      ${Object.keys(smallScreenDisplay).length ? `<p class="note">Display roles step down one size below 640px.</p>` : ""}
+    </section>
+
+    <section id="layout">
+      <h2>Layout</h2>
+      <div class="block"><h3>Spacing roles</h3><div class="scroll"><table><thead><tr><th>Role</th>${spaceRoles[0].steps.map(([l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>${spaceRoles.map(({ r, steps }) => `<tr><th scope="row" class="meta">${r === "gutter" ? "px-gutter" : `gap-${r}`}</th>${steps.map(([, v]) => `<td class="meta">${v}</td>`).join("")}<td><span class="bar" style="display:block;width:${steps[steps.length - 1][1] * 3}px"></span></td></tr>`).join("")}</tbody></table></div></div>
+      <div class="block"><h3>Control heights</h3><div class="panel boxes">${controls.map((c) => `<div class="box"><i style="width:${c.h * 2.4}px;height:${c.h}px;border-radius:var(--radius-control)"></i><span class="meta">h-control-${c.s} · ${c.h}</span></div>`).join("")}</div></div>
+      <div class="block"><h3>Radius</h3><div class="panel boxes">${radii.map((r) => `<div class="box"><i style="width:64px;height:48px;border-radius:var(--radius-${r.name})"></i><span class="meta">rounded-${r.name} · ${r.v}</span></div>`).join("")}<div class="box"><i style="width:64px;height:48px;border-radius:9999px"></i><span class="meta">rounded-full</span></div></div></div>
+      <div class="block"><h3>Widths and regions</h3><div class="panel bars">${containers.map((c) => `<span class="meta">${["sidebar", "rail", "inspector"].includes(c.name) ? "w" : "max-w"}-${c.name} · ${c.v}</span><span class="bar" style="width:min(100%, ${c.v / 2}px)"></span>`).join("")}${regionsH.map((r) => `<span class="meta">h-${r.name} · ${r.v}</span><span class="bar" style="width:${r.v / 2}px"></span>`).join("")}</div><p class="note">Drawn at half size.</p></div>
+      <div class="block"><h3>Layers</h3><div class="panel boxes">${layers.map((l) => `<span class="meta">z-${l.name} · ${esc(l.v)}</span>`).join("")}</div></div>
+    </section>
+
+    <section id="icons">
+      <h2>Icons</h2>
+      <div class="block"><h3>Beside text, sized from the line</h3><div class="panel roles">${["text-caption", "text-body-sm", "text-body-md", "text-heading-md", "text-title-sm"].map((r) => `<div class="role"><span class="meta">${r}</span><span class="with-icon ${r}"><svg class="icon" data-i="bell"></svg><span>Notifications</span></span><span class="meta" data-isize></span></div>`).join("")}</div></div>
+      <div class="block"><h3>On their own</h3><div class="panel boxes">${iconSizes.map((s) => `<div class="box" style="align-items:center"><svg class="icon icon-${s.s}" data-i="settings"></svg><span class="meta">${s.s} · ${s.v}</span></div>`).join("")}</div></div>
+      <div class="block"><h3>The set</h3><div class="iset">${iconNames.map((n) => `<div><svg class="icon icon-lg" data-i="${n}"></svg><small>${n}</small></div>`).join("")}</div></div>
+    </section>
+
+    <section id="motion">
+      <h2>Motion</h2>
+      <div class="block"><h3>Roles</h3><div class="mroles">
+        <div class="mrole"><header><b>press</b><span class="meta">hold it</span></header><div class="stage" style="display:grid;place-items:center"><button type="button" class="btn primary focus-ring" id="m-press">Continue</button></div></div>
+        <div class="mrole"><header><b>reveal</b><span class="meta">menus, popovers</span></header><div class="stage"><button type="button" class="btn act focus-ring" id="m-reveal">Options</button><div class="pop" id="m-pop" hidden><span>Rename</span><span>Duplicate</span><span style="color:var(--fg-danger)">Delete</span></div></div></div>
+        <div class="mrole"><header><b>overlay</b><span class="meta">dialogs</span></header><div class="stage"><button type="button" class="btn act focus-ring" id="m-overlay">Open dialog</button><div class="scrim" id="m-scrim" hidden></div><div class="dialog" id="m-dialog" hidden><b>Delete project?</b><span class="meta" style="white-space:normal">This can't be undone.</span></div></div></div>
+        <div class="mrole"><header><b>sheet</b><span class="meta">drawers, panels</span></header><div class="stage"><button type="button" class="btn act focus-ring" id="m-sheet">Open panel</button><div class="panelx" id="m-panel" hidden><b>Invoice 2041</b></div></div></div>
+        <div class="mrole"><header><b>layout</b><span class="meta">size, position</span></header><div class="stage"><button type="button" class="btn act focus-ring" id="m-layout">Move</button><div class="lane" id="m-lane"><div class="dot" id="m-dot">Draft</div></div></div></div>
+        <div class="mrole"><header><b>notify</b><span class="meta">toasts</span></header><div class="stage"><button type="button" class="btn act focus-ring" id="m-notify">Send</button><div class="toasts" id="m-toasts"></div></div></div>
+        <div class="mrole"><header><b>state · loop</b><span class="meta">CSS</span></header><div class="stage"><div class="loops"><span class="spinner animate-spin"></span><div class="skeleton animate-pulse"><i></i><i style="width:80%"></i><i style="width:60%"></i></div></div></div></div>
+      </div></div>
+      <div class="block"><h3>Durations</h3><div class="durs">${Object.entries(motion.duration).map(([k]) => `<span>${k}</span>`).join("")}</div></div>
+      <div class="block"><h3>Curves</h3><div class="curves">${Object.entries(motion.ease).map(([k, p]) => `<div class="curve"><span class="meta">ease-${k.replace("inOut", "in-out")}</span><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="8" width="104" height="64" fill="none" stroke="var(--line-subtle)"/><path d="M8,72 C${8 + p[0] * 104},${72 - p[1] * 64} ${8 + p[2] * 104},${72 - p[3] * 64} 112,8" fill="none" stroke="var(--fg-brand)" stroke-width="2"/></svg></div>`).join("")}</div></div>
+    </section>
+
+    <section id="states">
+      <h2>States</h2>
+      <p class="note">Every component uses these states, set by the attribute that already describes them. Components appear here as they are built, each with every state.</p>
+      <div class="scroll"><table class="states"><thead><tr><th></th>${["Rest", "Hover", "Pressed", "Focus", "Selected", "Invalid", "Disabled"].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>
+        <tr><th scope="row">Neutral</th>${["", "hover", "press", "focus", "sel", "inv", "dis"].map((c) => `<td><span class="sbtn ${c}">Cancel</span></td>`).join("")}</tr>
+        <tr><th scope="row">Primary</th>${["", "hover", "press", "focus", "", "", "dis"].map((c, i) => `<td>${i === 4 || i === 5 ? `<span class="meta">n/a</span>` : `<span class="sbtn p ${c}">Save</span>`}</td>`).join("")}</tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="rules">
+      <h2>Rules</h2>
+      <p class="note">Enforced by <code>npm run rules:check</code>. Open one for the detail.</p>
+      <ol class="rules">${rules.map((r) => `<li><details><summary class="focus-ring"><b>${r.n}</b><span>${code(r.title)}</span></summary><p>${code(r.text)}</p></details></li>`).join("")}</ol>
+    </section>
+  </main>
+</div>
+
+<script>${motionBundle}</script>
+<script>
+(() => {
+  const ICONS = ${JSON.stringify(icons)};
+  const MOTION = ${JSON.stringify(motion)};
+  const M = window.Motion;
+  const root = document.documentElement;
+
+  // Icons: Lucide's own drawings, drawn through the system's icon utility.
+  document.querySelectorAll("svg[data-i]").forEach((s) => {
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
+    s.innerHTML = (ICONS[s.dataset.i] || []).map(([t, a]) => "<" + t + " " + Object.entries(a).map(([k, v]) => k + '="' + v + '"').join(" ") + "/>").join("");
+  });
+
+  // Contrast, measured live from computed colours, composited over what is beneath.
+  const parse = (c) => { const n = (c.match(/-?[\\d.]+(?:e-?\\d+)?/g) || []).map(Number); return c.startsWith("color(srgb") ? [n[0] * 255, n[1] * 255, n[2] * 255, n[3] ?? 1] : [n[0], n[1], n[2], n[3] ?? 1]; };
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const mix = ([r, g, b, a], [R, G, B]) => [r * a + R * (1 - a), g * a + G * (1 - a), b * a + B * (1 - a)];
+  const ratio = (f, b) => { const [x, y] = [lum(f), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const bgOf = (el) => { const layers = []; for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c[3] > 0) layers.push(c); if (c[3] >= 1) break; } let out = parse(getComputedStyle(document.body).backgroundColor); for (const l of layers.reverse()) out = mix(l, out); return out; };
+  const hex = (rgb) => "#" + rgb.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+  function measure() {
+    document.querySelectorAll("[data-hex]").forEach((s) => { s.textContent = hex(bgOf(s.parentElement)); });
+    document.querySelectorAll("[data-ratio]").forEach((cell) => {
+      const target = cell.hasAttribute("data-chip") ? cell.querySelector(".chip") : cell;
+      const bg = bgOf(target), fg = mix(parse(getComputedStyle(target).color), bg), r = ratio(fg, bg), min = +cell.dataset.ratio;
+      const out = cell.querySelector(".meta"); out.textContent = r.toFixed(2) + (r < min ? " · below " + min : ""); out.classList.toggle("bad", r < min);
+    });
+    document.querySelectorAll("[data-line]").forEach((box) => { const bg = bgOf(box), fg = mix(parse(getComputedStyle(box).borderTopColor), bg); box.querySelector("[data-r]").textContent = ratio(fg, bg).toFixed(2) + ":1 on surface-1"; });
+    document.querySelectorAll("[data-isize]").forEach((m) => { m.textContent = Math.round(m.parentElement.querySelector("svg").getBoundingClientRect().width) + "px icon"; });
+  }
+
+  // View switches set the system's own attributes on <html>.
+  document.querySelectorAll(".seg[data-attr]").forEach((seg) => seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    seg.querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+    const attr = seg.dataset.attr;
+    if (b.dataset.v) root.dataset[attr] = b.dataset.v; else delete root.dataset[attr];
+    measure();
+  })));
+
+  // Motion: the roles from lib/motion.ts, run on Motion. Reduced motion behaves as
+  // MotionRoot does: transforms jump to their end, opacity still animates.
+  const reduced = () => root.dataset.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fix = (t) => { if (!t || typeof t !== "object" || Array.isArray(t)) return t; const o = {}; for (const [k, v] of Object.entries(t)) o[k] = k === "type" ? (v === "spring" ? M.spring : undefined) : fix(v); if (o.type === undefined) delete o.type; return o; };
+  const split = (target) => { const { transition, ...rest } = target; return [rest, fix(transition) ?? {}]; };
+  const MOVES = ["x", "y", "scale", "rotate"];
+  const go = (el, kf, t) => {
+    if (!reduced()) return M.animate(el, kf, t);
+    const jump = {}, keep = {};
+    for (const [k, v] of Object.entries(kf)) (MOVES.includes(k) ? jump : keep)[k] = v;
+    if (Object.keys(jump).length) M.animate(el, jump, { duration: 0 });
+    return Object.keys(keep).length ? M.animate(el, keep, t.default ?? t) : Promise.resolve();
+  };
+  const enter = (el, role) => { el._g = (el._g || 0) + 1; if (el.hidden) { el.hidden = false; M.animate(el, role.initial, { duration: 0 }); } const [kf, t] = split(role.animate); return go(el, kf, t); };
+  const leave = async (el, role) => { const g = (el._g = (el._g || 0) + 1); const [kf, t] = split(role.exit); await go(el, kf, t); if (el._g === g) el.hidden = true; };
+  const R = MOTION.roles;
+
+  const press = document.getElementById("m-press");
+  const down = () => { const [kf, t] = split(R.press.whileTap); go(press, kf, t); };
+  const up = () => go(press, { scale: 1 }, fix(R.press.transition));
+  press.addEventListener("pointerdown", down);
+  ["pointerup", "pointerleave", "pointercancel", "blur"].forEach((e) => press.addEventListener(e, up));
+
+  const pop = document.getElementById("m-pop"), rev = document.getElementById("m-reveal");
+  rev.addEventListener("click", () => (pop.hidden || pop._closing ? (pop._closing = false, enter(pop, R.reveal)) : (pop._closing = true, leave(pop, R.reveal))));
+
+  const scrim = document.getElementById("m-scrim"), dialog = document.getElementById("m-dialog");
+  document.getElementById("m-overlay").addEventListener("click", () => { enter(scrim, R.scrim); enter(dialog, R.overlay); });
+  scrim.addEventListener("click", () => { leave(scrim, R.scrim); leave(dialog, R.overlay); });
+  dialog.addEventListener("click", () => { leave(scrim, R.scrim); leave(dialog, R.overlay); });
+
+  const panel = document.getElementById("m-panel");
+  document.getElementById("m-sheet").addEventListener("click", () => (panel.hidden || panel._closing ? (panel._closing = false, enter(panel, R.sheet)) : (panel._closing = true, leave(panel, R.sheet))));
+
+  const dot = document.getElementById("m-dot"), lane = document.getElementById("m-lane");
+  let right = false;
+  document.getElementById("m-layout").addEventListener("click", () => { right = !right; go(dot, { x: right ? lane.clientWidth - dot.offsetWidth - 8 : 0 }, fix(R.layout)); });
+
+  const toasts = document.getElementById("m-toasts");
+  let n = 0;
+  document.getElementById("m-notify").addEventListener("click", () => {
+    const t = document.createElement("div"); t.className = "toast"; t.textContent = "Invoice " + (2041 + n++) + " sent"; t.hidden = true;
+    toasts.appendChild(t); enter(t, R.notify);
+    setTimeout(async () => { await leave(t, R.notify); t.remove(); }, 3000);
+    while (toasts.children.length > 3) toasts.firstElementChild.remove();
+  });
+
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  measure();
+})();
+</script>
+`;
+
+const out = join(base, "public", "library.html");
+writeFileSync(out, html);
+console.log(`Library built: public/library.html (${(html.length / 1024).toFixed(0)} KB) from ${commit}${dirty ? " with uncommitted changes" : ""}.`);
+for (const [ok, t] of health) console.log(`  ${ok ? "ok  " : "FAIL"} ${t}`);

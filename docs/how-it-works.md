@@ -479,5 +479,6 @@ Rule 10: icons render only through `<Icon>`, and are never sized or stroked by h
 | `npm run tokens:check` | The registry's theme and `lib/motion-tokens.ts` match `globals.css`; every color pair clears its threshold on every surface; the type tokens are on the grid and complete. |
 | `npm run classes:check` | After `npx next build`: every token class used in the code exists in the built CSS, and no class is a misspelled token. Tailwind otherwise drops unknown classes without an error. |
 | `npm run registry:build` | Regenerates the theme item and the motion tokens, and builds the installable registry files. |
+| `npm run library:build` | Builds the library page, `public/library.html`, from the code: the tokens and utilities from `globals.css`, the motion roles from `lib/motion.ts`, the rules from `llms.txt`, and the results of the contrast, type and rule checks. It is generated, so it is not committed; `next dev` serves it at `/library.html`. |
 
 The rules, type and class checks have each been run against deliberately broken code to prove they catch what they should; a check that has never failed has never been tested.

@@ -30,6 +30,7 @@ npm run check              # typecheck, lint, rules, tokens
 npx next build             # then:
 npm run classes:check      # token classes exist in the built CSS
 npm run registry:build     # regenerate the theme and registry files
+npm run library:build      # regenerate the library page (public/library.html)
 ```
 
 <!-- BEGIN:nextjs-agent-rules -->
