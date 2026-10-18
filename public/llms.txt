@@ -134,10 +134,14 @@ Directional forms keep the role: `rounded-t-card`. A nested surface uses a small
 
 ### Icons
 
-- [icon](/r/icon.json): `components/ui/icon.tsx`. Lucide icons (`lucide-react`, pinned at 1.50.0), always rendered through `<Icon icon={Search} />`, never as `<Search />`.
-- `size`: `xs` 12px, `sm` 16px (default, beside body text), `md` 20px, `lg` 24px. The stroke is 1.75, slightly thinner than Lucide's default, because light strokes on a dark surface read heavier.
-- An icon beside visible text is decorative and hidden from screen readers. An icon that stands alone (an icon-only button) needs `label="..."`, or the button needs its own `aria-label`.
-- Color comes from `currentColor`: set a text token on the icon or its parent.
+- [icon](/r/icon.json): `components/ui/icon.tsx`. Lucide icons only (`lucide-react`, pinned at 1.50.0), always rendered through `<Icon icon={Search} />`, never as `<Search />`. Custom icons are drawn on Lucide's 24px grid with round ends and joins. Logos are images, not icons.
+- **Beside text, leave `size` out.** The icon sizes itself from the line it sits on: the line height minus 4px, never under 12px. 12/16 text gets a 12px icon, 14/20 a 16px icon, 16/24 a 20px icon, 20/28 a 24px icon. It centres on the first line, in a flex row (`flex items-start gap-2`) or inline in a sentence.
+- **Standing alone, set `size`**: `xs` 12 (chips), `sm` 16 (small icon button, 32), `md` 20 (medium icon button, 40; bottom bar), `lg` 24 (large icon button, 48), `xl` 32 (feature icons), `2xl` 48 (empty states).
+- **Stroke** is set by the system: 7.5% of the icon's size, never under 1px or over 2px, drawn at that thickness at any size. Never pass `strokeWidth`.
+- **Colour** comes from the text beside it (`currentColor`), so a danger item or a disabled row colours its icon automatically. A standalone icon takes an `fg-*` token (`text-fg-tertiary` for an empty state). Every `fg-*` token clears 3:1, the contrast a meaningful icon needs. There are no separate icon colour tokens.
+- `directional` on arrows and chevrons that mean forward or back flips them in right-to-left languages.
+- An icon beside visible text is hidden from screen readers. An icon that stands alone needs `label="..."`, or its button needs an `aria-label`, plus a tooltip.
+- Tuning: `--icon-inset`, `--icon-stroke`, `--icon-stroke-min`, `--icon-stroke-max` and the `--icon-*` sizes in `app/globals.css`.
 
 ### Type
 
@@ -231,7 +235,7 @@ None yet apart from the `icon` and `motion-root` primitives above: the component
 7. Spacing uses the roles (`gap-related`, `gap-group`, `gap-section`, `px-gutter`, `pt-safe`, `pb-safe`) or the 4px grid steps listed above, with no arbitrary values.
 8. Radius by role: `rounded-inline`, `-control`, `-card`, `-overlay` or `-full`. Never a size name, and never bare `rounded`.
 9. Layers by name: `z-sticky`, `-dropdown`, `-overlay`, `-popover`, `-toast` or `-tooltip`. Never a z-index number.
-10. Icons only through `<Icon icon={...} />`.
+10. Icons only through `<Icon icon={...} />`, never sized by hand (no `size-*`, `w-*`, `h-*` or `icon-*` classes, no `width`, `height` or `strokeWidth` props): leave `size` out beside text, or set `size="sm"` to `"2xl"` when it stands alone.
 11. A color token goes with the utilities of its role: `fg-*` with `text-`, `line-*` with `border-`, `divide-` or `outline-`, surfaces and fills with `bg-`. `text-brand` is a mistake; `text-fg-brand` is right.
 12. Type: components use roles only (`text-body-md`, `text-label-sm`...). Product UI may also use size primitives (`text-size-18`), weights (`font-light` to `font-extrabold`) and families. Nobody uses Tailwind's own sizes (`text-sm`, `text-2xl`), arbitrary values (`text-[17px]`, `leading-[1.3]`), line-height overrides other than `leading-none`, or the thin, extralight and black weights.
 13. Motion: components animate only through `motionRole`, `transition-state`, `animate-spin` and `animate-pulse`. No `duration-*`, `ease-*`, `delay-*` or other `transition-*` classes in components, no literal timing (`duration: 0.3`, `ease: [...]`, `type: "spring"`), and no `spring()` or `tween()` (those are the box). Product UI may use box durations (`duration-150`), the curves and `spring()`/`tween()`. Nobody uses durations outside the box, arbitrary timing (`duration-[400ms]`), hand-set spring physics (`stiffness`, `damping`, `bounce`, `visualDuration` numbers) or other `animate-*` loops.

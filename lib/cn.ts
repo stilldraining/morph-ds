@@ -20,7 +20,7 @@ const typeSizes = [12, 13, 14, 15, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 7
  * their siblings. Registering the
  * system's own names makes later classes win correctly.
  */
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<"icon-size">({
   extend: {
     theme: {
       text: [...typeRoles, ...typeSizes],
@@ -33,6 +33,7 @@ const twMerge = extendTailwindMerge({
       z: [{ z: ["sticky", "dropdown", "overlay", "popover", "toast", "tooltip"] }],
       transition: [{ transition: ["state"] }],
       "grid-cols": [{ "grid-fill": ["sm", "md", "lg"] }],
+      "icon-size": [{ icon: ["xs", "sm", "md", "lg", "xl", "2xl"] }],
     },
   },
 });

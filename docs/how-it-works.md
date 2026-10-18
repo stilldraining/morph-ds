@@ -409,14 +409,42 @@ Every spacing role and control height is one variable. A compact density is ther
 - A width or region: the `@theme` block in `app/globals.css`.
 - Then `npm run tokens:sync`.
 
-## 8. Radius, layers and icons
+## 8. Radius and layers
 
 - **Radius** is named by role, never by size: `rounded-inline` (4px), `rounded-control` (6px), `rounded-card` (8px), `rounded-overlay` (12px) and `rounded-full`. Changing what a card looks like is one token, not a search-and-replace.
 - **Layers** mirror elevation, so a lighter surface also stacks higher: `z-sticky`, `z-dropdown`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`. The browser's top layer (`<dialog>`, the Popover API) is preferred and needs none of them.
-- **Icons** are Lucide, pinned at 1.50.0, always drawn through the `Icon` component: 12, 16, 20 or 24px, a 1.75 stroke (light strokes on dark backgrounds read heavier than they are), hidden from screen readers unless they carry a label.
 - **Motion** runs on Motion (`motion`, pinned at 14.0.0), imported from `motion/react` in client files only. See section 6.
 
-## 9. The sixteen rules
+## 9. Icons
+
+Icons sit beside text more than anywhere else, so they are tied to it. An icon takes its size from the line it sits on, its stroke from its size, and its colour from the text beside it. As everywhere, the values are a first pass, each in one place.
+
+### Size
+
+- **Beside text**, an icon has no size of its own. The `icon` utility sets it to the line height minus `--icon-inset` (4px), never under 12px: 12px beside 12/16 text, 16px beside 14/20, 20px beside 16/24, 24px beside 20/28. Every line height is on the 4px grid, so every icon size is too. This uses the CSS `lh` unit, so it is right in any text without anyone choosing a size.
+- **Standing alone** (an icon-only button, an empty state), an icon takes a size from the box: `xs` 12, `sm` 16, `md` 20, `lg` 24, `xl` 32, `2xl` 48. Each control height has its icon size (32 → 16, 40 → 20, 48 → 24), so icon buttons line up with text buttons.
+- **Alignment**: the icon is centred on the first line of its text, so wrapped text never pulls it to the middle of the block, and it never makes a line taller. It works in a flex row and inline in a sentence.
+
+### Stroke
+
+Lucide draws at 24px, so a smaller icon normally gets thinner lines and a larger one thicker. Instead, `<Icon>` asks Lucide for non-scaling strokes and the `icon` utility sets them to `--icon-stroke` (7.5%) of the size, between `--icon-stroke-min` (1px) and `--icon-stroke-max` (2px). Lines stay close to the text's own strokes: 1px at 12, 1.2px at 16, 1.5px at 20, 1.8px at 24, 2px from 32. A 12px icon stays crisp and a 48px one doesn't turn heavy.
+
+### Colour
+
+Icons are `currentColor`: they match the text beside them, so a danger menu item, a disabled row or a primary button colours its icon with no extra work. A standalone icon takes a text token (`text-fg-tertiary` for an empty state). There are no separate icon tokens: every `fg-*` token already clears 3:1, the contrast WCAG asks of an icon that carries meaning.
+
+### The set and the details
+
+- **Lucide only**, so every icon shares one grid, one corner style and one stroke. A custom icon is drawn on Lucide's 24px grid with round ends and joins, and goes through the same component. Logos keep their own colours and are images, not icons.
+- **Direction**: `directional` flips arrows and chevrons that mean forward or back in right-to-left languages. Icons whose meaning has no direction (a clock, a search) never flip.
+- **Changing state**: an icon that swaps (copy to check) fades and grows on the state timing from section 6.
+- **Labels**: an icon beside text is hidden from screen readers. One that stands alone carries a `label`, or its button an `aria-label` and a tooltip.
+
+### How icons are enforced
+
+Rule 10: icons render only through `<Icon>`, and are never sized or stroked by hand. Size classes, `width`, `height` and `strokeWidth` on an `<Icon>` fail the check, so the size and stroke logic can't be bypassed.
+
+## 10. The sixteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
 
@@ -429,7 +457,7 @@ Every spacing role and control height is one variable. A compact density is ther
 7. Spacing by role (`related`, `group`, `section`, `gutter`, `safe`) or on the 4px grid steps.
 8. Radius by role.
 9. Layers by name.
-10. Icons only through `Icon`.
+10. Icons only through `Icon`, never sized or stroked by hand.
 11. A color token goes with the utilities of its role.
 12. Type: roles in components, primitives allowed in product code, never arbitrary.
 13. Motion: roles in components (`motionRole`, `transition-state`, the two loops), the box allowed in product code (`duration-150`, `ease-out`, `spring(300)`), never made-up timing or hand-set spring physics.
@@ -437,7 +465,7 @@ Every spacing role and control height is one variable. A compact density is ther
 15. Components respond to their container, never the screen: no screen-size variants in `components/ui`.
 16. Sizes from the system: no `h-screen`, `vh` or `vw`, and no arbitrary widths, heights or offsets; percentages are allowed.
 
-## 10. The checks
+## 11. The checks
 
 | Command | What it proves |
 | --- | --- |

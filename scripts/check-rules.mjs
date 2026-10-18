@@ -289,6 +289,18 @@ for (const { dir, strictImports, cssImports } of targets) {
       }
     }
 
+    // Rule 10: an <Icon> sizes itself from its line (or its size prop) and draws the
+    // system's stroke, so neither is set by hand.
+    for (const m of code.matchAll(/<Icon\b[^>]*>/g)) {
+      const tag = m[0];
+      const prop = /\b(strokeWidth|absoluteStrokeWidth|nonScalingStroke|width|height)\s*=/.exec(tag);
+      if (prop) report(10, `${prop[1]} on <Icon>; the system sets the stroke, and size="..." sets a standalone size`, m.index, prop[0]);
+      const classes = /className=(?:"([^"]*)"|'([^']*)'|\{[^}]*\})/.exec(tag);
+      const list = classes ? (classes[1] ?? classes[2] ?? classes[0]) : "";
+      const sized = /(?:^|[\s"'`:])(-?(?:size|w|h|min-w|min-h|max-w|max-h)-[^\s"'`]+|icon(?:-[\w]+)?)(?=[\s"'`]|$)/.exec(list);
+      if (sized) report(10, `${sized[1]} sizes an <Icon> by hand; beside text leave size out, standing alone use size="sm" to "2xl"`, m.index, sized[1]);
+    }
+
     for (const m of code.matchAll(/[^\s"'`{}()<>=,;]+/g)) {
       if (code[m.index + m[0].length] === "=") continue; // a JSX prop name such as transition=, not a class
       const found = tokenProblems(m[0], strictImports);

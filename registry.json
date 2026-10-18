@@ -7,7 +7,7 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "Dark Elevation Theme",
-      "description": "Dark-only foundations: color primitives and semantic tokens (surfaces, text, fills with hover/pressed/subtle, lines), a shadow channel switched on with data-depth=\"shadow\", an optional blue tint, type primitives and 16 roles on the 4px grid with swappable typefaces, layout (spacing roles, control heights, content widths, app regions, touch targets and safe areas), radius, layering, and the motion box: durations, curves, transition-state, focus-ring, loops and the reduced-motion rule.",
+      "description": "Dark-only foundations: color primitives and semantic tokens (surfaces, text, fills with hover/pressed/subtle, lines), a shadow channel switched on with data-depth=\"shadow\", an optional blue tint, type primitives and 16 roles on the 4px grid with swappable typefaces, layout (spacing roles, control heights, content widths, app regions, touch targets and safe areas), icon sizes and strokes, radius, layering, and the motion box: durations, curves, transition-state, focus-ring, loops and the reduced-motion rule.",
       "cssVars": {
         "theme": {
           "color-surface-0": "var(--surface-0)",
@@ -269,6 +269,16 @@
           "--control-md": "2.5rem",
           "--control-lg": "3rem",
           "--touch-target": "0px",
+          "--icon-inset": "4px",
+          "--icon-stroke": "0.075",
+          "--icon-stroke-min": "1px",
+          "--icon-stroke-max": "2px",
+          "--icon-xs": "0.75rem",
+          "--icon-sm": "1rem",
+          "--icon-md": "1.25rem",
+          "--icon-lg": "1.5rem",
+          "--icon-xl": "2rem",
+          "--icon-2xl": "3rem",
           "--duration-0": "0ms",
           "--duration-50": "50ms",
           "--duration-100": "100ms",
@@ -438,6 +448,40 @@
         },
         "@utility grid-fill-lg": {
           "grid-template-columns": "repeat(auto-fill, minmax(min(100%, 20rem), 1fr))"
+        },
+        "@utility icon": {
+          "--icon-size": "var(--icon-fixed, max(12px, calc(1lh - var(--icon-inset))))",
+          "display": "inline-block",
+          "flex-shrink": "0",
+          "vertical-align": "top",
+          "width": "var(--icon-size)",
+          "height": "var(--icon-size)",
+          "margin-block": "var(--icon-margin, calc((1lh - var(--icon-size)) / 2))",
+          "stroke-width": "clamp(var(--icon-stroke-min), calc(var(--icon-size) * var(--icon-stroke)), var(--icon-stroke-max))"
+        },
+        "@utility icon-xs": {
+          "--icon-fixed": "var(--icon-xs)",
+          "--icon-margin": "0px"
+        },
+        "@utility icon-sm": {
+          "--icon-fixed": "var(--icon-sm)",
+          "--icon-margin": "0px"
+        },
+        "@utility icon-md": {
+          "--icon-fixed": "var(--icon-md)",
+          "--icon-margin": "0px"
+        },
+        "@utility icon-lg": {
+          "--icon-fixed": "var(--icon-lg)",
+          "--icon-margin": "0px"
+        },
+        "@utility icon-xl": {
+          "--icon-fixed": "var(--icon-xl)",
+          "--icon-margin": "0px"
+        },
+        "@utility icon-2xl": {
+          "--icon-fixed": "var(--icon-2xl)",
+          "--icon-margin": "0px"
         },
         "@utility transition-state": {
           "transition-property": "background-color, border-color, color, box-shadow",
@@ -623,7 +667,7 @@
       "name": "icon",
       "type": "registry:ui",
       "title": "Icon",
-      "description": "Renders a Lucide icon at a size on the spacing grid, with a stroke tuned for dark surfaces, hidden from screen readers unless it has a label.",
+      "description": "Renders a Lucide icon sized from the line of text it sits on (or a standalone size), with a stroke kept between 1 and 2px at any size, coloured by its text, hidden from screen readers unless it has a label.",
       "dependencies": [
         "lucide-react@1.50.0"
       ],
