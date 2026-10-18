@@ -311,6 +311,15 @@
   --text-size-80: var(--size-80);
   --text-size-80--line-height: var(--leading-80);
   --text-size-80--letter-spacing: -0.025em;
+
+  /* Layout roles and control heights go through :root variables, so they can
+     follow the screen size now and a density setting later. */
+  --spacing-related: var(--space-related);
+  --spacing-group: var(--space-group);
+  --spacing-section: var(--space-section);
+  --spacing-control-sm: var(--control-sm);
+  --spacing-control-md: var(--control-md);
+  --spacing-control-lg: var(--control-lg);
 }
 
 @theme {
@@ -332,11 +341,21 @@
    * and gap use only these steps, enforced by rules:check:
    *   0  0.5  1  1.5  2  3  4  5  6  8  10  12  16  20  24
    *   0  2px  4  6    8  12 16 20 24 32 40  48  64  80  96
-   * Control heights are named so every control lines up: h-control-sm/md/lg.
+   * Control heights (h-control-sm/md/lg) and the layout roles (gap-related,
+   * gap-group, gap-section, px-gutter) are in the layout section below.
    */
-  --spacing-control-sm: 2rem;
-  --spacing-control-md: 2.5rem;
-  --spacing-control-lg: 3rem;
+
+  /* App regions: w-sidebar, w-rail, w-inspector, h-header, h-tabbar. */
+  --container-sidebar: 15rem; /* 240 */
+  --container-rail: 4rem; /* 64: the sidebar collapsed to icons */
+  --container-inspector: 20rem; /* 320 */
+  --spacing-header: 3.5rem; /* 56, plus pt-safe on phones */
+  --spacing-tabbar: 3.5rem; /* 56, plus pb-safe on phones */
+
+  /* Content widths: max-w-reading, max-w-form, max-w-page. */
+  --container-reading: 40rem; /* 640: long text, about 70 characters a line */
+  --container-form: 30rem; /* 480: single-column forms */
+  --container-page: 80rem; /* 1280: where page content stops */
 
   /*
    * Radius by role, not by size. Tailwind's size names (rounded-md...) are not
@@ -379,6 +398,94 @@
 }
 @utility z-tooltip {
   z-index: var(--layer-tooltip);
+}
+
+/*
+ * Layout. Two tiers again.
+ *   Box: Tailwind's 4px spacing steps, its screen sizes (sm: md: lg: xl: 2xl:)
+ *   and container sizes (@sm: @md:...), unchanged.
+ *   Menu: four spacing roles named by relationship, control heights, content
+ *   widths and app regions (in @theme above), and the touch and safe-area utilities.
+ * Pages and the app shell respond to the screen; components respond to their
+ * container. Every role is one variable, so a density setting can remap them all.
+ */
+:root {
+  /* Spacing roles, by how closely things belong together. */
+  --space-related: 0.5rem; /* 8: a label and its field, buttons in a toolbar */
+  --space-group: 1rem; /* 16: items in a set, card padding */
+  --space-section: 1.5rem; /* 24 on phones, 32 from sm: sections of a page */
+  --space-gutter: 1rem; /* 16 on phones, 24 from sm, 32 from lg: content to screen edge */
+
+  /* Control heights: every control of one size shares a height. */
+  --control-sm: 2rem; /* 32 */
+  --control-md: 2.5rem; /* 40, the default */
+  --control-lg: 3rem; /* 48 */
+
+  /* The smallest tap area. 0 with a mouse; 44px on touch screens (below). */
+  --touch-target: 0px;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --space-section: 2rem;
+    --space-gutter: 1.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --space-gutter: 2rem;
+  }
+}
+
+/* Touch is detected by the pointer, not the width: a touch laptop gets touch sizes. */
+@media (pointer: coarse) {
+  :root {
+    --touch-target: 2.75rem;
+  }
+}
+
+/* Content to the screen edge, never thinner than the phone's safe area in landscape. */
+@utility px-gutter {
+  padding-left: max(var(--space-gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--space-gutter), env(safe-area-inset-right, 0px));
+}
+
+/* Clear the notch and the home indicator: headers take pt-safe, bottom bars pb-safe. */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/*
+ * Every interactive control carries touch-target. On touch screens an invisible
+ * ::after grows its tap area to at least 44px without changing how it looks; with
+ * a mouse it is the control's own size. It uses the ::after pseudo-element.
+ */
+@utility touch-target {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, var(--touch-target));
+    height: max(100%, var(--touch-target));
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Auto-fill grids: as many columns as fit, each at least this wide. */
+@utility grid-fill-sm {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); /* 192 */
+}
+@utility grid-fill-md {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); /* 240 */
+}
+@utility grid-fill-lg {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); /* 320 */
 }
 
 /*

@@ -48,7 +48,7 @@ Color is the one place product code also stays on the menu: raw color ramps are 
 | `lib/motion.ts` | The motion roles for Motion, and the box helpers `spring()` and `tween()`. Where a role is tuned. |
 | `lib/motion-tokens.ts` | The motion box as numbers for Motion. Generated from `globals.css` by `npm run tokens:sync`; never edit it by hand. |
 | `scripts/` | The checks and the token sync. |
-| `public/llms.txt` | The reference AI tools read: tokens, roles, the fourteen rules. |
+| `public/llms.txt` | The reference AI tools read: tokens, roles, the sixteen rules. |
 | `docs/how-it-works.md` | This document. |
 
 ## 4. Color and depth
@@ -340,15 +340,83 @@ A product can force reduced motion for an in-app setting with `<MotionRoot reduc
 - How a role moves (its distance, scale, which duration it uses): edit `lib/motion.ts`. Every component using the role follows.
 - A new duration: add it to the box first. Rule 13 rejects a duration that is not there, and the role types will not accept one either.
 
-## 7. Spacing, radius, layers and icons
+## 7. Layout
 
-- **Spacing** is a 4px grid using Tailwind's numbers, because AI tools already write them: padding, margin and gap use only 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 and 24 (2px to 96px). Controls of one size share a height: `h-control-sm` (32), `h-control-md` (40), `h-control-lg` (48).
+Layout decides where things sit and how much room they get, from a phone held in one hand to a wide desktop window. Like the rest, the values are a first pass, each in one place so they can be tuned.
+
+### The box
+
+Tailwind's own, unchanged, because AI tools already write them correctly:
+
+- **The 4px spacing grid**: 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 and 24 (2px to 96px). Spacing inside a component (a button's padding, the gap between an icon and its label) uses these.
+- **Screen sizes**: `sm:` 640, `md:` 768, `lg:` 1024, `xl:` 1280, `2xl:` 1536. They are named by width, not device, because a laptop window can be phone-width and a phone in landscape can be tablet-width.
+- **Container sizes**: `@3xs:` to `@7xl:`, for components.
+
+### The menu
+
+**Spacing roles**, named by how closely things belong together, so a screen reads as groups at a glance:
+
+| Role | Between | Phone | From 640 | From 1024 |
+| --- | --- | --- | --- | --- |
+| `related` | Things that read as one: a label and its field, buttons in a toolbar | 8 | 8 | 8 |
+| `group` | Items in a set: fields, cards; card padding | 16 | 16 | 16 |
+| `section` | Sections of a page | 24 | 32 | 32 |
+| `gutter` | Content and the screen edge, never thinner than a safe area | 16 | 24 | 32 |
+
+The outer two grow with the screen. Each role is a `:root` variable (`--space-related`...) that Tailwind maps to `gap-related`, `p-group`, `py-section` and the rest; `px-gutter` is its own utility because it also respects the phone's side insets.
+
+**Control heights**: `h-control-sm` (32), `h-control-md` (40), `h-control-lg` (48), also variables.
+
+**Content widths**: `max-w-reading` (640, long text at about 70 characters a line), `max-w-form` (480), `max-w-page` (1280).
+
+**Regions**: `w-sidebar` (240), `w-rail` (64), `w-inspector` (320), `h-header` (56), `h-tabbar` (56).
+
+**Grids**: `grid-fill-sm`, `-md` and `-lg` fit as many columns as they can, each at least 192, 240 or 320px wide. There is no 12-column grid: apps are built from regions, not the columns of a magazine page.
+
+### The shell across sizes
+
+| Size | Navigation | Main | Inspector |
+| --- | --- | --- | --- |
+| Phone, under 768 | Bottom bar, up to five destinations; a drawer when there are more | Full width | Opens as a sheet |
+| Tablet, 768 to 1023 | Rail, icons with tooltips | Gutter 24 | Opens as a sheet |
+| Laptop, 1024 to 1279 | Sidebar, icons and labels | Gutter 32 | Opens as a sheet |
+| Desktop, 1280 and up | Sidebar | Gutter 32 | Docked |
+
+Regions that don't fit become overlays, using the `sheet` motion role, instead of squeezing. The shell itself will be built as a component on these foundations.
+
+### Pages answer to the screen; components answer to their container
+
+A card in a 240px sidebar and the same card in a wide main column need different layouts on the same screen. So components use container queries (`@container` on a parent, `@md:` on the child) and only pages and the shell use screen sizes. Rule 15 enforces it.
+
+### Height and scrolling
+
+- Full height is `h-dvh` or `min-h-dvh`. `h-screen` and `100vh` are wrong on phones, where the address bar makes them taller than what is visible. Rule 16 enforces it.
+- One scroll area per region: the main area scrolls; header and navigation stay put.
+
+### Touch and safe areas
+
+- **Tap areas.** Every interactive control carries `touch-target`. On touch screens an invisible `::after` grows its tap area to at least 44px; with a mouse it is the control's own size. Controls look the same on every device.
+- **Touch is the pointer, not the width.** `--touch-target` switches on under `(pointer: coarse)`, so a touch laptop gets touch tap areas and a tablet with a trackpad does not. Text inputs use `pointer-coarse:text-label-lg`, 16px, so iPhones don't zoom in when tapped.
+- **Safe areas.** `pt-safe` on headers and `pb-safe` on bottom bars keep content clear of the notch and the home indicator; `px-gutter` already respects the side insets in landscape.
+
+### Density
+
+Every spacing role and control height is one variable. A compact density is therefore one attribute, `data-density="compact"`, remapping those variables for a region, with no change to any component. It is not built yet: its values will be set against the first real dense screen. Touch screens stay comfortable whatever the density.
+
+### Tuning
+
+- A role's value or a breakpoint step: the layout `:root` and `@media` blocks in `app/globals.css`.
+- A width or region: the `@theme` block in `app/globals.css`.
+- Then `npm run tokens:sync`.
+
+## 8. Radius, layers and icons
+
 - **Radius** is named by role, never by size: `rounded-inline` (4px), `rounded-control` (6px), `rounded-card` (8px), `rounded-overlay` (12px) and `rounded-full`. Changing what a card looks like is one token, not a search-and-replace.
 - **Layers** mirror elevation, so a lighter surface also stacks higher: `z-sticky`, `z-dropdown`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`. The browser's top layer (`<dialog>`, the Popover API) is preferred and needs none of them.
 - **Icons** are Lucide, pinned at 1.50.0, always drawn through the `Icon` component: 12, 16, 20 or 24px, a 1.75 stroke (light strokes on dark backgrounds read heavier than they are), hidden from screen readers unless they carry a label.
 - **Motion** runs on Motion (`motion`, pinned at 14.0.0), imported from `motion/react` in client files only. See section 6.
 
-## 8. The fourteen rules
+## 9. The sixteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
 
@@ -358,7 +426,7 @@ A product can force reduced motion for an in-app setting with `<MotionRoot reduc
 4. One file per component; components import only React, Lucide, Motion, `cn`, the motion roles and other components.
 5. Dark only: no `dark:` variants.
 6. Real controls: no clickable `<div>` or `<span>`.
-7. Spacing on the 4px grid steps.
+7. Spacing by role (`related`, `group`, `section`, `gutter`, `safe`) or on the 4px grid steps.
 8. Radius by role.
 9. Layers by name.
 10. Icons only through `Icon`.
@@ -366,13 +434,15 @@ A product can force reduced motion for an in-app setting with `<MotionRoot reduc
 12. Type: roles in components, primitives allowed in product code, never arbitrary.
 13. Motion: roles in components (`motionRole`, `transition-state`, the two loops), the box allowed in product code (`duration-150`, `ease-out`, `spring(300)`), never made-up timing or hand-set spring physics.
 14. Motion stays cheap and accessible: no `transition-all` or arbitrary transition lists, no `motion-safe:` or `motion-reduce:` variants, no `MotionConfig` outside `<MotionRoot>`, and the root layout renders `<MotionRoot>`.
+15. Components respond to their container, never the screen: no screen-size variants in `components/ui`.
+16. Sizes from the system: no `h-screen`, `vh` or `vw`, and no arbitrary widths, heights or offsets; percentages are allowed.
 
-## 9. The checks
+## 10. The checks
 
 | Command | What it proves |
 | --- | --- |
 | `npm run check` | Typecheck, lint, the rules and the tokens, in one command. |
-| `npm run rules:check` | The fourteen rules, on every file. |
+| `npm run rules:check` | The sixteen rules, on every file. |
 | `npm run tokens:check` | The registry's theme and `lib/motion-tokens.ts` match `globals.css`; every color pair clears its threshold on every surface; the type tokens are on the grid and complete. |
 | `npm run classes:check` | After `npx next build`: every token class used in the code exists in the built CSS, and no class is a misspelled token. Tailwind otherwise drops unknown classes without an error. |
 | `npm run registry:build` | Regenerates the theme item and the motion tokens, and builds the installable registry files. |

@@ -14,6 +14,10 @@
 //                                             in product code, never made-up timing
 //                                         14  motion stays cheap and accessible: no
 //                                             transition-all, one reduced-motion root
+//                                         15  components answer to their container,
+//                                             not the screen
+//                                         16  sizes from the system: no h-screen or
+//                                             vh/vw, no arbitrary widths or heights
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,6 +91,12 @@ const patternChecks = [
     message: "motion-safe:/motion-reduce: follow only the device and ignore data-motion; use the system's loops or a Motion role",
     re: /(?<![\w-])motion-(?:safe|reduce):/g,
   },
+  {
+    // A phone's address bar makes 100vh taller than the visible screen, and 100vw includes the scrollbar.
+    rule: 16,
+    message: "vh/vw units; use dvh (h-dvh, min-h-dvh) or a percentage",
+    re: /(?<![\w.-])\d+(?:\.\d+)?v[hw](?!\w)/g,
+  },
 ];
 
 // Rule 13 in components: timing comes only from motionRole and transition-state.
@@ -102,6 +112,9 @@ const strictMotionChecks = [
 
 // Rules 7 to 9 look at each class token, with any variant prefix (hover:, md:) removed.
 const spacingSteps = new Set(["0", "0.5", "1", "1.5", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20", "24"]);
+// Layout roles. related, group and section work with every spacing utility; gutter and safe
+// exist only as px-gutter, pt-safe and pb-safe.
+const spacingRoles = { related: null, group: null, section: null, gutter: ["px"], safe: ["pt", "pb"] };
 const spacingUtility =
   /^-?(gap-x|gap-y|space-x|space-y|px|py|pt|pr|pb|pl|ps|pe|mx|my|mt|mr|mb|ml|ms|me|gap|p|m)-(.+)$/;
 const radiusRoles = new Set(["none", "inline", "control", "card", "overlay", "full"]);
@@ -171,8 +184,32 @@ function motionProblems(bare, strict) {
   return null;
 }
 
+// Rules 15 and 16: layout. Components respond to their container (@md:), never the screen
+// (md:); nobody uses screen units or made-up widths and heights.
+const screenVariant = /(?:^|:)(?:max-)?(?:sm|md|lg|xl|2xl):|(?:^|:)(?:min|max)-\[[^\]]*\]:/;
+const sizeUtility = /^-?(?:w|h|min-w|max-w|min-h|max-h|size|basis|inset|inset-x|inset-y|top|right|bottom|left)-(.+)$/;
+
+function layoutProblems(cls, bare, strict) {
+  // `sm:` with nothing after it is an object key (a size map), not a class.
+  if (strict && bare && screenVariant.test(cls)) {
+    return [15, `${cls} responds to the screen; components respond to their container: @container on a parent, then @md: on the child`];
+  }
+  const size = sizeUtility.exec(bare);
+  if (size) {
+    const value = size[1];
+    if (value === "screen") return [16, `${bare}: a phone's address bar makes the screen taller than it looks; use ${bare.replace("screen", "dvh")}`];
+    if (value.startsWith("[") && !/^\[(?:\d+(?:\.\d+)?%|calc\(100%-[^\]]*\))\]$/.test(value)) {
+      return [16, `arbitrary size ${bare}; use a spacing step, a fraction (w-1/2), a content width (max-w-reading) or a region (w-sidebar)`];
+    }
+  }
+  return null;
+}
+
 function tokenProblems(cls, strict) {
-  const bare = cls.replace(/^(?:[a-z0-9-]+:)+/, "");
+  const bare = cls.replace(/^(?:[a-z0-9-@]+:)+/, "");
+
+  const layout = layoutProblems(cls, bare, strict);
+  if (layout) return layout;
 
   const type = typeProblems(bare, strict);
   if (type) return type;
@@ -191,8 +228,13 @@ function tokenProblems(cls, strict) {
   if (spacing) {
     const [, utility, value] = spacing;
     const auto = value === "auto" && /^m/.test(utility);
-    if (value.startsWith("[")) return [7, "arbitrary spacing; use a step on the 4px grid"];
-    if (!spacingSteps.has(value) && !auto) return [7, `spacing step ${value} is off the grid; use 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 or 24`];
+    if (value.startsWith("[")) return [7, "arbitrary spacing; use a role (gap-group) or a step on the 4px grid"];
+    if (value in spacingRoles) {
+      const only = spacingRoles[value];
+      if (only && !only.includes(utility.replace(/^-/, ""))) return [7, `${value} exists only as ${only.map((u) => `${u}-${value}`).join(" and ")}`];
+    } else if (!spacingSteps.has(value) && !auto) {
+      return [7, `spacing step ${value} is off the grid; use a role (related, group, section) or 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 or 24`];
+    }
   }
 
   const radius = radiusUtility.exec(bare);

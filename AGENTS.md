@@ -5,7 +5,7 @@ This repository is a design system that lives in code. It produces user interfac
 ## Read first
 
 - [`docs/how-it-works.md`](docs/how-it-works.md): how the system is built and why, in depth.
-- [`public/llms.txt`](public/llms.txt): the token reference, the roles and the fourteen rules.
+- [`public/llms.txt`](public/llms.txt): the token reference, the roles and the sixteen rules.
 
 ## Working agreements
 

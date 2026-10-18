@@ -18,7 +18,7 @@ const next = {
   ...theme,
   title: "Dark Elevation Theme",
   description:
-    "Dark-only foundations: color primitives and semantic tokens (surfaces, text, fills with hover/pressed/subtle, lines), a shadow channel switched on with data-depth=\"shadow\", an optional blue tint, type primitives and 16 roles on the 4px grid with swappable typefaces, spacing, radius, layering, and the motion box: durations, curves, transition-state, focus-ring, loops and the reduced-motion rule.",
+    "Dark-only foundations: color primitives and semantic tokens (surfaces, text, fills with hover/pressed/subtle, lines), a shadow channel switched on with data-depth=\"shadow\", an optional blue tint, type primitives and 16 roles on the 4px grid with swappable typefaces, layout (spacing roles, control heights, content widths, app regions, touch targets and safe areas), radius, layering, and the motion box: durations, curves, transition-state, focus-ring, loops and the reduced-motion rule.",
   cssVars: { theme: themeVars },
   css: {
     ":root": rootVars,

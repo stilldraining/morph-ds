@@ -68,10 +68,49 @@ Two tiers. Primitives (`--neutral-*`, `--blue-*`, `--green-*`, `--yellow-*`, `--
 
 `npm run tokens:check` measures every pair above on every surface, composited for the translucent fills, on both the neutral and the tinted surfaces.
 
-### Spacing
+### Layout
 
-- A 4px grid. Padding, margin and gap use only these steps: `0.5` (2px), `1` (4), `1.5` (6), `2` (8), `3` (12), `4` (16), `5` (20), `6` (24), `8` (32), `10` (40), `12` (48), `16` (64), `20` (80), `24` (96). No arbitrary values such as `p-[13px]`. `m-auto` is allowed.
-- Control heights are named so every control lines up: `h-control-sm` (32px), `h-control-md` (40px, default), `h-control-lg` (48px). Buttons, inputs and selects of the same size share one height.
+**Spacing roles**: the space between things, named by how closely they belong together. Use these first.
+
+| Role | Between | Phone | From `sm` (640) | From `lg` (1024) |
+| --- | --- | --- | --- | --- |
+| `gap-related` | Things that read as one: a label and its field, buttons in a toolbar | 8 | 8 | 8 |
+| `gap-group` / `p-group` | Items in a set: fields in a form, cards in a grid; card padding | 16 | 16 | 16 |
+| `gap-section` / `py-section` | Sections of a page | 24 | 32 | 32 |
+| `px-gutter` | Content and the screen edge; never thinner than the phone's safe area | 16 | 24 | 32 |
+
+`related`, `group` and `section` work with every spacing utility (`gap-`, `p-`, `m-`, `space-y-`...). `gutter` exists only as `px-gutter`.
+
+**The 4px grid** (the box): padding, margin and gap otherwise use only `0.5` (2px), `1` (4), `1.5` (6), `2` (8), `3` (12), `4` (16), `5` (20), `6` (24), `8` (32), `10` (40), `12` (48), `16` (64), `20` (80), `24` (96). Spacing inside a component (a button's padding, an icon's gap) uses these. No arbitrary values such as `p-[13px]`. `m-auto` is allowed.
+
+**Control heights**: `h-control-sm` (32px), `h-control-md` (40px, default), `h-control-lg` (48px). Controls of one size share one height.
+
+**Screen sizes**: Tailwind's own, unchanged: `sm:` 640, `md:` 768, `lg:` 1024, `xl:` 1280, `2xl:` 1536. Pages and the app shell use them. Components never do: they respond to their container, with `@container` on a parent and `@sm:`, `@md:`... on the child, so they work wherever they're placed.
+
+**Content widths**: `max-w-reading` (640, long text), `max-w-form` (480, single-column forms), `max-w-page` (1280, where page content stops).
+
+**App regions**: `w-sidebar` (240), `w-rail` (64, the sidebar collapsed to icons), `w-inspector` (320), `h-header` (56), `h-tabbar` (56). The shell by screen size:
+
+| Size | Navigation | Inspector |
+| --- | --- | --- |
+| Phone, under `md` | Bottom bar (`h-tabbar pb-safe`), up to five destinations; a drawer when there are more | Opens as a sheet |
+| Tablet, `md` | Rail, `w-rail`, icons with tooltips | Opens as a sheet |
+| Laptop, `lg` | Sidebar, `w-sidebar`, icons and labels | Opens as a sheet |
+| Desktop, `xl` | Sidebar | Docked, `w-inspector` |
+
+Regions that don't fit become overlays (the `sheet` motion role) instead of squeezing.
+
+**Grids**: no 12-column grid. Inside a region, a set of items uses `grid grid-fill-sm` / `-md` / `-lg`: as many columns as fit, each at least 192 / 240 / 320px wide.
+
+**Height**: full height is `h-dvh` or `min-h-dvh`, never `h-screen` or `100vh` (a phone's address bar makes those taller than the screen). One scroll area per region: the main area scrolls; header and navigation stay put.
+
+**Touch and safe areas**:
+
+- Every interactive control has `touch-target`: on touch screens its tap area grows to at least 44px without changing how it looks. It uses the `::after` pseudo-element.
+- Touch is detected by the pointer (`pointer-coarse:`), not the width. Text inputs use `pointer-coarse:text-label-lg` so iPhones don't zoom in on focus.
+- `pt-safe` on headers and `pb-safe` on bottom bars keep content clear of the notch and the home indicator. `px-gutter` already respects the side insets.
+
+**Density**: every role and control height is one variable, so a compact density (`data-density="compact"`) can remap them all at once. It is not built yet; it arrives with the first screen that needs it.
 
 ### Radius
 
@@ -172,7 +211,7 @@ Presence roles (`reveal`, `overlay`, `scrim`, `sheet`, `notify`) need `<AnimateP
 
 ### Helpers
 
-- [cn](/r/cn.json): `cn(...classes)`, clsx plus tailwind-merge, configured so the system's own names merge correctly: type roles and sizes, radius roles, `shadow-level-N`, control heights, named layers and `transition-state`. Always use it to compose className.
+- [cn](/r/cn.json): `cn(...classes)`, clsx plus tailwind-merge, configured so the system's own names merge correctly: type roles and sizes, radius roles, `shadow-level-N`, control heights, spacing roles, content widths and regions, `grid-fill-*`, named layers and `transition-state`. Always use it to compose className.
 - [motion](/r/motion.json): `lib/motion.ts` (the roles and box helpers) and `lib/motion-tokens.ts` (generated from the theme; never edit by hand).
 
 ## Components
@@ -181,7 +220,7 @@ None yet apart from the `icon` and `motion-root` primitives above: the component
 
 ## Rules for agents editing these components
 
-`npm run rules:check` enforces 1 to 14 and fails the build on a violation.
+`npm run rules:check` enforces 1 to 16 and fails the build on a violation.
 
 1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
 2. Shadows only through the depth channel: `shadow-level-1` to `shadow-level-4` (or `shadow-none`). No other `shadow-*`, no `drop-shadow`, `box-shadow` or `ring-*` (Tailwind draws rings with box-shadow). Edges are borders or outlines.
@@ -189,7 +228,7 @@ None yet apart from the `icon` and `motion-root` primitives above: the component
 4. One component per file. Inside `components/ui`, import only `react`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion` and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
 5. Dark only: no `dark:` variants.
 6. Interactive elements are `<button>` or `<a>`, never a clickable `<div>` or `<span>`.
-7. Spacing stays on the 4px grid steps listed above, with no arbitrary values.
+7. Spacing uses the roles (`gap-related`, `gap-group`, `gap-section`, `px-gutter`, `pt-safe`, `pb-safe`) or the 4px grid steps listed above, with no arbitrary values.
 8. Radius by role: `rounded-inline`, `-control`, `-card`, `-overlay` or `-full`. Never a size name, and never bare `rounded`.
 9. Layers by name: `z-sticky`, `-dropdown`, `-overlay`, `-popover`, `-toast` or `-tooltip`. Never a z-index number.
 10. Icons only through `<Icon icon={...} />`.
@@ -197,11 +236,13 @@ None yet apart from the `icon` and `motion-root` primitives above: the component
 12. Type: components use roles only (`text-body-md`, `text-label-sm`...). Product UI may also use size primitives (`text-size-18`), weights (`font-light` to `font-extrabold`) and families. Nobody uses Tailwind's own sizes (`text-sm`, `text-2xl`), arbitrary values (`text-[17px]`, `leading-[1.3]`), line-height overrides other than `leading-none`, or the thin, extralight and black weights.
 13. Motion: components animate only through `motionRole`, `transition-state`, `animate-spin` and `animate-pulse`. No `duration-*`, `ease-*`, `delay-*` or other `transition-*` classes in components, no literal timing (`duration: 0.3`, `ease: [...]`, `type: "spring"`), and no `spring()` or `tween()` (those are the box). Product UI may use box durations (`duration-150`), the curves and `spring()`/`tween()`. Nobody uses durations outside the box, arbitrary timing (`duration-[400ms]`), hand-set spring physics (`stiffness`, `damping`, `bounce`, `visualDuration` numbers) or other `animate-*` loops.
 14. Motion stays cheap and accessible: no `transition-all` or `transition-[...]`, no `motion-safe:` or `motion-reduce:` variants (they ignore the in-app setting), no `MotionConfig` outside `<MotionRoot>`, and the root layout renders `<MotionRoot>`.
+15. Components respond to their container, not the screen: no `sm:`, `md:`, `lg:`, `xl:`, `2xl:`, `max-*:` or `min-[...]:` variants in `components/ui`; use `@container` and `@md:`. Product UI may use both.
+16. Sizes come from the system: no `h-screen`, `min-h-screen`, `w-screen`, `vh` or `vw` (use `h-dvh`, `min-h-dvh` or percentages), and no arbitrary widths, heights or offsets such as `w-[300px]` or `top-[3px]` (use spacing steps, fractions like `w-1/2`, content widths or regions). Percentages (`w-[50%]`) are allowed.
 
 Also:
 
 - Never convey state by color alone: pair it with text, an icon or `sr-only` text.
-- Disclosures set `aria-expanded` and `aria-controls`. Every focusable element has `focus-ring`.
+- Disclosures set `aria-expanded` and `aria-controls`. Every focusable element has `focus-ring`, and every interactive control has `touch-target`.
 - Components that use hooks or browser APIs start with `"use client"`.
 - To add a color, put it in `app/globals.css`, then run `npm run tokens:sync`. Do not edit the `theme` item in registry.json by hand; it is generated.
 - After editing run `npm run check`, then `npx next build && npm run classes:check` (Tailwind silently drops a misspelled class), then `npm run registry:build`.
