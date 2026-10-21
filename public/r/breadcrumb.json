@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "breadcrumb",
+  "title": "Breadcrumb",
+  "description": "The trail above a page's title, from an items list: a labelled nav, an ordered list, slash separators hidden from screen readers, the last item as the current page. In a narrow container it becomes one link back to the parent.",
+  "dependencies": [
+    "lucide-react@1.50.0"
+  ],
+  "registryDependencies": [
+    "@ai-native/theme",
+    "@ai-native/cn",
+    "@ai-native/icon"
+  ],
+  "files": [
+    {
+      "path": "components/ui/breadcrumb.tsx",
+      "content": "import * as React from \"react\";\nimport { ArrowLeft } from \"lucide-react\";\n\nimport { cn } from \"@/lib/cn\";\nimport { Icon } from \"@/components/ui/icon\";\n\nexport type BreadcrumbItem = {\n  label: React.ReactNode;\n  /** Where the item goes. The last item is the current page and is never a link. */\n  href?: string;\n};\n\nexport type BreadcrumbProps = Omit<React.ComponentProps<\"nav\">, \"children\"> & {\n  /** From the top level down to the current page, which comes last. */\n  items: readonly BreadcrumbItem[];\n};\n\n/** A link back up the trail: quiet until pointed at, colour only. */\nconst link = \"rounded-inline text-fg-tertiary transition-state hover:text-fg-default focus-ring touch-target\";\n\n/**\n * Where this page sits, and the way back up. The markup comes with it: a labelled\n * navigation landmark, an ordered list, separators hidden from screen readers and the\n * last item marked as the current page. In a narrow container it becomes one link back\n * to the parent. A long trail wraps for now; once the Menu exists, its middle folds into\n * \"…\".\n */\nexport function Breadcrumb({ items, className, \"aria-label\": ariaLabel = \"Breadcrumb\", ...props }: BreadcrumbProps) {\n  const parent = items.length > 1 ? items[items.length - 2] : undefined;\n\n  return (\n    <nav aria-label={ariaLabel} className={cn(\"@container text-body-sm\", className)} {...props}>\n      <ol className=\"hidden flex-wrap items-center gap-1.5 @md:flex\">\n        {items.map((item, i) => {\n          const current = i === items.length - 1;\n          return (\n            <React.Fragment key={i}>\n              <li className=\"inline-flex min-w-0 items-center\">\n                {current ? (\n                  <span aria-current=\"page\" className=\"text-fg-secondary\">\n                    {item.label}\n                  </span>\n                ) : item.href ? (\n                  <a href={item.href} className={link}>\n                    {item.label}\n                  </a>\n                ) : (\n                  <span className=\"text-fg-tertiary\">{item.label}</span>\n                )}\n              </li>\n              {!current && (\n                <li aria-hidden className=\"text-fg-disabled\">\n                  /\n                </li>\n              )}\n            </React.Fragment>\n          );\n        })}\n      </ol>\n      {/* Narrow: one link back to the parent. */}\n      {parent?.href ? (\n        <a href={parent.href} className={cn(link, \"inline-flex items-center gap-1.5 @md:hidden\")}>\n          <Icon icon={ArrowLeft} directional />\n          {parent.label}\n        </a>\n      ) : (\n        <span aria-current=\"page\" className=\"text-fg-secondary @md:hidden\">\n          {items[items.length - 1]?.label}\n        </span>\n      )}\n    </nav>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -142,10 +142,11 @@ async function loadComponents() {
   const { Button } = await import(pathToFileURL(join(cacheDir, "components/ui/button.mjs")).href);
   const { Kbd } = await import(pathToFileURL(join(cacheDir, "components/ui/kbd.mjs")).href);
   const card = await import(pathToFileURL(join(cacheDir, "components/ui/card.mjs")).href);
+  const { Breadcrumb } = await import(pathToFileURL(join(cacheDir, "components/ui/breadcrumb.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, lucide };
 }
-const { h, render, Button, Kbd, card, lucide } = await loadComponents();
+const { h, render, Button, Kbd, card, Breadcrumb, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -220,6 +221,17 @@ const cardSurfaces = surfaceSteps
   .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${cardOf({ href: "#card", tabIndex: -1 }, "Card", "On " + token.replace("surface-", "") + ".")}</div>`)
   .join("");
 
+// Breadcrumb: short and long trails, held-still link states, narrow, on surfaces.
+const crumbs = (items, props = {}) => render(h(Breadcrumb, { items, ...props }));
+const shortTrail = [{ label: "Components", href: "#breadcrumb" }, { label: "Button" }];
+const longTrail = [{ label: "Settings", href: "#breadcrumb" }, { label: "Workspace", href: "#breadcrumb" }, { label: "Members", href: "#breadcrumb" }, { label: "Roles", href: "#breadcrumb" }, { label: "Security", href: "#breadcrumb" }, { label: "Two-factor authentication" }];
+const crumbStates = [["Rest", {}], ["Hover", { "data-force": "hover" }], ["Focus", { "data-force": "focus" }]]
+  .map(([name, force]) => `<div class="cstate"><span class="meta">${name}</span>${crumbs(shortTrail).replace('<a href="#breadcrumb"', `<a href="#breadcrumb" tabindex="-1"${force["data-force"] ? ` data-force="${force["data-force"]}"` : ""}`)}<span class="bctitle">Button</span></div>`)
+  .join("");
+const crumbSurfaces = surfaceSteps.slice(0, 5)
+  .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${crumbs(shortTrail)}</div>`)
+  .join("");
+
 /* ---------- Icons, from lucide-react ---------- */
 const iconDir = join(base, "node_modules/lucide-react/dist/esm/icons");
 const iconData = (name) => {
@@ -260,7 +272,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -439,6 +451,14 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .cgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .cstate { display: flex; flex-direction: column; gap: 8px; }
 .cone { max-width: 360px; }
+.bcrows { display: flex; flex-direction: column; gap: 12px; }
+.bcrows .cstate { padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); }
+.bcsurf { gap: 0; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
+.bcsurf > div { display: flex; align-items: center; gap: 16px; padding: 12px 16px; }
+.bcsurf > div > .meta { width: 120px; flex: none; }
+.bcsurf > div > nav { flex: 1; }
+.bctitle { font-family: var(--family-display); font-size: var(--size-24); line-height: var(--leading-24); font-weight: 600; }
+.bcnarrow { width: 280px; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); }
 .cpad { margin-top: 8px; }
 .bsurf > div > a, .bsurf > div > div { align-self: stretch; }
 @media (max-width: 860px) { .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -476,6 +496,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#button"><b>Button</b><span>${buttonVariants.length} variants · ${buttonStates.length} states · 3 sizes</span></a>
         <a class="tile focus-ring" href="#kbd"><b>Kbd</b><span>${kbdShortcuts.length} shortcuts · Mac and others · no motion</span></a>
         <a class="tile focus-ring" href="#card"><b>Card</b><span>Plain or a link · 4 states · see-through fill</span></a>
+        <a class="tile focus-ring" href="#breadcrumb"><b>Breadcrumb</b><span>From data · narrow shows the parent · colour only</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="block"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -562,6 +583,15 @@ ${forcedCss}
       <div class="block"><h3>A grid of links</h3><div class="cgrid">${cardRelated}</div></div>
       <div class="block"><h3>With actions</h3><p class="note">A card with buttons is a plain card; the buttons still step above its fill.</p><div class="cone">${cardActions}</div></div>
       <div class="block"><h3>On every surface</h3><div class="bsurf">${cardSurfaces}</div></div>
+    </section>
+
+    <section id="breadcrumb">
+      <h2>Breadcrumb</h2>
+      <p class="note">Rendered from <code>components/ui/breadcrumb.tsx</code>. Links in tertiary text, the current page in secondary, slash separators hidden from screen readers.</p>
+      <div class="block"><h3>Above a title, link states held still</h3><div class="bcrows">${crumbStates}</div></div>
+      <div class="block"><h3>A long trail</h3><p class="note">Wraps for now. Once the Menu exists, the middle folds into "…".</p><div class="panel">${crumbs(longTrail)}</div></div>
+      <div class="block"><h3>In a narrow container</h3><p class="note">Under 448px wide it becomes one link back to the parent.</p><div class="bcnarrow">${crumbs(shortTrail)}<span class="bctitle">Button</span></div></div>
+      <div class="block"><h3>On surfaces 0 to 3</h3><p class="note">Recess to surface 3. Not on surface 4, where tertiary text drops below 4.5:1.</p><div class="bcrows bcsurf">${crumbSurfaces}</div></div>
     </section>
 
     <section id="rules">

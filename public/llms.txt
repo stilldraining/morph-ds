@@ -290,6 +290,24 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - With `href` it renders one `<a>`: hover steps to `lift-hover`, press to `lift-pressed`, colour only through `transition-state`, with `focus-ring`. It doesn't shrink: pressing is for things that act as buttons.
 - A link card holds no other links or buttons (rule 18). A card with actions is a plain `Card` with buttons inside.
 
+### Breadcrumb
+
+[breadcrumb](/r/breadcrumb.json): `components/ui/breadcrumb.tsx`. `import { Breadcrumb } from "@/components/ui/breadcrumb"`.
+
+```tsx
+<Breadcrumb
+  items={[
+    { label: "Components", href: "/components" },
+    { label: "Button" },                      // the last item is the current page
+  ]}
+/>
+```
+
+- Above a page's title. One component from an `items` list, so the markup is always right: `<nav aria-label="Breadcrumb">`, an `<ol>`, slash separators hidden from screen readers, and the last item as plain text with `aria-current="page"`.
+- `text-body-sm`. Links in `text-fg-tertiary`, brightening to `text-fg-default` on hover (colour only); the current page in `text-fg-secondary`; separators in `text-fg-disabled`.
+- In a container narrower than `@md` it shows one "← parent" link instead of the trail. A long trail wraps; once the Menu exists, its middle will fold into "…".
+- Keep it off surface 4: tertiary text drops to 4.3:1 there.
+
 ## Rules for agents editing these components
 
 `npm run rules:check` enforces 1 to 18 and fails the build on a violation.

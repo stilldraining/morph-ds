@@ -719,6 +719,26 @@
       ]
     },
     {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "The trail above a page's title, from an items list: a labelled nav, an ordered list, slash separators hidden from screen readers, the last item as the current page. In a narrow container it becomes one link back to the parent.",
+      "dependencies": [
+        "lucide-react@1.50.0"
+      ],
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/icon"
+      ],
+      "files": [
+        {
+          "path": "components/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "icon",
       "type": "registry:ui",
       "title": "Icon",

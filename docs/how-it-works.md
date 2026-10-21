@@ -494,6 +494,16 @@ Each component is built only from the foundations above, with every state, and a
 - **As a link**: hover steps the fill to `lift-hover`, press to `lift-pressed`, through `transition-state`. Only colour changes: pressing to 97% is for things that act as buttons.
 - **One link**: a link card can't hold other links or buttons (rule 18), because one link can't contain another. A card with actions is a plain card.
 
+### Breadcrumb
+
+`components/ui/breadcrumb.tsx`. The trail above a page's title.
+
+- **One component, from data**: `items`, top level first. The markup comes with it: a labelled navigation landmark, an ordered list, separators hidden from screen readers, and the last item marked as the current page. Nothing about it can be put together wrongly, so it needs no rule of its own.
+- **Look**: `text-body-sm`, slash separators in `fg-disabled`. Links in tertiary text and the current page one step brighter in secondary, quieter than the title below it, which already says where you are.
+- **Narrow**: in a container narrower than `@md`, the trail becomes one "← parent" link. It answers to its container, not the screen.
+- **Long trails** wrap for now. Once the Menu exists, more than four levels keep the first and last two and fold the rest into "…".
+- **Motion**: colour only on link hover, through `transition-state`.
+
 ## 11. The eighteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
