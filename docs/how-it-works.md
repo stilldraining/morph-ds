@@ -48,7 +48,7 @@ Color is the one place product code also stays on the menu: raw color ramps are 
 | `lib/motion.ts` | The motion roles for Motion, and the box helpers `spring()` and `tween()`. Where a role is tuned. |
 | `lib/motion-tokens.ts` | The motion box as numbers for Motion. Generated from `globals.css` by `npm run tokens:sync`; never edit it by hand. |
 | `scripts/` | The checks and the token sync. |
-| `public/llms.txt` | The reference AI tools read: tokens, roles, the eighteen rules. |
+| `public/llms.txt` | The reference AI tools read: tokens, roles, the nineteen rules. |
 | `docs/how-it-works.md` | This document. |
 
 ## 4. Color and depth
@@ -504,7 +504,18 @@ Each component is built only from the foundations above, with every state, and a
 - **Long trails** wrap for now. Once the Menu exists, more than four levels keep the first and last two and fold the rest into "…".
 - **Motion**: colour only on link hover, through `transition-state`.
 
-## 11. The eighteen rules
+### Table
+
+`components/ui/table.tsx`. Rows of facts to read across, built like HTML so AI tools write it from memory.
+
+- **Frame**: a hairline frame with `rounded-card` corners, the header on a faint `bg-lift` band, hairline dividers between body rows, no stripes.
+- **Text**: cells in `text-body-sm`; header labels in `text-label-sm` and secondary text, because tertiary falls below 4.5:1 on the band from surface 3 up. Cells are 16px by 12px, so a one-line row is 44px.
+- **No hover**: rows don't respond to the pointer, because clicking them does nothing. Sorting, selecting and paging belong to a data table, later.
+- **Narrow**: it never squeezes below the form width (480px); in a narrower space it scrolls sideways inside its frame, never the page.
+- **Names**: every table has a caption or a label (rule 19). Header cells set their own `scope`.
+- **Motion**: none.
+
+## 11. The nineteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
 
@@ -526,13 +537,14 @@ Each component is built only from the foundations above, with every state, and a
 16. Sizes from the system: no `h-screen`, `vh` or `vw`, and no arbitrary widths, heights or offsets; percentages are allowed.
 17. Keys stay readable: no `<Kbd>` inside tertiary or disabled text.
 18. A link card holds no other links or buttons.
+19. Every table has a caption or a label.
 
 ## 12. The checks
 
 | Command | What it proves |
 | --- | --- |
 | `npm run check` | Typecheck, lint, the rules and the tokens, in one command. |
-| `npm run rules:check` | The eighteen rules, on every file. |
+| `npm run rules:check` | The nineteen rules, on every file. |
 | `npm run tokens:check` | The registry's theme and `lib/motion-tokens.ts` match `globals.css`; every color pair clears its threshold on every surface; the type tokens are on the grid and complete. |
 | `npm run classes:check` | After `npx next build`: every token class used in the code exists in the built CSS, and no class is a misspelled token. Tailwind otherwise drops unknown classes without an error. |
 | `npm run registry:build` | Regenerates the theme item and the motion tokens, and builds the installable registry files. |

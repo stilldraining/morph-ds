@@ -22,6 +22,7 @@
 //                                             tertiary or disabled text
 //                                         18  a link card holds no other links
 //                                             or buttons
+//                                         19  every table has a caption or label
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -274,6 +275,8 @@ const allowedImport = (spec, typeOnly, file) =>
  *     drops below 4.5:1 on a key's fill. Follows the nearest text-fg-* class to every <Kbd>.
  * 18: a link card is one link, and one link can't contain another, so nothing inside a
  *     <Card href> may be a link or a button.
+ * 19: every table has a name for screen readers: a <TableCaption> inside it, or an
+ *     aria-label or aria-labelledby on it.
  */
 const clickable = new Set(["a", "button", "Button", "Link"]);
 function treeProblems(file, code) {
@@ -290,6 +293,17 @@ function treeProblems(file, code) {
     }
     return null;
   };
+  const tagOf = (node) => (ts.isJsxElement(node) ? node.openingElement : node).tagName.getText(source);
+  const contains = (node, name) => {
+    let hit = false;
+    const look = (n) => {
+      if (hit) return;
+      if ((ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n)) && tagOf(n) === name) hit = true;
+      else ts.forEachChild(n, look);
+    };
+    ts.forEachChild(node, look);
+    return hit;
+  };
   const visit = (node, tone, inLinkCard) => {
     if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
       tone = toneOf(node) ?? tone;
@@ -299,6 +313,9 @@ function treeProblems(file, code) {
       }
       if (inLinkCard && (clickable.has(tag) || hasAttr(node, "href") || hasAttr(node, "onClick"))) {
         found.push([node.getStart(source), 18, `<${tag}> inside a link card; one link can't contain another, so use a plain <Card> for a card with actions`, `<${tag}`]);
+      }
+      if (tag === "Table" && !hasAttr(node, "aria-label") && !hasAttr(node, "aria-labelledby") && !contains(node, "TableCaption")) {
+        found.push([node.getStart(source), 19, "a <Table> without a name; add a <TableCaption> (hidden if a heading already names it) or an aria-label", "<Table"]);
       }
       if (tag === "Card" && hasAttr(node, "href")) inLinkCard = true;
     }

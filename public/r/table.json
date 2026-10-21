@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "table",
+  "title": "Table",
+  "description": "A table for reading: a hairline frame, the header on a faint band, hairline dividers, no row hover. Never squeezes below 480px; scrolls sideways inside its frame. Header cells set their own scope. Every table needs a TableCaption or aria-label.",
+  "registryDependencies": [
+    "@ai-native/theme",
+    "@ai-native/cn"
+  ],
+  "files": [
+    {
+      "path": "components/ui/table.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/cn\";\n\n/** Which part of the table a header cell is in, so it can say which way it labels. */\nconst Section = React.createContext<\"head\" | \"body\">(\"body\");\n\nexport type TableProps = React.ComponentProps<\"table\">;\n\n/**\n * Rows of facts to read across. A hairline frame with the header on a faint band.\n * It never squeezes below the form width (480px); in a narrower space it scrolls\n * sideways inside its frame. Every table has a name: a TableCaption or an aria-label\n * (rule 19). Rows don't respond to the pointer: this is a table for reading.\n */\nexport function Table({ className, ...props }: TableProps) {\n  return (\n    <div className=\"overflow-x-auto rounded-card border border-line-subtle\">\n      <table className={cn(\"w-full min-w-form border-collapse text-body-sm\", className)} {...props} />\n    </div>\n  );\n}\n\nexport type TableCaptionProps = React.ComponentProps<\"caption\"> & {\n  /** Read by screen readers only, when a heading above already names the table. */\n  hidden?: boolean;\n};\n\n/** The table's name. Shown above it, in tertiary text, unless hidden. */\nexport function TableCaption({ hidden = false, className, ...props }: TableCaptionProps) {\n  return <caption className={cn(hidden ? \"sr-only\" : \"px-4 pt-3 text-left text-caption text-fg-tertiary\", className)} {...props} />;\n}\n\nexport function TableHeader({ className, ...props }: React.ComponentProps<\"thead\">) {\n  return (\n    <Section.Provider value=\"head\">\n      <thead className={cn(\"bg-lift\", className)} {...props} />\n    </Section.Provider>\n  );\n}\n\nexport function TableBody(props: React.ComponentProps<\"tbody\">) {\n  return (\n    <Section.Provider value=\"body\">\n      <tbody {...props} />\n    </Section.Provider>\n  );\n}\n\n/** A row. Body rows are divided by a hairline; the header row sits on its band. */\nexport function TableRow({ className, ...props }: React.ComponentProps<\"tr\">) {\n  const section = React.useContext(Section);\n  return <tr className={cn(section === \"body\" && \"border-t border-line-subtle first:border-t-0\", className)} {...props} />;\n}\n\n/**\n * A header cell. In the header it labels its column; at the start of a body row it\n * labels its row. Labels use secondary text: tertiary drops below 4.5:1 on the band.\n */\nexport function TableHead({ className, scope, ...props }: React.ComponentProps<\"th\">) {\n  const section = React.useContext(Section);\n  const isColumn = section === \"head\";\n  return (\n    <th\n      scope={scope ?? (isColumn ? \"col\" : \"row\")}\n      className={cn(\n        \"px-4 text-left align-top\",\n        isColumn ? \"py-2 text-label-sm whitespace-nowrap text-fg-secondary\" : \"py-3 text-body-sm text-fg-default\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport function TableCell({ className, ...props }: React.ComponentProps<\"td\">) {\n  return <td className={cn(\"px-4 py-3 align-top\", className)} {...props} />;\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}
