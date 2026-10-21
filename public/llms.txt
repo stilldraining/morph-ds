@@ -269,9 +269,30 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - A quiet fill (`bg-lift-hover`), 20px high, `text-label-sm`, `rounded-inline`. Its text inherits the colour around it, like an icon: keep that secondary or brighter (rule 17).
 - Not clickable and never moves. Not for code (use inline code); a key people click is a Button with the Kbd inside.
 
+### Card
+
+[card](/r/card.json): `components/ui/card.tsx`. `import { Card, CardTitle, CardDescription } from "@/components/ui/card"`.
+
+```tsx
+<Card>
+  <CardTitle>Delete project</CardTitle>
+  <CardDescription>Removes it and its history for everyone.</CardDescription>
+</Card>
+
+<Card href="/components/switch">          // the whole card is one link
+  <CardTitle as="h3">Switch</CardTitle>
+  <CardDescription>A setting that's on or off.</CardDescription>
+</Card>
+```
+
+- A see-through `bg-lift` fill, so a card is one step lighter than whatever it sits on, on every surface, and a button inside it still steps above it. Don't give it a surface colour.
+- `rounded-card` (12px), `p-4`, `gap-1`, `shadow-level-1`. `CardTitle` is `text-heading-sm` (set `as` to the right heading level); `CardDescription` is `text-body-sm` secondary.
+- With `href` it renders one `<a>`: hover steps to `lift-hover`, press to `lift-pressed`, colour only through `transition-state`, with `focus-ring`. It doesn't shrink: pressing is for things that act as buttons.
+- A link card holds no other links or buttons (rule 18). A card with actions is a plain `Card` with buttons inside.
+
 ## Rules for agents editing these components
 
-`npm run rules:check` enforces 1 to 17 and fails the build on a violation.
+`npm run rules:check` enforces 1 to 18 and fails the build on a violation.
 
 1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
 2. Shadows only through the depth channel: `shadow-level-1` to `shadow-level-4` (or `shadow-none`). No other `shadow-*`, no `drop-shadow`, `box-shadow` or `ring-*` (Tailwind draws rings with box-shadow). Edges are borders or outlines.
@@ -290,6 +311,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
 15. Components respond to their container, not the screen: no `sm:`, `md:`, `lg:`, `xl:`, `2xl:`, `max-*:` or `min-[...]:` variants in `components/ui`; use `@container` and `@md:`. Product UI may use both.
 16. Sizes come from the system: no `h-screen`, `min-h-screen`, `w-screen`, `vh` or `vw` (use `h-dvh`, `min-h-dvh` or percentages), and no arbitrary widths, heights or offsets such as `w-[300px]` or `top-[3px]` (use spacing steps, fractions like `w-1/2`, content widths or regions). Percentages (`w-[50%]`) are allowed.
 17. Keys stay readable: a `<Kbd>` takes the text colour of what it sits in, so never put one inside `text-fg-tertiary` or `text-fg-disabled` text (below 4.5:1 on a key's fill). Use `text-fg-secondary` or brighter.
+18. A link card is one link: nothing inside a `<Card href>` may be a link, a button or anything with `onClick`. A card with actions is a plain `<Card>` with buttons inside.
 
 Also:
 

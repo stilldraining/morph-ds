@@ -20,6 +20,8 @@
 //                                             vh/vw, no arbitrary widths or heights
 //                                         17  keys stay readable: no <Kbd> in
 //                                             tertiary or disabled text
+//                                         18  a link card holds no other links
+//                                             or buttons
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -267,32 +269,42 @@ const allowedImport = (spec, typeOnly, file) =>
   /^@\/components\/ui\/[\w-]+$/.test(spec);
 
 /**
- * Rule 17: a key's text takes the colour of what it sits in, and tertiary or disabled
- * text drops below 4.5:1 on a key's fill. Follows the nearest text-fg-* class down the
- * JSX tree to every <Kbd>.
+ * Rules that read the JSX tree.
+ * 17: a key's text takes the colour of what it sits in, and tertiary or disabled text
+ *     drops below 4.5:1 on a key's fill. Follows the nearest text-fg-* class to every <Kbd>.
+ * 18: a link card is one link, and one link can't contain another, so nothing inside a
+ *     <Card href> may be a link or a button.
  */
-function unreadableKeys(file, code) {
+const clickable = new Set(["a", "button", "Button", "Link"]);
+function treeProblems(file, code) {
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const found = [];
+  const attrsOf = (node) => (ts.isJsxElement(node) ? node.openingElement : node).attributes.properties.filter(ts.isJsxAttribute);
+  const hasAttr = (node, name) => attrsOf(node).some((a) => a.name.getText(source) === name);
   const toneOf = (node) => {
-    const opening = ts.isJsxElement(node) ? node.openingElement : node;
-    for (const attr of opening.attributes.properties) {
-      if (ts.isJsxAttribute(attr) && attr.name.getText(source) === "className" && attr.initializer) {
+    for (const attr of attrsOf(node)) {
+      if (attr.name.getText(source) === "className" && attr.initializer) {
         const tones = [...attr.initializer.getText(source).matchAll(/(?<![\w-])text-fg-([a-z]+)(?![\w-])/g)];
         if (tones.length) return tones.at(-1)[1];
       }
     }
     return null;
   };
-  const visit = (node, tone) => {
+  const visit = (node, tone, inLinkCard) => {
     if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
       tone = toneOf(node) ?? tone;
       const tag = (ts.isJsxElement(node) ? node.openingElement : node).tagName.getText(source);
-      if (tag === "Kbd" && (tone === "tertiary" || tone === "disabled")) found.push([node.getStart(source), tone]);
+      if (tag === "Kbd" && (tone === "tertiary" || tone === "disabled")) {
+        found.push([node.getStart(source), 17, `a <Kbd> in text-fg-${tone} drops below 4.5:1 on the key's fill; keep the text around keys secondary or brighter`, "<Kbd"]);
+      }
+      if (inLinkCard && (clickable.has(tag) || hasAttr(node, "href") || hasAttr(node, "onClick"))) {
+        found.push([node.getStart(source), 18, `<${tag}> inside a link card; one link can't contain another, so use a plain <Card> for a card with actions`, `<${tag}`]);
+      }
+      if (tag === "Card" && hasAttr(node, "href")) inLinkCard = true;
     }
-    ts.forEachChild(node, (child) => visit(child, tone));
+    ts.forEachChild(node, (child) => visit(child, tone, inLinkCard));
   };
-  visit(source, null);
+  visit(source, null, false);
   return found;
 }
 
@@ -338,9 +350,7 @@ for (const { dir, strictImports, cssImports } of targets) {
     }
 
     if (path.endsWith(".tsx")) {
-      for (const [index, tone] of unreadableKeys(path, code)) {
-        report(17, `a <Kbd> in text-fg-${tone} drops below 4.5:1 on the key's fill; keep the text around keys secondary or brighter`, index, "<Kbd");
-      }
+      for (const [index, rule, message, snippet] of treeProblems(path, code)) report(rule, message, index, snippet);
     }
 
     for (const m of code.matchAll(/[^\s"'`{}()<>=,;]+/g)) {

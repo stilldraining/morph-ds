@@ -703,6 +703,22 @@
       ]
     },
     {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Groups one thing. A see-through lift fill one step above any surface, rounded-card, shadow-level-1. With href the whole card is one link that brightens on hover and press. CardTitle and CardDescription for the common case.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "icon",
       "type": "registry:ui",
       "title": "Icon",

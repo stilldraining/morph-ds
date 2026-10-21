@@ -48,7 +48,7 @@ Color is the one place product code also stays on the menu: raw color ramps are 
 | `lib/motion.ts` | The motion roles for Motion, and the box helpers `spring()` and `tween()`. Where a role is tuned. |
 | `lib/motion-tokens.ts` | The motion box as numbers for Motion. Generated from `globals.css` by `npm run tokens:sync`; never edit it by hand. |
 | `scripts/` | The checks and the token sync. |
-| `public/llms.txt` | The reference AI tools read: tokens, roles, the seventeen rules. |
+| `public/llms.txt` | The reference AI tools read: tokens, roles, the eighteen rules. |
 | `docs/how-it-works.md` | This document. |
 
 ## 4. Color and depth
@@ -485,7 +485,16 @@ Each component is built only from the foundations above, with every state, and a
 - **Motion**: none. It never moves; decided at design time, as every component's motion is.
 - **Accessibility**: symbols carry a hidden full name, so a screen reader says "Command K".
 
-## 11. The seventeen rules
+### Card
+
+`components/ui/card.tsx`. A container that groups one thing; with `href`, the whole card is one link.
+
+- **Fill**: `bg-lift`, translucent like the lift fills, so a card is one step lighter than whatever it sits on without anyone choosing a level. A solid surface colour would vanish on a panel of the same level and sink darker than a higher one. A button inside a card still steps above it, so "controls never step darker" holds by itself. On the canvas it measures 1.07:1 against its ground, the same as Affect UI's cards.
+- **Look**: fill only, no edge; `rounded-card`, 16px padding, `shadow-level-1` for when the shadow channel is on. `CardTitle` and `CardDescription` cover the common case; anything else goes inside as it is.
+- **As a link**: hover steps the fill to `lift-hover`, press to `lift-pressed`, through `transition-state`. Only colour changes: pressing to 97% is for things that act as buttons.
+- **One link**: a link card can't hold other links or buttons (rule 18), because one link can't contain another. A card with actions is a plain card.
+
+## 11. The eighteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
 
@@ -506,13 +515,14 @@ Each component is built only from the foundations above, with every state, and a
 15. Components respond to their container, never the screen: no screen-size variants in `components/ui`.
 16. Sizes from the system: no `h-screen`, `vh` or `vw`, and no arbitrary widths, heights or offsets; percentages are allowed.
 17. Keys stay readable: no `<Kbd>` inside tertiary or disabled text.
+18. A link card holds no other links or buttons.
 
 ## 12. The checks
 
 | Command | What it proves |
 | --- | --- |
 | `npm run check` | Typecheck, lint, the rules and the tokens, in one command. |
-| `npm run rules:check` | The seventeen rules, on every file. |
+| `npm run rules:check` | The eighteen rules, on every file. |
 | `npm run tokens:check` | The registry's theme and `lib/motion-tokens.ts` match `globals.css`; every color pair clears its threshold on every surface; the type tokens are on the grid and complete. |
 | `npm run classes:check` | After `npx next build`: every token class used in the code exists in the built CSS, and no class is a misspelled token. Tailwind otherwise drops unknown classes without an error. |
 | `npm run registry:build` | Regenerates the theme item and the motion tokens, and builds the installable registry files. |

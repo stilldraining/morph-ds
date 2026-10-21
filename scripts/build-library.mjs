@@ -141,10 +141,11 @@ async function loadComponents() {
   const server = await import("react-dom/server");
   const { Button } = await import(pathToFileURL(join(cacheDir, "components/ui/button.mjs")).href);
   const { Kbd } = await import(pathToFileURL(join(cacheDir, "components/ui/kbd.mjs")).href);
+  const card = await import(pathToFileURL(join(cacheDir, "components/ui/card.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, lucide };
 }
-const { h, render, Button, Kbd, lucide } = await loadComponents();
+const { h, render, Button, Kbd, card, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -205,6 +206,20 @@ const kbdSurfaces = surfaceSteps
   .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span><span class="ktone">${kbd({ keys: ["mod", "K"], platform: "mac" })}</span><span class="kdef">${kbd({}, "Esc")}</span></div>`)
   .join("");
 
+// Card: plain, as a link in every state, with actions, and on every surface.
+const { Card, CardTitle, CardDescription } = card;
+const cardOf = (props, title, text, ...more) => render(h(Card, props, h(CardTitle, null, title), h(CardDescription, null, text), ...more));
+const cardStates = [["Rest", {}], ["Hover", { "data-force": "hover" }], ["Pressed", { "data-force": "active" }], ["Focus", { "data-force": "focus" }]]
+  .map(([name, extra]) => `<div class="cstate"><span class="meta">${name}</span>${cardOf({ href: "#card", tabIndex: -1, ...extra }, "Switch", "A setting that's on or off.")}</div>`)
+  .join("");
+const cardRelated = [["Link", "Going somewhere, inside text."], ["Switch", "A setting that's on or off."], ["Toggle group", "One choice from a few."], ["Tooltip", "Names an icon-only button."]]
+  .map(([title, text]) => cardOf({ href: "#card" }, title, text))
+  .join("");
+const cardActions = cardOf({}, "Delete project", "Removes it and its history for everyone.", h("div", { className: "brow cpad" }, h(Button, { size: "sm" }, "Cancel"), h(Button, { size: "sm", variant: "danger" }, "Delete")));
+const cardSurfaces = surfaceSteps
+  .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${cardOf({ href: "#card", tabIndex: -1 }, "Card", "On " + token.replace("surface-", "") + ".")}</div>`)
+  .join("");
+
 /* ---------- Icons, from lucide-react ---------- */
 const iconDir = join(base, "node_modules/lucide-react/dist/esm/icons");
 const iconData = (name) => {
@@ -245,7 +260,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -421,6 +436,12 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .kmenu { display: inline-flex; align-items: center; gap: 16px; padding: 6px 8px; border-radius: var(--radius-control); background: var(--surface-4); font-size: var(--size-13); }
 .ktone { color: var(--fg-secondary); }
 .kdef { color: var(--fg-default); }
+.cgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cstate { display: flex; flex-direction: column; gap: 8px; }
+.cone { max-width: 360px; }
+.cpad { margin-top: 8px; }
+.bsurf > div > a, .bsurf > div > div { align-self: stretch; }
+@media (max-width: 860px) { .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) { .bsurf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Held-still states for the component specimens */
 ${forcedCss}
@@ -454,6 +475,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#motion"><b>Motion</b><span>${Object.keys(motion.roles).length - 1} roles · ${Object.keys(motion.duration).length} durations</span></a>
         <a class="tile focus-ring" href="#button"><b>Button</b><span>${buttonVariants.length} variants · ${buttonStates.length} states · 3 sizes</span></a>
         <a class="tile focus-ring" href="#kbd"><b>Kbd</b><span>${kbdShortcuts.length} shortcuts · Mac and others · no motion</span></a>
+        <a class="tile focus-ring" href="#card"><b>Card</b><span>Plain or a link · 4 states · see-through fill</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="block"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -531,6 +553,15 @@ ${forcedCss}
       <div class="block"><h3>On each computer</h3><div class="scroll"><table><thead><tr><th>keys</th><th>Mac</th><th>Windows and Linux</th></tr></thead><tbody>${kbdPlatforms}</tbody></table></div></div>
       <div class="block"><h3>In place</h3><div class="panel brow">${kbdInPlace}</div></div>
       <div class="block"><h3>On every surface</h3><p class="note">Secondary text and default text on the key's fill, on every level.</p><div class="bsurf">${kbdSurfaces}</div></div>
+    </section>
+
+    <section id="card">
+      <h2>Card</h2>
+      <p class="note">Rendered from <code>components/ui/card.tsx</code>. A see-through lift fill, one step above any surface. With <code>href</code> the whole card is a link; only its colour changes.</p>
+      <div class="block"><h3>As a link, every state</h3><div class="cgrid">${cardStates}</div></div>
+      <div class="block"><h3>A grid of links</h3><div class="cgrid">${cardRelated}</div></div>
+      <div class="block"><h3>With actions</h3><p class="note">A card with buttons is a plain card; the buttons still step above its fill.</p><div class="cone">${cardActions}</div></div>
+      <div class="block"><h3>On every surface</h3><div class="bsurf">${cardSurfaces}</div></div>
     </section>
 
     <section id="rules">

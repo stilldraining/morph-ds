@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "title": "Card",
+  "description": "Groups one thing. A see-through lift fill one step above any surface, rounded-card, shadow-level-1. With href the whole card is one link that brightens on hover and press. CardTitle and CardDescription for the common case.",
+  "registryDependencies": [
+    "@ai-native/theme",
+    "@ai-native/cn"
+  ],
+  "files": [
+    {
+      "path": "components/ui/card.tsx",
+      "content": "import * as React from \"react\";\n\nimport { cn } from \"@/lib/cn\";\n\n/*\n * A card is one step lighter than whatever it sits on: the lift fill is translucent,\n * so it works on every surface without anyone choosing a level, and a button inside it\n * still lands a step above. It carries shadow-level-1 for when the shadow channel is on.\n */\nconst base = \"flex flex-col gap-1 rounded-card bg-lift p-4 shadow-level-1 text-fg-default\";\n\n/** As a link, only the colour changes: links don't shrink when pressed. */\nconst link = \"transition-state focus-ring cursor-pointer hover:bg-lift-hover active:bg-lift-pressed\";\n\ntype CardAsDiv = React.ComponentProps<\"div\"> & { href?: undefined };\ntype CardAsLink = React.ComponentProps<\"a\"> & {\n  /**\n   * Makes the whole card one link. Put no other links or buttons inside it: one link\n   * can't contain another (rule 18). A card with actions is a plain card.\n   */\n  href: string;\n};\nexport type CardProps = CardAsDiv | CardAsLink;\n\n/** Groups one thing: a related item, a setting, a summary. */\nexport function Card(props: CardProps) {\n  if (props.href !== undefined) {\n    const { className, ...rest } = props;\n    return <a className={cn(base, link, className)} {...rest} />;\n  }\n  const { className, ...rest } = props;\n  return <div className={cn(base, className)} {...rest} />;\n}\n\ntype TitleLevel = \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"div\";\n\nexport type CardTitleProps = React.HTMLAttributes<HTMLElement> & {\n  /** The heading level that fits the page's outline. A plain div by default. */\n  as?: TitleLevel;\n};\n\n/** The card's name. In a link card, it's what the link is called. */\nexport function CardTitle({ as: Tag = \"div\", className, ...props }: CardTitleProps) {\n  return <Tag className={cn(\"text-heading-sm\", className)} {...props} />;\n}\n\n/** One or two lines about it, in secondary text. */\nexport function CardDescription({ className, ...props }: React.ComponentProps<\"p\">) {\n  return <p className={cn(\"text-body-sm text-fg-secondary\", className)} {...props} />;\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}
