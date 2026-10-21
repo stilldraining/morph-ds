@@ -755,6 +755,28 @@
       ]
     },
     {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "One choice out of two to five, as a radio group: arrow keys move and choose. The chosen option sits on a raised pill that travels on the layout motion role (jumps with reduced motion). Sizes 32/40/48 like Button; icons and icon-only options; fullWidth.",
+      "dependencies": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0"
+      ],
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/motion",
+        "@ai-native/icon"
+      ],
+      "files": [
+        {
+          "path": "components/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "icon",
       "type": "registry:ui",
       "title": "Icon",

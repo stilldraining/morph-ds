@@ -144,10 +144,11 @@ async function loadComponents() {
   const card = await import(pathToFileURL(join(cacheDir, "components/ui/card.mjs")).href);
   const { Breadcrumb } = await import(pathToFileURL(join(cacheDir, "components/ui/breadcrumb.mjs")).href);
   const table = await import(pathToFileURL(join(cacheDir, "components/ui/table.mjs")).href);
+  const { SegmentedControl } = await import(pathToFileURL(join(cacheDir, "components/ui/segmented-control.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, lucide };
 }
-const { h, render, Button, Kbd, card, Breadcrumb, table, lucide } = await loadComponents();
+const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -258,6 +259,25 @@ const contrastTable = tableOf("Button contrast", ["Pair", "Needs", "Measured"], 
   ["Focus ring", "3", "7.60"],
 ], { rowHeads: true });
 
+// Segmented control: sizes beside a button, icons, states and every surface. Held still;
+// the slide runs in the app.
+const seg = (props) => render(h(SegmentedControl, { onValueChange: () => {}, ...props }));
+const pmOptions = ["pnpm", "npm", "yarn", "bun"].map((v) => ({ value: v, label: v }));
+const segSizes = ["sm", "md", "lg"]
+  .map((size) => `<div class="brow"><span class="meta segl">${size}</span>${seg({ label: "Install method " + size, size, value: "command", options: [{ value: "command", label: "Command" }, { value: "manual", label: "Manual" }] })}${render(h(Button, { size }, "Button"))}</div>`)
+  .join("");
+const segForms = [
+  ["Text", seg({ label: "Package manager", value: "npm", options: pmOptions })],
+  ["Icons", seg({ label: "View", value: "grid", options: [{ value: "grid", label: "Grid", icon: lucide.LayoutGrid }, { value: "list", label: "List", icon: lucide.List }] })],
+  ["Icon only", seg({ label: "Align", value: "left", options: [{ value: "left", label: "Align left", icon: lucide.AlignLeft, iconOnly: true }, { value: "center", label: "Align centre", icon: lucide.AlignCenter, iconOnly: true }, { value: "right", label: "Align right", icon: lucide.AlignRight, iconOnly: true }] })],
+  ["Focus", seg({ label: "Package manager focus", value: "npm", options: pmOptions }).replace('aria-checked="true"', 'aria-checked="true" data-force="focus"')],
+  ["One disabled", seg({ label: "Plan", value: "free", options: [{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }, { value: "team", label: "Team", disabled: true }] })],
+  ["All disabled", seg({ label: "Plan disabled", value: "free", disabled: true, options: [{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }] })],
+].map(([name, html]) => `<div class="cstate"><span class="meta">${name}</span>${html}</div>`).join("");
+const segSurfaces = surfaceSteps
+  .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${seg({ label: "Size on " + token, value: "m", options: [{ value: "s", label: "S" }, { value: "m", label: "M" }, { value: "l", label: "L" }] })}</div>`)
+  .join("");
+
 /* ---------- Icons, from lucide-react ---------- */
 const iconDir = join(base, "node_modules/lucide-react/dist/esm/icons");
 const iconData = (name) => {
@@ -298,7 +318,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -480,6 +500,9 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .cone { max-width: 360px; }
 .tcode { font-family: var(--family-code); font-size: var(--size-12); line-height: var(--leading-12); background: none; border: 0; padding: 0; color: var(--fg-default); }
 .tnarrow { width: 320px; max-width: 100%; }
+.segsizes { display: flex; flex-direction: column; gap: 12px; }
+.segl { width: 24px; }
+.cstate > [role="radiogroup"] { align-self: flex-start; }
 .bcrows { display: flex; flex-direction: column; gap: 12px; }
 .bcrows .cstate { padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); }
 .bcsurf { gap: 0; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
@@ -528,6 +551,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#card"><b>Card</b><span>Plain or a link · 4 states · see-through fill</span></a>
         <a class="tile focus-ring" href="#breadcrumb"><b>Breadcrumb</b><span>From data · narrow shows the parent · colour only</span></a>
         <a class="tile focus-ring" href="#table"><b>Table</b><span>For reading · framed · named (rule 19)</span></a>
+        <a class="tile focus-ring" href="#segmented"><b>Segmented control</b><span>Radio group · sliding pill · 3 sizes</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="block"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -632,6 +656,14 @@ ${forcedCss}
       <div class="block"><h3>Keyboard, with a visible caption</h3>${keysTable}</div>
       <div class="block"><h3>Row headers</h3><p class="note">A header cell at the start of a body row labels its row.</p>${contrastTable}</div>
       <div class="block"><h3>In a narrow space</h3><p class="note">It never squeezes below 480px; here, at 320px, it scrolls sideways inside its frame.</p><div class="tnarrow">${apiTable}</div></div>
+    </section>
+
+    <section id="segmented">
+      <h2>Segmented control</h2>
+      <p class="note">Rendered from <code>components/ui/segmented-control.tsx</code>, held still. In the app the pill travels on the layout role; with reduced motion it jumps.</p>
+      <div class="block"><h3>Sizes, beside a button</h3><div class="panel segsizes">${segSizes}</div></div>
+      <div class="block"><h3>Forms and states</h3><div class="cgrid">${segForms}</div></div>
+      <div class="block"><h3>On every surface</h3><div class="bsurf">${segSurfaces}</div></div>
     </section>
 
     <section id="rules">

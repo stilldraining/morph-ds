@@ -329,6 +329,26 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - It never squeezes below `min-w-form` (480px); a narrower space scrolls it sideways inside its frame.
 - Every `Table` has a `TableCaption` (`hidden` shows it to screen readers only) or an `aria-label` (rule 19). Never use it for layout. Rows people click, sort or select are a data table, later.
 
+### Segmented control
+
+[segmented-control](/r/segmented-control.json): `components/ui/segmented-control.tsx`. `import { SegmentedControl } from "@/components/ui/segmented-control"`.
+
+```tsx
+<SegmentedControl
+  label="Package manager"                 // names the group: required
+  value={pm}
+  onValueChange={setPm}
+  options={[{ value: "pnpm", label: "pnpm" }, { value: "npm", label: "npm" }]}
+/>
+<SegmentedControl label="View" size="md" value={view} onValueChange={setView}
+  options={[{ value: "grid", label: "Grid", icon: LayoutGrid, iconOnly: true }, { value: "list", label: "List", icon: List, iconOnly: true }]} />
+```
+
+- One choice out of two to five, taking effect at once. More options or long labels: a select. On or off: a switch.
+- A radio group: `Tab` lands on the chosen option; arrow keys move and choose, wrapping round.
+- A `bg-lift` track; the chosen option on a raised pill (`bg-lift-pressed`, hairline edge, `shadow-level-1`) that travels on `motionRole.layout`; with reduced motion it jumps. Unselected labels are secondary text.
+- `size`: `sm` 32 (default), `md` 40, `lg` 48, the control heights, so it lines up with buttons and inputs. `fullWidth` splits the width equally. `disabled` on the group or an option.
+
 ## Rules for agents editing these components
 
 `npm run rules:check` enforces 1 to 19 and fails the build on a violation.

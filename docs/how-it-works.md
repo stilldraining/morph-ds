@@ -515,6 +515,15 @@ Each component is built only from the foundations above, with every state, and a
 - **Names**: every table has a caption or a label (rule 19). Header cells set their own `scope`.
 - **Motion**: none.
 
+### Segmented control
+
+`components/ui/segmented-control.tsx`. One choice out of a few, all visible at once. The first component that moves.
+
+- **Look**: a `bg-lift` track with the chosen option on a raised pill: `lift-pressed`, a hairline edge and `shadow-level-1`. Translucent, so it works on every surface; the pill stands 1.26–1.33:1 above the track. Unselected labels are secondary text, because tertiary falls below 4.5:1 on the track from surface 3 up.
+- **Motion, decided first**: the pill is one shape that travels to the new choice with a shared layout animation on `motionRole.layout`, the role written for "a highlight travelling between options". Labels change colour through `transition-state`. With reduced motion the pill jumps and the colours still fade.
+- **Behaviour**: a radio group. Tab lands on the chosen option; the arrow keys move and choose, wrapping round.
+- **Sizes**: the control heights, 32, 40 and 48, with the button's label sizes, so it lines up beside a button and an input. The track uses `rounded-control` like a button, the pill the smaller `rounded-inline`.
+
 ## 11. The nineteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
