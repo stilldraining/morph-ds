@@ -108,6 +108,7 @@ async function loadMotion() {
     duration: m.duration,
     ease: m.ease,
     staggerStep: m.staggerStep,
+    timing: m.timing,
     roles: {
       press: m.motionRole.press,
       reveal: m.motionRole.reveal("bottom"),
@@ -127,7 +128,7 @@ const motion = await loadMotion();
 const cacheDir = join(base, "node_modules", ".cache", "ds-library");
 async function loadComponents() {
   rmSync(cacheDir, { recursive: true, force: true });
-  const sources = ["lib/cn.ts", "lib/motion-tokens.ts", "lib/motion.ts", ...readdirSync(join(base, "components/ui")).filter((f) => /\.tsx?$/.test(f)).map((f) => `components/ui/${f}`)];
+  const sources = ["lib/cn.ts", "lib/motion-tokens.ts", "lib/motion.ts", "lib/anchor.ts", ...readdirSync(join(base, "components/ui")).filter((f) => /\.tsx?$/.test(f)).map((f) => `components/ui/${f}`)];
   for (const rel of sources) {
     const out = join(cacheDir, rel.replace(/\.tsx?$/, ".mjs"));
     mkdirSync(dirname(out), { recursive: true });
@@ -145,10 +146,11 @@ async function loadComponents() {
   const { Breadcrumb } = await import(pathToFileURL(join(cacheDir, "components/ui/breadcrumb.mjs")).href);
   const table = await import(pathToFileURL(join(cacheDir, "components/ui/table.mjs")).href);
   const { SegmentedControl } = await import(pathToFileURL(join(cacheDir, "components/ui/segmented-control.mjs")).href);
+  const { Tooltip } = await import(pathToFileURL(join(cacheDir, "components/ui/tooltip.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, lucide };
 }
-const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, lucide } = await loadComponents();
+const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -157,10 +159,10 @@ try {
   builtCss = readdirSync(staticDir, { recursive: true }).filter((f) => f.endsWith(".css")).map((f) => readFileSync(join(staticDir, f), "utf8")).join("\n");
 } catch {}
 if (!builtCss.includes(".bg-lift")) throw new Error("The production build is missing or stale. Run `npm run library:build`, which builds first.");
-// Held-still states: a copy of every hover, press and focus rule that a data-force attribute switches on.
+// Held-still states: a copy of every hover, press, focus and open rule that a data-force attribute switches on.
 const forcedCss = [...builtCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-  .filter(([, sel]) => !sel.trim().startsWith("@") && /:(hover|active|focus-visible)/.test(sel))
-  .map(([, sel, body]) => `${sel.trim().replace(/:hover/g, '[data-force~="hover"]').replace(/:active/g, '[data-force~="active"]').replace(/:focus-visible/g, '[data-force~="focus"]')}{${body}}`)
+  .filter(([, sel]) => !sel.trim().startsWith("@") && /:(hover|active|focus-visible|popover-open)/.test(sel))
+  .map(([, sel, body]) => `${sel.trim().replace(/:hover/g, '[data-force~="hover"]').replace(/:active/g, '[data-force~="active"]').replace(/:focus-visible/g, '[data-force~="focus"]').replace(/:popover-open/g, '[data-force~="open"]')}{${body}}`)
   .join("\n");
 
 const btn = (props, text) => render(h(Button, props, text));
@@ -278,6 +280,37 @@ const segSurfaces = surfaceSteps
   .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${seg({ label: "Size on " + token, value: "m", options: [{ value: "s", label: "S" }, { value: "m", label: "M" }, { value: "l", label: "L" }] })}</div>`)
   .join("");
 
+// Tooltip: held open beside its trigger, in the page's flow rather than the top layer.
+// The anchor utility's own margin makes the 6px gap. The wait and the entrance run in the app.
+const tip = (props, trigger, side = "top") =>
+  `<div class="tstage" data-side="${side}">${render(h(Tooltip, { side, ...props }, trigger)).replace('role="tooltip"', 'role="tooltip" data-force="open"')}</div>`;
+const iconBtn = (icon, label) => h(Button, { icon, label, variant: "ghost", size: "sm" });
+const tipForms = [
+  ["With a shortcut", tip({ content: "Copy", shortcut: ["mod", "C"] }, iconBtn(lucide.Copy, "Copy"))],
+  ["Name only", tip({ content: "Share" }, iconBtn(lucide.Share, "Share"))],
+  ["Wraps at 240px", tip({ content: "Moves it to the bin; you can restore it for thirty days from Settings." }, iconBtn(lucide.Trash2, "Delete"))],
+  ["Below, or flipped", tip({ content: "Notifications" }, iconBtn(lucide.Bell, "Notifications"), "bottom")],
+  ["Right", tip({ content: "Hide sidebar", shortcut: ["mod", "B"] }, iconBtn(lucide.PanelLeft, "Hide sidebar"), "right")],
+].map(([name, html]) => `<div class="cstate"><span class="meta">${name}</span>${html}</div>`).join("");
+const tipSurfaces = surfaceSteps
+  .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${tip({ content: "Copy", shortcut: ["mod", "C"] }, iconBtn(lucide.Copy, "Copy on " + token))}</div>`)
+  .join("");
+const ms = (seconds) => `${Math.round(seconds * 1000)}ms`;
+const revealIn = motion.roles.reveal.animate.transition;
+const revealOut = motion.roles.reveal.exit.transition;
+const tipTiming = tableOf("Tooltip timing", ["Moment", "Time", "From"], [
+  ["Wait before showing", `${motion.timing.tooltipShow}ms`, codeCell("timing.tooltipShow")],
+  ["Entrance: fade, 96% and 4px from the trigger", ms(revealIn.duration), codeCell("motionRole.reveal")],
+  ["Exit: fade", ms(revealOut.duration), codeCell("motionRole.reveal")],
+  ["Next one shows at once if within", `${motion.timing.tooltipSkip}ms`, codeCell("timing.tooltipSkip")],
+  ["Hiding after the pointer or focus leaves", "at once", "–"],
+]);
+
+// The page's view switches: the system's Segmented control, each setting one attribute on <html>.
+// "" clears it. The page script moves the pill, since the page isn't a React app.
+const viewSwitch = (label, attr, options, value) =>
+  `<div class="sw" data-attr="${attr}" data-values='${JSON.stringify(options.map(([v]) => v))}'><span aria-hidden="true">${label}</span>${seg({ label, value: value || "none", options: options.map(([v, l]) => ({ value: v || "none", label: l })) })}</div>`;
+
 /* ---------- Icons, from lucide-react ---------- */
 const iconDir = join(base, "node_modules/lucide-react/dist/esm/icons");
 const iconData = (name) => {
@@ -318,7 +351,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -334,6 +367,8 @@ ${builtCss}
 /* Generated by scripts/build-library.mjs from commit ${commit}${dirty ? " (with uncommitted changes)" : ""} on ${built}. Do not edit: run npm run library:build. */
 ${tokenCss}
 
+/* The page's ground, outside any layer: the host page around an artifact may style body, and unlayered rules beat layered ones. */
+:root, :root > body { background: var(--surface-0); color: var(--fg-default); color-scheme: dark; }
 /* Page: in the base layer, so a component's own utility classes always win over the page's styles. */
 @layer base {
 :root { --font-geist-sans: "Geist"; --font-geist-mono: "Geist Mono"; }
@@ -344,11 +379,10 @@ ${tokenCss}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--surface-0); color: var(--fg-default); font-family: var(--family-text); font-size: var(--size-14); line-height: var(--leading-14); }
-.seg button { font: inherit; color: inherit; }
+body { margin: 0; font-family: var(--family-text); font-size: var(--size-14); line-height: var(--leading-14); }
 code { font-family: var(--family-code); font-size: 0.8125rem; background: var(--surface-2); border: 1px solid var(--line-subtle); border-radius: var(--radius-inline); padding: 0 4px; }
 .shell { max-width: 1240px; margin: 0 auto; padding-block: 40px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
-.side { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; display: flex; flex-direction: column; gap: 28px; }
+.side { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; display: flex; flex-direction: column; gap: 28px; max-height: calc(100dvh - 48px); overflow-y: auto; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: var(--size-16); }
 .mark { width: 22px; height: 22px; border-radius: var(--radius-control); background: var(--brand); }
 .eyebrow { margin: 0 0 8px; font-size: var(--size-12); line-height: var(--leading-12); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-tertiary); }
@@ -358,10 +392,7 @@ code { font-family: var(--family-code); font-size: 0.8125rem; background: var(--
 .switches { display: flex; flex-direction: column; gap: 14px; }
 .sw { display: flex; flex-direction: column; gap: 6px; }
 .sw > span { font-size: var(--size-12); line-height: var(--leading-12); color: var(--fg-secondary); }
-.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--radius-card); background: var(--surface-2); border: 1px solid var(--line-default); align-self: flex-start; }
-.seg button { border: 0; background: transparent; border-radius: 5px; padding: 4px 10px; cursor: pointer; font-size: var(--size-13); font-weight: 500; color: var(--fg-secondary); }
-.seg button:hover { color: var(--fg-default); }
-.seg button[aria-pressed="true"] { background: var(--brand); color: var(--fg-on-brand); }
+.sw > [role="radiogroup"] { align-self: flex-start; }
 main { min-width: 0; display: flex; flex-direction: column; }
 main > section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line-subtle); scroll-margin-top: 16px; display: flex; flex-direction: column; gap: 20px; }
 main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
@@ -513,7 +544,13 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .bcnarrow { width: 280px; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); }
 .cpad { margin-top: 8px; }
 .bsurf > div > a, .bsurf > div > div { align-self: stretch; }
-@media (max-width: 860px) { .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tgrid .cstate { padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); min-height: 140px; }
+.tstage { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-end; flex: 1; }
+.tstage[data-side="bottom"] { flex-direction: column; justify-content: flex-start; }
+.tstage[data-side="right"] { flex-direction: row; align-items: center; justify-content: flex-start; }
+.tstage > [role="tooltip"] { position: relative; flex: none; }
+@media (max-width: 1100px) { .cgrid, .tgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) { .bsurf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }
 /* Held-still states for the component specimens */
@@ -526,9 +563,9 @@ ${forcedCss}
     <nav aria-label="Sections"><ol>${nav.map(([id, l]) => `<li><a href="#${id}" class="focus-ring">${l}</a></li>`).join("")}</ol></nav>
     <div class="switches">
       <p class="eyebrow">View</p>
-      <div class="sw"><span id="l-canvas">Canvas</span><div class="seg" role="group" aria-labelledby="l-canvas" data-attr="theme"><button type="button" class="focus-ring" data-v="" aria-pressed="true">Black</button><button type="button" class="focus-ring" data-v="violet-tint" aria-pressed="false">Violet tint</button></div></div>
-      <div class="sw"><span id="l-depth">Shadows</span><div class="seg" role="group" aria-labelledby="l-depth" data-attr="depth"><button type="button" class="focus-ring" data-v="" aria-pressed="false">Off</button><button type="button" class="focus-ring" data-v="shadow" aria-pressed="true">On</button></div></div>
-      <div class="sw"><span id="l-motion">Motion</span><div class="seg" role="group" aria-labelledby="l-motion" data-attr="motion"><button type="button" class="focus-ring" data-v="" aria-pressed="true">Full</button><button type="button" class="focus-ring" data-v="reduce" aria-pressed="false">Reduced</button></div></div>
+      ${viewSwitch("Canvas", "theme", [["", "Black"], ["violet-tint", "Violet tint"]], "")}
+      ${viewSwitch("Shadows", "depth", [["", "Off"], ["shadow", "On"]], "shadow")}
+      ${viewSwitch("Motion", "motion", [["", "Full"], ["reduce", "Reduced"]], "")}
     </div>
   </aside>
 
@@ -552,6 +589,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#breadcrumb"><b>Breadcrumb</b><span>From data · narrow shows the parent · colour only</span></a>
         <a class="tile focus-ring" href="#table"><b>Table</b><span>For reading · framed · named (rule 19)</span></a>
         <a class="tile focus-ring" href="#segmented"><b>Segmented control</b><span>Radio group · sliding pill · 3 sizes</span></a>
+        <a class="tile focus-ring" href="#tooltip"><b>Tooltip</b><span>Top layer · anchor positioned · ${motion.timing.tooltipShow}ms wait</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="block"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -666,6 +704,14 @@ ${forcedCss}
       <div class="block"><h3>On every surface</h3><div class="bsurf">${segSurfaces}</div></div>
     </section>
 
+    <section id="tooltip">
+      <h2>Tooltip</h2>
+      <p class="note">Rendered from <code>components/ui/tooltip.tsx</code>, held open beside its trigger. In the app it opens in the top layer after the wait, placed by CSS anchor positioning, and rises from its trigger on the reveal role.</p>
+      <div class="block"><h3>Forms and sides</h3><div class="tgrid">${tipForms}</div></div>
+      <div class="block"><h3>On every surface</h3><div class="bsurf">${tipSurfaces}</div></div>
+      <div class="block"><h3>Timing, from the code</h3>${tipTiming}</div>
+    </section>
+
     <section id="rules">
       <h2>Rules</h2>
       <p class="note">Enforced by <code>npm run rules:check</code>. Open one for the detail.</p>
@@ -710,13 +756,38 @@ ${forcedCss}
     document.querySelectorAll("[data-isize]").forEach((m) => { m.textContent = Math.round(m.parentElement.querySelector("svg").getBoundingClientRect().width) + "px icon"; });
   }
 
-  // View switches set the system's own attributes on <html>.
-  document.querySelectorAll(".seg[data-attr]").forEach((seg) => seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-    seg.querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
-    const attr = seg.dataset.attr;
-    if (b.dataset.v) root.dataset[attr] = b.dataset.v; else delete root.dataset[attr];
-    measure();
-  })));
+  // View switches: the Segmented control's markup, driven here as the component drives it in
+  // React. The pill travels on the layout role and jumps with reduced motion. Each sets an attribute on <html>.
+  document.querySelectorAll(".sw[data-attr]").forEach((sw) => {
+    const values = JSON.parse(sw.dataset.values);
+    const radios = [...sw.querySelectorAll('[role="radio"]')];
+    const on = radios.find((r) => r.getAttribute("aria-checked") === "true");
+    const onClass = on.className, offClass = radios.find((r) => r !== on).className;
+    const pill = on.querySelector("span[aria-hidden]");
+    const choose = (i) => {
+      const b = radios[i];
+      if (b.contains(pill)) return;
+      const from = pill.getBoundingClientRect();
+      radios.forEach((r) => { const it = r === b; r.setAttribute("aria-checked", String(it)); r.tabIndex = it ? 0 : -1; r.className = it ? onClass : offClass; });
+      b.prepend(pill);
+      const to = pill.getBoundingClientRect();
+      if (!reduced()) M.animate(pill, { x: [from.left - to.left, 0], width: [from.width, to.width] }, fix(MOTION.roles.layout)).then(() => { pill.style.width = ""; });
+      const attr = sw.dataset.attr;
+      if (values[i]) root.dataset[attr] = values[i]; else delete root.dataset[attr];
+      measure();
+    };
+    radios.forEach((r, i) => {
+      r.addEventListener("click", () => choose(i));
+      r.addEventListener("keydown", (e) => {
+        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = (i + step + radios.length) % radios.length;
+        choose(next);
+        radios[next].focus();
+      });
+    });
+  });
 
   // Motion: the roles from lib/motion.ts, run on Motion. Reduced motion behaves as
   // MotionRoot does: transforms jump to their end, opacity still animates.

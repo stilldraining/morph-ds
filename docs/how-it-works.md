@@ -47,6 +47,7 @@ Color is the one place product code also stays on the menu: raw color ramps are 
 | `lib/cn.ts` | `cn()`, the class joiner, taught the system's own names so later classes win correctly. |
 | `lib/motion.ts` | The motion roles for Motion, and the box helpers `spring()` and `tween()`. Where a role is tuned. |
 | `lib/motion-tokens.ts` | The motion box as numbers for Motion. Generated from `globals.css` by `npm run tokens:sync`; never edit it by hand. |
+| `lib/anchor.ts` | Placing an overlay against its trigger: the anchor name, the fallback for browsers without anchor positioning, and which side it landed on. |
 | `scripts/` | The checks and the token sync. |
 | `public/llms.txt` | The reference AI tools read: tokens, roles, the nineteen rules. |
 | `docs/how-it-works.md` | This document. |
@@ -430,6 +431,16 @@ Every spacing role and control height is one variable. A compact density is ther
 - **Layers** mirror elevation, so a lighter surface also stacks higher: `z-sticky`, `z-dropdown`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`. The browser's top layer (`<dialog>`, the Popover API) is preferred and needs none of them.
 - **Motion** runs on Motion (`motion`, pinned at 14.0.0), imported from `motion/react` in client files only. See section 6.
 
+### How overlays work
+
+Anything that floats over the page uses the browser's own overlay tools rather than a positioning library.
+
+- **The top layer.** Tooltips, menus and popovers open with the Popover API, and sheets and dialogs will use `<dialog>`. Both render in the browser's top layer, above everything, so no z-index is needed and no parent's `overflow: hidden` can clip them. The Popover API has been in every major browser since 2025.
+- **Anchor positioning.** CSS anchor positioning places the overlay against its trigger: the trigger is named as an anchor, and the overlay takes `anchor-top`, `anchor-right`, `anchor-bottom` or `anchor-left`. It opens on that side, centred, `--anchor-gap` (6px) away, and flips to the opposite side when there is no room. The browser keeps it attached as the page scrolls. Chrome has had it since 125, Safari since 26 and Firefox since 147 (January 2026).
+- **The fallback.** Where anchor positioning is missing, `lib/anchor.ts` measures and places the overlay itself, with the same side, gap and flip, and closes a tooltip on scroll rather than leave it behind.
+- **Motion from the right side.** After placing, `sideOf()` reports where the overlay actually landed, so the reveal role grows it from its trigger even after a flip.
+- **Why not a library.** Floating UI is the usual answer and does more (collision shifting, arrows, virtual anchors). The platform now covers what this system needs with no dependency and no JavaScript on the main path; a library can come back if a component needs what the platform can't do.
+
 ## 9. Icons
 
 Icons sit beside text more than anywhere else, so they are tied to it. An icon takes its size from the line it sits on, its stroke from its size, and its colour from the text beside it. As everywhere, the values are a first pass, each in one place.
@@ -479,7 +490,7 @@ Each component is built only from the foundations above, with every state, and a
 
 `components/ui/kbd.tsx`. A key on the keyboard, in text: shortcuts in tooltips, menus, search fields and docs.
 
-- **Look**: a quiet fill (`bg-lift-hover`) with nothing else, 20px high, `text-label-sm`, `rounded-inline`. Translucent, so it sits right on every surface.
+- **Look**: a quiet fill (`bg-lift-hover`) with nothing else, 20px high (16px with `size="sm"`, for a tooltip's 16px line), `text-label-sm`, `rounded-inline`. Translucent, so it sits right on every surface.
 - **Shortcuts**: `keys={["mod", "K"]}`, keys side by side with a small gap and no plus. Named keys show what each computer calls them: ⌘ ⇧ ⌥ ⌃ on a Mac, words elsewhere. The first render always says Ctrl, so the server and the browser agree; a Mac switches after it loads.
 - **Colour**: the text inherits from what the key sits in, the same rule icons follow. Tertiary text would drop below 4.5:1 on the fill, so rule 17 keeps keys in secondary text or brighter.
 - **Motion**: none. It never moves; decided at design time, as every component's motion is.
@@ -524,6 +535,18 @@ Each component is built only from the foundations above, with every state, and a
 - **Behaviour**: a radio group. Tab lands on the chosen option; the arrow keys move and choose, wrapping round.
 - **Sizes**: the control heights, 32, 40 and 48, with the button's label sizes, so it lines up beside a button and an input. The track uses `rounded-control` like a button, the pill the smaller `rounded-inline`.
 
+### Tooltip
+
+`components/ui/tooltip.tsx`. A short label for a control, shown on hover or keyboard focus: what it does, and its shortcut. The first overlay, and the one that settled how overlays work (section 8).
+
+- **Look**: dark, `bg-surface-4` with a hairline edge and `shadow-level-4`, `text-caption` in default text (13.0:1 or more), `rounded-inline`, 4 by 8px padding, wrapping at 240px. No arrow: the gap and the entrance already say which control it belongs to. A shortcut shows as a small (16px) Kbd after the text.
+- **Timing**: it waits 400ms (`timing.tooltipShow`) before showing, so passing over controls doesn't flash labels, and hides at once. Within 300ms (`timing.tooltipSkip`) of one closing, the next shows at once with no entrance, so running along a toolbar reads as one label moving.
+- **Motion, decided first**: it enters on the reveal role, fading in as it grows from 96% and 4px toward its trigger, from whichever side it landed on, and fades out. With reduced motion it fades in place.
+- **WCAG 1.4.13**: Esc closes it without moving the pointer or focus; the pointer can cross onto it without it closing; it stays while hovered or focused.
+- **Touch**: never. Touch has no hover, and a tooltip on tap would get in the way of the tap itself, so nothing may live only in a tooltip.
+- **Screen readers**: the trigger is described by it, unless the tooltip only repeats the trigger's own label, which would be read twice.
+- **API**: a wrapper around one trigger, `<Tooltip content="Copy" shortcut={["mod", "C"]}><Button … /></Tooltip>`, so the label sits next to the control it names.
+
 ## 11. The nineteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
@@ -531,7 +554,7 @@ Each component is built only from the foundations above, with every state, and a
 1. No pure black.
 2. Shadows only through the depth channel; no rings.
 3. Semantic tokens only: no hex, no color functions, no arbitrary colors, no Tailwind palette colors.
-4. One file per component; components import only React, Lucide, Motion, `cn`, the motion roles and other components.
+4. One file per component; components import only React, Lucide, Motion, `cn`, the motion roles, the anchor helper and other components.
 5. Dark only: no `dark:` variants.
 6. Real controls: no clickable `<div>` or `<span>`.
 7. Spacing by role (`related`, `group`, `section`, `gutter`, `safe`) or on the 4px grid steps.

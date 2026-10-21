@@ -257,6 +257,7 @@
           "--layer-popover": "40",
           "--layer-toast": "50",
           "--layer-tooltip": "60",
+          "--anchor-gap": "0.375rem",
           "--space-related": "0.5rem",
           "--space-group": "1rem",
           "--space-section": "1.5rem",
@@ -415,6 +416,30 @@
         },
         "@utility z-tooltip": {
           "z-index": "var(--layer-tooltip)"
+        },
+        "@utility anchor-top": {
+          "inset": "auto",
+          "margin": "0 0 var(--anchor-gap)",
+          "position-area": "top",
+          "position-try-fallbacks": "flip-block"
+        },
+        "@utility anchor-bottom": {
+          "inset": "auto",
+          "margin": "var(--anchor-gap) 0 0",
+          "position-area": "bottom",
+          "position-try-fallbacks": "flip-block"
+        },
+        "@utility anchor-left": {
+          "inset": "auto",
+          "margin": "0 var(--anchor-gap) 0 0",
+          "position-area": "left",
+          "position-try-fallbacks": "flip-inline"
+        },
+        "@utility anchor-right": {
+          "inset": "auto",
+          "margin": "0 0 0 var(--anchor-gap)",
+          "position-area": "right",
+          "position-try-fallbacks": "flip-inline"
         },
         "@utility px-gutter": {
           "padding-left": "max(var(--space-gutter), env(safe-area-inset-left, 0px))",
@@ -662,6 +687,22 @@
       ]
     },
     {
+      "name": "anchor",
+      "type": "registry:lib",
+      "title": "Anchor",
+      "description": "Places an overlay against its trigger: names the anchor for CSS anchor positioning (the anchor-top/right/bottom/left utilities in the theme), places it in browsers without anchor positioning, and reports which side it landed on after a flip.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/motion"
+      ],
+      "files": [
+        {
+          "path": "lib/anchor.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -690,7 +731,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "A key or a shortcut, shown in text. keys={[\"mod\", \"K\"]} shows ⌘ K on a Mac and Ctrl K elsewhere, with spoken names for symbols. A quiet fill that sits on any surface; its text takes the colour around it.",
+      "description": "A key or a shortcut, shown in text. keys={[\"mod\", \"K\"]} shows ⌘ K on a Mac and Ctrl K elsewhere, with spoken names for symbols. A quiet fill that sits on any surface; its text takes the colour around it. size md (20) beside text, sm (16) inside a tooltip.",
       "registryDependencies": [
         "@ai-native/theme",
         "@ai-native/cn"
@@ -772,6 +813,28 @@
       "files": [
         {
           "path": "components/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short label for one control, with an optional shortcut (Kbd). Wraps its trigger; shows after 400ms on mouse hover or keyboard focus, never on touch; hides at once; Esc closes it and the pointer can move onto it (WCAG 1.4.13). Opens in the top layer (Popover API), placed by CSS anchor positioning and flipping when there's no room; enters on the reveal motion role.",
+      "dependencies": [
+        "motion@14.0.0"
+      ],
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/motion",
+        "@ai-native/anchor",
+        "@ai-native/kbd"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tooltip.tsx",
           "type": "registry:ui"
         }
       ]

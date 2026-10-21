@@ -258,8 +258,9 @@ function tokenProblems(cls, strict) {
   return null;
 }
 
-// Motion is the animation runtime: components import it from "motion/react" only. A
-// component's write-up (<name>.docs.ts) may also import its type from @/lib/docs.
+// Motion is the animation runtime: components import it from "motion/react" only. Overlays
+// place themselves with @/lib/anchor. A component's write-up (<name>.docs.ts) may also
+// import its type from @/lib/docs.
 const allowedImport = (spec, typeOnly, file) =>
   (typeOnly && spec === "@/lib/docs" && file.endsWith(".docs.ts")) ||
   spec === "react" ||
@@ -267,6 +268,7 @@ const allowedImport = (spec, typeOnly, file) =>
   spec === "motion/react" ||
   spec === "@/lib/cn" ||
   spec === "@/lib/motion" ||
+  spec === "@/lib/anchor" ||
   /^@\/components\/ui\/[\w-]+$/.test(spec);
 
 /**
@@ -383,7 +385,7 @@ for (const { dir, strictImports, cssImports } of targets) {
       } else if (/^framer-motion(\/|$)/.test(spec)) {
         report(4, 'framer-motion is Motion\'s old name; import from "motion/react"', m.index, spec);
       } else if (strictImports && !allowedImport(spec, typeOnly, where)) {
-        report(4, "components/ui may import only react, lucide-react, motion/react, @/lib/cn, @/lib/motion and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
+        report(4, "components/ui may import only react, lucide-react, motion/react, @/lib/cn, @/lib/motion, @/lib/anchor and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
       }
       // Motion's React API runs on the client, so its importers must be client components.
       if (spec === "motion/react" && !/^\s*["']use client["']/.test(code)) {

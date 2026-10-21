@@ -252,6 +252,7 @@
       "--layer-popover": "40",
       "--layer-toast": "50",
       "--layer-tooltip": "60",
+      "--anchor-gap": "0.375rem",
       "--space-related": "0.5rem",
       "--space-group": "1rem",
       "--space-section": "1.5rem",
@@ -410,6 +411,30 @@
     },
     "@utility z-tooltip": {
       "z-index": "var(--layer-tooltip)"
+    },
+    "@utility anchor-top": {
+      "inset": "auto",
+      "margin": "0 0 var(--anchor-gap)",
+      "position-area": "top",
+      "position-try-fallbacks": "flip-block"
+    },
+    "@utility anchor-bottom": {
+      "inset": "auto",
+      "margin": "var(--anchor-gap) 0 0",
+      "position-area": "bottom",
+      "position-try-fallbacks": "flip-block"
+    },
+    "@utility anchor-left": {
+      "inset": "auto",
+      "margin": "0 var(--anchor-gap) 0 0",
+      "position-area": "left",
+      "position-try-fallbacks": "flip-inline"
+    },
+    "@utility anchor-right": {
+      "inset": "auto",
+      "margin": "0 0 0 var(--anchor-gap)",
+      "position-area": "right",
+      "position-try-fallbacks": "flip-inline"
     },
     "@utility px-gutter": {
       "padding-left": "max(var(--space-gutter), env(safe-area-inset-left, 0px))",

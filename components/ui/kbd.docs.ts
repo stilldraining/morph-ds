@@ -6,6 +6,7 @@ export const kbdDocs: ComponentDocs = {
   use: [
     "Showing a key or a shortcut: in a tooltip, beside a menu item, in a search field, in running text.",
     'A shortcut that differs by computer: keys={["mod", "K"]} shows ⌘ K on a Mac and Ctrl K elsewhere.',
+    "size md (the default) beside text; size sm inside a 16px line, as in a tooltip.",
   ],
   instead: [
     { when: "Showing code", use: "inline code" },
