@@ -412,7 +412,7 @@ ${forcedCss}
     <div class="switches">
       <p class="eyebrow">View</p>
       <div class="sw"><span id="l-canvas">Canvas</span><div class="seg" role="group" aria-labelledby="l-canvas" data-attr="theme"><button type="button" class="focus-ring" data-v="" aria-pressed="true">Black</button><button type="button" class="focus-ring" data-v="violet-tint" aria-pressed="false">Violet tint</button></div></div>
-      <div class="sw"><span id="l-depth">Shadows</span><div class="seg" role="group" aria-labelledby="l-depth" data-attr="depth"><button type="button" class="focus-ring" data-v="" aria-pressed="true">Off</button><button type="button" class="focus-ring" data-v="shadow" aria-pressed="false">On</button></div></div>
+      <div class="sw"><span id="l-depth">Shadows</span><div class="seg" role="group" aria-labelledby="l-depth" data-attr="depth"><button type="button" class="focus-ring" data-v="" aria-pressed="false">Off</button><button type="button" class="focus-ring" data-v="shadow" aria-pressed="true">On</button></div></div>
       <div class="sw"><span id="l-motion">Motion</span><div class="seg" role="group" aria-labelledby="l-motion" data-attr="motion"><button type="button" class="focus-ring" data-v="" aria-pressed="true">Full</button><button type="button" class="focus-ring" data-v="reduce" aria-pressed="false">Reduced</button></div></div>
     </div>
   </aside>
@@ -443,7 +443,7 @@ ${forcedCss}
       <div class="block"><h3>Text on surfaces</h3><div class="scroll"><table><thead><tr><th></th>${[0, 1, 2, 3, 4].map((n) => `<th>surface-${n}</th>`).join("")}</tr></thead><tbody>${fgTokens.map(([t, min]) => `<tr><th scope="row" class="meta">${t}</th>${[0, 1, 2, 3, 4].map((n) => `<td style="background:var(--surface-${n})"><div class="cell" data-ratio="${t === "fg-tertiary" && n === 4 ? 3 : min}" style="color:var(--${t})"><span class="aa">Aa</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
       <div class="block"><h3>Fills</h3><div class="scroll"><table><thead><tr><th></th>${["Rest", "Hover", "Pressed", "Subtle", "Subtle hover", "Subtle pressed"].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${intents.map((i) => `<tr><th scope="row" class="meta">${i}</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i})">${i === "brand" ? "Save" : "Label"}</span><span class="meta"></span></div></td>`).join("")}${["-subtle", "-subtle-hover", "-subtle-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i}-subtle)">Label</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}<tr><th scope="row" class="meta">lift</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="7" data-chip><span class="chip" style="background:var(--lift${s});color:var(--fg-default)">Cancel</span><span class="meta"></span></div></td>`).join("")}<td colspan="3"><span class="meta">translucent: one step above any surface</span></td></tr></tbody></table></div></div>
       <div class="block"><h3>Lines</h3><div class="lines">${lineTokens.map((t) => `<div class="line" data-line="${t}" style="border:${t === "line-focus" ? 2 : 1}px solid var(--${t})"><span class="meta" style="color:var(--fg-secondary)">${t}</span><span class="meta" data-r></span></div>`).join("")}</div></div>
-      <div class="block"><h3>Depth</h3><p class="note">Lightness first. Switch Shadows on to see the shadow channel.</p><div class="depth">${[1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n});box-shadow:var(--depth-${n})">level ${n}</div>`).join("")}</div></div>
+      <div class="block"><h3>Depth</h3><p class="note">Lightness first. The library shows the shadow channel on; switch Shadows off to see lightness alone.</p><div class="depth">${[1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n});box-shadow:var(--depth-${n})">level ${n}</div>`).join("")}</div></div>
       <div class="block"><h3>Ramps</h3><div class="ramps">${Object.entries(ramps).map(([name, steps]) => `<div class="ramp"><span>${name}</span><div class="swatches">${steps.map(([k, v]) => `<i title="${name}-${k} ${v}" style="background:var(--${name}-${k})"></i>`).join("")}</div></div>`).join("")}</div></div>
     </section>
 
@@ -518,6 +518,8 @@ ${forcedCss}
   const MOTION = ${JSON.stringify(motion)};
   const M = window.Motion;
   const root = document.documentElement;
+  // The library shows the shadow channel on; each product chooses for itself.
+  root.dataset.depth = "shadow";
 
   // Icons: Lucide's own drawings, drawn through the system's icon utility.
   document.querySelectorAll("svg[data-i]").forEach((s) => {

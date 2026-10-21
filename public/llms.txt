@@ -42,8 +42,8 @@ Two tiers. Primitives (`--neutral-*`, `--violet-*`, `--green-*`, `--yellow-*`, `
 | Token | Use |
 | --- | --- |
 | `fg-default` | Body and headings, `#eeeef1` (a touch below white). At least 12.9:1 on every surface. |
-| `fg-secondary` | Labels, supporting text. At least 8:1. |
-| `fg-tertiary` | Placeholders, metadata, large text. 5.9:1 on levels 0 to 3, 5.4:1 on level 4. |
+| `fg-secondary` | Labels, supporting text. At least 6.6:1, clearly quieter than `fg-default`. |
+| `fg-tertiary` | Placeholders, metadata, large text. At least 4.7:1 on levels 0 to 3, 4.3:1 on level 4. |
 | `fg-disabled` | Disabled text. At least 3:1, perceivable but clearly off. |
 | `fg-brand`, `fg-positive`, `fg-warning`, `fg-danger` | Colored text on a surface. At least 6.9:1 on levels 0 to 3. |
 | `fg-on-{intent}` | Text on a solid fill (`bg-brand` with `text-fg-on-brand`). |
@@ -60,8 +60,8 @@ Two tiers. Primitives (`--neutral-*`, `--violet-*`, `--green-*`, `--yellow-*`, `
 
 | Token | Use |
 | --- | --- |
-| `line-subtle` | Dividers inside a card |
-| `line-default` | Card and panel edges |
+| `line-subtle` | Edges of cards, panels and previews; dividers. A translucent hairline that reads the same on every surface. |
+| `line-default` | Control edges, such as the secondary button and segmented controls |
 | `line-strong` | Input edges. At least 3:1 on levels 0 to 3, so an input is findable by its border alone. |
 | `line-focus` | The violet focus outline, drawn by the `focus-ring` utility. At least 5.8:1 everywhere. |
 | `line-brand`, `line-positive`, `line-warning`, `line-danger` | Colored edges, such as an invalid input |
@@ -127,8 +127,9 @@ Radius is named by role, never by size. Tailwind's `rounded-sm`, `rounded-lg` an
 | --- | --- | --- |
 | `rounded-inline` | 4px | Kbd, inline code, small chips, tooltips |
 | `rounded-control` | 6px | Buttons, inputs, selects, menu items |
-| `rounded-card` | 8px | Cards, panels, popovers, menus |
-| `rounded-overlay` | 12px | Dialogs and drawers |
+| `rounded-card` | 12px | Cards, popovers, menus, toasts, code blocks |
+| `rounded-overlay` | 16px | Dialogs and drawers |
+| `rounded-panel` | 16px | App panels and preview stages: the large regions of a layout |
 | `rounded-full` | pill | Badges, avatars, switches |
 
 Directional forms keep the role: `rounded-t-card`. A nested surface uses a smaller role than the one it sits in.
@@ -264,7 +265,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
 5. Dark only: no `dark:` variants.
 6. Interactive elements are `<button>` or `<a>`, never a clickable `<div>` or `<span>`.
 7. Spacing uses the roles (`gap-related`, `gap-group`, `gap-section`, `px-gutter`, `pt-safe`, `pb-safe`) or the 4px grid steps listed above, with no arbitrary values.
-8. Radius by role: `rounded-inline`, `-control`, `-card`, `-overlay` or `-full`. Never a size name, and never bare `rounded`.
+8. Radius by role: `rounded-inline`, `-control`, `-card`, `-overlay`, `-panel` or `-full`. Never a size name, and never bare `rounded`.
 9. Layers by name: `z-sticky`, `-dropdown`, `-overlay`, `-popover`, `-toast` or `-tooltip`. Never a z-index number.
 10. Icons only through `<Icon icon={...} />`, never sized by hand (no `size-*`, `w-*`, `h-*` or `icon-*` classes, no `width`, `height` or `strokeWidth` props): leave `size` out beside text, or set `size="sm"` to `"2xl"` when it stands alone.
 11. A color token goes with the utilities of its role: `fg-*` with `text-`, `line-*` with `border-`, `divide-` or `outline-`, surfaces and fills with `bg-`. `text-brand` is a mistake; `text-fg-brand` is right.

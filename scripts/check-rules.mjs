@@ -117,7 +117,7 @@ const spacingSteps = new Set(["0", "0.5", "1", "1.5", "2", "3", "4", "5", "6", "
 const spacingRoles = { related: null, group: null, section: null, gutter: ["px"], safe: ["pt", "pb"] };
 const spacingUtility =
   /^-?(gap-x|gap-y|space-x|space-y|px|py|pt|pr|pb|pl|ps|pe|mx|my|mt|mr|mb|ml|ms|me|gap|p|m)-(.+)$/;
-const radiusRoles = new Set(["none", "inline", "control", "card", "overlay", "full"]);
+const radiusRoles = new Set(["none", "inline", "control", "card", "overlay", "panel", "full"]);
 const radiusUtility = /^rounded(?:-(t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?(?:-(.+))?$/;
 const layers = new Set(["sticky", "dropdown", "overlay", "popover", "toast", "tooltip", "0", "auto"]);
 const layerUtility = /^-?z-(.+)$/;
@@ -240,8 +240,8 @@ function tokenProblems(cls, strict) {
   const radius = radiusUtility.exec(bare);
   if (radius) {
     const value = radius[2];
-    if (!value) return [8, "bare rounded; name the role: rounded-inline, -control, -card, -overlay or -full"];
-    if (!radiusRoles.has(value)) return [8, `rounded-${value} is a size, not a role; use rounded-inline, -control, -card, -overlay or -full`];
+    if (!value) return [8, "bare rounded; name the role: rounded-inline, -control, -card, -overlay, -panel or -full"];
+    if (!radiusRoles.has(value)) return [8, `rounded-${value} is a size, not a role; use rounded-inline, -control, -card, -overlay, -panel or -full`];
   }
 
   const layer = layerUtility.exec(bare);

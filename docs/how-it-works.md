@@ -19,7 +19,7 @@ Three consequences shape everything below:
 Every foundation has two tiers.
 
 - **The box (primitives)**: every raw value the system might ever need. Color ramps, type sizes, weights, typefaces. Values in the box are correct (on the grid, readable, checked), but they carry no meaning. A size of 18px says nothing about what it is for.
-- **The menu (semantic tokens and roles)**: a short list of named choices, each pointing into the box. `fg-secondary` means "supporting text" and happens to be `neutral-300`. `text-label-md` means "the label on a medium control" and happens to be 14/20 at weight 500.
+- **The menu (semantic tokens and roles)**: a short list of named choices, each pointing into the box. `fg-secondary` means "supporting text" and happens to be `neutral-350`. `text-label-md` means "the label on a medium control" and happens to be 14/20 at weight 500.
 
 Who may use what is fixed:
 
@@ -110,7 +110,7 @@ Every fill has text made for it. `fg-on-brand` goes on `bg-brand`; `fg-on-brand-
 
 ### Lines
 
-`line-strong` exists so inputs can be found by their edge alone: it clears 3:1 against levels 0 to 3. `line-focus` is the violet focus outline and clears 5.81:1 everywhere.
+`line-subtle` and `line-default` are translucent light (8% and 14%), like the lift fills, so an edge reads the same on every surface instead of fading out on some. They sit at about 1.2:1 and 1.4:1, the faint hairlines shadcn and Affect UI use: `line-subtle` edges cards, panels and previews and draws dividers; `line-default` edges controls such as the secondary button. `line-strong` exists so inputs can be found by their edge alone: it clears 3:1 against levels 0 to 3. `line-focus` is the violet focus outline and clears 5.81:1 everywhere.
 
 ### What is measured
 
@@ -119,8 +119,8 @@ Every fill has text made for it. `fg-on-brand` goes on `bg-brand`; `fg-on-brand-
 | Pair | Worst case | Threshold |
 | --- | --- | --- |
 | `fg-default` on surfaces 0 to 4 | 12.99:1 | 7 (AAA) |
-| `fg-secondary` on surfaces 0 to 4 | 8.03:1 | 4.5 |
-| `fg-tertiary` on surfaces 0 to 3 / on 4 | 5.93:1 / 5.43:1 | 4.5 / 3 (large text only) |
+| `fg-secondary` on surfaces 0 to 4 | 6.64:1 | 4.5 |
+| `fg-tertiary` on surfaces 0 to 3 / on 4 | 4.71:1 / 4.31:1 | 4.5 / 3 (large text only) |
 | `fg-disabled` on surfaces 0 to 4 | 3.37:1 | 3 |
 | Intent text on surfaces 0 to 3 | 6.90:1 | 4.5 |
 | "On" text on solid fills, every state | 5.05:1 | 4.5 |
@@ -133,7 +133,7 @@ Every fill has text made for it. `fg-on-brand` goes on `bg-brand`; `fg-on-brand-
 Shadows are allowed, through one channel only: `shadow-level-1` to `shadow-level-4`, matching the surface level.
 
 - **Off by default.** The channel tokens are transparent, so depth comes from lightness alone. (They are a zero, transparent shadow rather than `none`, because Tailwind combines shadows in a list and `none` would invalidate it.)
-- **On with `data-depth="shadow"`**, on `<html>` or any part of a page. The shadows are tuned for dark interfaces: denser and wider than light-mode shadows, with a faint top highlight on levels 2 to 4 so an edge still reads.
+- **On with `data-depth="shadow"`**, on `<html>` or any part of a page. The library shows it on; each product chooses for itself. The shadows are tuned for dark interfaces: denser and wider than light-mode shadows, with a faint top highlight on levels 2 to 4 so an edge still reads.
 - **Components always carry their level**, so a whole layout gains depth when the channel is switched on, with no other change.
 
 Rule 2 allows no other shadow: no `shadow-lg`, no `drop-shadow`, no `box-shadow`, and no `ring-*` (Tailwind draws rings with box-shadow).
@@ -425,7 +425,7 @@ Every spacing role and control height is one variable. A compact density is ther
 
 ## 8. Radius and layers
 
-- **Radius** is named by role, never by size: `rounded-inline` (4px), `rounded-control` (6px), `rounded-card` (8px), `rounded-overlay` (12px) and `rounded-full`. Changing what a card looks like is one token, not a search-and-replace.
+- **Radius** is named by role, never by size: `rounded-inline` (4px), `rounded-control` (6px), `rounded-card` (12px), `rounded-overlay` (16px), `rounded-panel` (16px, for app panels and preview stages) and `rounded-full`. Changing what a card looks like is one token, not a search-and-replace.
 - **Layers** mirror elevation, so a lighter surface also stacks higher: `z-sticky`, `z-dropdown`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`. The browser's top layer (`<dialog>`, the Popover API) is preferred and needs none of them.
 - **Motion** runs on Motion (`motion`, pinned at 14.0.0), imported from `motion/react` in client files only. See section 6.
 

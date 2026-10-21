@@ -24,7 +24,7 @@ const twMerge = extendTailwindMerge<"icon-size">({
   extend: {
     theme: {
       text: [...typeRoles, ...typeSizes],
-      radius: ["inline", "control", "card", "overlay"],
+      radius: ["inline", "control", "card", "overlay", "panel"],
       shadow: ["level-1", "level-2", "level-3", "level-4"],
       spacing: ["control-sm", "control-md", "control-lg", "related", "group", "section", "gutter", "safe", "header", "tabbar"],
       container: ["reading", "form", "page", "sidebar", "rail", "inspector"],

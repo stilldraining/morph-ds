@@ -23,7 +23,9 @@
   --neutral-100: #eeeef1;
   --neutral-200: #d7d7da;
   --neutral-300: #bdbdc0;
+  --neutral-350: #acacaf; /* halfway between 300 and 400 in OKLab: secondary text */
   --neutral-400: #9b9b9e;
+  --neutral-450: #89898c; /* halfway between 400 and 500 in OKLab: tertiary text */
   --neutral-500: #77777a;
   --neutral-600: #5a5a5d;
   --neutral-700: #3f3f42;
@@ -81,8 +83,8 @@
 
   /* Text and icons. Default text is a touch below white, so it doesn't shimmer on black. */
   --fg-default: var(--neutral-100);
-  --fg-secondary: var(--neutral-300);
-  --fg-tertiary: var(--neutral-400); /* placeholders, metadata, large text */
+  --fg-secondary: var(--neutral-350); /* supporting text, clearly quieter than the main text */
+  --fg-tertiary: var(--neutral-450); /* placeholders, metadata, large text */
   --fg-disabled: var(--neutral-500);
   --fg-brand: var(--violet-300);
   --fg-positive: var(--green-300);
@@ -138,8 +140,10 @@
   --scrim: color-mix(in srgb, var(--ink) 70%, transparent);
 
   /* Lines */
-  --line-subtle: var(--neutral-850); /* dividers inside a card */
-  --line-default: var(--neutral-700); /* card and panel edges */
+  /* Hairlines are translucent light, like lift, so an edge reads the same on every
+     surface instead of fading out on some of them. */
+  --line-subtle: color-mix(in srgb, var(--neutral-100) 8%, transparent); /* edges of cards, panels and previews; dividers */
+  --line-default: color-mix(in srgb, var(--neutral-100) 14%, transparent); /* control edges: secondary buttons, segmented controls */
   --line-strong: var(--neutral-500); /* input edges: 3:1 or better on levels 0 to 3 */
   --line-focus: var(--violet-400); /* focus outline: 3:1 or better on levels 0 to 4 */
   --line-brand: var(--violet-400);
@@ -368,8 +372,9 @@
    */
   --radius-inline: 0.25rem; /* 4px: kbd, inline code, small chips, tooltips */
   --radius-control: 0.375rem; /* 6px: buttons, inputs, selects, menu items */
-  --radius-card: 0.5rem; /* 8px: cards, panels, popovers, menus */
-  --radius-overlay: 0.75rem; /* 12px: dialogs and drawers */
+  --radius-card: 0.75rem; /* 12px: cards, popovers, menus, toasts, code blocks */
+  --radius-overlay: 1rem; /* 16px: dialogs and drawers */
+  --radius-panel: 1rem; /* 16px: app panels and preview stages, the large regions of a layout */
 }
 
 /*

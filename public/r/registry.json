@@ -141,8 +141,9 @@
           "container-page": "80rem",
           "radius-inline": "0.25rem",
           "radius-control": "0.375rem",
-          "radius-card": "0.5rem",
-          "radius-overlay": "0.75rem"
+          "radius-card": "0.75rem",
+          "radius-overlay": "1rem",
+          "radius-panel": "1rem"
         }
       },
       "css": {
@@ -151,7 +152,9 @@
           "--neutral-100": "#eeeef1",
           "--neutral-200": "#d7d7da",
           "--neutral-300": "#bdbdc0",
+          "--neutral-350": "#acacaf",
           "--neutral-400": "#9b9b9e",
+          "--neutral-450": "#89898c",
           "--neutral-500": "#77777a",
           "--neutral-600": "#5a5a5d",
           "--neutral-700": "#3f3f42",
@@ -191,8 +194,8 @@
           "--surface-4": "var(--neutral-800)",
           "--surface-5": "var(--surface-4)",
           "--fg-default": "var(--neutral-100)",
-          "--fg-secondary": "var(--neutral-300)",
-          "--fg-tertiary": "var(--neutral-400)",
+          "--fg-secondary": "var(--neutral-350)",
+          "--fg-tertiary": "var(--neutral-450)",
           "--fg-disabled": "var(--neutral-500)",
           "--fg-brand": "var(--violet-300)",
           "--fg-positive": "var(--green-300)",
@@ -235,8 +238,8 @@
           "--lift-pressed": "color-mix(in srgb, var(--neutral-100) 10%, transparent)",
           "--disabled": "var(--neutral-850)",
           "--scrim": "color-mix(in srgb, var(--ink) 70%, transparent)",
-          "--line-subtle": "var(--neutral-850)",
-          "--line-default": "var(--neutral-700)",
+          "--line-subtle": "color-mix(in srgb, var(--neutral-100) 8%, transparent)",
+          "--line-default": "color-mix(in srgb, var(--neutral-100) 14%, transparent)",
           "--line-strong": "var(--neutral-500)",
           "--line-focus": "var(--violet-400)",
           "--line-brand": "var(--violet-400)",
