@@ -18,9 +18,13 @@
 //                                             not the screen
 //                                         16  sizes from the system: no h-screen or
 //                                             vh/vw, no arbitrary widths or heights
+//                                         17  keys stay readable: no <Kbd> in
+//                                             tertiary or disabled text
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import ts from "typescript";
 
 import { readTokens, root } from "./lib/css.mjs";
 
@@ -69,7 +73,7 @@ const patternChecks = [
   { rule: 3, message: "raw colour function; use a token", re: /\b(?:rgba?|hsla?|oklch|oklab)\(/g },
   {
     rule: 3,
-    message: "Tailwind palette colour; use a token (surface-N, foreground-*, brand-N, status)",
+    message: "Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...)",
     re: new RegExp(`(?<![\\w-])(?:${utilities})-(?:${palette})(?:-\\d{2,3})?(?![\\w-])`, "g"),
   },
   { rule: 5, message: "dark: variant; the system is dark only", re: /(?<![\w-])dark:/g },
@@ -251,14 +255,46 @@ function tokenProblems(cls, strict) {
   return null;
 }
 
-// Motion is the animation runtime: components import it from "motion/react" only.
-const allowedImport = (spec) =>
+// Motion is the animation runtime: components import it from "motion/react" only. A
+// component's write-up (<name>.docs.ts) may also import its type from @/lib/docs.
+const allowedImport = (spec, typeOnly, file) =>
+  (typeOnly && spec === "@/lib/docs" && file.endsWith(".docs.ts")) ||
   spec === "react" ||
   spec === "lucide-react" ||
   spec === "motion/react" ||
   spec === "@/lib/cn" ||
   spec === "@/lib/motion" ||
   /^@\/components\/ui\/[\w-]+$/.test(spec);
+
+/**
+ * Rule 17: a key's text takes the colour of what it sits in, and tertiary or disabled
+ * text drops below 4.5:1 on a key's fill. Follows the nearest text-fg-* class down the
+ * JSX tree to every <Kbd>.
+ */
+function unreadableKeys(file, code) {
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const found = [];
+  const toneOf = (node) => {
+    const opening = ts.isJsxElement(node) ? node.openingElement : node;
+    for (const attr of opening.attributes.properties) {
+      if (ts.isJsxAttribute(attr) && attr.name.getText(source) === "className" && attr.initializer) {
+        const tones = [...attr.initializer.getText(source).matchAll(/(?<![\w-])text-fg-([a-z]+)(?![\w-])/g)];
+        if (tones.length) return tones.at(-1)[1];
+      }
+    }
+    return null;
+  };
+  const visit = (node, tone) => {
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      tone = toneOf(node) ?? tone;
+      const tag = (ts.isJsxElement(node) ? node.openingElement : node).tagName.getText(source);
+      if (tag === "Kbd" && (tone === "tertiary" || tone === "disabled")) found.push([node.getStart(source), tone]);
+    }
+    ts.forEachChild(node, (child) => visit(child, tone));
+  };
+  visit(source, null);
+  return found;
+}
 
 /** Blanks out comments but keeps offsets, so reported line numbers stay right. */
 const blank = (s) => s.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, (m) => m.replace(/[^\n]/g, " "));
@@ -301,6 +337,12 @@ for (const { dir, strictImports, cssImports } of targets) {
       if (sized) report(10, `${sized[1]} sizes an <Icon> by hand; beside text leave size out, standing alone use size="sm" to "2xl"`, m.index, sized[1]);
     }
 
+    if (path.endsWith(".tsx")) {
+      for (const [index, tone] of unreadableKeys(path, code)) {
+        report(17, `a <Kbd> in text-fg-${tone} drops below 4.5:1 on the key's fill; keep the text around keys secondary or brighter`, index, "<Kbd");
+      }
+    }
+
     for (const m of code.matchAll(/[^\s"'`{}()<>=,;]+/g)) {
       if (code[m.index + m[0].length] === "=") continue; // a JSX prop name such as transition=, not a class
       const found = tokenProblems(m[0], strictImports);
@@ -313,8 +355,8 @@ for (const { dir, strictImports, cssImports } of targets) {
         if (!cssImports) report(4, "CSS import; styles live in tokens and utility classes", m.index, spec);
       } else if (/^framer-motion(\/|$)/.test(spec)) {
         report(4, 'framer-motion is Motion\'s old name; import from "motion/react"', m.index, spec);
-      } else if (strictImports && !allowedImport(spec)) {
-        report(4, "components/ui may import only react, lucide-react, motion/react, @/lib/cn, @/lib/motion and other @/components/ui files", m.index, spec);
+      } else if (strictImports && !allowedImport(spec, typeOnly, where)) {
+        report(4, "components/ui may import only react, lucide-react, motion/react, @/lib/cn, @/lib/motion and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
       }
       // Motion's React API runs on the client, so its importers must be client components.
       if (spec === "motion/react" && !/^\s*["']use client["']/.test(code)) {

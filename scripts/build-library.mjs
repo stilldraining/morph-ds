@@ -140,10 +140,11 @@ async function loadComponents() {
   const React = (await import("react")).default;
   const server = await import("react-dom/server");
   const { Button } = await import(pathToFileURL(join(cacheDir, "components/ui/button.mjs")).href);
+  const { Kbd } = await import(pathToFileURL(join(cacheDir, "components/ui/kbd.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, lucide };
 }
-const { h, render, Button, lucide } = await loadComponents();
+const { h, render, Button, Kbd, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -188,6 +189,22 @@ const buttonSurfaces = surfaceSteps
   .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${btn({ variant: "primary", size: "sm" }, "Save")}${btn({ size: "sm" }, "Cancel")}${btn({ variant: "ghost", size: "sm" }, "Skip")}</div>`)
   .join("");
 
+// Kbd: keys and shortcuts, on each computer, in place and on every surface.
+const kbd = (props, text) => render(h(Kbd, props, text));
+const kbdShortcuts = [["mod", "K"], ["mod", "shift", "P"], ["alt", "enter"], ["ctrl", "tab"], ["up"], ["esc"]];
+const kbdPlatforms = kbdShortcuts
+  .map((keys) => `<tr><th scope="row" class="meta">${keys.join(" ")}</th><td>${kbd({ keys, platform: "mac" })}</td><td>${kbd({ keys, platform: "other" })}</td></tr>`)
+  .join("");
+const kbdInPlace = [
+  `<span class="kctx">Press ${kbd({ keys: ["mod", "K"], platform: "mac" })} to search.</span>`,
+  render(h(Button, { variant: "primary" }, "Accept ", h(Kbd, { keys: ["enter"] }))),
+  render(h(Button, {}, "Cancel ", h(Kbd, { keys: ["esc"] }))),
+  `<span class="kmenu"><span>View as Markdown</span><span class="ktone">${kbd({ keys: ["mod", "M"], platform: "mac" })}</span></span>`,
+].join("");
+const kbdSurfaces = surfaceSteps
+  .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span><span class="ktone">${kbd({ keys: ["mod", "K"], platform: "mac" })}</span><span class="kdef">${kbd({}, "Esc")}</span></div>`)
+  .join("");
+
 /* ---------- Icons, from lucide-react ---------- */
 const iconDir = join(base, "node_modules/lucide-react/dist/esm/icons");
 const iconData = (name) => {
@@ -228,7 +245,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -400,6 +417,10 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .bsurf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
 .bsurf > div { padding: 14px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .brow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kctx { font-size: var(--size-14); line-height: var(--leading-14); color: var(--fg-secondary); }
+.kmenu { display: inline-flex; align-items: center; gap: 16px; padding: 6px 8px; border-radius: var(--radius-control); background: var(--surface-4); font-size: var(--size-13); }
+.ktone { color: var(--fg-secondary); }
+.kdef { color: var(--fg-default); }
 @media (max-width: 860px) { .bsurf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Held-still states for the component specimens */
 ${forcedCss}
@@ -432,6 +453,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#icons"><b>Icons</b><span>Sized from text · ${iconSizes.length} standalone sizes</span></a>
         <a class="tile focus-ring" href="#motion"><b>Motion</b><span>${Object.keys(motion.roles).length - 1} roles · ${Object.keys(motion.duration).length} durations</span></a>
         <a class="tile focus-ring" href="#button"><b>Button</b><span>${buttonVariants.length} variants · ${buttonStates.length} states · 3 sizes</span></a>
+        <a class="tile focus-ring" href="#kbd"><b>Kbd</b><span>${kbdShortcuts.length} shortcuts · Mac and others · no motion</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="block"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -501,6 +523,14 @@ ${forcedCss}
       <div class="block"><h3>Sizes</h3><div class="scroll"><table><thead><tr><th>Size</th><th>Button</th><th>Icon only</th><th>Height</th></tr></thead><tbody>${buttonSizes}</tbody></table></div></div>
       <div class="block"><h3>With icons</h3><div class="panel brow">${buttonIcons}</div></div>
       <div class="block"><h3>On every surface</h3><p class="note">Secondary and ghost use lift, so they always sit just above their background, the recess included.</p><div class="bsurf">${buttonSurfaces}</div></div>
+    </section>
+
+    <section id="kbd">
+      <h2>Kbd</h2>
+      <p class="note">Rendered from <code>components/ui/kbd.tsx</code>. A quiet fill whose text takes the colour around it; it never moves. Shortcuts show what each computer calls its keys.</p>
+      <div class="block"><h3>On each computer</h3><div class="scroll"><table><thead><tr><th>keys</th><th>Mac</th><th>Windows and Linux</th></tr></thead><tbody>${kbdPlatforms}</tbody></table></div></div>
+      <div class="block"><h3>In place</h3><div class="panel brow">${kbdInPlace}</div></div>
+      <div class="block"><h3>On every surface</h3><p class="note">Secondary text and default text on the key's fill, on every level.</p><div class="bsurf">${kbdSurfaces}</div></div>
     </section>
 
     <section id="rules">

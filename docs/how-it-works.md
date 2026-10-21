@@ -48,7 +48,7 @@ Color is the one place product code also stays on the menu: raw color ramps are 
 | `lib/motion.ts` | The motion roles for Motion, and the box helpers `spring()` and `tween()`. Where a role is tuned. |
 | `lib/motion-tokens.ts` | The motion box as numbers for Motion. Generated from `globals.css` by `npm run tokens:sync`; never edit it by hand. |
 | `scripts/` | The checks and the token sync. |
-| `public/llms.txt` | The reference AI tools read: tokens, roles, the sixteen rules. |
+| `public/llms.txt` | The reference AI tools read: tokens, roles, the seventeen rules. |
 | `docs/how-it-works.md` | This document. |
 
 ## 4. Color and depth
@@ -475,7 +475,17 @@ Each component is built only from the foundations above, with every state, and a
 - **Motion**: the `press` role (a 97% spring) on tap, `fade` between the label and the spinner. With reduced motion the press is colour only.
 - **Behaviour**: the type defaults to `button`, so it never submits a form by accident; `href` renders a real link; `touch-target` gives every size a 44px tap area on touch screens.
 
-## 11. The sixteen rules
+### Kbd
+
+`components/ui/kbd.tsx`. A key on the keyboard, in text: shortcuts in tooltips, menus, search fields and docs.
+
+- **Look**: a quiet fill (`bg-lift-hover`) with nothing else, 20px high, `text-label-sm`, `rounded-inline`. Translucent, so it sits right on every surface.
+- **Shortcuts**: `keys={["mod", "K"]}`, keys side by side with a small gap and no plus. Named keys show what each computer calls them: ⌘ ⇧ ⌥ ⌃ on a Mac, words elsewhere. The first render always says Ctrl, so the server and the browser agree; a Mac switches after it loads.
+- **Colour**: the text inherits from what the key sits in, the same rule icons follow. Tertiary text would drop below 4.5:1 on the fill, so rule 17 keeps keys in secondary text or brighter.
+- **Motion**: none. It never moves; decided at design time, as every component's motion is.
+- **Accessibility**: symbols carry a hidden full name, so a screen reader says "Command K".
+
+## 11. The seventeen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
 
@@ -495,13 +505,14 @@ Each component is built only from the foundations above, with every state, and a
 14. Motion stays cheap and accessible: no `transition-all` or arbitrary transition lists, no `motion-safe:` or `motion-reduce:` variants, no `MotionConfig` outside `<MotionRoot>`, and the root layout renders `<MotionRoot>`.
 15. Components respond to their container, never the screen: no screen-size variants in `components/ui`.
 16. Sizes from the system: no `h-screen`, `vh` or `vw`, and no arbitrary widths, heights or offsets; percentages are allowed.
+17. Keys stay readable: no `<Kbd>` inside tertiary or disabled text.
 
 ## 12. The checks
 
 | Command | What it proves |
 | --- | --- |
 | `npm run check` | Typecheck, lint, the rules and the tokens, in one command. |
-| `npm run rules:check` | The sixteen rules, on every file. |
+| `npm run rules:check` | The seventeen rules, on every file. |
 | `npm run tokens:check` | The registry's theme and `lib/motion-tokens.ts` match `globals.css`; every color pair clears its threshold on every surface; the type tokens are on the grid and complete. |
 | `npm run classes:check` | After `npx next build`: every token class used in the code exists in the built CSS, and no class is a misspelled token. Tailwind otherwise drops unknown classes without an error. |
 | `npm run registry:build` | Regenerates the theme item and the motion tokens, and builds the installable registry files. |
