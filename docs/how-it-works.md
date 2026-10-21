@@ -339,6 +339,7 @@ These rules govern how a component moves in relation to what is around it.
 - **Hand-offs travel.** When a selection moves between siblings (tabs, segmented controls, navigation), the highlight slides across with `layoutId` instead of fading out and in.
 - **Neighbours make room.** Items added or removed in a list move their siblings with `layout`, never jump.
 - **Parent first, children after.** A container arrives, then its items follow `staggerDelay(index)` apart. Leaving happens all at once.
+- **Tooltips wait, then skip the wait.** A tooltip shows 400ms after hover or focus (`timing.tooltipShow`) and hides at once. Moving to another within 300ms (`timing.tooltipSkip`) shows it straight away, with no entrance, so scanning a toolbar isn't slow.
 - **Everything can be interrupted.** Changing your mind halfway turns an animation back from wherever it is. Nothing queues, no animation blocks a click or a keypress, and focus moves at once, not after the animation.
 - **Only position, size and opacity move.** Colours and shadows change through states.
 

@@ -36,6 +36,17 @@ export const tween = (step: DurationStep, curve: Curve): Transition => ({
 /** Delay for the nth sibling of a group that arrives together; the seventh and later wait no longer than the sixth. */
 export const staggerDelay = (index: number) => Math.min(Math.max(index, 0), 5) * staggerStep;
 
+/**
+ * Timing that isn't movement: how long to wait before something appears, in
+ * milliseconds, for props such as a tooltip's delay. Taken from the duration box.
+ */
+export const timing = {
+  /** A tooltip waits this long after hover or focus before it shows. Hiding is instant. */
+  tooltipShow: duration[400] * 1000,
+  /** Within this long of one tooltip closing, the next one shows at once, with no wait and no entrance. */
+  tooltipSkip: duration[300] * 1000,
+} as const;
+
 /** The side of its trigger a floating element opens on, or the screen edge a panel belongs to. */
 export type Side = "top" | "right" | "bottom" | "left";
 

@@ -200,7 +200,7 @@ Runtime: [Motion](https://motion.dev) (`motion`, pinned at 14.0.0). Import from 
 
 - Durations, by milliseconds: `0`, `50`, `100`, `150`, `200`, `250`, `300`, `350`, `400`, `500` (CSS `duration-150`, Motion `duration[150]` in seconds). `800` and `1600` are for loops. Nothing a person waits on runs longer than 400ms.
 - Curves: `ease-out` (arriving, responding), `ease-in` (leaving), `ease-in-out` (moving across the screen), `ease-linear` (loops only).
-- From `@/lib/motion`: `spring(300)` (arrives in 300ms, no overshoot), `tween(150, "out")`, `staggerDelay(index)` (30ms apart, capped at six).
+- From `@/lib/motion`: `spring(300)` (arrives in 300ms, no overshoot), `tween(150, "out")`, `staggerDelay(index)` (30ms apart, capped at six), and `timing` for waits: `timing.tooltipShow` (400ms after hover or focus; hiding is instant) and `timing.tooltipSkip` (within 300ms of one closing, the next shows at once).
 
 **Roles**: the only motion the system's components use. From `@/lib/motion` unless marked CSS.
 
