@@ -129,6 +129,7 @@
       "container-sidebar": "15rem",
       "container-rail": "4rem",
       "container-inspector": "20rem",
+      "container-toast": "22.5rem",
       "spacing-header": "3.5rem",
       "spacing-tabbar": "3.5rem",
       "container-reading": "40rem",
@@ -439,6 +440,9 @@
     "@utility px-gutter": {
       "padding-left": "max(var(--space-gutter), env(safe-area-inset-left, 0px))",
       "padding-right": "max(var(--space-gutter), env(safe-area-inset-right, 0px))"
+    },
+    "@utility pb-gutter": {
+      "padding-bottom": "max(var(--space-gutter), env(safe-area-inset-bottom, 0px))"
     },
     "@utility pt-safe": {
       "padding-top": "env(safe-area-inset-top, 0px)"

@@ -134,6 +134,7 @@
           "container-sidebar": "15rem",
           "container-rail": "4rem",
           "container-inspector": "20rem",
+          "container-toast": "22.5rem",
           "spacing-header": "3.5rem",
           "spacing-tabbar": "3.5rem",
           "container-reading": "40rem",
@@ -444,6 +445,9 @@
         "@utility px-gutter": {
           "padding-left": "max(var(--space-gutter), env(safe-area-inset-left, 0px))",
           "padding-right": "max(var(--space-gutter), env(safe-area-inset-right, 0px))"
+        },
+        "@utility pb-gutter": {
+          "padding-bottom": "max(var(--space-gutter), env(safe-area-inset-bottom, 0px))"
         },
         "@utility pt-safe": {
           "padding-top": "env(safe-area-inset-top, 0px)"
@@ -835,6 +839,29 @@
       "files": [
         {
           "path": "components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Sonner-shaped toasts on the system's motion: <Toaster /> once in the root layout, toast(\"Saved\") from anywhere (.success, .warning, .error, .dismiss). A deck at the bottom right in the top layer that opens on hover or focus; arrives on notify, makes room on layout, swipes away. Stays 5s, 10s with an action, errors until closed; pauses on hover, focus and a hidden page. F8 to reach it, Esc to close.",
+      "dependencies": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0"
+      ],
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/motion",
+        "@ai-native/button",
+        "@ai-native/icon"
+      ],
+      "files": [
+        {
+          "path": "components/ui/toast.tsx",
           "type": "registry:ui"
         }
       ]

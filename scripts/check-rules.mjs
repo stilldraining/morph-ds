@@ -120,8 +120,8 @@ const strictMotionChecks = [
 // Rules 7 to 9 look at each class token, with any variant prefix (hover:, md:) removed.
 const spacingSteps = new Set(["0", "0.5", "1", "1.5", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20", "24"]);
 // Layout roles. related, group and section work with every spacing utility; gutter and safe
-// exist only as px-gutter, pt-safe and pb-safe.
-const spacingRoles = { related: null, group: null, section: null, gutter: ["px"], safe: ["pt", "pb"] };
+// exist only as px-gutter, pb-gutter, pt-safe and pb-safe.
+const spacingRoles = { related: null, group: null, section: null, gutter: ["px", "pb"], safe: ["pt", "pb"] };
 const spacingUtility =
   /^-?(gap-x|gap-y|space-x|space-y|px|py|pt|pr|pb|pl|ps|pe|mx|my|mt|mr|mb|ml|ms|me|gap|p|m)-(.+)$/;
 const radiusRoles = new Set(["none", "inline", "control", "card", "overlay", "panel", "full"]);

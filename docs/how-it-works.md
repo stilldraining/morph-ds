@@ -341,6 +341,7 @@ These rules govern how a component moves in relation to what is around it.
 - **Neighbours make room.** Items added or removed in a list move their siblings with `layout`, never jump.
 - **Parent first, children after.** A container arrives, then its items follow `staggerDelay(index)` apart. Leaving happens all at once.
 - **Tooltips wait, then skip the wait.** A tooltip shows 400ms after hover or focus (`timing.tooltipShow`) and hides at once. Moving to another within 300ms (`timing.tooltipSkip`) shows it straight away, with no entrance, so scanning a toolbar isn't slow.
+- **Messages stay long enough to read.** A toast stays 5s (`timing.toast`), 10s with an action (`timing.toastAction`), and an error until it's closed. These are reading times, not motion, so they sit beside the tooltip's waits rather than in the duration box.
 - **Everything can be interrupted.** Changing your mind halfway turns an animation back from wherever it is. Nothing queues, no animation blocks a click or a keypress, and focus moves at once, not after the animation.
 - **Only position, size and opacity move.** Colours and shadows change through states.
 
@@ -379,13 +380,13 @@ Tailwind's own, unchanged, because AI tools already write them correctly:
 | `section` | Sections of a page | 24 | 32 | 32 |
 | `gutter` | Content and the screen edge, never thinner than a safe area | 16 | 24 | 32 |
 
-The outer two grow with the screen. Each role is a `:root` variable (`--space-related`...) that Tailwind maps to `gap-related`, `p-group`, `py-section` and the rest; `px-gutter` is its own utility because it also respects the phone's side insets.
+The outer two grow with the screen. Each role is a `:root` variable (`--space-related`...) that Tailwind maps to `gap-related`, `p-group`, `py-section` and the rest; `px-gutter` is its own utility because it also respects the phone's side insets, and `pb-gutter` is its partner for things pinned to the bottom edge, such as toasts, clearing the home indicator.
 
 **Control heights**: `h-control-sm` (32), `h-control-md` (40), `h-control-lg` (48), also variables.
 
 **Content widths**: `max-w-reading` (640, long text at about 70 characters a line), `max-w-form` (480), `max-w-page` (1280).
 
-**Regions**: `w-sidebar` (240), `w-rail` (64), `w-inspector` (320), `h-header` (56), `h-tabbar` (56).
+**Regions**: `w-sidebar` (240), `w-rail` (64), `w-inspector` (320), `max-w-toast` (360), `h-header` (56), `h-tabbar` (56).
 
 **Grids**: `grid-fill-sm`, `-md` and `-lg` fit as many columns as they can, each at least 192, 240 or 320px wide. There is no 12-column grid: apps are built from regions, not the columns of a magazine page.
 
@@ -546,6 +547,18 @@ Each component is built only from the foundations above, with every state, and a
 - **Touch**: never. Touch has no hover, and a tooltip on tap would get in the way of the tap itself, so nothing may live only in a tooltip.
 - **Screen readers**: the trigger is described by it, unless the tooltip only repeats the trigger's own label, which would be read twice.
 - **API**: a wrapper around one trigger, `<Tooltip content="Copy" shortcut={["mod", "C"]}><Button … /></Tooltip>`, so the label sits next to the control it names.
+
+### Toast
+
+`components/ui/toast.tsx`. A short message that arrives on its own, says what just happened, and leaves. The first component whose motion isn't started by the person looking at it.
+
+- **API**: Sonner's shape, our own code: `<Toaster />` once in the root layout, `toast("Saved")` from anywhere, with `.success`, `.warning`, `.error` and `.dismiss`. AI tools write `toast()` from memory, and owning it keeps its motion on the system's roles rather than a package's CSS.
+- **Motion, decided first**: a toast rises from the bottom edge on the notify role. The others step back as one on the layout role, 12px up and 5% smaller each, so the newest is in front: a deck. Pointing at it or focusing it fans it out into a list 8px apart. Leaving, it fades as it drifts 24px back toward its edge and the rest close the gap. It can be swiped (or dragged) away: past 45px or flicked it carries on off the edge, otherwise it springs back. With reduced motion, toasts fade in place and the stack's moves happen at once.
+- **How long it stays**: by what it holds. 5s for a plain message, 10s with an action, and an error stays until closed. Every timer pauses on hover, focus and while the page is hidden. This follows WCAG 2.2.1: a message may leave by itself when the same thing can be found another way, so an action in a toast must be possible elsewhere too.
+- **Look**: neutral, on the popover surface (`bg-surface-4`, hairline, `shadow-level-4`, `rounded-card`), with only an icon in an intent colour to say what kind it is, so the corner doesn't light up. The action and close sit together as small ghost buttons, and the intent icon both centre on the toast's height; the text reads from the top. Corners nest: 12 outside, a 6px inset, 6 on the buttons; one line is 44px. The intent icons measure 6.3:1 or more on surface 4, now a contrast check of its own.
+- **Where**: the top layer (Popover API), always open so its live region exists before the first message, bottom right at the page gutter, 360px wide; full width on phones. Three shown, the rest wait behind and keep timing.
+- **Screen readers and keys**: a polite live region; errors are read at once. Focus never jumps to a toast; F8 moves to the newest, Esc closes the focused one, and focus returns to where it was.
+- **Modal dialogs**: while one is open the page behind can't be used, toasts included, so the stack has to move inside the dialog. Sheet will do that when it's built.
 
 ## 11. The nineteen rules
 

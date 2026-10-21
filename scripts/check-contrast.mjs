@@ -74,6 +74,8 @@ for (const [themeName, overrides] of [["neutral", {}], ["violet-tint", tint]]) {
   group("fg-tertiary on surface 4 (large text only)", 3, [["fg-tertiary", null, [4]]]);
   group("fg-disabled on recess and surfaces 0-4 (perceivable)", 3, [["fg-disabled", null, all]]);
   group("intent text on recess and surfaces 0-3", 4.5, intents.map((i) => [`fg-${i}`, null, lower]));
+  // Toasts sit on surface 4 and say their kind with an intent-coloured icon: a graphic, so 3:1.
+  group("intent icons on surface 4 (toasts)", 3, intents.map((i) => [`fg-${i}`, null, [4]]));
   group("fg-default on lift fills, all states, every surface (AAA)", 7, ["", "-hover", "-pressed"].map((s) => ["fg-default", `lift${s}`, all]));
   group("fg-secondary on lift fills, all states, every surface", 4.5, ["", "-hover", "-pressed"].map((s) => ["fg-secondary", `lift${s}`, all]));
   group("on-text on solid fills, all states", 4.5, intents.flatMap((i) =>

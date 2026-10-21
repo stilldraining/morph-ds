@@ -358,6 +358,7 @@
   --container-sidebar: 15rem; /* 240 */
   --container-rail: 4rem; /* 64: the sidebar collapsed to icons */
   --container-inspector: 20rem; /* 320 */
+  --container-toast: 22.5rem; /* 360: the toast stack on wider screens */
   --spacing-header: 3.5rem; /* 56, plus pt-safe on phones */
   --spacing-tabbar: 3.5rem; /* 56, plus pb-safe on phones */
 
@@ -497,6 +498,11 @@
 @utility px-gutter {
   padding-left: max(var(--space-gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--space-gutter), env(safe-area-inset-right, 0px));
+}
+
+/* The same gap below, for things pinned to the bottom edge such as toasts; never thinner than the home indicator. */
+@utility pb-gutter {
+  padding-bottom: max(var(--space-gutter), env(safe-area-inset-bottom, 0px));
 }
 
 /* Clear the notch and the home indicator: headers take pt-safe, bottom bars pb-safe. */

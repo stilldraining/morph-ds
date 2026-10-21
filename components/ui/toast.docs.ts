@@ -1,0 +1,57 @@
+import type { ComponentDocs } from "@/lib/docs";
+
+export const toastDocs: ComponentDocs = {
+  name: "Toast",
+  summary: "A short message that arrives on its own, says what just happened, and leaves.",
+  use: [
+    'Confirming something the person just did ("Saved"), or a background event worth knowing ("Upload finished").',
+    "Put <Toaster /> once in the root layout, then call toast() from anywhere: toast(\"Saved\"), toast.success, toast.warning, toast.error.",
+    "One quick action, such as Undo, that is safe to miss and possible somewhere else too.",
+    "Never the only place the information lives: it leaves by itself.",
+  ],
+  instead: [
+    { when: "A problem with what someone typed", use: "a message by the field (planned)" },
+    { when: "Anything that needs a decision", use: "a dialog (planned)" },
+    { when: "Something that stays true for a while", use: "a banner (planned)" },
+    { when: "Naming a control", use: "Tooltip" },
+  ],
+  motion: {
+    feeling: "Arrives without interrupting, steps aside for the next, and is gone when it's done.",
+    moves: [
+      { part: "toast", trigger: "arriving", change: "rises from the bottom edge into place, fading in", role: "notify" },
+      { part: "toasts behind", trigger: "a newer one arrives", change: "step back as one: 12px up and 5% smaller each", role: "layout" },
+      { part: "stack", trigger: "hover or focus", change: "fans out into a list 8px apart, and closes again on leaving", role: "layout" },
+      { part: "toast", trigger: "time, close, Esc or its action", change: "fades as it drifts 24px back toward its edge; the rest close the gap", role: "notify" },
+      { part: "toast", trigger: "swipe on touch, or drag with a mouse", change: "follows the pointer; past 45px or flicked it carries on off the edge, otherwise springs back", role: "notify" },
+    ],
+    reduced: "Toasts fade in and out where they rest; the stack's moves and sizes change at once.",
+    donts: [
+      "Don't add a bounce: morph may offer one as a personality.",
+      "Don't move focus to a toast when it arrives: it would pull people away from what they're doing.",
+    ],
+  },
+  keyboard: [
+    { keys: ["F8"], does: "Moves focus to the newest toast, opening the stack." },
+    { keys: ["Shift", "Tab"], does: "Moves to older toasts; Tab moves through a toast's buttons." },
+    { keys: ["Esc"], does: "Closes the focused toast. Focus moves to the next one, or back to where it was before F8." },
+  ],
+  accessibility: [
+    "The stack is a polite live region: a new toast is read when the person pauses. An error is read at once (role alert).",
+    "Timing follows WCAG 2.2.1: plain 5s, with an action 10s, an error until closed; every timer pauses on hover, on focus and while the page is hidden.",
+    "Default text 13.0:1 or more on surface 4, secondary 6.7:1 or more, intent icons 6.3:1 or more.",
+    "The close and action buttons are 32px with the touch-sized tap area; one line of toast is 44px.",
+    "It lives in the top layer. While a modal dialog is open the page behind it can't be reached, so the stack moves into the dialog (Sheet will do this).",
+  ],
+  rules: [
+    { rule: "One <Toaster /> per app, in the root layout inside <MotionRoot>." },
+    { rule: "A title of a few words; a description of one sentence at most." },
+    { rule: "At most one action, and it must also be possible somewhere else." },
+    { rule: "Errors that block a task belong by the thing that failed, not only in a toast." },
+  ],
+  related: [
+    { name: "Button", when: "The action and close buttons inside it" },
+    { name: "Tooltip", when: "The other overlay in the top layer" },
+    { name: "Sheet", when: "Takes the toasts inside itself while it is open" },
+  ],
+  morph: ["Deck, list or one at a time", "Neutral or tinted by kind", "Corner", "How far the stack steps back", "Bounce on arrival"],
+};

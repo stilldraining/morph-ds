@@ -37,14 +37,18 @@ export const tween = (step: DurationStep, curve: Curve): Transition => ({
 export const staggerDelay = (index: number) => Math.min(Math.max(index, 0), 5) * staggerStep;
 
 /**
- * Timing that isn't movement: how long to wait before something appears, in
- * milliseconds, for props such as a tooltip's delay. Taken from the duration box.
+ * Timing that isn't movement, in milliseconds: how long to wait before something
+ * appears (from the duration box), and how long a message stays to be read.
  */
 export const timing = {
   /** A tooltip waits this long after hover or focus before it shows. Hiding is instant. */
   tooltipShow: duration[400] * 1000,
   /** Within this long of one tooltip closing, the next one shows at once, with no wait and no entrance. */
   tooltipSkip: duration[300] * 1000,
+  /** A toast stays this long to be read. Hover, focus and a hidden page pause it. */
+  toast: 5000,
+  /** A toast with an action stays this long, so the action can be reached. An error stays until closed. */
+  toastAction: 10000,
 } as const;
 
 /** The side of its trigger a floating element opens on, or the screen edge a panel belongs to. */

@@ -147,10 +147,11 @@ async function loadComponents() {
   const table = await import(pathToFileURL(join(cacheDir, "components/ui/table.mjs")).href);
   const { SegmentedControl } = await import(pathToFileURL(join(cacheDir, "components/ui/segmented-control.mjs")).href);
   const { Tooltip } = await import(pathToFileURL(join(cacheDir, "components/ui/tooltip.mjs")).href);
+  const { ToastPreview } = await import(pathToFileURL(join(cacheDir, "components/ui/toast.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, lucide };
 }
-const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, lucide } = await loadComponents();
+const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -306,6 +307,32 @@ const tipTiming = tableOf("Tooltip timing", ["Moment", "Time", "From"], [
   ["Hiding after the pointer or focus leaves", "at once", "–"],
 ]);
 
+// Toast: held still with ToastPreview, the same markup the stack shows. The deck is
+// drawn here with the component's own numbers: 12px up and 5% smaller per step.
+const tp = (props) => render(h(ToastPreview, props));
+const undo = { label: "Undo", onClick: () => {} };
+const toastKinds = [
+  ["Plain", tp({ title: "Link copied" })],
+  ["Success", tp({ kind: "success", title: "Saved" })],
+  ["Warning, with a description", tp({ kind: "warning", title: "Storage almost full", description: "You've used 95% of your space." })],
+  ["Error, with an action", tp({ kind: "error", title: "Couldn't upload", description: "The file is over 50 MB.", action: { label: "Try again", onClick: () => {} } })],
+  ["With an action", tp({ title: "Moved 3 files to the bin", action: undo })],
+].map(([name, html]) => `<div class="cstate"><span class="meta">${name}</span>${html}</div>`).join("");
+const deckToasts = [tp({ kind: "success", title: "Saved" }), tp({ title: "Moved 3 files to the bin", action: undo }), tp({ kind: "success", title: "Published" })];
+const toastDeck = `<div class="tdeck">${deckToasts.map((html, i) => `<div style="--i:${2 - i}">${html}</div>`).join("")}</div>`;
+const toastOpen = `<div class="topen">${deckToasts.join("")}</div>`;
+const toastSurfaces = surfaceSteps
+  .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${tp({ kind: "success", title: "Saved" })}</div>`)
+  .join("");
+const toastTiming = tableOf("Toast timing", ["Moment", "Time", "From"], [
+  ["Stays: a plain message", `${motion.timing.toast / 1000}s`, codeCell("timing.toast")],
+  ["Stays: with an action", `${motion.timing.toastAction / 1000}s`, codeCell("timing.toastAction")],
+  ["Stays: an error", "until closed", "–"],
+  ["Arrives from the bottom edge", ms(motion.roles.notify.animate.transition.default.visualDuration), codeCell("motionRole.notify")],
+  ["The others make room; the deck opens", ms(motion.roles.layout.visualDuration), codeCell("motionRole.layout")],
+  ["Leaves, drifting 24px", ms(motion.roles.notify.exit.transition.duration), codeCell("motionRole.notify")],
+]);
+
 // The page's view switches: the system's Segmented control, each setting one attribute on <html>.
 // "" clears it. The page script moves the pill, since the page isn't a React app.
 const viewSwitch = (label, attr, options, value) =>
@@ -351,7 +378,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -382,7 +409,7 @@ html { scroll-behavior: smooth; }
 body { margin: 0; font-family: var(--family-text); font-size: var(--size-14); line-height: var(--leading-14); }
 code { font-family: var(--family-code); font-size: 0.8125rem; background: var(--surface-2); border: 1px solid var(--line-subtle); border-radius: var(--radius-inline); padding: 0 4px; }
 .shell { max-width: 1240px; margin: 0 auto; padding-block: 40px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
-.side { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; display: flex; flex-direction: column; gap: 28px; max-height: calc(100dvh - 48px); overflow-y: auto; }
+.side { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; display: flex; flex-direction: column; gap: 28px; max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-default) transparent; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: var(--size-16); }
 .mark { width: 22px; height: 22px; border-radius: var(--radius-control); background: var(--brand); }
 .eyebrow { margin: 0 0 8px; font-size: var(--size-12); line-height: var(--leading-12); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-tertiary); }
@@ -550,6 +577,18 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .tstage[data-side="bottom"] { flex-direction: column; justify-content: flex-start; }
 .tstage[data-side="right"] { flex-direction: row; align-items: center; justify-content: flex-start; }
 .tstage > [role="tooltip"] { position: relative; flex: none; }
+.tkinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tkinds .cstate > div { max-width: 360px; }
+.tdecks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.tdecks .cstate, .tkinds .cstate { padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); }
+.tdeck { position: relative; height: 44px; margin-top: 24px; max-width: 360px; }
+.tdeck > div { position: absolute; inset: 0; transform-origin: 50% 0; transform: translateY(calc(var(--i) * -12px)) scale(calc(1 - var(--i) * 0.05)); }
+.tdeck > div > div { height: 44px; }
+.tdeck > div:not(:last-child) > div > div { opacity: 0; }
+.bsurf.tsurf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.topen { display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+@media (max-width: 1100px) { .tkinds, .tdecks { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .bsurf.tsurf { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1100px) { .cgrid, .tgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) { .bsurf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }
@@ -590,6 +629,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#table"><b>Table</b><span>For reading · framed · named (rule 19)</span></a>
         <a class="tile focus-ring" href="#segmented"><b>Segmented control</b><span>Radio group · sliding pill · 3 sizes</span></a>
         <a class="tile focus-ring" href="#tooltip"><b>Tooltip</b><span>Top layer · anchor positioned · ${motion.timing.tooltipShow}ms wait</span></a>
+        <a class="tile focus-ring" href="#toast"><b>Toast</b><span>A deck · stays by what it holds · swipe away</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="block"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -710,6 +750,15 @@ ${forcedCss}
       <div class="block"><h3>Forms and sides</h3><div class="tgrid">${tipForms}</div></div>
       <div class="block"><h3>On every surface</h3><div class="bsurf">${tipSurfaces}</div></div>
       <div class="block"><h3>Timing, from the code</h3>${tipTiming}</div>
+    </section>
+
+    <section id="toast">
+      <h2>Toast</h2>
+      <p class="note">Rendered from <code>components/ui/toast.tsx</code> with <code>ToastPreview</code>, held still. In the app, <code>toast()</code> sends them to the stack in the top layer at the bottom right, where they arrive on the notify role and make room on the layout role.</p>
+      <div class="block"><h3>Kinds</h3><div class="tkinds">${toastKinds}</div></div>
+      <div class="block"><h3>The deck, and opened on hover or focus</h3><div class="tdecks"><div class="cstate"><span class="meta">Deck</span>${toastDeck}</div><div class="cstate"><span class="meta">Opened</span>${toastOpen}</div></div></div>
+      <div class="block"><h3>On every surface</h3><div class="bsurf tsurf">${toastSurfaces}</div></div>
+      <div class="block"><h3>Timing, from the code</h3>${toastTiming}</div>
     </section>
 
     <section id="rules">
