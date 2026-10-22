@@ -139,7 +139,7 @@ Directional forms keep the role: `rounded-t-card`. A nested surface uses a small
 - Layer order mirrors elevation: a lighter surface also stacks higher.
 - Prefer the browser's top layer: native `<dialog>` with `showModal()`, and the Popover API. Those need no z-index.
 - Otherwise use a named layer, never a number: `z-sticky` (10), `z-dropdown` (20), `z-overlay` (30, drawers and backdrops), `z-popover` (40), `z-toast` (50), `z-tooltip` (60). `z-0` and `z-auto` are allowed for resets.
-- Overlays tied to a trigger (tooltips, menus, popovers) open with the Popover API and are placed by CSS anchor positioning: `anchor-top`, `anchor-right`, `anchor-bottom`, `anchor-left` open on that side, centred, `--anchor-gap` (6px) away, and flip when there's no room. `lib/anchor.ts` names the trigger as the anchor, places the overlay in browsers without anchor positioning, and reports the side it landed on.
+- Overlays tied to a trigger (tooltips, menus, popovers) open with the Popover API and are placed by CSS anchor positioning: `anchor-top`, `anchor-right`, `anchor-bottom`, `anchor-left` open on that side, centred, `--anchor-gap` (6px) away, and flip when there's no room. Menus line up with an edge instead: `anchor-bottom-start`, `anchor-bottom-end`, `anchor-top-start`, `anchor-top-end`, and `anchor-submenu` beside an item. `lib/anchor.ts` names the trigger as the anchor, places the overlay in browsers without anchor positioning, and reports the side it landed on.
 
 ### Icons
 
@@ -201,7 +201,7 @@ Runtime: [Motion](https://motion.dev) (`motion`, pinned at 14.0.0). Import from 
 
 - Durations, by milliseconds: `0`, `50`, `100`, `150`, `200`, `250`, `300`, `350`, `400`, `500` (CSS `duration-150`, Motion `duration[150]` in seconds). `800` and `1600` are for loops. Nothing a person waits on runs longer than 400ms.
 - Curves: `ease-out` (arriving, responding), `ease-in` (leaving), `ease-in-out` (moving across the screen), `ease-linear` (loops only).
-- From `@/lib/motion`: `spring(300)` (arrives in 300ms, no overshoot), `tween(150, "out")`, `staggerDelay(index)` (30ms apart, capped at six), and `timing` for waits: `timing.tooltipShow` (400ms after hover or focus; hiding is instant) and `timing.tooltipSkip` (within 300ms of one closing, the next shows at once); and reading times: `timing.toast` (5000ms) and `timing.toastAction` (10000ms).
+- From `@/lib/motion`: `spring(300)` (arrives in 300ms, no overshoot), `tween(150, "out")`, `staggerDelay(index)` (30ms apart, capped at six), and `timing` for waits: `timing.tooltipShow` (400ms after hover or focus; hiding is instant) and `timing.tooltipSkip` (within 300ms of one closing, the next shows at once); the menu's submenu waits, `timing.menuSubOpen` (100ms) and `timing.menuSubClose` (150ms); and reading times: `timing.toast` (5000ms) and `timing.toastAction` (10000ms).
 
 **Roles**: the only motion the system's components use. From `@/lib/motion` unless marked CSS.
 
@@ -391,6 +391,51 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 - Motion: arrives on `motionRole.notify` from the bottom edge; the others make room on `motionRole.layout`; leaves drifting 24px toward its edge; swipe or drag right past 45px (or flick) to dismiss. Reduced motion: fades in place.
 - Keys: F8 moves focus to the newest toast; Esc closes the focused one. A polite live region; errors are read at once.
 - At most one action, and it must be possible somewhere else too. Not for form errors or decisions.
+
+### Menu
+
+[dropdown-menu](/r/dropdown-menu.json): `components/ui/dropdown-menu.tsx`. `import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownMenuGroup, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "@/components/ui/dropdown-menu"`.
+
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger>
+    <Button iconEnd={ChevronDown}>Actions</Button>   // wraps one Button, like Tooltip
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuItem icon={Pencil} shortcut={["mod", "E"]} onSelect={edit}>Edit</DropdownMenuItem>
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger icon={Share}>Share</DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        <DropdownMenuItem onSelect={copyLink}>Copy link</DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+    <DropdownMenuSeparator />
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>View</DropdownMenuLabel>
+      <DropdownMenuCheckboxItem checked={grid} onCheckedChange={setGrid}>Show grid</DropdownMenuCheckboxItem>
+    </DropdownMenuGroup>
+    <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+      <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+      <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="date">Date</DropdownMenuRadioItem>
+    </DropdownMenuRadioGroup>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem disabled>Archive</DropdownMenuItem>
+    <DropdownMenuItem variant="danger" icon={Trash2} onSelect={remove}>Delete</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+- A list of actions or choices opened from one Button. For going to pages use links; for a value in a form, a select.
+- Items: `icon` (a Lucide icon), `shortcut` (keys as for Kbd: `["mod", "E"]`), `variant` (`"default"` or `"danger"`), `disabled`, `onSelect`.
+- `DropdownMenuCheckboxItem` (`checked`, `onCheckedChange`) and `DropdownMenuRadioGroup` (`value`, `onValueChange`) with `DropdownMenuRadioItem` (`value`) stay open when changed; anything else closes the menu.
+- `DropdownMenuLabel` names a group; `DropdownMenuSeparator` divides groups.
+- Submenus: `DropdownMenuSub` holding a `DropdownMenuSubTrigger` and a `DropdownMenuSubContent`.
+- Opens below its trigger, lined up with its start edge, and flips when there's no room. Keyboard: Enter, Space or ↓ opens; arrows move; → and ← open and close a submenu; letters jump; Esc closes.
+- `DropdownMenuContent` takes `side` (`"bottom"` or `"top"`) and `align` (`"start"` or `"end"`).
+- Look: the popover surface (`bg-surface-4`, hairline, `shadow-level-4`, `rounded-card`) with a 6px inset; items 32px (44px on touch screens) with `rounded-control`, so the corners nest. The highlight is on at once, with no fade; pressing an item shows the pressed colour. Labels are secondary text.
+- Motion: opens and closes on `motionRole.reveal`, growing out of its trigger from the side it lands on; a submenu opens after `timing.menuSubOpen` (100ms) of pointing and closes `timing.menuSubClose` (150ms) after the pointer moves to another item. Reduced motion: it fades in place.
+- A shortcut is only shown; make the keys work elsewhere too.
 
 ## Rules for agents editing these components
 

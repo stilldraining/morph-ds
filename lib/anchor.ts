@@ -19,37 +19,40 @@ export function setAnchor(trigger: HTMLElement, overlay: HTMLElement, name: stri
   overlay.style.setProperty("position-anchor", name);
 }
 
-/** The gap the anchor utility set as the overlay's margin on its trigger's side (--anchor-gap). */
-const gap = (el: Element) => {
-  const style = getComputedStyle(el);
-  return Math.max(...[style.marginTop, style.marginRight, style.marginBottom, style.marginLeft].map((m) => parseFloat(m) || 0));
-};
+/** Where an overlay lines up along its trigger: centred (tooltips) or on its start or end edge (menus). */
+export type Align = "center" | "start" | "end";
 
 /**
  * For browsers without anchor positioning: places a shown overlay on `side` of its
- * trigger, centred, flipping when that side has no room and keeping it on screen.
- * Call it after showPopover(), and again if the page scrolls while it is open.
+ * trigger, lined up by `align`, flipping when that side has no room and keeping it on
+ * screen. The anchor utility's margins give the gap (and a submenu's rise). Call it
+ * after showPopover(), and again if the page scrolls while it is open. Left to right only.
  */
-export function placeFallback(trigger: HTMLElement, overlay: HTMLElement, side: Side): Side {
+export function placeFallback(trigger: HTMLElement, overlay: HTMLElement, side: Side, align: Align = "center"): Side {
   const t = trigger.getBoundingClientRect();
   overlay.style.margin = "";
-  const space = gap(overlay);
+  const style = getComputedStyle(overlay);
+  const m = { top: parseFloat(style.marginTop) || 0, right: parseFloat(style.marginRight) || 0, bottom: parseFloat(style.marginBottom) || 0, left: parseFloat(style.marginLeft) || 0 };
   overlay.style.margin = "0";
   const o = overlay.getBoundingClientRect();
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
   const room: Record<Side, number> = { top: t.top, bottom: vh - t.bottom, left: t.left, right: vw - t.right };
-  const need = side === "top" || side === "bottom" ? o.height + space : o.width + space;
+  // The gap is the margin on the side facing the trigger; it goes with the overlay if it flips.
+  const space = { top: m.bottom, bottom: m.top, left: m.right, right: m.left }[side];
+  const need = (side === "top" || side === "bottom" ? o.height : o.width) + space;
   const placed = room[side] < need && room[opposite[side]] > room[side] ? opposite[side] : side;
 
   const clamp = (value: number, size: number, max: number) => Math.min(Math.max(value, 0), Math.max(max - size, 0));
   let left: number;
   let top: number;
   if (placed === "top" || placed === "bottom") {
-    left = clamp(t.left + t.width / 2 - o.width / 2, o.width, vw);
+    const x = align === "start" ? t.left : align === "end" ? t.right - o.width : t.left + t.width / 2 - o.width / 2;
+    left = clamp(x, o.width, vw);
     top = placed === "top" ? t.top - space - o.height : t.bottom + space;
   } else {
-    top = clamp(t.top + t.height / 2 - o.height / 2, o.height, vh);
+    const y = align === "start" ? t.top + m.top : align === "end" ? t.bottom - o.height : t.top + t.height / 2 - o.height / 2;
+    top = clamp(y, o.height, vh);
     left = placed === "left" ? t.left - space - o.width : t.right + space;
   }
   Object.assign(overlay.style, { inset: "auto", left: `${left}px`, top: `${top}px` });

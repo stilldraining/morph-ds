@@ -438,6 +438,7 @@ Anything that floats over the page uses the browser's own overlay tools rather t
 
 - **The top layer.** Tooltips, menus and popovers open with the Popover API, and sheets and dialogs will use `<dialog>`. Both render in the browser's top layer, above everything, so no z-index is needed and no parent's `overflow: hidden` can clip them. The Popover API has been in every major browser since 2025.
 - **Anchor positioning.** CSS anchor positioning places the overlay against its trigger: the trigger is named as an anchor, and the overlay takes `anchor-top`, `anchor-right`, `anchor-bottom` or `anchor-left`. It opens on that side, centred, `--anchor-gap` (6px) away, and flips to the opposite side when there is no room. The browser keeps it attached as the page scrolls. Chrome has had it since 125, Safari since 26 and Firefox since 147 (January 2026).
+- **Edges, not centres, for menus.** A menu lines up with an edge of its trigger: `anchor-bottom-start` and its siblings use logical sides, so right-to-left languages mirror. `anchor-submenu` opens beside an item, raised by the menu's 6px inset so the first items line up, 4px clear of the parent.
 - **The fallback.** Where anchor positioning is missing, `lib/anchor.ts` measures and places the overlay itself, with the same side, gap and flip, and closes a tooltip on scroll rather than leave it behind.
 - **Motion from the right side.** After placing, `sideOf()` reports where the overlay actually landed, so the reveal role grows it from its trigger even after a flip.
 - **Why not a library.** Floating UI is the usual answer and does more (collision shifting, arrows, virtual anchors). The platform now covers what this system needs with no dependency and no JavaScript on the main path; a library can come back if a component needs what the platform can't do.
@@ -559,6 +560,16 @@ Each component is built only from the foundations above, with every state, and a
 - **Where**: the top layer (Popover API), always open so its live region exists before the first message, bottom right at the page gutter, 360px wide; full width on phones. Three shown, the rest wait behind and keep timing.
 - **Screen readers and keys**: a polite live region; errors are read at once. Focus never jumps to a toast; F8 moves to the newest, Esc closes the focused one, and focus returns to where it was.
 - **Modal dialogs**: while one is open the page behind can't be used, toasts included, so the stack has to move inside the dialog. Sheet will do that when it's built.
+
+### Menu
+
+`components/ui/dropdown-menu.tsx`. A list of actions or choices that opens from one Button.
+
+- **How it's written, decided by test**: shadcn's part names (`DropdownMenu`, `…Trigger`, `…Content`, `…Item`, `…CheckboxItem`, `…RadioGroup`, `…Sub` and the rest), with item details in the system's own words: `icon`, `shortcut` (keys as for Kbd) and `variant="danger"`. Three ways of writing it were tested (`evals/`): with the docs, Gemini, GPT and Claude Haiku wrote all three perfectly; without the docs, all three reached for shadcn's names, and their answers came far closer to working with these names (4 type errors) than with short ones (17).
+- **Motion, decided first**: it grows out of its trigger on the reveal role, from whichever side it lands on, and fades out. The highlight is on at once, not faded, because a fading highlight leaves a trail of half-lit items behind a fast hand. Choosing uses press: the item takes the pressed colour while held, and the menu closes the moment it's released. Five ways of confirming a choice were compared live, and press was chosen. A submenu opens after 100ms of pointing and closes 150ms after the pointer settles elsewhere, so the pointer can cut across on its way to it.
+- **Behaviour**: the WAI-ARIA menu button pattern. Arrows move and wrap, Home and End jump, letters type ahead, → and ← open and close submenus, Esc closes a level and returns focus, Tab closes everything. Disabled items can be reached but not chosen. Ticks and radios stay open when changed with a click or Space, and close with Enter.
+- **Look**: the popover surface with a 6px inset; items 32px (44px on touch) with `rounded-control`, so the corners nest. Danger items in danger text on `danger-subtle`. Labels in secondary text. 192 to 320px wide.
+- **Overlay**: manual popovers in the top layer, with the menu's own Esc and click-outside handling, so the closing fade can play.
 
 ## 11. The nineteen rules
 

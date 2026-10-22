@@ -148,10 +148,11 @@ async function loadComponents() {
   const { SegmentedControl } = await import(pathToFileURL(join(cacheDir, "components/ui/segmented-control.mjs")).href);
   const { Tooltip } = await import(pathToFileURL(join(cacheDir, "components/ui/tooltip.mjs")).href);
   const { ToastPreview } = await import(pathToFileURL(join(cacheDir, "components/ui/toast.mjs")).href);
+  const menuParts = await import(pathToFileURL(join(cacheDir, "components/ui/dropdown-menu.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, lucide };
 }
-const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, lucide } = await loadComponents();
+const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -162,8 +163,8 @@ try {
 if (!builtCss.includes(".bg-lift")) throw new Error("The production build is missing or stale. Run `npm run library:build`, which builds first.");
 // Held-still states: a copy of every hover, press, focus and open rule that a data-force attribute switches on.
 const forcedCss = [...builtCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-  .filter(([, sel]) => !sel.trim().startsWith("@") && /:(hover|active|focus-visible|popover-open)/.test(sel))
-  .map(([, sel, body]) => `${sel.trim().replace(/:hover/g, '[data-force~="hover"]').replace(/:active/g, '[data-force~="active"]').replace(/:focus-visible/g, '[data-force~="focus"]').replace(/:popover-open/g, '[data-force~="open"]')}{${body}}`)
+  .filter(([, sel]) => !sel.trim().startsWith("@") && /:(hover|active|focus-visible|focus|popover-open)(?![-\w])/.test(sel))
+  .map(([, sel, body]) => `${sel.trim().replace(/:hover/g, '[data-force~="hover"]').replace(/:active/g, '[data-force~="active"]').replace(/:focus-visible/g, '[data-force~="focus"]').replace(/:popover-open/g, '[data-force~="open"]').replace(/:focus(?![-\w])/g, '[data-force~="focus"]')}{${body}}`)
   .join("\n");
 
 const btn = (props, text) => render(h(Button, props, text));
@@ -333,6 +334,45 @@ const toastTiming = tableOf("Toast timing", ["Moment", "Time", "From"], [
   ["Leaves, drifting 24px", ms(motion.roles.notify.exit.transition.duration), codeCell("motionRole.notify")],
 ]);
 
+// Menu: rendered from its real parts and held open. Every level is forced open in the
+// page's flow; the Share submenu sits beside its item as it would in the top layer.
+const dm = menuParts;
+const noop = () => {};
+const menuEl = (...children) => h(dm.DropdownMenu, null, h(dm.DropdownMenuTrigger, null, h(Button, { variant: "ghost", icon: lucide.Ellipsis, label: "More actions" })), h(dm.DropdownMenuContent, null, ...children));
+const fullMenu = menuEl(
+  h(dm.DropdownMenuItem, { icon: lucide.Pencil, shortcut: ["mod", "E"] }, "Edit"),
+  h(dm.DropdownMenuItem, { icon: lucide.Copy, shortcut: ["mod", "D"] }, "Duplicate"),
+  h(dm.DropdownMenuSub, null, h(dm.DropdownMenuSubTrigger, { icon: lucide.Share }, "Share"), h(dm.DropdownMenuSubContent, null, h(dm.DropdownMenuItem, { icon: lucide.Link }, "Copy link"), h(dm.DropdownMenuItem, { icon: lucide.Mail }, "Email"))),
+  h(dm.DropdownMenuSeparator),
+  h(dm.DropdownMenuGroup, null, h(dm.DropdownMenuLabel, null, "View"), h(dm.DropdownMenuCheckboxItem, { checked: true, onCheckedChange: noop }, "Show hidden files")),
+  h(dm.DropdownMenuRadioGroup, { value: "name", onValueChange: noop }, h(dm.DropdownMenuLabel, null, "Sort by"), h(dm.DropdownMenuRadioItem, { value: "name" }, "Name"), h(dm.DropdownMenuRadioItem, { value: "date" }, "Date modified"), h(dm.DropdownMenuRadioItem, { value: "size" }, "Size")),
+  h(dm.DropdownMenuSeparator),
+  h(dm.DropdownMenuItem, { disabled: true }, "Archive"),
+  h(dm.DropdownMenuItem, { variant: "danger", icon: lucide.Trash2 }, "Delete"),
+);
+const heldOpen = (html) => html.replace(/role="menu"/g, 'role="menu" data-force="open"');
+const menuOpen = `<div class="mstage">${heldOpen(render(fullMenu)).replace(/(<button[^>]*role="menuitem"[^>]*aria-expanded=)"false"/, '$1"true"')}</div>`;
+// Each state of an item, held still in a menu of its own.
+const stateMenu = (label, item, force) => {
+  const html = heldOpen(render(menuEl(item)));
+  return `<div class="cstate"><span class="meta">${label}</span><div class="mstage mone">${force ? html.replace('data-menu-item=""', `data-menu-item="" data-force="${force}"`) : html}</div></div>`;
+};
+const menuStates = [
+  stateMenu("Rest", h(dm.DropdownMenuItem, { icon: lucide.Pencil, shortcut: ["mod", "E"] }, "Edit")),
+  stateMenu("Highlighted (pointer or keys)", h(dm.DropdownMenuItem, { icon: lucide.Pencil, shortcut: ["mod", "E"] }, "Edit"), "focus"),
+  stateMenu("Pressed (choosing)", h(dm.DropdownMenuItem, { icon: lucide.Pencil, shortcut: ["mod", "E"] }, "Edit"), "focus active"),
+  stateMenu("Danger, highlighted", h(dm.DropdownMenuItem, { variant: "danger", icon: lucide.Trash2 }, "Delete"), "focus"),
+  stateMenu("Disabled", h(dm.DropdownMenuItem, { disabled: true, icon: lucide.Archive }, "Archive")),
+  stateMenu("Tick", h(dm.DropdownMenuCheckboxItem, { checked: true, onCheckedChange: noop }, "Show hidden files")),
+].join("");
+const menuTiming = tableOf("Menu timing", ["Moment", "Time", "From"], [
+  ["Opens: fade, 96% and 4px from the trigger", ms(motion.roles.reveal.animate.transition.duration), codeCell("motionRole.reveal")],
+  ["Closes: fade", ms(motion.roles.reveal.exit.transition.duration), codeCell("motionRole.reveal")],
+  ["A submenu opens after pointing for", `${motion.timing.menuSubOpen}ms`, codeCell("timing.menuSubOpen")],
+  ["It closes after the pointer settles elsewhere for", `${motion.timing.menuSubClose}ms`, codeCell("timing.menuSubClose")],
+  ["The highlight moves", "at once", "–"],
+]);
+
 // The page's view switches: the system's Segmented control, each setting one attribute on <html>.
 // "" clears it. The page script moves the pill, since the page isn't a React app.
 const viewSwitch = (label, attr, options, value) =>
@@ -378,7 +418,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -396,6 +436,8 @@ ${tokenCss}
 
 /* The page's ground, outside any layer: the host page around an artifact may style body, and unlayered rules beat layered ones. */
 :root, :root > body { background: var(--surface-0); color: var(--fg-default); color-scheme: dark; }
+/* A held-open submenu beside its item (Share, the third), as the top layer would place it. Unlayered, to win over the anchor utility's inset. */
+.mstage [role="menu"] [role="menu"] { position: absolute; inset: auto; left: calc(100% - 0.375rem); top: 70px; }
 /* Page: in the base layer, so a component's own utility classes always win over the page's styles. */
 @layer base {
 :root { --font-geist-sans: "Geist"; --font-geist-mono: "Geist Mono"; }
@@ -428,7 +470,7 @@ h2 { font-size: var(--size-24); line-height: var(--leading-24); font-weight: 600
 h3 { font-size: var(--size-14); line-height: var(--leading-14); font-weight: 500; color: var(--fg-secondary); }
 p { margin: 0; }
 .note { color: var(--fg-secondary); max-width: 68ch; }
-.block { display: flex; flex-direction: column; gap: 10px; }
+.spec { display: flex; flex-direction: column; gap: 10px; }
 .panel { border: 1px solid var(--line-default); border-radius: var(--radius-card); background: var(--surface-1); padding: 16px; min-width: 0; }
 .scroll { overflow-x: auto; border: 1px solid var(--line-default); border-radius: var(--radius-card); }
 table { border-collapse: collapse; width: 100%; }
@@ -586,6 +628,10 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .tdeck > div > div { height: 44px; }
 .tdeck > div:not(:last-child) > div > div { opacity: 0; }
 .bsurf.tsurf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mpanel { min-height: 460px; }
+.mstage { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+.mstage [role="menu"] { position: relative; }
+.mone [role="menu"] { margin-top: 6px; }
 .topen { display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
 @media (max-width: 1100px) { .tkinds, .tdecks { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) { .bsurf.tsurf { grid-template-columns: minmax(0, 1fr); } }
@@ -630,47 +676,48 @@ ${forcedCss}
         <a class="tile focus-ring" href="#segmented"><b>Segmented control</b><span>Radio group · sliding pill · 3 sizes</span></a>
         <a class="tile focus-ring" href="#tooltip"><b>Tooltip</b><span>Top layer · anchor positioned · ${motion.timing.tooltipShow}ms wait</span></a>
         <a class="tile focus-ring" href="#toast"><b>Toast</b><span>A deck · stays by what it holds · swipe away</span></a>
+        <a class="tile focus-ring" href="#menu"><b>Menu</b><span>shadcn's names, tested · submenus · press to choose</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
-      <div class="block"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
+      <div class="spec"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
     </section>
 
     <section id="colour">
       <h2>Colour</h2>
-      <div class="block"><h3>Surfaces</h3><div class="ladder" id="ladder">${["recess", 0, 1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n})"><b>surface-${n}</b><span>${surfaceUse[n]}</span><span class="meta" data-hex="${n}"></span></div>`).join("")}</div></div>
-      <div class="block"><h3>Text on surfaces</h3><div class="scroll"><table><thead><tr><th></th>${[0, 1, 2, 3, 4].map((n) => `<th>surface-${n}</th>`).join("")}</tr></thead><tbody>${fgTokens.map(([t, min]) => `<tr><th scope="row" class="meta">${t}</th>${[0, 1, 2, 3, 4].map((n) => `<td style="background:var(--surface-${n})"><div class="cell" data-ratio="${t === "fg-tertiary" && n === 4 ? 3 : min}" style="color:var(--${t})"><span class="aa">Aa</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
-      <div class="block"><h3>Fills</h3><div class="scroll"><table><thead><tr><th></th>${["Rest", "Hover", "Pressed", "Subtle", "Subtle hover", "Subtle pressed"].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${intents.map((i) => `<tr><th scope="row" class="meta">${i}</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i})">${i === "brand" ? "Save" : "Label"}</span><span class="meta"></span></div></td>`).join("")}${["-subtle", "-subtle-hover", "-subtle-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i}-subtle)">Label</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}<tr><th scope="row" class="meta">lift</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="7" data-chip><span class="chip" style="background:var(--lift${s});color:var(--fg-default)">Cancel</span><span class="meta"></span></div></td>`).join("")}<td colspan="3"><span class="meta">translucent: one step above any surface</span></td></tr></tbody></table></div></div>
-      <div class="block"><h3>Lines</h3><div class="lines">${lineTokens.map((t) => `<div class="line" data-line="${t}" style="border:${t === "line-focus" ? 2 : 1}px solid var(--${t})"><span class="meta" style="color:var(--fg-secondary)">${t}</span><span class="meta" data-r></span></div>`).join("")}</div></div>
-      <div class="block"><h3>Depth</h3><p class="note">Lightness first. The library shows the shadow channel on; switch Shadows off to see lightness alone.</p><div class="depth">${[1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n});box-shadow:var(--depth-${n})">level ${n}</div>`).join("")}</div></div>
-      <div class="block"><h3>Ramps</h3><div class="ramps">${Object.entries(ramps).map(([name, steps]) => `<div class="ramp"><span>${name}</span><div class="swatches">${steps.map(([k, v]) => `<i title="${name}-${k} ${v}" style="background:var(--${name}-${k})"></i>`).join("")}</div></div>`).join("")}</div></div>
+      <div class="spec"><h3>Surfaces</h3><div class="ladder" id="ladder">${["recess", 0, 1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n})"><b>surface-${n}</b><span>${surfaceUse[n]}</span><span class="meta" data-hex="${n}"></span></div>`).join("")}</div></div>
+      <div class="spec"><h3>Text on surfaces</h3><div class="scroll"><table><thead><tr><th></th>${[0, 1, 2, 3, 4].map((n) => `<th>surface-${n}</th>`).join("")}</tr></thead><tbody>${fgTokens.map(([t, min]) => `<tr><th scope="row" class="meta">${t}</th>${[0, 1, 2, 3, 4].map((n) => `<td style="background:var(--surface-${n})"><div class="cell" data-ratio="${t === "fg-tertiary" && n === 4 ? 3 : min}" style="color:var(--${t})"><span class="aa">Aa</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+      <div class="spec"><h3>Fills</h3><div class="scroll"><table><thead><tr><th></th>${["Rest", "Hover", "Pressed", "Subtle", "Subtle hover", "Subtle pressed"].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${intents.map((i) => `<tr><th scope="row" class="meta">${i}</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i})">${i === "brand" ? "Save" : "Label"}</span><span class="meta"></span></div></td>`).join("")}${["-subtle", "-subtle-hover", "-subtle-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i}-subtle)">Label</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}<tr><th scope="row" class="meta">lift</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="7" data-chip><span class="chip" style="background:var(--lift${s});color:var(--fg-default)">Cancel</span><span class="meta"></span></div></td>`).join("")}<td colspan="3"><span class="meta">translucent: one step above any surface</span></td></tr></tbody></table></div></div>
+      <div class="spec"><h3>Lines</h3><div class="lines">${lineTokens.map((t) => `<div class="line" data-line="${t}" style="border:${t === "line-focus" ? 2 : 1}px solid var(--${t})"><span class="meta" style="color:var(--fg-secondary)">${t}</span><span class="meta" data-r></span></div>`).join("")}</div></div>
+      <div class="spec"><h3>Depth</h3><p class="note">Lightness first. The library shows the shadow channel on; switch Shadows off to see lightness alone.</p><div class="depth">${[1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n});box-shadow:var(--depth-${n})">level ${n}</div>`).join("")}</div></div>
+      <div class="spec"><h3>Ramps</h3><div class="ramps">${Object.entries(ramps).map(([name, steps]) => `<div class="ramp"><span>${name}</span><div class="swatches">${steps.map(([k, v]) => `<i title="${name}-${k} ${v}" style="background:var(--${name}-${k})"></i>`).join("")}</div></div>`).join("")}</div></div>
     </section>
 
     <section id="type">
       <h2>Type</h2>
-      <div class="block"><h3>Roles</h3><div class="panel roles">${roles.map((r) => `<div class="role"><span class="meta">${r.name}</span><span class="${r.name}">${esc(roleSample(r.name))}</span><span class="meta">${r.size}/${r.leading} · ${r.weight} · ${r.family}</span></div>`).join("")}</div></div>
-      <div class="block"><h3>Sizes, for product UI</h3><div class="panel sizes">${sizes.map((s) => `<span style="font-size:${s.n}px;line-height:${s.leading}px">${s.n}</span>`).join("")}</div></div>
+      <div class="spec"><h3>Roles</h3><div class="panel roles">${roles.map((r) => `<div class="role"><span class="meta">${r.name}</span><span class="${r.name}">${esc(roleSample(r.name))}</span><span class="meta">${r.size}/${r.leading} · ${r.weight} · ${r.family}</span></div>`).join("")}</div></div>
+      <div class="spec"><h3>Sizes, for product UI</h3><div class="panel sizes">${sizes.map((s) => `<span style="font-size:${s.n}px;line-height:${s.leading}px">${s.n}</span>`).join("")}</div></div>
       ${Object.keys(smallScreenDisplay).length ? `<p class="note">Display roles step down one size below 640px.</p>` : ""}
     </section>
 
     <section id="layout">
       <h2>Layout</h2>
-      <div class="block"><h3>Spacing roles</h3><div class="scroll"><table><thead><tr><th>Role</th>${spaceRoles[0].steps.map(([l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>${spaceRoles.map(({ r, steps }) => `<tr><th scope="row" class="meta">${r === "gutter" ? "px-gutter" : `gap-${r}`}</th>${steps.map(([, v]) => `<td class="meta">${v}</td>`).join("")}<td><span class="bar" style="display:block;width:${steps[steps.length - 1][1] * 3}px"></span></td></tr>`).join("")}</tbody></table></div></div>
-      <div class="block"><h3>Control heights</h3><div class="panel boxes">${controls.map((c) => `<div class="box"><i style="width:${c.h * 2.4}px;height:${c.h}px;border-radius:var(--radius-control)"></i><span class="meta">h-control-${c.s} · ${c.h}</span></div>`).join("")}</div></div>
-      <div class="block"><h3>Radius</h3><div class="panel boxes">${radii.map((r) => `<div class="box"><i style="width:64px;height:48px;border-radius:var(--radius-${r.name})"></i><span class="meta">rounded-${r.name} · ${r.v}</span></div>`).join("")}<div class="box"><i style="width:64px;height:48px;border-radius:9999px"></i><span class="meta">rounded-full</span></div></div></div>
-      <div class="block"><h3>Widths and regions</h3><div class="panel bars">${containers.map((c) => `<span class="meta">${["sidebar", "rail", "inspector"].includes(c.name) ? "w" : "max-w"}-${c.name} · ${c.v}</span><span class="bar" style="width:min(100%, ${c.v / 2}px)"></span>`).join("")}${regionsH.map((r) => `<span class="meta">h-${r.name} · ${r.v}</span><span class="bar" style="width:${r.v / 2}px"></span>`).join("")}</div><p class="note">Drawn at half size.</p></div>
-      <div class="block"><h3>Layers</h3><div class="panel boxes">${layers.map((l) => `<span class="meta">z-${l.name} · ${esc(l.v)}</span>`).join("")}</div></div>
+      <div class="spec"><h3>Spacing roles</h3><div class="scroll"><table><thead><tr><th>Role</th>${spaceRoles[0].steps.map(([l]) => `<th>${l}</th>`).join("")}<th></th></tr></thead><tbody>${spaceRoles.map(({ r, steps }) => `<tr><th scope="row" class="meta">${r === "gutter" ? "px-gutter" : `gap-${r}`}</th>${steps.map(([, v]) => `<td class="meta">${v}</td>`).join("")}<td><span class="bar" style="display:block;width:${steps[steps.length - 1][1] * 3}px"></span></td></tr>`).join("")}</tbody></table></div></div>
+      <div class="spec"><h3>Control heights</h3><div class="panel boxes">${controls.map((c) => `<div class="box"><i style="width:${c.h * 2.4}px;height:${c.h}px;border-radius:var(--radius-control)"></i><span class="meta">h-control-${c.s} · ${c.h}</span></div>`).join("")}</div></div>
+      <div class="spec"><h3>Radius</h3><div class="panel boxes">${radii.map((r) => `<div class="box"><i style="width:64px;height:48px;border-radius:var(--radius-${r.name})"></i><span class="meta">rounded-${r.name} · ${r.v}</span></div>`).join("")}<div class="box"><i style="width:64px;height:48px;border-radius:9999px"></i><span class="meta">rounded-full</span></div></div></div>
+      <div class="spec"><h3>Widths and regions</h3><div class="panel bars">${containers.map((c) => `<span class="meta">${["sidebar", "rail", "inspector"].includes(c.name) ? "w" : "max-w"}-${c.name} · ${c.v}</span><span class="bar" style="width:min(100%, ${c.v / 2}px)"></span>`).join("")}${regionsH.map((r) => `<span class="meta">h-${r.name} · ${r.v}</span><span class="bar" style="width:${r.v / 2}px"></span>`).join("")}</div><p class="note">Drawn at half size.</p></div>
+      <div class="spec"><h3>Layers</h3><div class="panel boxes">${layers.map((l) => `<span class="meta">z-${l.name} · ${esc(l.v)}</span>`).join("")}</div></div>
     </section>
 
     <section id="icons">
       <h2>Icons</h2>
-      <div class="block"><h3>Beside text, sized from the line</h3><div class="panel roles">${["text-caption", "text-body-sm", "text-body-md", "text-heading-md", "text-title-sm"].map((r) => `<div class="role"><span class="meta">${r}</span><span class="with-icon ${r}"><svg class="icon" data-i="bell"></svg><span>Notifications</span></span><span class="meta" data-isize></span></div>`).join("")}</div></div>
-      <div class="block"><h3>On their own</h3><div class="panel boxes">${iconSizes.map((s) => `<div class="box" style="align-items:center"><svg class="icon icon-${s.s}" data-i="settings"></svg><span class="meta">${s.s} · ${s.v}</span></div>`).join("")}</div></div>
-      <div class="block"><h3>The set</h3><div class="iset">${iconNames.map((n) => `<div><svg class="icon icon-lg" data-i="${n}"></svg><small>${n}</small></div>`).join("")}</div></div>
+      <div class="spec"><h3>Beside text, sized from the line</h3><div class="panel roles">${["text-caption", "text-body-sm", "text-body-md", "text-heading-md", "text-title-sm"].map((r) => `<div class="role"><span class="meta">${r}</span><span class="with-icon ${r}"><svg class="icon" data-i="bell"></svg><span>Notifications</span></span><span class="meta" data-isize></span></div>`).join("")}</div></div>
+      <div class="spec"><h3>On their own</h3><div class="panel boxes">${iconSizes.map((s) => `<div class="box" style="align-items:center"><svg class="icon icon-${s.s}" data-i="settings"></svg><span class="meta">${s.s} · ${s.v}</span></div>`).join("")}</div></div>
+      <div class="spec"><h3>The set</h3><div class="iset">${iconNames.map((n) => `<div><svg class="icon icon-lg" data-i="${n}"></svg><small>${n}</small></div>`).join("")}</div></div>
     </section>
 
     <section id="motion">
       <h2>Motion</h2>
-      <div class="block"><h3>Roles</h3><div class="mroles">
+      <div class="spec"><h3>Roles</h3><div class="mroles">
         <div class="mrole"><header><b>press</b><span class="meta">hold it</span></header><div class="stage" style="display:grid;place-items:center"><button type="button" class="btn primary focus-ring" id="m-press">Continue</button></div></div>
         <div class="mrole"><header><b>reveal</b><span class="meta">menus, popovers</span></header><div class="stage"><button type="button" class="btn act focus-ring" id="m-reveal">Options</button><div class="pop" id="m-pop" hidden><span>Rename</span><span>Duplicate</span><span style="color:var(--fg-danger)">Delete</span></div></div></div>
         <div class="mrole"><header><b>overlay</b><span class="meta">dialogs</span></header><div class="stage"><button type="button" class="btn act focus-ring" id="m-overlay">Open dialog</button><div class="scrim" id="m-scrim" hidden></div><div class="dialog" id="m-dialog" hidden><b>Delete project?</b><span class="meta" style="white-space:normal">This can't be undone.</span></div></div></div>
@@ -679,8 +726,8 @@ ${forcedCss}
         <div class="mrole"><header><b>notify</b><span class="meta">toasts</span></header><div class="stage"><button type="button" class="btn act focus-ring" id="m-notify">Send</button><div class="toasts" id="m-toasts"></div></div></div>
         <div class="mrole"><header><b>state · loop</b><span class="meta">CSS</span></header><div class="stage"><div class="loops"><span class="spinner animate-spin"></span><div class="skeleton animate-pulse"><i></i><i style="width:80%"></i><i style="width:60%"></i></div></div></div></div>
       </div></div>
-      <div class="block"><h3>Durations</h3><div class="durs">${Object.entries(motion.duration).map(([k]) => `<span>${k}</span>`).join("")}</div></div>
-      <div class="block"><h3>Curves</h3><div class="curves">${Object.entries(motion.ease).map(([k, p]) => `<div class="curve"><span class="meta">ease-${k.replace("inOut", "in-out")}</span><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="8" width="104" height="64" fill="none" stroke="var(--line-subtle)"/><path d="M8,72 C${8 + p[0] * 104},${72 - p[1] * 64} ${8 + p[2] * 104},${72 - p[3] * 64} 112,8" fill="none" stroke="var(--fg-brand)" stroke-width="2"/></svg></div>`).join("")}</div></div>
+      <div class="spec"><h3>Durations</h3><div class="durs">${Object.entries(motion.duration).map(([k]) => `<span>${k}</span>`).join("")}</div></div>
+      <div class="spec"><h3>Curves</h3><div class="curves">${Object.entries(motion.ease).map(([k, p]) => `<div class="curve"><span class="meta">ease-${k.replace("inOut", "in-out")}</span><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="8" width="104" height="64" fill="none" stroke="var(--line-subtle)"/><path d="M8,72 C${8 + p[0] * 104},${72 - p[1] * 64} ${8 + p[2] * 104},${72 - p[3] * 64} 112,8" fill="none" stroke="var(--fg-brand)" stroke-width="2"/></svg></div>`).join("")}</div></div>
     </section>
 
     <section id="states">
@@ -695,70 +742,78 @@ ${forcedCss}
     <section id="button">
       <h2>Button</h2>
       <p class="note">Rendered from <code>components/ui/button.tsx</code> with the production stylesheet, so this is exactly what ships. Secondary is the default; one primary per view.</p>
-      <div class="block"><h3>Every state</h3><div class="scroll"><table><thead><tr><th></th>${buttonStates.map(([n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${buttonGrid}</tbody></table></div></div>
-      <div class="block"><h3>Sizes</h3><div class="scroll"><table><thead><tr><th>Size</th><th>Button</th><th>Icon only</th><th>Height</th></tr></thead><tbody>${buttonSizes}</tbody></table></div></div>
-      <div class="block"><h3>With icons</h3><div class="panel brow">${buttonIcons}</div></div>
-      <div class="block"><h3>On every surface</h3><p class="note">Secondary and ghost use lift, so they always sit just above their background, the recess included.</p><div class="bsurf">${buttonSurfaces}</div></div>
+      <div class="spec"><h3>Every state</h3><div class="scroll"><table><thead><tr><th></th>${buttonStates.map(([n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${buttonGrid}</tbody></table></div></div>
+      <div class="spec"><h3>Sizes</h3><div class="scroll"><table><thead><tr><th>Size</th><th>Button</th><th>Icon only</th><th>Height</th></tr></thead><tbody>${buttonSizes}</tbody></table></div></div>
+      <div class="spec"><h3>With icons</h3><div class="panel brow">${buttonIcons}</div></div>
+      <div class="spec"><h3>On every surface</h3><p class="note">Secondary and ghost use lift, so they always sit just above their background, the recess included.</p><div class="bsurf">${buttonSurfaces}</div></div>
     </section>
 
     <section id="kbd">
       <h2>Kbd</h2>
       <p class="note">Rendered from <code>components/ui/kbd.tsx</code>. A quiet fill whose text takes the colour around it; it never moves. Shortcuts show what each computer calls its keys.</p>
-      <div class="block"><h3>On each computer</h3><div class="scroll"><table><thead><tr><th>keys</th><th>Mac</th><th>Windows and Linux</th></tr></thead><tbody>${kbdPlatforms}</tbody></table></div></div>
-      <div class="block"><h3>In place</h3><div class="panel brow">${kbdInPlace}</div></div>
-      <div class="block"><h3>On every surface</h3><p class="note">Secondary text and default text on the key's fill, on every level.</p><div class="bsurf">${kbdSurfaces}</div></div>
+      <div class="spec"><h3>On each computer</h3><div class="scroll"><table><thead><tr><th>keys</th><th>Mac</th><th>Windows and Linux</th></tr></thead><tbody>${kbdPlatforms}</tbody></table></div></div>
+      <div class="spec"><h3>In place</h3><div class="panel brow">${kbdInPlace}</div></div>
+      <div class="spec"><h3>On every surface</h3><p class="note">Secondary text and default text on the key's fill, on every level.</p><div class="bsurf">${kbdSurfaces}</div></div>
     </section>
 
     <section id="card">
       <h2>Card</h2>
       <p class="note">Rendered from <code>components/ui/card.tsx</code>. A see-through lift fill, one step above any surface. With <code>href</code> the whole card is a link; only its colour changes.</p>
-      <div class="block"><h3>As a link, every state</h3><div class="cgrid">${cardStates}</div></div>
-      <div class="block"><h3>A grid of links</h3><div class="cgrid">${cardRelated}</div></div>
-      <div class="block"><h3>With actions</h3><p class="note">A card with buttons is a plain card; the buttons still step above its fill.</p><div class="cone">${cardActions}</div></div>
-      <div class="block"><h3>On every surface</h3><div class="bsurf">${cardSurfaces}</div></div>
+      <div class="spec"><h3>As a link, every state</h3><div class="cgrid">${cardStates}</div></div>
+      <div class="spec"><h3>A grid of links</h3><div class="cgrid">${cardRelated}</div></div>
+      <div class="spec"><h3>With actions</h3><p class="note">A card with buttons is a plain card; the buttons still step above its fill.</p><div class="cone">${cardActions}</div></div>
+      <div class="spec"><h3>On every surface</h3><div class="bsurf">${cardSurfaces}</div></div>
     </section>
 
     <section id="breadcrumb">
       <h2>Breadcrumb</h2>
       <p class="note">Rendered from <code>components/ui/breadcrumb.tsx</code>. Links in tertiary text, the current page in secondary, slash separators hidden from screen readers.</p>
-      <div class="block"><h3>Above a title, link states held still</h3><div class="bcrows">${crumbStates}</div></div>
-      <div class="block"><h3>A long trail</h3><p class="note">Wraps for now. Once the Menu exists, the middle folds into "…".</p><div class="panel">${crumbs(longTrail)}</div></div>
-      <div class="block"><h3>In a narrow container</h3><p class="note">Under 448px wide it becomes one link back to the parent.</p><div class="bcnarrow">${crumbs(shortTrail)}<span class="bctitle">Button</span></div></div>
-      <div class="block"><h3>On surfaces 0 to 3</h3><p class="note">Recess to surface 3. Not on surface 4, where tertiary text drops below 4.5:1.</p><div class="bcrows bcsurf">${crumbSurfaces}</div></div>
+      <div class="spec"><h3>Above a title, link states held still</h3><div class="bcrows">${crumbStates}</div></div>
+      <div class="spec"><h3>A long trail</h3><p class="note">Wraps for now. Once the Menu exists, the middle folds into "…".</p><div class="panel">${crumbs(longTrail)}</div></div>
+      <div class="spec"><h3>In a narrow container</h3><p class="note">Under 448px wide it becomes one link back to the parent.</p><div class="bcnarrow">${crumbs(shortTrail)}<span class="bctitle">Button</span></div></div>
+      <div class="spec"><h3>On surfaces 0 to 3</h3><p class="note">Recess to surface 3. Not on surface 4, where tertiary text drops below 4.5:1.</p><div class="bcrows bcsurf">${crumbSurfaces}</div></div>
     </section>
 
     <section id="table">
       <h2>Table</h2>
       <p class="note">Rendered from <code>components/ui/table.tsx</code>: the component page's own tables. A hairline frame, the header on a faint band, no row hover.</p>
-      <div class="block"><h3>API</h3>${apiTable}</div>
-      <div class="block"><h3>Keyboard, with a visible caption</h3>${keysTable}</div>
-      <div class="block"><h3>Row headers</h3><p class="note">A header cell at the start of a body row labels its row.</p>${contrastTable}</div>
-      <div class="block"><h3>In a narrow space</h3><p class="note">It never squeezes below 480px; here, at 320px, it scrolls sideways inside its frame.</p><div class="tnarrow">${apiTable}</div></div>
+      <div class="spec"><h3>API</h3>${apiTable}</div>
+      <div class="spec"><h3>Keyboard, with a visible caption</h3>${keysTable}</div>
+      <div class="spec"><h3>Row headers</h3><p class="note">A header cell at the start of a body row labels its row.</p>${contrastTable}</div>
+      <div class="spec"><h3>In a narrow space</h3><p class="note">It never squeezes below 480px; here, at 320px, it scrolls sideways inside its frame.</p><div class="tnarrow">${apiTable}</div></div>
     </section>
 
     <section id="segmented">
       <h2>Segmented control</h2>
       <p class="note">Rendered from <code>components/ui/segmented-control.tsx</code>, held still. In the app the pill travels on the layout role; with reduced motion it jumps.</p>
-      <div class="block"><h3>Sizes, beside a button</h3><div class="panel segsizes">${segSizes}</div></div>
-      <div class="block"><h3>Forms and states</h3><div class="cgrid">${segForms}</div></div>
-      <div class="block"><h3>On every surface</h3><div class="bsurf">${segSurfaces}</div></div>
+      <div class="spec"><h3>Sizes, beside a button</h3><div class="panel segsizes">${segSizes}</div></div>
+      <div class="spec"><h3>Forms and states</h3><div class="cgrid">${segForms}</div></div>
+      <div class="spec"><h3>On every surface</h3><div class="bsurf">${segSurfaces}</div></div>
     </section>
 
     <section id="tooltip">
       <h2>Tooltip</h2>
       <p class="note">Rendered from <code>components/ui/tooltip.tsx</code>, held open beside its trigger. In the app it opens in the top layer after the wait, placed by CSS anchor positioning, and rises from its trigger on the reveal role.</p>
-      <div class="block"><h3>Forms and sides</h3><div class="tgrid">${tipForms}</div></div>
-      <div class="block"><h3>On every surface</h3><div class="bsurf">${tipSurfaces}</div></div>
-      <div class="block"><h3>Timing, from the code</h3>${tipTiming}</div>
+      <div class="spec"><h3>Forms and sides</h3><div class="tgrid">${tipForms}</div></div>
+      <div class="spec"><h3>On every surface</h3><div class="bsurf">${tipSurfaces}</div></div>
+      <div class="spec"><h3>Timing, from the code</h3>${tipTiming}</div>
     </section>
 
     <section id="toast">
       <h2>Toast</h2>
       <p class="note">Rendered from <code>components/ui/toast.tsx</code> with <code>ToastPreview</code>, held still. In the app, <code>toast()</code> sends them to the stack in the top layer at the bottom right, where they arrive on the notify role and make room on the layout role.</p>
-      <div class="block"><h3>Kinds</h3><div class="tkinds">${toastKinds}</div></div>
-      <div class="block"><h3>The deck, and opened on hover or focus</h3><div class="tdecks"><div class="cstate"><span class="meta">Deck</span>${toastDeck}</div><div class="cstate"><span class="meta">Opened</span>${toastOpen}</div></div></div>
-      <div class="block"><h3>On every surface</h3><div class="bsurf tsurf">${toastSurfaces}</div></div>
-      <div class="block"><h3>Timing, from the code</h3>${toastTiming}</div>
+      <div class="spec"><h3>Kinds</h3><div class="tkinds">${toastKinds}</div></div>
+      <div class="spec"><h3>The deck, and opened on hover or focus</h3><div class="tdecks"><div class="cstate"><span class="meta">Deck</span>${toastDeck}</div><div class="cstate"><span class="meta">Opened</span>${toastOpen}</div></div></div>
+      <div class="spec"><h3>On every surface</h3><div class="bsurf tsurf">${toastSurfaces}</div></div>
+      <div class="spec"><h3>Timing, from the code</h3>${toastTiming}</div>
+    </section>
+
+    <section id="menu">
+      <h2>Menu</h2>
+      <p class="note">Rendered from <code>components/ui/dropdown-menu.tsx</code> and held open. In the app it opens in the top layer at its trigger's edge, grows out of the trigger on the reveal role, and closes the moment an item is chosen.</p>
+      <div class="spec"><h3>Open, with its submenu</h3><div class="panel mpanel">${menuOpen}</div></div>
+      <div class="spec"><h3>Item states</h3><div class="cgrid">${menuStates}</div></div>
+      <div class="spec"><h3>Timing, from the code</h3>${menuTiming}</div>
     </section>
 
     <section id="rules">
@@ -890,6 +945,15 @@ ${forcedCss}
 })();
 </script>
 `;
+
+// The page's own classes live in the base layer, so a utility of the same name would quietly
+// win over them (a word like "block" in any scanned file makes Tailwind generate .block).
+const pageCss = html.slice(html.indexOf("/* Page: in the base layer"), html.indexOf("/* Held-still states for the component specimens */"));
+// Exempt: the system's own icon utility, which the page uses on purpose, and the two loops it copies as they are.
+const meant = new Set(["icon", "animate-spin", "animate-pulse"]);
+const pageClasses = [...new Set([...pageCss.matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]))].filter((name) => !meant.has(name));
+const clashes = pageClasses.filter((name) => new RegExp(`(^|[}\\s,])\\.${name.replace(/[-]/g, "\\-")}(?![\\w\\\\-])[^{}]*\\{`, "m").test(builtCss));
+if (clashes.length) throw new Error(`The library page's classes ${clashes.map((c) => `.${c}`).join(", ")} are also utilities in the built CSS, which would override the page's layout. Rename them.`);
 
 const out = join(base, "public", "library.html");
 writeFileSync(out, html);
