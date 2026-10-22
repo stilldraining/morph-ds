@@ -152,10 +152,11 @@ async function loadComponents() {
   const menuParts = await import(pathToFileURL(join(cacheDir, "components/ui/dropdown-menu.mjs")).href);
   const sheetParts = await import(pathToFileURL(join(cacheDir, "components/ui/sheet.mjs")).href);
   const codeParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block-frame.mjs")).href)) };
+  const sidebarParts = await import(pathToFileURL(join(cacheDir, "components/ui/sidebar.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide };
 }
-const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, lucide } = await loadComponents();
+const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -454,6 +455,67 @@ const codeTiming = tableOf("Code block timing", ["Moment", "Time", "From"], [
   ["A new install command fades in", ms(motion.roles.fade.duration), codeCell("motionRole.fade")],
 ]);
 
+// Sidebar: the real parts, in a stage of their own height instead of the whole screen.
+const sb = sidebarParts;
+const L = lucide;
+const appNav = (current, { open = true, subOpen = false } = {}) =>
+  h(sb.SidebarProvider, { defaultOpen: open, className: "h-full" },
+    h(sb.Sidebar, null,
+      h(sb.SidebarHeader, null, h("span", { className: "size-4 rounded-inline bg-brand" }), h("span", { className: "text-label-md text-fg-default" }, "Northwind")),
+      h(sb.SidebarContent, null,
+        h(sb.SidebarGroup, null,
+          h(sb.SidebarGroupLabel, null, "Workspace"),
+          h(sb.SidebarMenu, null,
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.House, isActive: current === "home" }, "Home")),
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Inbox, badge: 3, isActive: current === "inbox" }, "Inbox")),
+            h(sb.SidebarMenuItem, { defaultOpen: subOpen },
+              h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Folder, isActive: current === "projects" }, "Projects"),
+              h(sb.SidebarMenuSub, null, ...["Atlas", "Borealis", "Cascade"].map((p) => h(sb.SidebarMenuSubItem, { key: p }, h(sb.SidebarMenuSubButton, { href: "#sidebar", isActive: current === p }, p))))),
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.CalendarDays, isActive: current === "calendar" }, "Calendar")))),
+        h(sb.SidebarGroup, null,
+          h(sb.SidebarGroupLabel, null, "Team"),
+          h(sb.SidebarMenu, null,
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Users, isActive: current === "people" }, "People")),
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.ChartColumn, isActive: current === "reports" }, "Reports"))))),
+      h(sb.SidebarFooter, null, h(sb.SidebarMenu, null, h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Settings }, "Settings"))))),
+    h(sb.SidebarInset, null,
+      h("header", { className: "flex h-header shrink-0 items-center gap-related border-b border-line-subtle px-3" }, h(sb.SidebarTrigger, null), h("span", { className: "text-label-md text-fg-default" }, "Inbox"))));
+const sbStage = (el) => `<div class="sbstage">${render(el)}</div>`;
+const sidebarOpen = sbStage(appNav("inbox"));
+const sidebarRail = sbStage(appNav("Atlas", { open: false }));
+const sidebarSub = sbStage(appNav("Atlas"));
+const docsSections = ["Preview", "Installation", "API", "Keyboard", "Accessibility"].map((label) => ({ id: `sb-${label.toLowerCase()}`, label }));
+const sidebarDocs = sbStage(
+  h(sb.SidebarProvider, { className: "h-full" },
+    h(sb.Sidebar, { collapsible: "offcanvas", label: "Library" },
+      h(sb.SidebarHeader, null, h("span", { className: "size-4 rounded-inline bg-brand" }), h("span", { className: "text-label-md text-fg-default" }, "Design System")),
+      h(sb.SidebarContent, null,
+        h(sb.SidebarGroup, null,
+          h(sb.SidebarGroupLabel, null, "Components"),
+          h(sb.SidebarMenu, null,
+            ...["Kbd", "Card", "Button", "Breadcrumb"].map((name) =>
+              h(sb.SidebarMenuItem, { key: name },
+                h(sb.SidebarMenuButton, { href: "#sidebar", isActive: name === "Button" }, name),
+                name === "Button" ? h(sb.SidebarSections, { sections: docsSections }) : null)))))),
+    h(sb.SidebarInset, null, h("header", { className: "flex h-header shrink-0 items-center gap-related border-b border-line-subtle px-3" }, h(sb.SidebarTrigger, null), h("span", { className: "text-label-md text-fg-default" }, "Button")))),
+);
+// Item states, held still: the same item at rest, hovered, focused, and as the current page.
+const itemOf = (props, force) => {
+  const html = render(h(sb.SidebarProvider, { className: "h-auto bg-transparent" }, h(sb.Sidebar, { collapsible: "none" }, h(sb.SidebarMenu, null, h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Inbox, badge: 3, ...props }, "Inbox"))))));
+  return force ? html.replace('<a href="#sidebar"', `<a href="#sidebar" data-force="${force}"`) : html;
+};
+const sidebarStates = [["Rest", {}, ""], ["Hover", {}, "hover"], ["Focus", {}, "focus"], ["Current page", { isActive: true }, ""]]
+  .map(([label, props, force]) => `<div><span class="meta">${label}</span>${itemOf(props, force)}</div>`)
+  .join("");
+if ((sidebarStates.match(/data-force=/g) ?? []).length !== 2) throw new Error("The sidebar item states didn't find the item's link.");
+const sidebarTiming = tableOf("Sidebar timing", ["Moment", "Time", "From"], [
+  ["The current page's fill travels (spring)", ms(motion.roles.layout.visualDuration), codeCell("motionRole.layout")],
+  ["Collapses to the rail, and back (spring)", ms(motion.roles.layout.visualDuration), codeCell("motionRole.layout")],
+  ["Labels fade out, and in", ms(motion.roles.fade.duration), codeCell("motionRole.fade")],
+  ["A place's pages fold open and shut (spring)", ms(motion.roles.layout.visualDuration), codeCell("motionRole.layout")],
+  ["A rail tooltip waits", `${motion.timing.tooltipShow}ms`, codeCell("timing.tooltipShow")],
+]);
+
 // The page's view switches: the system's Segmented control, each setting one attribute on <html>.
 // "" clears it. The page script moves the pill, since the page isn't a React app.
 const viewSwitch = (label, attr, options, value) =>
@@ -499,7 +561,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["sheet", "Sheet"], ["code", "Code block"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["sheet", "Sheet"], ["code", "Code block"], ["sidebar", "Sidebar"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -673,6 +735,10 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 }
 @media (max-width: 520px) { .bars { grid-template-columns: minmax(0, 1fr); gap: 4px; } .ramp { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* A sidebar specimen fills its stage instead of the screen. */
+.sbstage { height: 480px; border-radius: var(--radius-panel); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line-default); }
+.sbgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.sbgrid > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cbgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 16px; }
 .cbgrid > div, .cbsurf > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cbsurf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
@@ -768,6 +834,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#menu"><b>Menu</b><span>shadcn's names, tested · submenus · press to choose</span></a>
         <a class="tile focus-ring" href="#sheet"><b>Sheet</b><span>Flush · a bottom sheet on phones · drag to close</span></a>
         <a class="tile focus-ring" href="#code"><b>Code block</b><span>Coloured on the server · peek · copy · package managers</span></a>
+        <a class="tile focus-ring" href="#sidebar"><b>Sidebar</b><span>shadcn's names · the fill travels · a rail by choice</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="spec"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -926,6 +993,17 @@ ${forcedCss}
       <div class="spec"><h3>Inside a sentence</h3>${codeInline}</div>
       <div class="spec"><h3>On every surface</h3><div class="cbsurf">${codeSurfaces}</div></div>
       <div class="spec"><h3>Timing, from the code</h3>${codeTiming}</div>
+    </section>
+
+    <section id="sidebar">
+      <h2>Sidebar</h2>
+      <p class="note">Rendered from <code>components/ui/sidebar.tsx</code>, each in a stage of its own height. In an app it fills the screen beside the content; Ctrl B folds it to the rail, and on phones it opens as a bottom sheet.</p>
+      <div class="spec"><h3>Expanded, the default (240)</h3>${sidebarOpen}</div>
+      <div class="spec"><h3>A place's pages, one of them current</h3>${sidebarSub}</div>
+      <div class="spec"><h3>Collapsed to the rail (64): the fill sits on the place of the current page</h3>${sidebarRail}</div>
+      <div class="spec"><h3>Without icons, with the page's sections (the component page)</h3>${sidebarDocs}</div>
+      <div class="spec"><h3>Item states</h3><div class="sbgrid">${sidebarStates}</div></div>
+      <div class="spec"><h3>Timing, from the code</h3>${sidebarTiming}</div>
     </section>
 
     <section id="rules">

@@ -673,6 +673,12 @@
   }
 }
 
+/* A quiet, thin scrollbar for regions that scroll beside others: the sidebar, the content panel. */
+@utility scrollbar-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-default) transparent;
+}
+
 /* A collapsed long block fades out at its foot, whatever surface it sits on. */
 @utility mask-fade-bottom {
   /* Gone by 3rem from the foot, so nothing shows through a button sitting there. */

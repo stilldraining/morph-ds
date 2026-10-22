@@ -123,14 +123,15 @@ function show(dialog: HTMLDialogElement) {
 /*
  * Focus goes to the first field or control, as the dialog pattern asks. The browser
  * would pick the first focusable thing, which can be the scrolling body itself; an
- * element with autoFocus still wins. With nothing to act on, the sheet takes focus.
+ * element marked data-autofocus wins: React's autoFocus fires when the content mounts, while
+ * the sheet is still closed, and leaves no attribute behind. With nothing to act on, the sheet takes focus.
  */
 const focusable = "input:not([type=hidden]), select, textarea, button, a[href], [tabindex]:not([tabindex='-1'])";
 function focusFirst(dialog: HTMLDialogElement) {
-  if (dialog.querySelector("[autofocus]")) return;
+  const chosen = dialog.querySelector<HTMLElement>("[data-autofocus], [autofocus]");
   const body = dialog.querySelector<HTMLElement>("[data-sheet-body]");
   const first = body?.querySelector<HTMLElement>(focusable);
-  (first ?? dialog).focus({ preventScroll: true });
+  (chosen ?? first ?? dialog).focus({ preventScroll: true });
 }
 
 /** Closes it (the browser returns focus to what opened it) and lets the page scroll again. */

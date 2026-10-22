@@ -526,7 +526,13 @@
           "& code": {
             "display": "grid",
             "min-width": "max-content",
-            "counter-reset": "line"
+            "counter-reset": "line",
+            "margin": "0",
+            "padding": "0",
+            "border": "0",
+            "border-radius": "0",
+            "background": "none",
+            "font": "inherit"
           },
           "& .line": {
             "display": "block",
@@ -574,6 +580,10 @@
           "& .line.diff.remove::before": {
             "color": "var(--fg-danger)"
           }
+        },
+        "@utility scrollbar-quiet": {
+          "scrollbar-width": "thin",
+          "scrollbar-color": "var(--line-default) transparent"
         },
         "@utility mask-fade-bottom": {
           "mask-image": "linear-gradient(to bottom, rgb(0 0 0) calc(100% - 6rem), transparent calc(100% - 3rem))"
@@ -1078,6 +1088,31 @@
         },
         {
           "path": "components/ui/code-block-frame.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "The app shell's navigation with shadcn's part names (SidebarProvider, Sidebar, Header, Content, Group, GroupLabel, Menu, MenuItem, MenuButton with href/icon/isActive/badge, MenuSub, Footer, Inset, Trigger) and SidebarSections for a page's sections. The current page's fill travels on the layout role; collapses to the 64px rail (Ctrl B, remembered in the sidebar_state cookie) with labels fading and tooltips naming icons; a bottom sheet on phones. Pass the app's link component to SidebarProvider.",
+      "dependencies": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0"
+      ],
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/motion",
+        "@ai-native/icon",
+        "@ai-native/button",
+        "@ai-native/sheet",
+        "@ai-native/tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sidebar.tsx",
           "type": "registry:ui"
         }
       ]

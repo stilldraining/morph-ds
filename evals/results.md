@@ -1,6 +1,6 @@
 # AI test results
 
-Scored 2026-10-22 17:44 from `evals/runs` by `npm run evals:score`. How the tests work: `evals/README.md`.
+Scored 2026-10-22 20:50 from `evals/runs` by `npm run evals:score`. How the tests work: `evals/README.md`.
 
 - **Types**: errors when the answer is type-checked against the system (or a stand-in for an API not built yet). 0 means it compiles.
 - **Rules**: problems found by the system's own rule check (`scripts/check-rules.mjs`), as product code.

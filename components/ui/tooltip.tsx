@@ -31,6 +31,8 @@ export type TooltipProps = {
   side?: Side;
   /** One element that takes focus: a Button, a link, an input. */
   children: React.ReactElement<TriggerProps>;
+  /** Never shows, while the trigger's own label is in view (a sidebar item outside the rail). Kept mounted, so the trigger isn't rebuilt when it turns on. */
+  disabled?: boolean;
 };
 
 const placement: Record<Side, string> = {
@@ -58,7 +60,7 @@ const setRef = <T,>(ref: React.Ref<T> | undefined, value: T) => {
  * before showing and hides at once; Esc closes it, and the pointer can move onto it.
  * Touch screens get no tooltip, so never put anything in one that isn't also elsewhere.
  */
-export function Tooltip({ content, shortcut, side = "top", children }: TooltipProps) {
+export function Tooltip({ content, shortcut, side = "top", disabled = false, children }: TooltipProps) {
   const id = React.useId();
   const tipId = `${id}-tooltip`;
   const [scope, animate] = useAnimate<HTMLSpanElement>();
@@ -131,7 +133,7 @@ export function Tooltip({ content, shortcut, side = "top", children }: TooltipPr
   /** Hover or focus began: show after the wait, or at once if another tooltip just closed. */
   function want() {
     window.clearTimeout(s.current.timer);
-    if (s.current.dismissed || s.current.shown) return;
+    if (disabled || s.current.dismissed || s.current.shown) return;
     const warm = group.close !== null || performance.now() - group.closedAt < timing.tooltipSkip;
     if (warm) show(true);
     else s.current.timer = window.setTimeout(() => show(false), timing.tooltipShow);
@@ -147,6 +149,11 @@ export function Tooltip({ content, shortcut, side = "top", children }: TooltipPr
     }, 0);
   }
 
+  // Switched off while showing: it goes at once.
+  React.useEffect(() => {
+    if (disabled) hide(true);
+  });
+
   React.useEffect(() => {
     const state = s.current;
     return () => {
@@ -159,7 +166,7 @@ export function Tooltip({ content, shortcut, side = "top", children }: TooltipPr
   const child = children.props;
   const label = child["aria-label"] ?? child.label;
   // A tooltip that repeats the trigger's own label would be read twice.
-  const describes = content !== label || shortcut !== undefined;
+  const describes = !disabled && (content !== label || shortcut !== undefined);
 
   const trigger = React.cloneElement(children, {
     ref: (el: HTMLElement | null) => {

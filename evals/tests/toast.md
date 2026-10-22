@@ -387,6 +387,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - Esc closes it without moving focus; the pointer can move onto it; it stays while hovered or focused (WCAG 1.4.13). The trigger is described by it (`aria-describedby`) unless it only repeats the trigger's label.
 - Dark (`bg-surface-4`, hairline, `shadow-level-4`), `text-caption` in default text, `rounded-inline`, wraps at 240px, no arrow. Opens on `side` (default `top`), 6px away, and flips when there's no room.
 - Enters on `motionRole.reveal` from the side it landed on; with reduced motion it fades in place.
+- `disabled` keeps it mounted but never showing, for a trigger whose own label is in view (a sidebar item outside the rail); switching it on doesn't rebuild the trigger.
 
 ### Toast
 
@@ -481,7 +482,7 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 - A task that needs room but belongs to this page. A quick decision is a dialog (planned); a page is a page.
 - `side`: `"right"` (default), `"left"`, `"top"`, `"bottom"`. `size` for left and right sheets: `sm` 320, `md` 480 (default), `lg` 640. `showClose` (default true) shows the close button. Controlled with `open` and `onOpenChange`.
 - Flush against its edge: `bg-surface-3`, hairline, `shadow-level-3`, square corners. On phones it's always a bottom sheet with rounded top corners and a handle, dragged down to close.
-- A modal `<dialog>`: the page behind is dimmed (`bg-scrim`), inert and doesn't scroll. Esc, the close button, `SheetClose` or a click on the dimmed page close it. Focus goes to the first field (an `autoFocus` element wins) and returns to the trigger.
+- A modal `<dialog>`: the page behind is dimmed (`bg-scrim`), inert and doesn't scroll. Esc, the close button, `SheetClose` or a click on the dimmed page close it. Focus goes to the first field (an element marked `data-autofocus` wins; React's own `autoFocus` fires before the sheet opens) and returns to the trigger.
 - Motion: `motionRole.sheet(edge)` with `motionRole.scrim`; content arrives all at once. Reduced motion: fades in place.
 - While it's open, toasts render inside it and move out of its way; menus and tooltips inside it sit above it.
 
@@ -504,6 +505,54 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 - `commands`: one install command per package manager; the header switches between them with a Segmented control, and the choice is shared by every block and remembered.
 - Look: a see-through `bg-lift` card (like Card), hairline, `rounded-card`; a 40px header with the file name in `text-code-sm` secondary text and a copy button. Code is `text-code-md`; highlighted lines get `bg-lift-hover` and a 2px `line-brand` edge; added and removed lines the positive and danger subtle fills.
 - Motion: the copy icon crossfades to a tick on `motionRole.fade` and back after `timing.copied` (2s), and "Copied" is announced; a new command fades in. Reduced motion: the height jumps, the fades stay.
+
+### Sidebar
+
+[sidebar](/r/sidebar.json): `components/ui/sidebar.tsx`. `import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, SidebarSections, SidebarFooter, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"`.
+
+```tsx
+// app/layout.tsx (a server component): the remembered state, read where it can be
+const open = (await cookies()).get("sidebar_state")?.value !== "false";
+
+<SidebarProvider link={Link} defaultOpen={open}>          // Link from next/link
+  <Sidebar>                                                // collapsible="icon" by default
+    <SidebarHeader><Logo /> Northwind</SidebarHeader>
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton href="/inbox" icon={Inbox} badge={3} isActive={path === "/inbox"}>Inbox</SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton href="/projects" icon={Folder} isActive={path === "/projects"}>Projects</SidebarMenuButton>
+            <SidebarMenuSub>
+              <SidebarMenuSubItem>
+                <SidebarMenuSubButton href="/projects/atlas" isActive={path === "/projects/atlas"}>Atlas</SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            </SidebarMenuSub>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroup>
+    </SidebarContent>
+    <SidebarFooter>…</SidebarFooter>
+  </Sidebar>
+  <SidebarInset>
+    <header className="flex h-header items-center gap-related px-3"><SidebarTrigger /> …</header>
+    {children}
+  </SidebarInset>
+</SidebarProvider>
+```
+
+- The app's main navigation: places in groups, one level of pages under a place. Actions are a Menu; views within a page a Segmented control.
+- shadcn's part names, with the system's props: `SidebarMenuButton` takes `href` (else it's a button with `onClick`), `icon` (a Lucide icon), `isActive`, `badge` and `tooltip` (the rail's name; the label when it's text). There is no `asChild`: pass the app's link component once, `<SidebarProvider link={Link}>`; plain `<a>` reloads the page and the marker can't travel.
+- `Sidebar` `collapsible`: `"icon"` (default) folds to the 64px rail, so every top-level item needs an icon; `"offcanvas"` hides it, for a sidebar without icons (the component page); `"none"` never collapses. `label` names the `<nav>` ("Main").
+- Collapsing: `SidebarTrigger` or Ctrl B / ⌘ B (ignored while typing). Remembered in the `sidebar_state` cookie; pass its value as `defaultOpen` so it renders right at once. `useSidebar()` returns `state`, `isMobile`, `toggleSidebar`, `openMobile`, `setOpenMobile`.
+- Screens: the sidebar (`w-sidebar`, 240) from `lg`; the rail (`w-rail`, 64) on tablets, expandable; on phones, under `md`, a bottom sheet (the Sheet) opened by `SidebarTrigger`, closing as soon as a page is chosen.
+- `SidebarMenuSub`: a place's pages, folding open with a chevron; they open by themselves while one of them is current. `defaultOpen` on `SidebarMenuItem` starts them open.
+- `<SidebarSections sections={[{ id, label }]} />` inside the current page's `SidebarMenuItem`: its sections on a hairline; a line follows the one in view as any area scrolls; each links to `#id`.
+- Look: on the canvas, no fill or edge of its own; items as Menu items (32px, 44 on touch, `text-body-sm` in secondary text, 16px icons, `rounded-control`, hover `lift`); the current page on a `lift-hover` fill with default text; group labels `text-label-sm` tertiary. `SidebarInset` is the content on a raised `bg-surface-1` panel (`rounded-panel`, hairline) that scrolls; flush on phones.
+- Motion: the current page's fill travels on `motionRole.layout` (a shared layoutId); collapsing narrows on `layout` while labels fade on `fade`; pages and sections fold on `layout`. Reduced motion: the fill, width and folds jump; fades stay.
 
 ## Rules for agents editing these components
 

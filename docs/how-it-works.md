@@ -594,6 +594,19 @@ Each component is built only from the foundations above, with every state, and a
 - **Package managers**: pnpm, npm, yarn, bun on a Segmented control. The choice is shared by every block on the page through a small store, and kept in `localStorage`; the server renders pnpm.
 - **Next's cache components**: Shiki's tokenizer reads `Date.now()` to stop runaway grammars, and a prerender with `cacheComponents` refuses a clock read outside a cache. Putting `"use cache"` inside the component would fix it, but Next's compiler refuses `"use cache"` in any app that hasn't turned `cacheComponents` on (checked in its compiler), so the component would break those apps. Instead it stays plain, and pages that use `cacheComponents` render code blocks inside a `"use cache"` scope. Highlighting is deterministic, so caching it costs nothing.
 
+### Sidebar
+
+`components/ui/sidebar.tsx`. The app's main navigation, and the component page's. The look came from the round 5 shell: on the canvas, items in secondary text, the current page on a lift fill, content on a raised panel beside it.
+
+- **The owner's four calls**: the current page on a fill (not an edge or a brand tint); its fill slides from page to page, as "hand-offs travel" says for navigation (Material grows it in place, shadcn moves it instantly); collapsing to the rail by choice, with a trigger and Ctrl B, remembered, since Apple and Material both advise against hiding navigation by default; shadcn's part names.
+- **One element travels.** The fill is a shared layoutId, so Motion moves it from the old page to the new on the layout spring, into and out of a place's pages too. While a current page is folded away (by its chevron, or in the rail), the fill sits on its place.
+- **The app's own links.** Every component renders a plain `<a>`. In Next that reloads the page, the sidebar is rebuilt, and nothing can travel. shadcn solves it with `asChild` on each item; the system has no `asChild` (the Menu test showed models adding it from memory), so the provider takes the link component once: `<SidebarProvider link={Link}>`. The components still import nothing from Next.
+- **Collapsing keeps everything mounted.** Rail tooltips are always there, switched off while labels show (Tooltip gained `disabled`), so collapsing doesn't rebuild the items: labels fade, and focus stays put. Icons sit 24px in, centred in the 64px rail, so they don't move.
+- **Remembered like shadcn**: the `sidebar_state` cookie, which a server can read and pass as `defaultOpen` so a remembered rail doesn't flash wide.
+- **Screens**: the layout foundation's shell, read in JavaScript the way the Sheet reads phones: the sidebar from `lg`, the rail on tablets, a bottom sheet on phones. The sheet focuses the current page, which showed that the Sheet's "an `autoFocus` element wins" never worked: React's `autoFocus` fires when the content mounts, while the sheet is still closed, and leaves no attribute. The Sheet now honours `data-autofocus`.
+- **The page's sections**: `SidebarSections` lists them under the current page; a line follows the one in view as any area scrolls. On a page load it's already open; after navigating, it grows open.
+- **Tested in a real browser.** The app's browser pane draws no frames while hidden, which stalls Motion and the browser's own animations. The motion was checked in headless Edge driven over the DevTools protocol, with and without reduced motion.
+
 ## 11. The nineteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
