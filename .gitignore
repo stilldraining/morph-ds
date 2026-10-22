@@ -42,3 +42,6 @@ next-env.d.ts
 
 # generated library page (npm run library:build)
 /public/library.html
+
+# AI tests: scratch space for scoring
+/evals/.work/

@@ -14,7 +14,9 @@
     "rules:check": "node scripts/check-rules.mjs",
     "check": "npm run typecheck && npm run lint && npm run rules:check && npm run tokens:check",
     "classes:check": "node scripts/check-classes.mjs",
-    "library:build": "next build && node scripts/build-library.mjs"
+    "library:build": "next build && node scripts/build-library.mjs",
+    "evals:build": "node scripts/build-evals.mjs",
+    "evals:score": "node scripts/score-evals.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

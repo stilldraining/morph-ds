@@ -24,7 +24,7 @@
 //                                             or buttons
 //                                         19  every table has a caption or label
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import ts from "typescript";
@@ -330,6 +330,90 @@ function treeProblems(file, code) {
 /** Blanks out comments but keeps offsets, so reported line numbers stay right. */
 const blank = (s) => s.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, (m) => m.replace(/[^\n]/g, " "));
 
+/**
+ * Every rule that reads one file. The system's components get strictImports; product
+ * code (the app, and answers scored by the AI tests in evals/) does not.
+ */
+function checkFile(path, { strictImports, cssImports }) {
+  const found = [];
+  const code = blank(readFileSync(path, "utf8"));
+  const isIconPrimitive = relative(base, path).replaceAll("\\", "/") === "components/ui/icon.tsx";
+  const lineOf = (index) => code.slice(0, index).split("\n").length;
+  const report = (rule, message, index, snippet) =>
+    found.push(`${relative(base, path)}:${lineOf(index)}  rule ${rule}: ${message} (${snippet.trim().slice(0, 60)})`);
+
+  const where = relative(base, path).replaceAll("\\", "/");
+  for (const { rule, message, re, except } of patternChecks) {
+    if (except === where) continue;
+    for (const m of code.matchAll(re)) report(rule, message, m.index, m[0]);
+  }
+  if (strictImports) {
+    for (const { message, re } of strictMotionChecks) {
+      for (const m of code.matchAll(re)) report(13, message, m.index, m[0]);
+    }
+  }
+
+  // Rule 10: an <Icon> sizes itself from its line (or its size prop) and draws the
+  // system's stroke, so neither is set by hand.
+  for (const m of code.matchAll(/<Icon\b[^>]*>/g)) {
+    const tag = m[0];
+    const prop = /\b(strokeWidth|absoluteStrokeWidth|nonScalingStroke|width|height)\s*=/.exec(tag);
+    if (prop) report(10, `${prop[1]} on <Icon>; the system sets the stroke, and size="..." sets a standalone size`, m.index, prop[0]);
+    const classes = /className=(?:"([^"]*)"|'([^']*)'|\{[^}]*\})/.exec(tag);
+    const list = classes ? (classes[1] ?? classes[2] ?? classes[0]) : "";
+    const sized = /(?:^|[\s"'`:])(-?(?:size|w|h|min-w|min-h|max-w|max-h)-[^\s"'`]+|icon(?:-[\w]+)?)(?=[\s"'`]|$)/.exec(list);
+    if (sized) report(10, `${sized[1]} sizes an <Icon> by hand; beside text leave size out, standing alone use size="sm" to "2xl"`, m.index, sized[1]);
+  }
+
+  if (path.endsWith(".tsx")) {
+    for (const [index, rule, message, snippet] of treeProblems(path, code)) report(rule, message, index, snippet);
+  }
+
+  for (const m of code.matchAll(/[^\s"'`{}()<>=,;]+/g)) {
+    if (code[m.index + m[0].length] === "=") continue; // a JSX prop name such as transition=, not a class
+    const found = tokenProblems(m[0], strictImports);
+    if (found) report(found[0], found[1], m.index, m[0]);
+  }
+
+  for (const m of code.matchAll(/^\s*import\s+(type\s+)?(?:([^"']*?)\s+from\s+)?["']([^"']+)["']/gm)) {
+    const [, typeOnly, clause = "", spec] = m;
+    if (/\.css$/.test(spec)) {
+      if (!cssImports) report(4, "CSS import; styles live in tokens and utility classes", m.index, spec);
+    } else if (/^framer-motion(\/|$)/.test(spec)) {
+      report(4, 'framer-motion is Motion\'s old name; import from "motion/react"', m.index, spec);
+    } else if (strictImports && !allowedImport(spec, typeOnly, where)) {
+      report(4, "components/ui may import only react, lucide-react, motion/react, @/lib/cn, @/lib/motion, @/lib/anchor and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
+    }
+    // Motion's React API runs on the client, so its importers must be client components.
+    if (spec === "motion/react" && !/^\s*["']use client["']/.test(code)) {
+      report(4, 'a file importing "motion/react" must start with "use client"', m.index, spec);
+    }
+
+    // Rule 10: an icon imported from lucide-react must be rendered through <Icon>.
+    if (spec === "lucide-react" && !typeOnly && !isIconPrimitive) {
+      const names = (clause.match(/\{([^}]*)\}/)?.[1] ?? "")
+        .split(",")
+        .map((n) => n.trim())
+        .filter((n) => n && !n.startsWith("type "))
+        .map((n) => n.split(/\s+as\s+/).pop());
+      for (const name of names) {
+        for (const use of code.matchAll(new RegExp(`<${name}\\b`, "g"))) {
+          report(10, `render icons as <Icon icon={${name}} />, so size, stroke and labelling stay consistent`, use.index, `<${name}`);
+        }
+      }
+    }
+  }
+  return found;
+}
+
+// --files a.tsx b.tsx: check just these files as product code and print the problems as JSON.
+const only = process.argv.indexOf("--files");
+if (only !== -1) {
+  const results = process.argv.slice(only + 1).map((file) => ({ file, problems: checkFile(resolve(file), { strictImports: false, cssImports: false }) }));
+  console.log(JSON.stringify(results));
+  process.exit(0);
+}
+
 const problems = [];
 let scanned = 0;
 
@@ -337,75 +421,8 @@ for (const { dir, strictImports, cssImports } of targets) {
   if (!existsSync(join(base, dir))) continue; // e.g. no components yet
   const files = readdirSync(join(base, dir), { recursive: true }).filter((f) => /\.tsx?$/.test(f));
   for (const file of files) {
-    const path = join(base, dir, file);
-    const code = blank(readFileSync(path, "utf8"));
-    const isIconPrimitive = relative(base, path).replaceAll("\\", "/") === "components/ui/icon.tsx";
     scanned++;
-    const lineOf = (index) => code.slice(0, index).split("\n").length;
-    const report = (rule, message, index, snippet) =>
-      problems.push(`${relative(base, path)}:${lineOf(index)}  rule ${rule}: ${message} (${snippet.trim().slice(0, 60)})`);
-
-    const where = relative(base, path).replaceAll("\\", "/");
-    for (const { rule, message, re, except } of patternChecks) {
-      if (except === where) continue;
-      for (const m of code.matchAll(re)) report(rule, message, m.index, m[0]);
-    }
-    if (strictImports) {
-      for (const { message, re } of strictMotionChecks) {
-        for (const m of code.matchAll(re)) report(13, message, m.index, m[0]);
-      }
-    }
-
-    // Rule 10: an <Icon> sizes itself from its line (or its size prop) and draws the
-    // system's stroke, so neither is set by hand.
-    for (const m of code.matchAll(/<Icon\b[^>]*>/g)) {
-      const tag = m[0];
-      const prop = /\b(strokeWidth|absoluteStrokeWidth|nonScalingStroke|width|height)\s*=/.exec(tag);
-      if (prop) report(10, `${prop[1]} on <Icon>; the system sets the stroke, and size="..." sets a standalone size`, m.index, prop[0]);
-      const classes = /className=(?:"([^"]*)"|'([^']*)'|\{[^}]*\})/.exec(tag);
-      const list = classes ? (classes[1] ?? classes[2] ?? classes[0]) : "";
-      const sized = /(?:^|[\s"'`:])(-?(?:size|w|h|min-w|min-h|max-w|max-h)-[^\s"'`]+|icon(?:-[\w]+)?)(?=[\s"'`]|$)/.exec(list);
-      if (sized) report(10, `${sized[1]} sizes an <Icon> by hand; beside text leave size out, standing alone use size="sm" to "2xl"`, m.index, sized[1]);
-    }
-
-    if (path.endsWith(".tsx")) {
-      for (const [index, rule, message, snippet] of treeProblems(path, code)) report(rule, message, index, snippet);
-    }
-
-    for (const m of code.matchAll(/[^\s"'`{}()<>=,;]+/g)) {
-      if (code[m.index + m[0].length] === "=") continue; // a JSX prop name such as transition=, not a class
-      const found = tokenProblems(m[0], strictImports);
-      if (found) report(found[0], found[1], m.index, m[0]);
-    }
-
-    for (const m of code.matchAll(/^\s*import\s+(type\s+)?(?:([^"']*?)\s+from\s+)?["']([^"']+)["']/gm)) {
-      const [, typeOnly, clause = "", spec] = m;
-      if (/\.css$/.test(spec)) {
-        if (!cssImports) report(4, "CSS import; styles live in tokens and utility classes", m.index, spec);
-      } else if (/^framer-motion(\/|$)/.test(spec)) {
-        report(4, 'framer-motion is Motion\'s old name; import from "motion/react"', m.index, spec);
-      } else if (strictImports && !allowedImport(spec, typeOnly, where)) {
-        report(4, "components/ui may import only react, lucide-react, motion/react, @/lib/cn, @/lib/motion, @/lib/anchor and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
-      }
-      // Motion's React API runs on the client, so its importers must be client components.
-      if (spec === "motion/react" && !/^\s*["']use client["']/.test(code)) {
-        report(4, 'a file importing "motion/react" must start with "use client"', m.index, spec);
-      }
-
-      // Rule 10: an icon imported from lucide-react must be rendered through <Icon>.
-      if (spec === "lucide-react" && !typeOnly && !isIconPrimitive) {
-        const names = (clause.match(/\{([^}]*)\}/)?.[1] ?? "")
-          .split(",")
-          .map((n) => n.trim())
-          .filter((n) => n && !n.startsWith("type "))
-          .map((n) => n.split(/\s+as\s+/).pop());
-        for (const name of names) {
-          for (const use of code.matchAll(new RegExp(`<${name}\\b`, "g"))) {
-            report(10, `render icons as <Icon icon={${name}} />, so size, stroke and labelling stay consistent`, use.index, `<${name}`);
-          }
-        }
-      }
-    }
+    problems.push(...checkFile(join(base, dir, file), { strictImports, cssImports }));
   }
 }
 
