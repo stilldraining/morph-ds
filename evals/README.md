@@ -17,7 +17,7 @@ Run each brief a few times per model: one reply shows what a model *can* do, thr
 
 The scorer takes the longest code block from the reply and checks it four ways:
 
-- **Types**: does it type-check against the system? For an API that isn't built yet, a typed stand-in in `stubs/` takes its place. Inventing a part or a prop shows up here.
+- **Types**: does it type-check against the system? For an API that isn't built yet, a typed stand-in in `stubs/` takes its place. Inventing a part or a prop shows up here. A stand-in also freezes an API a finished test was run against: the Menu tests check Button against `stubs/button-icon-component.tsx`, the Button as it was then (`icon={Ellipsis}`; it now takes `icon={<Ellipsis />}`), so the models' answers keep the conditions they were written in.
 - **Rules**: the system's own rule check (`scripts/check-rules.mjs`), run on the answer as product code: raw colours, arbitrary sizes, icons outside `<Icon>` and the rest.
 - **Task**: the test's checks in `tests.mjs`: did it build what was asked (the submenu, the disabled item, the shortcut)?
 - **Remembered**: details from other libraries that this system doesn't have, such as `asChild` or `variant="destructive"`. They're counted rather than failed: they answer whether agents carry other libraries' habits into ours.

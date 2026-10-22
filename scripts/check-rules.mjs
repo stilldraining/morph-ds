@@ -394,7 +394,9 @@ function checkFile(path, { strictImports, cssImports }) {
       report(4, 'a file importing "motion/react" must start with "use client"', m.index, spec);
     }
 
-    // Rule 10: an icon imported from lucide-react must be rendered through <Icon>.
+    // Rule 10: an icon imported from lucide-react must be rendered through <Icon>, or handed
+    // to a component as an element (icon={<Download />}, icon: <Download />), which then
+    // sizes and strokes it the same way.
     if (spec === "lucide-react" && !typeOnly && !isIconPrimitive) {
       const names = (clause.match(/\{([^}]*)\}/)?.[1] ?? "")
         .split(",")
@@ -403,7 +405,8 @@ function checkFile(path, { strictImports, cssImports }) {
         .map((n) => n.split(/\s+as\s+/).pop());
       for (const name of names) {
         for (const use of code.matchAll(new RegExp(`<${name}\\b`, "g"))) {
-          report(10, `render icons as <Icon icon={${name}} />, so size, stroke and labelling stay consistent`, use.index, `<${name}`);
+          if (/\b(icon|iconEnd)(=\{|:)\s*$/.test(code.slice(Math.max(0, use.index - 24), use.index))) continue;
+          report(10, `render icons as <Icon icon={${name}} />, or hand them to a component as icon={<${name} />}, so size, stroke and labelling stay consistent`, use.index, `<${name}`);
         }
       }
     }

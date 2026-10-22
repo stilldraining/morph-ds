@@ -19,10 +19,17 @@ const sizeClasses = {
 
 export type IconSize = keyof typeof sizeClasses;
 
+/**
+ * An icon handed to a component: an element, <Download />. Unlike the icon itself
+ * (Download), an element can be written in server code and passed to a component that
+ * runs in the browser.
+ */
+export type IconElement = React.ReactElement<LucideProps>;
+
 export interface IconProps
   extends Omit<LucideProps, "size" | "ref" | "strokeWidth" | "absoluteStrokeWidth" | "nonScalingStroke"> {
-  /** Any Lucide icon, e.g. `import { Search } from "lucide-react"`. */
-  icon: LucideIcon;
+  /** Any Lucide icon, `Search`, or an element of one, `<Search />` (what components take). */
+  icon: LucideIcon | IconElement;
   /**
    * Leave it out beside text: the icon sizes itself from the line. Set it only
    * for an icon that stands alone (an icon-only button, an empty state).
@@ -41,17 +48,19 @@ export interface IconProps
  * The one way to render an icon. Size, stroke and alignment come from the `icon`
  * utility in globals.css; colour comes from the surrounding text (`currentColor`).
  */
-export function Icon({ icon: Glyph, size = "text", label, directional = false, className, ...props }: IconProps) {
-  return (
-    <Glyph
-      // Strokes keep the thickness the icon utility sets, at any size.
-      nonScalingStroke
-      aria-hidden={label ? undefined : true}
-      aria-label={label}
-      role={label ? "img" : undefined}
-      focusable="false"
-      className={cn("icon", sizeClasses[size], directional && "rtl:-scale-x-100", className)}
-      {...props}
-    />
-  );
+export function Icon({ icon, size = "text", label, directional = false, className, ...props }: IconProps) {
+  const shared = {
+    // Strokes keep the thickness the icon utility sets, at any size.
+    nonScalingStroke: true,
+    "aria-hidden": label ? undefined : true,
+    "aria-label": label,
+    role: label ? "img" : undefined,
+    focusable: "false" as const,
+    ...props,
+  };
+  const classes = cn("icon", sizeClasses[size], directional && "rtl:-scale-x-100", className);
+  // An element keeps what it was given and takes the system's size, stroke and alignment.
+  if (React.isValidElement<LucideProps>(icon)) return React.cloneElement(icon, { ...shared, className: cn(classes, icon.props.className) });
+  const Glyph = icon;
+  return <Glyph {...shared} className={classes} />;
 }

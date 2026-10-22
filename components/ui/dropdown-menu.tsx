@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronRight, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import { useAnimate, useReducedMotionConfig } from "motion/react";
 
 import { anchorSupported, placeFallback, setAnchor, sideOf, type Align } from "@/lib/anchor";
 import { cn } from "@/lib/cn";
 import { motionRole, timing, type Side } from "@/lib/motion";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconElement } from "@/components/ui/icon";
 import { Kbd, type KeyName } from "@/components/ui/kbd";
 
 type Keys = readonly (KeyName | (string & {}))[];
@@ -465,7 +465,7 @@ function ItemBase({ role, disabled = false, danger = false, checked, onActivate,
 }
 
 /** An icon in a row: secondary, or the row's danger or disabled colour. */
-function RowIcon({ icon, tone }: { icon: LucideIcon; tone: "default" | "danger" | "disabled" }) {
+function RowIcon({ icon, tone }: { icon: IconElement; tone: "default" | "danger" | "disabled" }) {
   return <Icon icon={icon} className={tone === "danger" ? "text-fg-danger" : tone === "disabled" ? "text-fg-disabled" : "text-fg-secondary"} />;
 }
 
@@ -480,7 +480,7 @@ function Shortcut({ keys }: { keys: Keys }) {
 export type DropdownMenuItemProps = {
   children: React.ReactNode;
   /** A Lucide icon before the label. */
-  icon?: LucideIcon;
+  icon?: IconElement;
   /** The same action's keyboard shortcut, as for Kbd: ["mod", "E"]. It's shown; binding the keys is up to you. */
   shortcut?: Keys;
   /** "danger" for actions that destroy something. */
@@ -662,7 +662,7 @@ export function DropdownMenuSub({ children }: { children: React.ReactNode }) {
 
 export type DropdownMenuSubTriggerProps = {
   children: React.ReactNode;
-  icon?: LucideIcon;
+  icon?: IconElement;
   disabled?: boolean;
   className?: string;
 };

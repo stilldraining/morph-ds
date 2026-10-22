@@ -1,12 +1,11 @@
 "use client";
 
 import * as React from "react";
-import type { LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 
 import { cn } from "@/lib/cn";
 import { motionRole } from "@/lib/motion";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconElement } from "@/components/ui/icon";
 
 export type SegmentedControlSize = "sm" | "md" | "lg";
 
@@ -14,7 +13,7 @@ export type SegmentedControlOption<V extends string> = {
   value: V;
   /** Shown, or read out when the option is icon only. */
   label: string;
-  icon?: LucideIcon;
+  icon?: IconElement;
   /** Show the icon alone; the label is still read out. */
   iconOnly?: boolean;
   disabled?: boolean;

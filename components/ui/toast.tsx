@@ -121,7 +121,7 @@ function ToastBody({ kind, title, description, action, onClose }: BodyProps) {
             {action.label}
           </Button>
         )}
-        <Button variant="ghost" size="sm" icon={X} label="Close" onClick={onClose} />
+        <Button variant="ghost" size="sm" icon={<X />} label="Close" onClick={onClose} />
       </div>
     </>
   );

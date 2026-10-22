@@ -187,14 +187,14 @@ const buttonGrid = buttonVariants
     name === "Selected" && !["secondary", "ghost"].includes(variant) ? `<td><span class="meta">n/a</span></td>` : `<td>${btn({ variant, ...extra }, text)}</td>`).join("")}</tr>`)
   .join("");
 const buttonSizes = ["sm", "md", "lg"]
-  .map((size) => `<tr><th scope="row" class="meta">${size}</th><td>${btn({ size, icon: lucide.Plus }, "New")}</td><td>${btn({ size, icon: lucide.Settings, label: "Settings" })}</td><td class="meta">${px(`var(--control-${size})`)}</td></tr>`)
+  .map((size) => `<tr><th scope="row" class="meta">${size}</th><td>${btn({ size, icon: h(lucide.Plus) }, "New")}</td><td>${btn({ size, icon: h(lucide.Settings), label: "Settings" })}</td><td class="meta">${px(`var(--control-${size})`)}</td></tr>`)
   .join("");
 const buttonIcons = [
-  btn({ variant: "primary", icon: lucide.Plus }, "New project"),
-  btn({ icon: lucide.Download }, "Export"),
-  btn({ variant: "ghost", iconEnd: lucide.ArrowRight, directional: true }, "Continue"),
-  btn({ iconEnd: lucide.ChevronDown }, "Sort"),
-  btn({ variant: "ghost", icon: lucide.Ellipsis, label: "More actions" }),
+  btn({ variant: "primary", icon: h(lucide.Plus) }, "New project"),
+  btn({ icon: h(lucide.Download) }, "Export"),
+  btn({ variant: "ghost", iconEnd: h(lucide.ArrowRight), directional: true }, "Continue"),
+  btn({ iconEnd: h(lucide.ChevronDown) }, "Sort"),
+  btn({ variant: "ghost", icon: h(lucide.Ellipsis), label: "More actions" }),
 ].join("");
 const surfaceSteps = ["surface-recess", ...[0, 1, 2, 3, 4].map((n) => `surface-${n}`)];
 const buttonSurfaces = surfaceSteps
@@ -276,8 +276,8 @@ const segSizes = ["sm", "md", "lg"]
   .join("");
 const segForms = [
   ["Text", seg({ label: "Package manager", value: "npm", options: pmOptions })],
-  ["Icons", seg({ label: "View", value: "grid", options: [{ value: "grid", label: "Grid", icon: lucide.LayoutGrid }, { value: "list", label: "List", icon: lucide.List }] })],
-  ["Icon only", seg({ label: "Align", value: "left", options: [{ value: "left", label: "Align left", icon: lucide.AlignLeft, iconOnly: true }, { value: "center", label: "Align centre", icon: lucide.AlignCenter, iconOnly: true }, { value: "right", label: "Align right", icon: lucide.AlignRight, iconOnly: true }] })],
+  ["Icons", seg({ label: "View", value: "grid", options: [{ value: "grid", label: "Grid", icon: h(lucide.LayoutGrid) }, { value: "list", label: "List", icon: h(lucide.List) }] })],
+  ["Icon only", seg({ label: "Align", value: "left", options: [{ value: "left", label: "Align left", icon: h(lucide.AlignLeft), iconOnly: true }, { value: "center", label: "Align centre", icon: h(lucide.AlignCenter), iconOnly: true }, { value: "right", label: "Align right", icon: h(lucide.AlignRight), iconOnly: true }] })],
   ["Focus", seg({ label: "Package manager focus", value: "npm", options: pmOptions }).replace('aria-checked="true"', 'aria-checked="true" data-force="focus"')],
   ["One disabled", seg({ label: "Plan", value: "free", options: [{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }, { value: "team", label: "Team", disabled: true }] })],
   ["All disabled", seg({ label: "Plan disabled", value: "free", disabled: true, options: [{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }] })],
@@ -342,17 +342,17 @@ const toastTiming = tableOf("Toast timing", ["Moment", "Time", "From"], [
 // page's flow; the Share submenu sits beside its item as it would in the top layer.
 const dm = menuParts;
 const noop = () => {};
-const menuEl = (...children) => h(dm.DropdownMenu, null, h(dm.DropdownMenuTrigger, null, h(Button, { variant: "ghost", icon: lucide.Ellipsis, label: "More actions" })), h(dm.DropdownMenuContent, null, ...children));
+const menuEl = (...children) => h(dm.DropdownMenu, null, h(dm.DropdownMenuTrigger, null, h(Button, { variant: "ghost", icon: h(lucide.Ellipsis), label: "More actions" })), h(dm.DropdownMenuContent, null, ...children));
 const fullMenu = menuEl(
-  h(dm.DropdownMenuItem, { icon: lucide.Pencil, shortcut: ["mod", "E"] }, "Edit"),
-  h(dm.DropdownMenuItem, { icon: lucide.Copy, shortcut: ["mod", "D"] }, "Duplicate"),
-  h(dm.DropdownMenuSub, null, h(dm.DropdownMenuSubTrigger, { icon: lucide.Share }, "Share"), h(dm.DropdownMenuSubContent, null, h(dm.DropdownMenuItem, { icon: lucide.Link }, "Copy link"), h(dm.DropdownMenuItem, { icon: lucide.Mail }, "Email"))),
+  h(dm.DropdownMenuItem, { icon: h(lucide.Pencil), shortcut: ["mod", "E"] }, "Edit"),
+  h(dm.DropdownMenuItem, { icon: h(lucide.Copy), shortcut: ["mod", "D"] }, "Duplicate"),
+  h(dm.DropdownMenuSub, null, h(dm.DropdownMenuSubTrigger, { icon: h(lucide.Share) }, "Share"), h(dm.DropdownMenuSubContent, null, h(dm.DropdownMenuItem, { icon: h(lucide.Link) }, "Copy link"), h(dm.DropdownMenuItem, { icon: h(lucide.Mail) }, "Email"))),
   h(dm.DropdownMenuSeparator),
   h(dm.DropdownMenuGroup, null, h(dm.DropdownMenuLabel, null, "View"), h(dm.DropdownMenuCheckboxItem, { checked: true, onCheckedChange: noop }, "Show hidden files")),
   h(dm.DropdownMenuRadioGroup, { value: "name", onValueChange: noop }, h(dm.DropdownMenuLabel, null, "Sort by"), h(dm.DropdownMenuRadioItem, { value: "name" }, "Name"), h(dm.DropdownMenuRadioItem, { value: "date" }, "Date modified"), h(dm.DropdownMenuRadioItem, { value: "size" }, "Size")),
   h(dm.DropdownMenuSeparator),
   h(dm.DropdownMenuItem, { disabled: true }, "Archive"),
-  h(dm.DropdownMenuItem, { variant: "danger", icon: lucide.Trash2 }, "Delete"),
+  h(dm.DropdownMenuItem, { variant: "danger", icon: h(lucide.Trash2) }, "Delete"),
 );
 const heldOpen = (html) => html.replace(/role="menu"/g, 'role="menu" data-force="open"');
 const menuOpen = `<div class="mstage">${heldOpen(render(fullMenu)).replace(/(<button[^>]*role="menuitem"[^>]*aria-expanded=)"false"/, '$1"true"')}</div>`;
@@ -362,11 +362,11 @@ const stateMenu = (label, item, force) => {
   return `<div class="cstate"><span class="meta">${label}</span><div class="mstage mone">${force ? html.replace('data-menu-item=""', `data-menu-item="" data-force="${force}"`) : html}</div></div>`;
 };
 const menuStates = [
-  stateMenu("Rest", h(dm.DropdownMenuItem, { icon: lucide.Pencil, shortcut: ["mod", "E"] }, "Edit")),
-  stateMenu("Highlighted (pointer or keys)", h(dm.DropdownMenuItem, { icon: lucide.Pencil, shortcut: ["mod", "E"] }, "Edit"), "focus"),
-  stateMenu("Pressed (choosing)", h(dm.DropdownMenuItem, { icon: lucide.Pencil, shortcut: ["mod", "E"] }, "Edit"), "focus active"),
-  stateMenu("Danger, highlighted", h(dm.DropdownMenuItem, { variant: "danger", icon: lucide.Trash2 }, "Delete"), "focus"),
-  stateMenu("Disabled", h(dm.DropdownMenuItem, { disabled: true, icon: lucide.Archive }, "Archive")),
+  stateMenu("Rest", h(dm.DropdownMenuItem, { icon: h(lucide.Pencil), shortcut: ["mod", "E"] }, "Edit")),
+  stateMenu("Highlighted (pointer or keys)", h(dm.DropdownMenuItem, { icon: h(lucide.Pencil), shortcut: ["mod", "E"] }, "Edit"), "focus"),
+  stateMenu("Pressed (choosing)", h(dm.DropdownMenuItem, { icon: h(lucide.Pencil), shortcut: ["mod", "E"] }, "Edit"), "focus active"),
+  stateMenu("Danger, highlighted", h(dm.DropdownMenuItem, { variant: "danger", icon: h(lucide.Trash2) }, "Delete"), "focus"),
+  stateMenu("Disabled", h(dm.DropdownMenuItem, { disabled: true, icon: h(lucide.Archive) }, "Archive")),
   stateMenu("Tick", h(dm.DropdownMenuCheckboxItem, { checked: true, onCheckedChange: noop }, "Show hidden files")),
 ].join("");
 const menuTiming = tableOf("Menu timing", ["Moment", "Time", "From"], [
@@ -466,18 +466,18 @@ const appNav = (current, { open = true, subOpen = false } = {}) =>
         h(sb.SidebarGroup, null,
           h(sb.SidebarGroupLabel, null, "Workspace"),
           h(sb.SidebarMenu, null,
-            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.House, isActive: current === "home" }, "Home")),
-            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Inbox, badge: 3, isActive: current === "inbox" }, "Inbox")),
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.House), isActive: current === "home" }, "Home")),
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.Inbox), badge: 3, isActive: current === "inbox" }, "Inbox")),
             h(sb.SidebarMenuItem, { defaultOpen: subOpen },
-              h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Folder, isActive: current === "projects" }, "Projects"),
+              h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.Folder), isActive: current === "projects" }, "Projects"),
               h(sb.SidebarMenuSub, null, ...["Atlas", "Borealis", "Cascade"].map((p) => h(sb.SidebarMenuSubItem, { key: p }, h(sb.SidebarMenuSubButton, { href: "#sidebar", isActive: current === p }, p))))),
-            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.CalendarDays, isActive: current === "calendar" }, "Calendar")))),
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.CalendarDays), isActive: current === "calendar" }, "Calendar")))),
         h(sb.SidebarGroup, null,
           h(sb.SidebarGroupLabel, null, "Team"),
           h(sb.SidebarMenu, null,
-            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Users, isActive: current === "people" }, "People")),
-            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.ChartColumn, isActive: current === "reports" }, "Reports"))))),
-      h(sb.SidebarFooter, null, h(sb.SidebarMenu, null, h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Settings }, "Settings"))))),
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.Users), isActive: current === "people" }, "People")),
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.ChartColumn), isActive: current === "reports" }, "Reports"))))),
+      h(sb.SidebarFooter, null, h(sb.SidebarMenu, null, h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.Settings) }, "Settings"))))),
     h(sb.SidebarInset, null,
       h("header", { className: "flex h-header shrink-0 items-center gap-related border-b border-line-subtle px-3" }, h(sb.SidebarTrigger, null), h("span", { className: "text-label-md text-fg-default" }, "Inbox"))));
 const sbStage = (el) => `<div class="sbstage">${render(el)}</div>`;
@@ -501,7 +501,7 @@ const sidebarDocs = sbStage(
 );
 // Item states, held still: the same item at rest, hovered, focused, and as the current page.
 const itemOf = (props, force) => {
-  const html = render(h(sb.SidebarProvider, { className: "h-auto bg-transparent" }, h(sb.Sidebar, { collapsible: "none" }, h(sb.SidebarMenu, null, h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: L.Inbox, badge: 3, ...props }, "Inbox"))))));
+  const html = render(h(sb.SidebarProvider, { className: "h-auto bg-transparent" }, h(sb.Sidebar, { collapsible: "none" }, h(sb.SidebarMenu, null, h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.Inbox), badge: 3, ...props }, "Inbox"))))));
   return force ? html.replace('<a href="#sidebar"', `<a href="#sidebar" data-force="${force}"`) : html;
 };
 const sidebarStates = [["Rest", {}, ""], ["Hover", {}, "hover"], ["Focus", {}, "focus"], ["Current page", { isActive: true }, ""]]

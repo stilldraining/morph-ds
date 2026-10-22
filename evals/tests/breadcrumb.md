@@ -159,7 +159,7 @@ Directional forms keep the role: `rounded-t-card`. A nested surface uses a small
 
 ### Icons
 
-- [icon](/r/icon.json): `components/ui/icon.tsx`. Lucide icons only (`lucide-react`, pinned at 1.50.0), always rendered through `<Icon icon={Search} />`, never as `<Search />`. Custom icons are drawn on Lucide's 24px grid with round ends and joins. Logos are images, not icons.
+- [icon](/r/icon.json): `components/ui/icon.tsx`. Lucide icons only (`lucide-react`, pinned at 1.50.0), rendered through `<Icon icon={Search} />` when standing alone, never as a bare `<Search />`. Components take an icon element instead, `<Button icon={<Search />}>`: an element can be written in server code and handed to a component that runs in the browser, which the icon itself can't, and the component sizes and strokes it like `<Icon>`. Custom icons are drawn on Lucide's 24px grid with round ends and joins. Logos are images, not icons.
 - **Beside text, leave `size` out.** The icon sizes itself from the line it sits on: the line height minus 4px, never under 12px. 12/16 text gets a 12px icon, 14/20 a 16px icon, 16/24 a 20px icon, 20/28 a 24px icon. It centres on the first line, in a flex row (`flex items-start gap-2`) or inline in a sentence.
 - **Standing alone, set `size`**: `xs` 12 (chips), `sm` 16 (small icon button, 32), `md` 20 (medium icon button, 40; bottom bar), `lg` 24 (large icon button, 48), `xl` 32 (feature icons), `2xl` 48 (empty states).
 - **Stroke** is set by the system: 7.5% of the icon's size, never under 1px or over 2px, drawn at that thickness at any size. Never pass `strokeWidth`.
@@ -256,10 +256,10 @@ Built on the foundations above, each with every state. The library page (`npm ru
 ```tsx
 <Button>Cancel</Button>                                         // secondary is the default
 <Button variant="primary">Save changes</Button>                 // one primary per view
-<Button variant="ghost" size="sm" iconEnd={ArrowRight} directional>Continue</Button>
+<Button variant="ghost" size="sm" iconEnd={<ArrowRight />} directional>Continue</Button>
 <Button variant="danger" loading={deleting}>Delete</Button>
-<Button icon={Settings} label="Settings" />                     // icon only: label required
-<Button icon={Star} pressed={starred} onPressedChange={setStarred}>Star</Button>
+<Button icon={<Settings />} label="Settings" />                     // icon only: label required
+<Button icon={<Star />} pressed={starred} onPressedChange={setStarred}>Star</Button>
 <Button href="/billing">Billing</Button>                        // renders a real link
 <Button type="submit" variant="primary" fullWidth>Create account</Button>
 ```
@@ -359,7 +359,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
   options={[{ value: "pnpm", label: "pnpm" }, { value: "npm", label: "npm" }]}
 />
 <SegmentedControl label="View" size="md" value={view} onValueChange={setView}
-  options={[{ value: "grid", label: "Grid", icon: LayoutGrid, iconOnly: true }, { value: "list", label: "List", icon: List, iconOnly: true }]} />
+  options={[{ value: "grid", label: "Grid", icon: <LayoutGrid />, iconOnly: true }, { value: "list", label: "List", icon: <List />, iconOnly: true }]} />
 ```
 
 - One choice out of two to five, taking effect at once. More options or long labels: a select. On or off: a switch.
@@ -373,7 +373,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
 
 ```tsx
 <Tooltip content="Copy" shortcut={["mod", "C"]}>
-  <Button icon={Copy} label="Copy" variant="ghost" />
+  <Button icon={<Copy />} label="Copy" variant="ghost" />
 </Tooltip>
 <Tooltip content="Opens on the right" side="right">…</Tooltip>
 ```
@@ -416,12 +416,12 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 ```tsx
 <DropdownMenu>
   <DropdownMenuTrigger>
-    <Button iconEnd={ChevronDown}>Actions</Button>   // wraps one Button, like Tooltip
+    <Button iconEnd={<ChevronDown />}>Actions</Button>   // wraps one Button, like Tooltip
   </DropdownMenuTrigger>
   <DropdownMenuContent>
-    <DropdownMenuItem icon={Pencil} shortcut={["mod", "E"]} onSelect={edit}>Edit</DropdownMenuItem>
+    <DropdownMenuItem icon={<Pencil />} shortcut={["mod", "E"]} onSelect={edit}>Edit</DropdownMenuItem>
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger icon={Share}>Share</DropdownMenuSubTrigger>
+      <DropdownMenuSubTrigger icon={<Share />}>Share</DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         <DropdownMenuItem onSelect={copyLink}>Copy link</DropdownMenuItem>
       </DropdownMenuSubContent>
@@ -438,13 +438,13 @@ toast.dismiss(id)                         // or toast.dismiss() for all
     </DropdownMenuRadioGroup>
     <DropdownMenuSeparator />
     <DropdownMenuItem disabled>Archive</DropdownMenuItem>
-    <DropdownMenuItem variant="danger" icon={Trash2} onSelect={remove}>Delete</DropdownMenuItem>
+    <DropdownMenuItem variant="danger" icon={<Trash2 />} onSelect={remove}>Delete</DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
 ```
 
 - A list of actions or choices opened from one Button. For going to pages use links; for a value in a form, a select.
-- Items: `icon` (a Lucide icon), `shortcut` (keys as for Kbd: `["mod", "E"]`), `variant` (`"default"` or `"danger"`), `disabled`, `onSelect`.
+- Items: `icon` (an icon element, `<Pencil />`), `shortcut` (keys as for Kbd: `["mod", "E"]`), `variant` (`"default"` or `"danger"`), `disabled`, `onSelect`.
 - `DropdownMenuCheckboxItem` (`checked`, `onCheckedChange`) and `DropdownMenuRadioGroup` (`value`, `onValueChange`) with `DropdownMenuRadioItem` (`value`) stay open when changed; anything else closes the menu.
 - `DropdownMenuLabel` names a group; `DropdownMenuSeparator` divides groups.
 - Submenus: `DropdownMenuSub` holding a `DropdownMenuSubTrigger` and a `DropdownMenuSubContent`.
@@ -518,10 +518,10 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
         <SidebarGroupLabel>Workspace</SidebarGroupLabel>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton href="/inbox" icon={Inbox} badge={3} isActive={path === "/inbox"}>Inbox</SidebarMenuButton>
+            <SidebarMenuButton href="/inbox" icon={<Inbox />} badge={3} isActive={path === "/inbox"}>Inbox</SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton href="/projects" icon={Folder} isActive={path === "/projects"}>Projects</SidebarMenuButton>
+            <SidebarMenuButton href="/projects" icon={<Folder />} isActive={path === "/projects"}>Projects</SidebarMenuButton>
             <SidebarMenuSub>
               <SidebarMenuSubItem>
                 <SidebarMenuSubButton href="/projects/atlas" isActive={path === "/projects/atlas"}>Atlas</SidebarMenuSubButton>
@@ -541,7 +541,7 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
 ```
 
 - The app's main navigation: places in groups, one level of pages under a place. Actions are a Menu; views within a page a Segmented control.
-- shadcn's part names, with the system's props: `SidebarMenuButton` takes `href` (else it's a button with `onClick`), `icon` (a Lucide icon), `isActive`, `badge` and `tooltip` (the rail's name; the label when it's text). There is no `asChild`: pass the app's link component once, `<SidebarProvider link={Link}>`; plain `<a>` reloads the page and the marker can't travel.
+- shadcn's part names, with the system's props: `SidebarMenuButton` takes `href` (else it's a button with `onClick`), `icon` (an icon element, `<Inbox />`), `isActive`, `badge` and `tooltip` (the rail's name; the label when it's text). There is no `asChild`: pass the app's link component once, `<SidebarProvider link={Link}>`; plain `<a>` reloads the page and the marker can't travel.
 - `Sidebar` `collapsible`: `"icon"` (default) folds to the 64px rail, so every top-level item needs an icon; `"offcanvas"` hides it, for a sidebar without icons (the component page); `"none"` never collapses. `label` names the `<nav>` ("Main").
 - Collapsing: `SidebarTrigger` or Ctrl B / ⌘ B (ignored while typing). Remembered in the `sidebar_state` cookie; pass its value as `defaultOpen` so it renders right at once. `useSidebar()` returns `state`, `isMobile`, `toggleSidebar`, `openMobile`, `setOpenMobile`.
 - Screens: the sidebar (`w-sidebar`, 240) from `lg`; the rail (`w-rail`, 64) on tablets, expandable; on phones, under `md`, a bottom sheet (the Sheet) opened by `SidebarTrigger`, closing as soon as a page is chosen.
@@ -563,7 +563,7 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
 7. Spacing uses the roles (`gap-related`, `gap-group`, `gap-section`, `px-gutter`, `pb-gutter`, `pt-safe`, `pb-safe`) or the 4px grid steps listed above, with no arbitrary values.
 8. Radius by role: `rounded-inline`, `-control`, `-card`, `-overlay`, `-panel` or `-full`. Never a size name, and never bare `rounded`.
 9. Layers by name: `z-sticky`, `-dropdown`, `-overlay`, `-popover`, `-toast` or `-tooltip`. Never a z-index number.
-10. Icons only through `<Icon icon={...} />`, never sized by hand (no `size-*`, `w-*`, `h-*` or `icon-*` classes, no `width`, `height` or `strokeWidth` props): leave `size` out beside text, or set `size="sm"` to `"2xl"` when it stands alone.
+10. Icons only through `<Icon icon={...} />`, or handed to a component as an element (`icon={<Download />}`), never sized by hand (no `size-*`, `w-*`, `h-*` or `icon-*` classes, no `width`, `height` or `strokeWidth` props): leave `size` out beside text, or set `size="sm"` to `"2xl"` when it stands alone.
 11. A color token goes with the utilities of its role: `fg-*` with `text-`, `line-*` with `border-`, `divide-` or `outline-`, surfaces and fills with `bg-`. `text-brand` is a mistake; `text-fg-brand` is right.
 12. Type: components use roles only (`text-body-md`, `text-label-sm`...). Product UI may also use size primitives (`text-size-18`), weights (`font-light` to `font-extrabold`) and families. Nobody uses Tailwind's own sizes (`text-sm`, `text-2xl`), arbitrary values (`text-[17px]`, `leading-[1.3]`), line-height overrides other than `leading-none`, or the thin, extralight and black weights.
 13. Motion: components animate only through `motionRole`, `transition-state`, `animate-spin` and `animate-pulse`. No `duration-*`, `ease-*`, `delay-*` or other `transition-*` classes in components, no literal timing (`duration: 0.3`, `ease: [...]`, `type: "spring"`), and no `spring()` or `tween()` (those are the box). Product UI may use box durations (`duration-150`), the curves and `spring()`/`tween()`. Nobody uses durations outside the box, arbitrary timing (`duration-[400ms]`), hand-set spring physics (`stiffness`, `damping`, `bounce`, `visualDuration` numbers) or other `animate-*` loops.

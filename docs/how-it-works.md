@@ -457,6 +457,8 @@ Icons sit beside text more than anywhere else, so they are tied to it. An icon t
 
 ### Stroke
 
+**Components take icon elements**, `icon={<Download />}`, not the icon itself. Next renders components on the server by default, and Button, Menu, Segmented control and Sidebar run in the browser; React can't pass a function such as an icon from one to the other, so `icon={Download}` failed in a server component (found building the component page). An element can cross, and `<Icon>` takes either form, giving an element the same size, stroke and alignment. The old form is now a type error, so the mistake is caught before it runs. The Menu test's frozen stand-ins keep the form the models were tested on.
+
 Lucide draws at 24px, so a smaller icon normally gets thinner lines and a larger one thicker. Instead, `<Icon>` asks Lucide for non-scaling strokes and the `icon` utility sets them to `--icon-stroke` (7.5%) of the size, between `--icon-stroke-min` (1px) and `--icon-stroke-max` (2px). Lines stay close to the text's own strokes: 1px at 12, 1.2px at 16, 1.5px at 20, 1.8px at 24, 2px from 32. A 12px icon stays crisp and a 48px one doesn't turn heavy.
 
 ### Colour
@@ -620,7 +622,7 @@ Each component is built only from the foundations above, with every state, and a
 7. Spacing by role (`related`, `group`, `section`, `gutter`, `safe`) or on the 4px grid steps.
 8. Radius by role.
 9. Layers by name.
-10. Icons only through `Icon`, never sized or stroked by hand.
+10. Icons only through `Icon`, or handed to a component as an element, never sized or stroked by hand.
 11. A color token goes with the utilities of its role.
 12. Type: roles in components, primitives allowed in product code, never arbitrary.
 13. Motion: roles in components (`motionRole`, `transition-state`, the two loops), the box allowed in product code (`duration-150`, `ease-out`, `spring(300)`), never made-up timing or hand-set spring physics.

@@ -9,13 +9,13 @@ export function FormatToolbar(props: { onBold: () => void; onItalic: () => void;
   return (
     <div className="flex gap-1">
       <Tooltip content="Bold" shortcut={["mod", "B"]}>
-        <Button variant="ghost" size="sm" icon={Bold} label="Bold" onClick={props.onBold} />
+        <Button variant="ghost" size="sm" icon={<Bold />} label="Bold" onClick={props.onBold} />
       </Tooltip>
       <Tooltip content="Italic" shortcut={["mod", "I"]}>
-        <Button variant="ghost" size="sm" icon={Italic} label="Italic" onClick={props.onItalic} />
+        <Button variant="ghost" size="sm" icon={<Italic />} label="Italic" onClick={props.onItalic} />
       </Tooltip>
       <Tooltip content="Link" shortcut={["mod", "K"]}>
-        <Button variant="ghost" size="sm" icon={Link} label="Link" onClick={props.onLink} />
+        <Button variant="ghost" size="sm" icon={<Link />} label="Link" onClick={props.onLink} />
       </Tooltip>
     </div>
   );

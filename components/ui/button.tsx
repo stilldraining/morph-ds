@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { LoaderCircle, type LucideIcon } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { motion } from "motion/react";
 
 import { cn } from "@/lib/cn";
 import { motionRole } from "@/lib/motion";
-import { Icon, type IconSize } from "@/components/ui/icon";
+import { Icon, type IconElement, type IconSize } from "@/components/ui/icon";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -74,9 +74,9 @@ type CommonProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** An icon before the label: what the action is. */
-  icon?: LucideIcon;
+  icon?: IconElement;
   /** An icon after the label: where it goes. */
-  iconEnd?: LucideIcon;
+  iconEnd?: IconElement;
   /** Flip the icons in right-to-left languages, for arrows and chevrons. */
   directional?: boolean;
   /** Busy: keeps its width, shows a spinner, ignores clicks. */
@@ -90,7 +90,7 @@ type CommonProps = {
 };
 
 /** Text, or an icon with a label for screen readers. */
-type Content = { children: React.ReactNode; label?: string } | { children?: never; label: string; icon: LucideIcon };
+type Content = { children: React.ReactNode; label?: string } | { children?: never; label: string; icon: IconElement };
 
 // Motion redefines these handlers, so the native ones are left out.
 type MotionConflicts = "onAnimationStart" | "onAnimationEnd" | "onAnimationIteration" | "onDrag" | "onDragStart" | "onDragEnd" | "style";

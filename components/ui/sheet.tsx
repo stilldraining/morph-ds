@@ -281,7 +281,7 @@ export function SheetContent({ children, side = "right", size = "md", showClose 
         </Phone.Provider>
         {showClose && (
           <div className={cn("absolute right-4", phone ? "top-5" : "top-4")}>
-            <Button variant="ghost" size="sm" icon={X} label="Close" onClick={() => setOpen(false)} />
+            <Button variant="ghost" size="sm" icon={<X />} label="Close" onClick={() => setOpen(false)} />
           </div>
         )}
       </div>

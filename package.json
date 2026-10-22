@@ -16,7 +16,8 @@
     "classes:check": "node scripts/check-classes.mjs",
     "library:build": "next build && node scripts/build-library.mjs",
     "evals:build": "node scripts/build-evals.mjs",
-    "evals:score": "node scripts/score-evals.mjs"
+    "evals:score": "node scripts/score-evals.mjs",
+    "site:snapshot": "next build && node scripts/snapshot-site.mjs"
   },
   "dependencies": {
     "@shikijs/transformers": "4.5.0",

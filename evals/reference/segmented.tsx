@@ -11,8 +11,8 @@ export function ViewSwitcher(props: { view: "grid" | "list"; onViewChange: (view
       value={props.view}
       onValueChange={props.onViewChange}
       options={[
-        { value: "grid", label: "Grid", icon: LayoutGrid, iconOnly: true },
-        { value: "list", label: "List", icon: List, iconOnly: true },
+        { value: "grid", label: "Grid", icon: <LayoutGrid />, iconOnly: true },
+        { value: "list", label: "List", icon: <List />, iconOnly: true },
       ]}
     />
   );

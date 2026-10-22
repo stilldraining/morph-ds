@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, ChevronRight, PanelLeft, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronRight, PanelLeft } from "lucide-react";
 import { animate, motion, useReducedMotionConfig } from "motion/react";
 
 import { cn } from "@/lib/cn";
 import { motionRole } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconElement } from "@/components/ui/icon";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip } from "@/components/ui/tooltip";
 
@@ -349,8 +349,8 @@ export type SidebarMenuButtonProps = {
   children: React.ReactNode;
   /** Where it goes. Without href it's a button (onClick). */
   href?: string;
-  /** A Lucide icon. Every top-level item needs one for the rail. */
-  icon?: LucideIcon;
+  /** A Lucide icon element, <Inbox />. Every top-level item needs one for the rail. */
+  icon?: IconElement;
   /** The current page: the marker sits on it and links say aria-current="page". */
   isActive?: boolean;
   /** A count at the end, in tertiary text. */
@@ -611,7 +611,7 @@ export function SidebarTrigger({ className }: { className?: string }) {
   const expanded = screen === "phone" ? openMobile : !collapsed;
   const label = screen === "phone" ? "Open navigation" : collapsed ? "Expand the sidebar" : "Collapse the sidebar";
   const button = (
-    <Button variant="ghost" size="sm" icon={PanelLeft} label={label} aria-expanded={expanded} aria-controls={navId} onClick={toggle} className={className} />
+    <Button variant="ghost" size="sm" icon={<PanelLeft />} label={label} aria-expanded={expanded} aria-controls={navId} onClick={toggle} className={className} />
   );
   return screen === "phone" ? (
     button

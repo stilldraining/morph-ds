@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // AI test material: stand-ins, reference answers and agents' replies are scored by scripts/score-evals.mjs.
     "evals/**",
+    // The component pages saved for review (npm run site:snapshot): generated bundles.
+    "site/**",
   ]),
 ]);
 

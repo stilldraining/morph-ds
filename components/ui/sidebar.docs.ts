@@ -6,7 +6,7 @@ export const sidebarDocs: ComponentDocs = {
   use: [
     "An app's main navigation: its places, in groups, with up to one level of pages under a place.",
     "Parts follow shadcn's names: SidebarProvider around the app, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, SidebarFooter, SidebarInset for the content and SidebarTrigger in its header.",
-    "SidebarMenuButton takes href, icon (a Lucide icon), isActive, badge and tooltip. Pass the app's link component once, <SidebarProvider link={Link}>, so pages change without a reload and the marker can travel.",
+    "SidebarMenuButton takes href, icon (an icon element, <Inbox />), isActive, badge and tooltip. Pass the app's link component once, <SidebarProvider link={Link}>, so pages change without a reload and the marker can travel.",
     'Sidebar takes collapsible: "icon" (the 64px rail; every top-level item needs an icon), "offcanvas" (hides; for a sidebar without icons) or "none".',
     "For long pages, <SidebarSections sections={[{ id, label }]} /> under the current page lists its sections and follows the one in view.",
     "Pass the sidebar_state cookie's value as defaultOpen, so a remembered rail renders as a rail at once.",

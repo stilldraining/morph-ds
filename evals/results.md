@@ -1,6 +1,6 @@
 # AI test results
 
-Scored 2026-10-22 20:50 from `evals/runs` by `npm run evals:score`. How the tests work: `evals/README.md`.
+Scored 2026-10-22 21:14 from `evals/runs` by `npm run evals:score`. How the tests work: `evals/README.md`.
 
 - **Types**: errors when the answer is type-checked against the system (or a stand-in for an API not built yet). 0 means it compiles.
 - **Rules**: problems found by the system's own rule check (`scripts/check-rules.mjs`), as product code.
@@ -52,33 +52,33 @@ Scored 2026-10-22 20:50 from `evals/runs` by `npm run evals:score`. How the test
 
 <details><summary>cursor-gemini-4-argon-high-1: what went wrong</summary>
 
-- Rule: line 61: rule 10: render icons as <Icon icon={Copy} />, so size, stroke and labelling stay consistent (<Copy)
-- Rule: line 48: rule 10: render icons as <Icon icon={Ellipsis} />, so size, stroke and labelling stay consistent (<Ellipsis)
-- Rule: line 55: rule 10: render icons as <Icon icon={Pencil} />, so size, stroke and labelling stay consistent (<Pencil)
-- Rule: line 69: rule 10: render icons as <Icon icon={Share} />, so size, stroke and labelling stay consistent (<Share)
-- Rule: line 115: rule 10: render icons as <Icon icon={Trash2} />, so size, stroke and labelling stay consistent (<Trash2)
+- Rule: line 61: rule 10: render icons as <Icon icon={Copy} />, or hand them to a component as icon={<Copy />}, so size, stroke and labelling stay consistent (<Copy)
+- Rule: line 48: rule 10: render icons as <Icon icon={Ellipsis} />, or hand them to a component as icon={<Ellipsis />}, so size, stroke and labelling stay consistent (<Ellipsis)
+- Rule: line 55: rule 10: render icons as <Icon icon={Pencil} />, or hand them to a component as icon={<Pencil />}, so size, stroke and labelling stay consistent (<Pencil)
+- Rule: line 69: rule 10: render icons as <Icon icon={Share} />, or hand them to a component as icon={<Share />}, so size, stroke and labelling stay consistent (<Share)
+- Rule: line 115: rule 10: render icons as <Icon icon={Trash2} />, or hand them to a component as icon={<Trash2 />}, so size, stroke and labelling stay consistent (<Trash2)
 
 </details>
 
 <details><summary>cursor-gpt-5.6-sol-1: what went wrong</summary>
 
-- Rule: line 75: rule 10: render icons as <Icon icon={Copy} />, so size, stroke and labelling stay consistent (<Copy)
-- Rule: line 61: rule 10: render icons as <Icon icon={Ellipsis} />, so size, stroke and labelling stay consistent (<Ellipsis)
-- Rule: line 67: rule 10: render icons as <Icon icon={Pencil} />, so size, stroke and labelling stay consistent (<Pencil)
-- Rule: line 84: rule 10: render icons as <Icon icon={Share} />, so size, stroke and labelling stay consistent (<Share)
-- Rule: line 134: rule 10: render icons as <Icon icon={Trash2} />, so size, stroke and labelling stay consistent (<Trash2)
+- Rule: line 75: rule 10: render icons as <Icon icon={Copy} />, or hand them to a component as icon={<Copy />}, so size, stroke and labelling stay consistent (<Copy)
+- Rule: line 61: rule 10: render icons as <Icon icon={Ellipsis} />, or hand them to a component as icon={<Ellipsis />}, so size, stroke and labelling stay consistent (<Ellipsis)
+- Rule: line 67: rule 10: render icons as <Icon icon={Pencil} />, or hand them to a component as icon={<Pencil />}, so size, stroke and labelling stay consistent (<Pencil)
+- Rule: line 84: rule 10: render icons as <Icon icon={Share} />, or hand them to a component as icon={<Share />}, so size, stroke and labelling stay consistent (<Share)
+- Rule: line 134: rule 10: render icons as <Icon icon={Trash2} />, or hand them to a component as icon={<Trash2 />}, so size, stroke and labelling stay consistent (<Trash2)
 
 </details>
 
 <details><summary>cursor-haiku-5.5-1: what went wrong</summary>
 
-- Rule: line 85: rule 10: render icons as <Icon icon={Copy} />, so size, stroke and labelling stay consistent (<Copy)
-- Rule: line 73: rule 10: render icons as <Icon icon={Ellipsis} />, so size, stroke and labelling stay consistent (<Ellipsis)
-- Rule: line 97: rule 10: render icons as <Icon icon={Link} />, so size, stroke and labelling stay consistent (<Link)
-- Rule: line 101: rule 10: render icons as <Icon icon={Mail} />, so size, stroke and labelling stay consistent (<Mail)
-- Rule: line 79: rule 10: render icons as <Icon icon={Pencil} />, so size, stroke and labelling stay consistent (<Pencil)
-- Rule: line 92: rule 10: render icons as <Icon icon={Share} />, so size, stroke and labelling stay consistent (<Share)
-- Rule: line 139: rule 10: render icons as <Icon icon={Trash2} />, so size, stroke and labelling stay consistent (<Trash2)
+- Rule: line 85: rule 10: render icons as <Icon icon={Copy} />, or hand them to a component as icon={<Copy />}, so size, stroke and labelling stay consistent (<Copy)
+- Rule: line 73: rule 10: render icons as <Icon icon={Ellipsis} />, or hand them to a component as icon={<Ellipsis />}, so size, stroke and labelling stay consistent (<Ellipsis)
+- Rule: line 97: rule 10: render icons as <Icon icon={Link} />, or hand them to a component as icon={<Link />}, so size, stroke and labelling stay consistent (<Link)
+- Rule: line 101: rule 10: render icons as <Icon icon={Mail} />, or hand them to a component as icon={<Mail />}, so size, stroke and labelling stay consistent (<Mail)
+- Rule: line 79: rule 10: render icons as <Icon icon={Pencil} />, or hand them to a component as icon={<Pencil />}, so size, stroke and labelling stay consistent (<Pencil)
+- Rule: line 92: rule 10: render icons as <Icon icon={Share} />, or hand them to a component as icon={<Share />}, so size, stroke and labelling stay consistent (<Share)
+- Rule: line 139: rule 10: render icons as <Icon icon={Trash2} />, or hand them to a component as icon={<Trash2 />}, so size, stroke and labelling stay consistent (<Trash2)
 
 </details>
 

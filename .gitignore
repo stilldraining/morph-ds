@@ -45,3 +45,6 @@ next-env.d.ts
 
 # AI tests: scratch space for scoring
 /evals/.work/
+
+# The component pages saved for review (npm run site:snapshot)
+/site/
