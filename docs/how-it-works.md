@@ -68,6 +68,7 @@ Semantic names read role first, then intent, then emphasis or state. Knowing the
 - **Surfaces**, `surface-0` to `surface-5`: the elevation ladder.
 - **Text and icons**, `fg-*`: `fg-default`, `fg-secondary`, `fg-tertiary`, `fg-disabled`, the intent colors `fg-brand`, `fg-positive`, `fg-warning`, `fg-danger`, and the "on" pairs described below.
 - **Fills**, by intent: `brand`, `positive`, `warning`, `danger`, each with `-hover`, `-pressed`, `-subtle`, `-subtle-hover` and `-subtle-pressed`. Plus `disabled` and `scrim`.
+- **Syntax**, `--code-*`: `fg`, `keyword`, `string`, `function`, `constant`, `comment`, `punctuation`, `parameter`. Variables rather than utilities, because only the code block's `code-body` utility uses them.
 - **Lines**, `line-*`: `line-subtle`, `line-default`, `line-strong`, `line-focus`, the intent lines, and `line-disabled`.
 
 Rule 11 binds each family to its kind of utility: `fg-*` goes with `text-`, `line-*` with `border-`, `divide-` and `outline-`, and surfaces and fills with `bg-`. This catches the easiest mistake to make, `text-brand`, which would paint text in the fill color.
@@ -81,7 +82,7 @@ Depth comes from lightness. The closer a surface is to the user, the lighter it 
 | recess | Quietened content on the canvas (see below) | `#060607` |
 | 0 | App canvas | `#0b0b0d` |
 | 1 | Cards and panels | `#111113` |
-| 2 | Inputs, controls, code blocks | `#18181a` |
+| 2 | Inputs, controls | `#18181a` |
 | 3 | Dialogs and drawers; hover of a level-2 control | `#1f1f21` |
 | 4 | Popovers, menus, tooltips; press of a level-2 control | `#262628` |
 | 5 | Level 4 plus the focus ring (same shade) | `#262628` |
@@ -342,7 +343,7 @@ These rules govern how a component moves in relation to what is around it.
 - **Neighbours make room.** Items added or removed in a list move their siblings with `layout`, never jump.
 - **Parent first, children after.** A container arrives, then its items follow `staggerDelay(index)` apart. Leaving happens all at once.
 - **Tooltips wait, then skip the wait.** A tooltip shows 400ms after hover or focus (`timing.tooltipShow`) and hides at once. Moving to another within 300ms (`timing.tooltipSkip`) shows it straight away, with no entrance, so scanning a toolbar isn't slow.
-- **Messages stay long enough to read.** A toast stays 5s (`timing.toast`), 10s with an action (`timing.toastAction`), and an error until it's closed. These are reading times, not motion, so they sit beside the tooltip's waits rather than in the duration box.
+- **Messages stay long enough to read.** A toast stays 5s (`timing.toast`), 10s with an action (`timing.toastAction`), and an error until it's closed. A copy button's tick stays 2s (`timing.copied`). These are reading times, not motion, so they sit beside the tooltip's waits rather than in the duration box.
 - **Everything can be interrupted.** Changing your mind halfway turns an animation back from wherever it is. Nothing queues, no animation blocks a click or a keypress, and focus moves at once, not after the animation.
 - **Only position, size and opacity move.** Colours and shadows change through states.
 
@@ -582,6 +583,17 @@ Each component is built only from the foundations above, with every state, and a
 - **How overlays stack**: menus and tooltips opened inside a sheet are part of it and open after it, so they sit above it. Toasts would be inert behind it, so while it's open the stack renders inside its dialog (`lib/overlays.ts` keeps the open modals), and moves out of its way: to the bottom left beside a right-hand sheet, to the top of the screen above a bottom sheet.
 - **Names**: shadcn's parts (Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose), with `side` and `size` in the system's words. Measured for the Menu, inferred for the Sheet: agents follow the docs whichever names are used, and reach for shadcn's without them.
 
+### Code block
+
+`components/ui/code-block.tsx` and its browser half, `code-block-frame.tsx`. Code people read and copy.
+
+- **Coloured on the server.** Shiki 4.5 turns code into coloured HTML on the server, so none of its grammars or its regex engine reach the browser. Its CSS-variables theme leaves every colour to the system: the `code-body` utility maps Shiki's variables onto the `--code-*` tokens. Restrained, as agreed: violet keywords, green strings, yellow constants, the rest neutral. Comments moved from tertiary text (`neutral-450`) to `neutral-400` when the contrast check measured 4.26:1 for them on a code block over surface 3; every syntax colour now clears 4.5:1 (worst 5.35:1) over the recess and surfaces 0 to 3.
+- **One component**: `<CodeBlock code lang title highlight lineNumbers peek>`, or `commands` for an install command, plus `<Code>` inside sentences. It's an async server component; the header, copying, the fold and the package manager switch are a small client component it renders.
+- **Long code peeks**: more than 16 lines show 12, fading at the foot with a mask (so it works on any surface) that's gone before the "Show all" button. Opening and closing spring on `layout`; the body is a plain element, so once the spring settles React's style takes over again.
+- **Copying**: the icon crossfades to a tick on `fade`, the same crossfade as everywhere else, and back after `timing.copied`; "Copied" goes to a polite live region.
+- **Package managers**: pnpm, npm, yarn, bun on a Segmented control. The choice is shared by every block on the page through a small store, and kept in `localStorage`; the server renders pnpm.
+- **Next's cache components**: Shiki's tokenizer reads `Date.now()` to stop runaway grammars, and a prerender with `cacheComponents` refuses a clock read outside a cache. Putting `"use cache"` inside the component would fix it, but Next's compiler refuses `"use cache"` in any app that hasn't turned `cacheComponents` on (checked in its compiler), so the component would break those apps. Instead it stays plain, and pages that use `cacheComponents` render code blocks inside a `"use cache"` scope. Highlighting is deterministic, so caching it costs nothing.
+
 ## 11. The nineteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
@@ -589,7 +601,7 @@ Each component is built only from the foundations above, with every state, and a
 1. No pure black.
 2. Shadows only through the depth channel; no rings.
 3. Semantic tokens only: no hex, no color functions, no arbitrary colors, no Tailwind palette colors.
-4. One file per component; components import only React (and react-dom for portals), Lucide, Motion, `cn`, the motion roles, the anchor and overlays helpers and other components.
+4. One file per component; components import only React (and react-dom for portals), Lucide, Motion, `cn`, the motion roles, the anchor and overlays helpers, Shiki (for the code block) and other components.
 5. Dark only: no `dark:` variants.
 6. Real controls: no clickable `<div>` or `<span>`.
 7. Spacing by role (`related`, `group`, `section`, `gutter`, `safe`) or on the 4px grid steps.

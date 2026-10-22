@@ -41,7 +41,7 @@ Two tiers. Primitives (`--neutral-*`, `--violet-*`, `--green-*`, `--yellow-*`, `
 | recess | Quietened content on the canvas (see below) | `#060607` |
 | 0 | App canvas | `#0b0b0d` |
 | 1 | Cards and panels | `#111113` |
-| 2 | Inputs, controls, code blocks | `#18181a` |
+| 2 | Inputs, controls | `#18181a` |
 | 3 | Dialogs and drawers; hover of a level-2 control | `#1f1f21` |
 | 4 | Popovers, menus, tooltips; press of a level-2 control | `#262628` |
 | 5 | Level 4 plus the focus ring (same shade) | `#262628` |
@@ -75,6 +75,8 @@ Two tiers. Primitives (`--neutral-*`, `--violet-*`, `--green-*`, `--yellow-*`, `
 - Text on a fill always uses its "on" pair. Never put `fg-brand` on `bg-brand-subtle`.
 
 **Lines**: `border-line-*`, `divide-line-*`, `outline-line-*`.
+
+**Syntax**: `--code-fg`, `--code-keyword`, `--code-string`, `--code-function`, `--code-constant`, `--code-comment`, `--code-punctuation`, `--code-parameter`. CSS variables, not utilities: only the code block's `code-body` utility uses them, by mapping Shiki's theme variables onto them. Restrained: violet keywords, green strings, yellow constants, the rest neutral; each at least 4.5:1 on a code block over the recess and surfaces 0 to 3.
 
 | Token | Use |
 | --- | --- |
@@ -219,7 +221,7 @@ Runtime: [Motion](https://motion.dev) (`motion`, pinned at 14.0.0). Import from 
 
 - Durations, by milliseconds: `0`, `50`, `100`, `150`, `200`, `250`, `300`, `350`, `400`, `500` (CSS `duration-150`, Motion `duration[150]` in seconds). `800` and `1600` are for loops. Nothing a person waits on runs longer than 400ms.
 - Curves: `ease-out` (arriving, responding), `ease-in` (leaving), `ease-in-out` (moving across the screen), `ease-linear` (loops only).
-- From `@/lib/motion`: `spring(300)` (arrives in 300ms, no overshoot), `tween(150, "out")`, `staggerDelay(index)` (30ms apart, capped at six), and `timing` for waits: `timing.tooltipShow` (400ms after hover or focus; hiding is instant) and `timing.tooltipSkip` (within 300ms of one closing, the next shows at once); the menu's submenu waits, `timing.menuSubOpen` (100ms) and `timing.menuSubClose` (150ms); and reading times: `timing.toast` (5000ms) and `timing.toastAction` (10000ms).
+- From `@/lib/motion`: `spring(300)` (arrives in 300ms, no overshoot), `tween(150, "out")`, `staggerDelay(index)` (30ms apart, capped at six), and `timing` for waits: `timing.tooltipShow` (400ms after hover or focus; hiding is instant) and `timing.tooltipSkip` (within 300ms of one closing, the next shows at once); the menu's submenu waits, `timing.menuSubOpen` (100ms) and `timing.menuSubClose` (150ms); reading times: `timing.toast` (5000ms) and `timing.toastAction` (10000ms); and `timing.copied` (2000ms), how long a copy button's tick stays.
 
 **Roles**: the only motion the system's components use. From `@/lib/motion` unless marked CSS.
 
@@ -483,6 +485,26 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 - Motion: `motionRole.sheet(edge)` with `motionRole.scrim`; content arrives all at once. Reduced motion: fades in place.
 - While it's open, toasts render inside it and move out of its way; menus and tooltips inside it sit above it.
 
+### Code block
+
+[code-block](/r/code-block.json): `components/ui/code-block.tsx`. `import { CodeBlock, Code } from "@/components/ui/code-block"`.
+
+```tsx
+<CodeBlock code={source} lang="tsx" title="components/save-bar.tsx" highlight={[4, 5]} />
+<CodeBlock code={source} lineNumbers peek={12} />          // no title: the language shows
+<CodeBlock commands={{ pnpm: "pnpm dlx shadcn@latest add @ai-native/button", npm: "npx shadcn@latest add @ai-native/button", yarn: "yarn dlx shadcn@latest add @ai-native/button", bun: "bunx --bun shadcn@latest add @ai-native/button" }} />
+<p>Run <Code>npm run check</Code> before committing.</p>
+```
+
+- Code to read and copy. Code inside a sentence is `<Code>`; a key is Kbd.
+- An async server component: Shiki colours the code on the server with the `--code-*` tokens, so no highlighting code reaches the browser. `lang` is any Shiki language (`"tsx"` by default). Never pass a Shiki theme.
+- Under Next's `cacheComponents`, render it inside a `"use cache"` scope (the page, or a component around the blocks): Shiki reads the clock while colouring, which a prerender refuses outside a cache.
+- `highlight`: line numbers from 1. In the code, `// [!code ++]` and `// [!code --]` mark added and removed lines. `lineNumbers` numbers lines in tertiary text.
+- Long code (more than `peek` + 4 lines; `peek` is 12) shows a peek that fades at its foot with "Show all N lines", opening on `motionRole.layout`; `peek={false}` shows it all.
+- `commands`: one install command per package manager; the header switches between them with a Segmented control, and the choice is shared by every block and remembered.
+- Look: a see-through `bg-lift` card (like Card), hairline, `rounded-card`; a 40px header with the file name in `text-code-sm` secondary text and a copy button. Code is `text-code-md`; highlighted lines get `bg-lift-hover` and a 2px `line-brand` edge; added and removed lines the positive and danger subtle fills.
+- Motion: the copy icon crossfades to a tick on `motionRole.fade` and back after `timing.copied` (2s), and "Copied" is announced; a new command fades in. Reduced motion: the height jumps, the fades stay.
+
 ## Rules for agents editing these components
 
 `npm run rules:check` enforces 1 to 19 and fails the build on a violation.
@@ -490,7 +512,7 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
 2. Shadows only through the depth channel: `shadow-level-1` to `shadow-level-4` (or `shadow-none`). No other `shadow-*`, no `drop-shadow`, `box-shadow` or `ring-*` (Tailwind draws rings with box-shadow). Edges are borders or outlines.
 3. Semantic tokens only: no hex or `rgb()`, `hsl()`, `oklch()` literals, no arbitrary values such as `bg-[#123456]` or `text-[var(--violet-400)]`, and no Tailwind palette colors such as `bg-red-500` or `text-white`.
-4. One component per file. Inside `components/ui`, import only `react`, `react-dom`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion`, `@/lib/anchor`, `@/lib/overlays` and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
+4. One component per file. Inside `components/ui`, import only `react`, `react-dom`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion`, `@/lib/anchor`, `@/lib/overlays`, `shiki`, `@shikijs/transformers` and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
 5. Dark only: no `dark:` variants.
 6. Interactive elements are `<button>` or `<a>`, never a clickable `<div>` or `<span>`.
 7. Spacing uses the roles (`gap-related`, `gap-group`, `gap-section`, `px-gutter`, `pb-gutter`, `pt-safe`, `pb-safe`) or the 4px grid steps listed above, with no arbitrary values.

@@ -116,6 +116,7 @@ async function loadMotion() {
       scrim: m.motionRole.scrim,
       sheet: m.motionRole.sheet("right"),
       layout: m.motionRole.layout,
+      fade: m.motionRole.fade,
       notify: m.motionRole.notify("right"),
     },
   };
@@ -150,10 +151,11 @@ async function loadComponents() {
   const { ToastPreview } = await import(pathToFileURL(join(cacheDir, "components/ui/toast.mjs")).href);
   const menuParts = await import(pathToFileURL(join(cacheDir, "components/ui/dropdown-menu.mjs")).href);
   const sheetParts = await import(pathToFileURL(join(cacheDir, "components/ui/sheet.mjs")).href);
+  const codeParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block-frame.mjs")).href)) };
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, lucide };
 }
-const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, lucide } = await loadComponents();
+const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -394,6 +396,64 @@ const sheetTiming = tableOf("Sheet timing", ["Moment", "Time", "From"], [
   ["The scrim fades in, and out", `${ms(motion.roles.scrim.animate.transition.duration)}, ${ms(motion.roles.scrim.exit.transition.duration)}`, codeCell("motionRole.scrim")],
 ]);
 
+// Code block: CodeBlock is an async server component, which renderToStaticMarkup can't wait
+// for, so the page does its two steps: highlight() on the server, then the frame it renders.
+const { highlight, CodeBlockFrame, Code } = codeParts;
+const codeOf = async (code, { lang = "tsx", title, lines, ...props } = {}) =>
+  render(h(CodeBlockFrame, { title: title ?? lang, html: await highlight(code, lang, lines), text: code, ...props }));
+const usageSrc = `import { Copy } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
+
+// One icon button, named for screen readers, with its shortcut on hover.
+export function CopyButton({ onCopy }: { onCopy: () => void }) {
+  return (
+    <Tooltip content="Copy" shortcut={["mod", "C"]}>
+      <Button icon={Copy} label="Copy" variant="ghost" onClick={onCopy} />
+    </Tooltip>
+  );
+}`;
+const diffSrc = `export function SaveBar({ save }: { save: () => Promise<void> }) {
+  return (
+    <Button
+      variant="primary"
+      onClick={async () => {
+        await save();
+        toast("Saved"); // [!code --]
+        toast.success("Saved"); // [!code ++]
+      }}
+    >
+      Save
+    </Button>
+  );
+}`;
+const longSrc = read("components/ui/segmented-control.tsx").trim();
+const codeUsage = await codeOf(usageSrc, { title: "components/copy-button.tsx", lines: [10] });
+const codeLong = await codeOf(longSrc, { title: "components/ui/segmented-control.tsx", lineNumbers: true });
+const codeDiff = await codeOf(diffSrc, { title: "components/save-bar.tsx", lineNumbers: true });
+const installs = { pnpm: "pnpm dlx shadcn@latest add @ai-native/button", npm: "npx shadcn@latest add @ai-native/button", yarn: "yarn dlx shadcn@latest add @ai-native/button", bun: "bunx --bun shadcn@latest add @ai-native/button" };
+const codeInstall = render(h(CodeBlockFrame, { title: "Terminal", commands: Object.fromEntries(await Promise.all(Object.entries(installs).map(async ([k, v]) => [k, { html: await highlight(v, "bash"), text: v }]))) }));
+// Copy held still: at rest, hovered, focused, and copied (the two icons' opacities swapped, "Copied" announced).
+const checkSrc = "npm run check";
+const codeCheck = await codeOf(checkSrc, { lang: "bash" });
+const holdCopy = (html, force) => html.replace('aria-label="Copy code"', `aria-label="Copy code" data-force="${force}"`);
+const copied = (html) => html.replace(/(aria-label="Copy code"[^>]*>[\s\S]*?)opacity:1([\s\S]*?)opacity:0([\s\S]*?)<span class="sr-only" aria-live="polite"><\/span>/, '$1opacity:0$2opacity:1$3<span class="sr-only" aria-live="polite">Copied</span>');
+const copyStates = [["Rest", codeCheck], ["Hover", holdCopy(codeCheck, "hover")], ["Focus", holdCopy(codeCheck, "focus")], ["Copied", copied(codeCheck)]]
+  .map(([label, html]) => `<div><span class="meta">${label}</span>${html}</div>`)
+  .join("");
+if (!copyStates.includes(">Copied</span>")) throw new Error("The copied specimen didn't match the copy button's markup.");
+const codeSurfaces = surfaceSteps.slice(0, 5)
+  .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${codeCheck}</div>`)
+  .join("");
+const codeInline = `<p class="text-body-md text-fg-default">Run ${render(h(Code, null, "npm run check"))} before committing, and ${render(h(Code, null, "--code-comment"))} keeps comments readable.</p>`;
+const codeTiming = tableOf("Code block timing", ["Moment", "Time", "From"], [
+  ["The copy icon crossfades to a tick, and back", ms(motion.roles.fade.duration), codeCell("motionRole.fade")],
+  ["The tick stays", `${motion.timing.copied / 1000}s`, codeCell("timing.copied")],
+  ["Show all opens, Show less closes (spring)", ms(motion.roles.layout.visualDuration), codeCell("motionRole.layout")],
+  ["A new install command fades in", ms(motion.roles.fade.duration), codeCell("motionRole.fade")],
+]);
+
 // The page's view switches: the system's Segmented control, each setting one attribute on <html>.
 // "" clears it. The page script moves the pill, since the page isn't a React app.
 const viewSwitch = (label, attr, options, value) =>
@@ -439,7 +499,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["sheet", "Sheet"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["sheet", "Sheet"], ["code", "Code block"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -473,7 +533,8 @@ ${tokenCss}
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body { margin: 0; font-family: var(--family-text); font-size: var(--size-14); line-height: var(--leading-14); }
-code { font-family: var(--family-code); font-size: 0.8125rem; background: var(--surface-2); border: 1px solid var(--line-subtle); border-radius: var(--radius-inline); padding: 0 4px; }
+/* The page's own notes: a component's code (which has classes, or sits in a <pre>) keeps its own look. */
+code:not([class]):not(pre code) { font-family: var(--family-code); font-size: 0.8125rem; background: var(--surface-2); border: 1px solid var(--line-subtle); border-radius: var(--radius-inline); padding: 0 4px; }
 .shell { max-width: 1240px; margin: 0 auto; padding-block: 40px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
 .side { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; display: flex; flex-direction: column; gap: 28px; max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-default) transparent; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: var(--size-16); }
@@ -526,7 +587,7 @@ thead th { border-top: 0; background: var(--surface-1); font-size: var(--size-12
 .swatches { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
 .swatches i { display: block; height: 32px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--fg-default) 8%, transparent); }
 .lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 10px; }
-.line { padding: 12px; border-radius: var(--radius-control); background: var(--surface-1); display: flex; flex-direction: column; gap: 4px; }
+.lineswatch { padding: 12px; border-radius: var(--radius-control); background: var(--surface-1); display: flex; flex-direction: column; gap: 4px; }
 .depth { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 24px; border-radius: var(--radius-card); background: var(--surface-0); border: 1px solid var(--line-subtle); }
 .depth div { height: 80px; border-radius: var(--radius-card); display: flex; align-items: flex-end; padding: 10px; font-size: var(--size-12); color: var(--fg-secondary); }
 
@@ -612,6 +673,10 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 }
 @media (max-width: 520px) { .bars { grid-template-columns: minmax(0, 1fr); gap: 4px; } .ramp { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.cbgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 16px; }
+.cbgrid > div, .cbsurf > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cbsurf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
+.cbsurf > div { padding: 16px; }
 .bsurf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--line-default); }
 .bsurf > div { padding: 14px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .brow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -702,6 +767,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#toast"><b>Toast</b><span>A deck · stays by what it holds · swipe away</span></a>
         <a class="tile focus-ring" href="#menu"><b>Menu</b><span>shadcn's names, tested · submenus · press to choose</span></a>
         <a class="tile focus-ring" href="#sheet"><b>Sheet</b><span>Flush · a bottom sheet on phones · drag to close</span></a>
+        <a class="tile focus-ring" href="#code"><b>Code block</b><span>Coloured on the server · peek · copy · package managers</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="spec"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -712,7 +778,7 @@ ${forcedCss}
       <div class="spec"><h3>Surfaces</h3><div class="ladder" id="ladder">${["recess", 0, 1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n})"><b>surface-${n}</b><span>${surfaceUse[n]}</span><span class="meta" data-hex="${n}"></span></div>`).join("")}</div></div>
       <div class="spec"><h3>Text on surfaces</h3><div class="scroll"><table><thead><tr><th></th>${[0, 1, 2, 3, 4].map((n) => `<th>surface-${n}</th>`).join("")}</tr></thead><tbody>${fgTokens.map(([t, min]) => `<tr><th scope="row" class="meta">${t}</th>${[0, 1, 2, 3, 4].map((n) => `<td style="background:var(--surface-${n})"><div class="cell" data-ratio="${t === "fg-tertiary" && n === 4 ? 3 : min}" style="color:var(--${t})"><span class="aa">Aa</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
       <div class="spec"><h3>Fills</h3><div class="scroll"><table><thead><tr><th></th>${["Rest", "Hover", "Pressed", "Subtle", "Subtle hover", "Subtle pressed"].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${intents.map((i) => `<tr><th scope="row" class="meta">${i}</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i})">${i === "brand" ? "Save" : "Label"}</span><span class="meta"></span></div></td>`).join("")}${["-subtle", "-subtle-hover", "-subtle-pressed"].map((s) => `<td><div class="cell" data-ratio="4.5" data-chip><span class="chip" style="background:var(--${i}${s});color:var(--fg-on-${i}-subtle)">Label</span><span class="meta"></span></div></td>`).join("")}</tr>`).join("")}<tr><th scope="row" class="meta">lift</th>${["", "-hover", "-pressed"].map((s) => `<td><div class="cell" data-ratio="7" data-chip><span class="chip" style="background:var(--lift${s});color:var(--fg-default)">Cancel</span><span class="meta"></span></div></td>`).join("")}<td colspan="3"><span class="meta">translucent: one step above any surface</span></td></tr></tbody></table></div></div>
-      <div class="spec"><h3>Lines</h3><div class="lines">${lineTokens.map((t) => `<div class="line" data-line="${t}" style="border:${t === "line-focus" ? 2 : 1}px solid var(--${t})"><span class="meta" style="color:var(--fg-secondary)">${t}</span><span class="meta" data-r></span></div>`).join("")}</div></div>
+      <div class="spec"><h3>Lines</h3><div class="lines">${lineTokens.map((t) => `<div class="lineswatch" data-line="${t}" style="border:${t === "line-focus" ? 2 : 1}px solid var(--${t})"><span class="meta" style="color:var(--fg-secondary)">${t}</span><span class="meta" data-r></span></div>`).join("")}</div></div>
       <div class="spec"><h3>Depth</h3><p class="note">Lightness first. The library shows the shadow channel on; switch Shadows off to see lightness alone.</p><div class="depth">${[1, 2, 3, 4].map((n) => `<div style="background:var(--surface-${n});box-shadow:var(--depth-${n})">level ${n}</div>`).join("")}</div></div>
       <div class="spec"><h3>Ramps</h3><div class="ramps">${Object.entries(ramps).map(([name, steps]) => `<div class="ramp"><span>${name}</span><div class="swatches">${steps.map(([k, v]) => `<i title="${name}-${k} ${v}" style="background:var(--${name}-${k})"></i>`).join("")}</div></div>`).join("")}</div></div>
     </section>
@@ -847,6 +913,19 @@ ${forcedCss}
       <div class="spec"><h3>From the right, the default (md, 480)</h3>${sheetRight}</div>
       <div class="spec"><h3>From the bottom</h3>${sheetBottom}</div>
       <div class="spec"><h3>Timing, from the code</h3>${sheetTiming}</div>
+    </section>
+
+    <section id="code">
+      <h2>Code block</h2>
+      <p class="note">Rendered from <code>components/ui/code-block.tsx</code>: Shiki colours the code on the server with the system's syntax tokens, and a see-through lift card holds it. Long code peeks twelve lines; copy turns to a tick for ${motion.timing.copied / 1000}s.</p>
+      <div class="spec"><h3>A file, with a highlighted line</h3>${codeUsage}</div>
+      <div class="spec"><h3>Long code peeks, with line numbers</h3>${codeLong}</div>
+      <div class="spec"><h3>A change, with line numbers</h3>${codeDiff}</div>
+      <div class="spec"><h3>An install command, per package manager</h3>${codeInstall}</div>
+      <div class="spec"><h3>Copy</h3><div class="cbgrid">${copyStates}</div></div>
+      <div class="spec"><h3>Inside a sentence</h3>${codeInline}</div>
+      <div class="spec"><h3>On every surface</h3><div class="cbsurf">${codeSurfaces}</div></div>
+      <div class="spec"><h3>Timing, from the code</h3>${codeTiming}</div>
     </section>
 
     <section id="rules">

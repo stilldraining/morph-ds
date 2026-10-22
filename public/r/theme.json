@@ -234,6 +234,14 @@
       "--lift-pressed": "color-mix(in srgb, var(--neutral-100) 10%, transparent)",
       "--disabled": "var(--neutral-850)",
       "--scrim": "color-mix(in srgb, var(--ink) 70%, transparent)",
+      "--code-fg": "var(--neutral-200)",
+      "--code-keyword": "var(--violet-300)",
+      "--code-string": "var(--green-300)",
+      "--code-function": "var(--neutral-100)",
+      "--code-constant": "var(--yellow-300)",
+      "--code-comment": "var(--neutral-400)",
+      "--code-punctuation": "var(--neutral-350)",
+      "--code-parameter": "var(--neutral-200)",
       "--line-subtle": "color-mix(in srgb, var(--neutral-100) 8%, transparent)",
       "--line-default": "color-mix(in srgb, var(--neutral-100) 14%, transparent)",
       "--line-strong": "var(--neutral-500)",
@@ -483,6 +491,87 @@
     },
     "@utility max-h-sheet": {
       "max-height": "calc(100% - var(--spacing-header))"
+    },
+    "@utility code-body": {
+      "--shiki-foreground": "var(--code-fg)",
+      "--shiki-background": "transparent",
+      "--shiki-token-keyword": "var(--code-keyword)",
+      "--shiki-token-string": "var(--code-string)",
+      "--shiki-token-string-expression": "var(--code-string)",
+      "--shiki-token-function": "var(--code-function)",
+      "--shiki-token-constant": "var(--code-constant)",
+      "--shiki-token-comment": "var(--code-comment)",
+      "--shiki-token-punctuation": "var(--code-punctuation)",
+      "--shiki-token-parameter": "var(--code-parameter)",
+      "--shiki-token-link": "var(--code-keyword)",
+      "& pre": {
+        "margin": "0",
+        "padding": "0.75rem 0",
+        "overflow-x": "auto",
+        "background": "transparent !important",
+        "font-family": "var(--family-code)",
+        "font-size": "var(--size-14)",
+        "line-height": "var(--leading-14)",
+        "tab-size": "2"
+      },
+      "& pre:focus-visible": {
+        "outline": "2px solid var(--line-focus)",
+        "outline-offset": "-2px"
+      },
+      "& code": {
+        "display": "grid",
+        "min-width": "max-content",
+        "counter-reset": "line"
+      },
+      "& .line": {
+        "display": "block",
+        "min-height": "var(--leading-14)",
+        "padding": "0 1rem"
+      },
+      "& .line.highlighted": {
+        "background": "var(--lift-hover)",
+        "border-left": "2px solid var(--line-brand)",
+        "padding-left": "calc(1rem - 2px)"
+      },
+      "& .line.diff.add": {
+        "background": "var(--positive-subtle)"
+      },
+      "& .line.diff.remove": {
+        "background": "var(--danger-subtle)"
+      },
+      "&:not(.code-numbers) .line.diff::before": {
+        "display": "inline-block",
+        "width": "1ch",
+        "margin": "0 0.75rem 0 -0.75rem"
+      },
+      "&:not(.code-numbers) .line.diff.add::before": {
+        "content": "\"+\"",
+        "color": "var(--fg-positive)"
+      },
+      "&:not(.code-numbers) .line.diff.remove::before": {
+        "content": "\"−\"",
+        "color": "var(--fg-danger)"
+      }
+    },
+    "@utility code-numbers": {
+      "& .line::before": {
+        "counter-increment": "line",
+        "content": "counter(line)",
+        "display": "inline-block",
+        "width": "2ch",
+        "margin-right": "1rem",
+        "text-align": "right",
+        "color": "var(--fg-tertiary)"
+      },
+      "& .line.diff.add::before": {
+        "color": "var(--fg-positive)"
+      },
+      "& .line.diff.remove::before": {
+        "color": "var(--fg-danger)"
+      }
+    },
+    "@utility mask-fade-bottom": {
+      "mask-image": "linear-gradient(to bottom, rgb(0 0 0) calc(100% - 6rem), transparent calc(100% - 3rem))"
     },
     "@utility touch-row": {
       "min-height": "max(var(--control-sm), var(--touch-target))"

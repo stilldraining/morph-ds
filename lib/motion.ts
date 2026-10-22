@@ -49,6 +49,8 @@ export const timing = {
   menuSubOpen: duration[100] * 1000,
   /** Pointing at another item closes an open submenu after this long, so the pointer can cut across on its way to it. */
   menuSubClose: duration[150] * 1000,
+  /** After copying, the tick stays this long before the copy icon returns. */
+  copied: 2000,
   /** A toast stays this long to be read. Hover, focus and a hidden page pause it. */
   toast: 5000,
   /** A toast with an action stays this long, so the action can be reached. An error stays until closed. */

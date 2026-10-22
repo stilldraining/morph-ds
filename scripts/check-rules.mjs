@@ -259,7 +259,8 @@ function tokenProblems(cls, strict) {
 }
 
 // Motion is the animation runtime: components import it from "motion/react" only. Overlays
-// place themselves with @/lib/anchor and find open modals with @/lib/overlays. A component's write-up (<name>.docs.ts) may also
+// place themselves with @/lib/anchor and find open modals with @/lib/overlays. The code
+// block colours code with Shiki on the server. A component's write-up (<name>.docs.ts) may also
 // import its type from @/lib/docs.
 const allowedImport = (spec, typeOnly, file) =>
   (typeOnly && spec === "@/lib/docs" && file.endsWith(".docs.ts")) ||
@@ -271,6 +272,8 @@ const allowedImport = (spec, typeOnly, file) =>
   spec === "@/lib/motion" ||
   spec === "@/lib/anchor" ||
   spec === "@/lib/overlays" ||
+  spec === "shiki" ||
+  spec === "@shikijs/transformers" ||
   /^@\/components\/ui\/[\w-]+$/.test(spec);
 
 /**
@@ -384,7 +387,7 @@ function checkFile(path, { strictImports, cssImports }) {
     } else if (/^framer-motion(\/|$)/.test(spec)) {
       report(4, 'framer-motion is Motion\'s old name; import from "motion/react"', m.index, spec);
     } else if (strictImports && !allowedImport(spec, typeOnly, where)) {
-      report(4, "components/ui may import only react, react-dom, lucide-react, motion/react, @/lib/cn, @/lib/motion, @/lib/anchor, @/lib/overlays and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
+      report(4, "components/ui may import only react, react-dom, lucide-react, motion/react, @/lib/cn, @/lib/motion, @/lib/anchor, @/lib/overlays, shiki, @shikijs/transformers and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
     }
     // Motion's React API runs on the client, so its importers must be client components.
     if (spec === "motion/react" && !/^\s*["']use client["']/.test(code)) {

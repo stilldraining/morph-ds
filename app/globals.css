@@ -141,6 +141,17 @@
   --disabled: var(--neutral-850);
   --scrim: color-mix(in srgb, var(--ink) 70%, transparent);
 
+  /* Code: the syntax colours a code block's Shiki output reads. Restrained: only the
+     system's own primitives, so code doesn't outshine the page. */
+  --code-fg: var(--neutral-200);
+  --code-keyword: var(--violet-300);
+  --code-string: var(--green-300);
+  --code-function: var(--neutral-100);
+  --code-constant: var(--yellow-300);
+  --code-comment: var(--neutral-400); /* one step above tertiary: tertiary falls to 4.26:1 on a code block over surface 3 */
+  --code-punctuation: var(--neutral-350);
+  --code-parameter: var(--neutral-200);
+
   /* Lines */
   /* Hairlines are translucent light, like lift, so an edge reads the same on every
      surface instead of fading out on some of them. */
@@ -565,6 +576,107 @@
 /* A top or bottom sheet stops short of the screen's far edge by the header's height, so the page still shows. */
 @utility max-h-sheet {
   max-height: calc(100% - var(--spacing-header));
+}
+
+/*
+ * The body of a code block: Shiki's output, coloured by the --code-* tokens through
+ * Shiki's CSS-variables theme. Lines are 20px, scroll sideways instead of wrapping,
+ * and stretch full width so highlighted and changed lines read as bands.
+ */
+@utility code-body {
+  --shiki-foreground: var(--code-fg);
+  --shiki-background: transparent;
+  --shiki-token-keyword: var(--code-keyword);
+  --shiki-token-string: var(--code-string);
+  --shiki-token-string-expression: var(--code-string);
+  --shiki-token-function: var(--code-function);
+  --shiki-token-constant: var(--code-constant);
+  --shiki-token-comment: var(--code-comment);
+  --shiki-token-punctuation: var(--code-punctuation);
+  --shiki-token-parameter: var(--code-parameter);
+  --shiki-token-link: var(--code-keyword);
+  & pre {
+    margin: 0;
+    padding: 0.75rem 0;
+    overflow-x: auto;
+    background: transparent !important;
+    font-family: var(--family-code);
+    font-size: var(--size-14);
+    line-height: var(--leading-14);
+    tab-size: 2;
+  }
+  & pre:focus-visible {
+    outline: 2px solid var(--line-focus);
+    outline-offset: -2px;
+  }
+  /* Reset, so a page's own inline-code styles can't reach the block's <code>. */
+  & code {
+    display: grid;
+    min-width: max-content;
+    counter-reset: line;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+  }
+  & .line {
+    display: block;
+    min-height: var(--leading-14);
+    padding: 0 1rem;
+  }
+  & .line.highlighted {
+    background: var(--lift-hover);
+    /* The edge is a border (rule 2), with the padding giving back its width. */
+    border-left: 2px solid var(--line-brand);
+    padding-left: calc(1rem - 2px);
+  }
+  & .line.diff.add {
+    background: var(--positive-subtle);
+  }
+  & .line.diff.remove {
+    background: var(--danger-subtle);
+  }
+  /* With line numbers on, the number keeps its place and takes the colour instead (code-numbers). */
+  &:not(.code-numbers) .line.diff::before {
+    display: inline-block;
+    width: 1ch;
+    margin: 0 0.75rem 0 -0.75rem;
+  }
+  &:not(.code-numbers) .line.diff.add::before {
+    content: "+";
+    color: var(--fg-positive);
+  }
+  &:not(.code-numbers) .line.diff.remove::before {
+    content: "−";
+    color: var(--fg-danger);
+  }
+}
+
+/* With line numbers: counted in tertiary text before each line. */
+@utility code-numbers {
+  & .line::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: 2ch;
+    margin-right: 1rem;
+    text-align: right;
+    color: var(--fg-tertiary);
+  }
+  & .line.diff.add::before {
+    color: var(--fg-positive);
+  }
+  & .line.diff.remove::before {
+    color: var(--fg-danger);
+  }
+}
+
+/* A collapsed long block fades out at its foot, whatever surface it sits on. */
+@utility mask-fade-bottom {
+  /* Gone by 3rem from the foot, so nothing shows through a button sitting there. */
+  mask-image: linear-gradient(to bottom, rgb(0 0 0) calc(100% - 6rem), transparent calc(100% - 3rem));
 }
 
 /* A row in a list, such as a menu item: the small control height, growing to the tap size on touch screens. */
