@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { CircleAlert, CircleCheck, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { createPortal } from "react-dom";
 import { motion, useReducedMotionConfig } from "motion/react";
 
 import { cn } from "@/lib/cn";
 import { motionRole, timing } from "@/lib/motion";
+import { useTopModal } from "@/lib/overlays";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 
@@ -143,7 +145,9 @@ type Slot = { y: number; scale: number; height: number | undefined; shown: boole
  * in the browser's top layer at the bottom right (full width on phones), a polite live
  * region that reads each new toast out. The newest is in front with up to two peeking
  * behind; pointing at the stack or focusing it opens it into a list and pauses every
- * timer. F8 moves focus to the newest toast.
+ * timer. F8 moves focus to the newest toast. While a sheet is open, the stack moves
+ * inside it, so its buttons still work, and out of its way: to the bottom left beside a
+ * right-hand sheet, and to the top of the screen above a bottom sheet.
  */
 export function Toaster({ label = "Notifications" }: { label?: string }) {
   const all = React.useSyncExternalStore(subscribe, () => toasts, () => none);
@@ -154,15 +158,19 @@ export function Toaster({ label = "Notifications" }: { label?: string }) {
   const [hover, setHover] = React.useState(false);
   const [focus, setFocus] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
+  const modal = useTopModal();
+  /** Above a bottom sheet the stack sits at the top and grows downwards. */
+  const atTop = modal?.edge === "bottom";
 
-  // Shown from the start, so the live region exists before the first message arrives.
+  // Shown from the start, so the live region exists before the first message arrives; shown
+  // again when it moves into or out of an open sheet.
   React.useEffect(() => {
     const el = region.current;
     if (el && !el.matches(":popover-open")) el.showPopover();
     return () => {
       if (el?.matches(":popover-open")) el.hidePopover();
     };
-  }, []);
+  }, [modal]);
 
   React.useEffect(() => {
     const onVisibility = () => setHidden(document.hidden);
@@ -200,7 +208,7 @@ export function Toaster({ label = "Notifications" }: { label?: string }) {
   live.forEach((t, i) => {
     const height = heights[t.id];
     slots.set(t.id, {
-      y: open ? -above : -i * peek,
+      y: (open ? above : i * peek) * (atTop ? 1 : -1),
       scale: open ? 1 : 1 - i * shrink,
       height: open || i === 0 ? height : front,
       shown: i < visible,
@@ -211,12 +219,16 @@ export function Toaster({ label = "Notifications" }: { label?: string }) {
   // The list's own box covers the open stack, gaps included, so crossing a gap doesn't close it.
   const covers = open && live.length ? above - gap : (front ?? 0);
 
-  return (
+  const stack = (
     <section
       ref={region}
       popover="manual"
       aria-label={`${label} (F8)`}
-      className="pointer-events-none fixed inset-x-0 top-auto bottom-0 m-0 flex h-auto w-auto justify-end overflow-visible border-0 bg-transparent px-gutter pt-0 pb-gutter"
+      className={cn(
+        "pointer-events-none fixed inset-x-0 m-0 flex h-auto w-auto overflow-visible border-0 bg-transparent px-gutter",
+        atTop ? "top-0 bottom-auto justify-center pt-4 pb-0" : "top-auto bottom-0 pt-0 pb-gutter",
+        !atTop && (modal?.edge === "right" ? "justify-start" : "justify-end"),
+      )}
     >
       <ol
         ref={list}
@@ -233,23 +245,27 @@ export function Toaster({ label = "Notifications" }: { label?: string }) {
       >
         {/* Oldest first, so the newest paints on top without a layer number. */}
         {[...all].reverse().map((t) => (
-          <ToastItem key={t.id} data={t} slot={slots.get(t.id)} paused={open || hidden} onHeight={measured} refocus={refocus} />
+          <ToastItem key={t.id} data={t} slot={slots.get(t.id)} atTop={atTop} paused={open || hidden} onHeight={measured} refocus={refocus} />
         ))}
       </ol>
     </section>
   );
+  // While a sheet is open the page behind it is inert, so the stack lives inside the sheet's dialog.
+  return modal ? createPortal(stack, modal.element) : stack;
 }
 
 type ToastItemProps = {
   data: ToastData;
   /** Where it sits; missing once it is leaving, when it keeps its last place. */
   slot: Slot | undefined;
+  /** The stack sits at the top of the screen, so toasts arrive from the top edge. */
+  atTop: boolean;
   paused: boolean;
   onHeight: (id: number, height: number) => void;
   refocus: (id: number) => void;
 };
 
-function ToastItem({ data, slot, paused, onHeight, refocus }: ToastItemProps) {
+function ToastItem({ data, slot, atTop, paused, onHeight, refocus }: ToastItemProps) {
   const { id, kind, title, description, action, leaving } = data;
   const item = React.useRef<HTMLLIElement>(null);
   const content = React.useRef<HTMLDivElement>(null);
@@ -291,7 +307,7 @@ function ToastItem({ data, slot, paused, onHeight, refocus }: ToastItemProps) {
     leave(id, "drift");
   };
 
-  const notify = motionRole.notify("bottom");
+  const notify = motionRole.notify(atTop ? "top" : "bottom");
   const { transition: leaveTransition, y: drift, ...faded } = notify.exit;
   // Under reduced motion the size jumps with the moves, so it is set rather than animated.
   const sized = s.height !== undefined && !reduce ? { height: s.height } : {};
@@ -323,7 +339,7 @@ function ToastItem({ data, slot, paused, onHeight, refocus }: ToastItemProps) {
         close();
       }}
       style={reduce && s.height !== undefined ? { height: s.height } : undefined}
-      className={cn("absolute inset-x-0 bottom-0 origin-top focus-ring", surface)}
+      className={cn("absolute inset-x-0 focus-ring", atTop ? "top-0 origin-bottom" : "bottom-0 origin-top", surface)}
     >
       <motion.div
         ref={content}

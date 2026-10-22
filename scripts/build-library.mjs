@@ -128,7 +128,7 @@ const motion = await loadMotion();
 const cacheDir = join(base, "node_modules", ".cache", "ds-library");
 async function loadComponents() {
   rmSync(cacheDir, { recursive: true, force: true });
-  const sources = ["lib/cn.ts", "lib/motion-tokens.ts", "lib/motion.ts", "lib/anchor.ts", ...readdirSync(join(base, "components/ui")).filter((f) => /\.tsx?$/.test(f)).map((f) => `components/ui/${f}`)];
+  const sources = ["lib/cn.ts", "lib/motion-tokens.ts", "lib/motion.ts", "lib/anchor.ts", "lib/overlays.ts", ...readdirSync(join(base, "components/ui")).filter((f) => /\.tsx?$/.test(f)).map((f) => `components/ui/${f}`)];
   for (const rel of sources) {
     const out = join(cacheDir, rel.replace(/\.tsx?$/, ".mjs"));
     mkdirSync(dirname(out), { recursive: true });
@@ -149,10 +149,11 @@ async function loadComponents() {
   const { Tooltip } = await import(pathToFileURL(join(cacheDir, "components/ui/tooltip.mjs")).href);
   const { ToastPreview } = await import(pathToFileURL(join(cacheDir, "components/ui/toast.mjs")).href);
   const menuParts = await import(pathToFileURL(join(cacheDir, "components/ui/dropdown-menu.mjs")).href);
+  const sheetParts = await import(pathToFileURL(join(cacheDir, "components/ui/sheet.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, lucide };
 }
-const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, lucide } = await loadComponents();
+const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -373,6 +374,26 @@ const menuTiming = tableOf("Menu timing", ["Moment", "Time", "From"], [
   ["The highlight moves", "at once", "–"],
 ]);
 
+// Sheet: the real parts, held open inside a stage instead of over the whole page.
+const sh = sheetParts;
+const inputCls = "h-control-md w-full rounded-control border border-line-strong bg-lift px-3 text-body-md text-fg-default";
+const fieldEl = (id, label, value) => h("div", { className: "flex flex-col gap-related" }, h("label", { htmlFor: id, className: "text-label-md text-fg-secondary" }, label), h("input", { id, className: inputCls, defaultValue: value }));
+const sheetEl = (props, ...body) =>
+  h(sh.Sheet, null,
+    h(sh.SheetContent, props,
+      h(sh.SheetHeader, null, h(sh.SheetTitle, null, "Edit profile"), h(sh.SheetDescription, null, "How others see you on the team.")),
+      ...body,
+      h(sh.SheetFooter, null, h(sh.SheetClose, null, h(Button, null, "Cancel")), h(Button, { variant: "primary" }, "Save"))));
+const heldSheet = (html) => html.replace("<dialog", "<dialog open");
+const sheetRight = `<div class="shstage">${heldSheet(render(sheetEl({ side: "right", size: "md" }, fieldEl("sh-name", "Name", "Ada Lovelace"), fieldEl("sh-email", "Email", "ada@example.com"))))}</div>`;
+const sheetBottom = `<div class="shstage">${heldSheet(render(sheetEl({ side: "bottom" }, fieldEl("sh-name-2", "Name", "Ada Lovelace"))))}</div>`;
+const sheetTiming = tableOf("Sheet timing", ["Moment", "Time", "From"], [
+  ["Slides in from its edge (spring)", ms(motion.roles.sheet.animate.transition.default.visualDuration), codeCell("motionRole.sheet")],
+  ["Fades in as it starts", ms(motion.roles.sheet.animate.transition.opacity.duration), codeCell("motionRole.sheet")],
+  ["Slides back out", ms(motion.roles.sheet.exit.transition.default.duration), codeCell("motionRole.sheet")],
+  ["The scrim fades in, and out", `${ms(motion.roles.scrim.animate.transition.duration)}, ${ms(motion.roles.scrim.exit.transition.duration)}`, codeCell("motionRole.scrim")],
+]);
+
 // The page's view switches: the system's Segmented control, each setting one attribute on <html>.
 // "" clears it. The page script moves the pill, since the page isn't a React app.
 const viewSwitch = (label, attr, options, value) =>
@@ -418,7 +439,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["sheet", "Sheet"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -438,6 +459,9 @@ ${tokenCss}
 :root, :root > body { background: var(--surface-0); color: var(--fg-default); color-scheme: dark; }
 /* A held-open submenu beside its item (Share, the third), as the top layer would place it. Unlayered, to win over the anchor utility's inset. */
 .mstage [role="menu"] [role="menu"] { position: absolute; inset: auto; left: calc(100% - 0.375rem); top: 70px; }
+/* A held-open sheet fills its stage instead of the screen. Unlayered, to win over the dialog's fixed position. */
+.shstage { position: relative; height: 440px; overflow: hidden; border-radius: var(--radius-panel); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-default); }
+.shstage > dialog { position: absolute; }
 /* Page: in the base layer, so a component's own utility classes always win over the page's styles. */
 @layer base {
 :root { --font-geist-sans: "Geist"; --font-geist-mono: "Geist Mono"; }
@@ -677,6 +701,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#tooltip"><b>Tooltip</b><span>Top layer · anchor positioned · ${motion.timing.tooltipShow}ms wait</span></a>
         <a class="tile focus-ring" href="#toast"><b>Toast</b><span>A deck · stays by what it holds · swipe away</span></a>
         <a class="tile focus-ring" href="#menu"><b>Menu</b><span>shadcn's names, tested · submenus · press to choose</span></a>
+        <a class="tile focus-ring" href="#sheet"><b>Sheet</b><span>Flush · a bottom sheet on phones · drag to close</span></a>
         <a class="tile focus-ring" href="#rules"><b>Rules</b><span>${rules.length} rules, all checked</span></a>
       </div>
       <div class="spec"><h3>Components</h3><p class="note">${components.map((c) => `<code>${esc(c)}</code>`).join(" ")} are built. Each new component appears here with every state.</p></div>
@@ -814,6 +839,14 @@ ${forcedCss}
       <div class="spec"><h3>Open, with its submenu</h3><div class="panel mpanel">${menuOpen}</div></div>
       <div class="spec"><h3>Item states</h3><div class="cgrid">${menuStates}</div></div>
       <div class="spec"><h3>Timing, from the code</h3>${menuTiming}</div>
+    </section>
+
+    <section id="sheet">
+      <h2>Sheet</h2>
+      <p class="note">Rendered from <code>components/ui/sheet.tsx</code> and held open inside a stage. In the app it's a modal dialog over the whole page: it slides in from its edge on the sheet role while the scrim fades in. On phones it's always a bottom sheet with a handle, dragged down to close.</p>
+      <div class="spec"><h3>From the right, the default (md, 480)</h3>${sheetRight}</div>
+      <div class="spec"><h3>From the bottom</h3>${sheetBottom}</div>
+      <div class="spec"><h3>Timing, from the code</h3>${sheetTiming}</div>
     </section>
 
     <section id="rules">

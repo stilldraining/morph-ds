@@ -481,6 +481,9 @@
     "@utility pb-safe": {
       "padding-bottom": "env(safe-area-inset-bottom, 0px)"
     },
+    "@utility max-h-sheet": {
+      "max-height": "calc(100% - var(--spacing-header))"
+    },
     "@utility touch-row": {
       "min-height": "max(var(--control-sm), var(--touch-target))"
     },

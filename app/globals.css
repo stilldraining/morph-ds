@@ -562,6 +562,11 @@
  * ::after grows its tap area to at least 44px without changing how it looks; with
  * a mouse it is the control's own size. It uses the ::after pseudo-element.
  */
+/* A top or bottom sheet stops short of the screen's far edge by the header's height, so the page still shows. */
+@utility max-h-sheet {
+  max-height: calc(100% - var(--spacing-header));
+}
+
 /* A row in a list, such as a menu item: the small control height, growing to the tap size on touch screens. */
 @utility touch-row {
   min-height: max(var(--control-sm), var(--touch-target));

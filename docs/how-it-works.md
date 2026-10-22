@@ -47,6 +47,7 @@ Color is the one place product code also stays on the menu: raw color ramps are 
 | `lib/cn.ts` | `cn()`, the class joiner, taught the system's own names so later classes win correctly. |
 | `lib/motion.ts` | The motion roles for Motion, and the box helpers `spring()` and `tween()`. Where a role is tuned. |
 | `lib/motion-tokens.ts` | The motion box as numbers for Motion. Generated from `globals.css` by `npm run tokens:sync`; never edit it by hand. |
+| `lib/overlays.ts` | The open modal layers (sheets now, dialogs later), so the toast stack can move inside an open one and out of its way. |
 | `lib/anchor.ts` | Placing an overlay against its trigger: the anchor name, the fallback for browsers without anchor positioning, and which side it landed on. |
 | `scripts/` | The checks and the token sync. |
 | `public/llms.txt` | The reference AI tools read: tokens, roles, the nineteen rules. |
@@ -571,6 +572,16 @@ Each component is built only from the foundations above, with every state, and a
 - **Look**: the popover surface with a 6px inset; items 32px (44px on touch) with `rounded-control`, so the corners nest. Danger items in danger text on `danger-subtle`. Labels in secondary text. 192 to 320px wide.
 - **Overlay**: manual popovers in the top layer, with the menu's own Esc and click-outside handling, so the closing fade can play.
 
+### Sheet
+
+`components/ui/sheet.tsx`. A panel that slides in from the edge of the screen for a task that needs room. The last overlay, so it settles how overlays stack.
+
+- **Flush by default**: against its edge, square corners, `bg-surface-3` with a hairline and `shadow-level-3`. Floating sheets, inset from the edges with every corner rounded, are a treatment for morph; the base system is the plainest correct version. On phones it's always a bottom sheet, its top corners rounded, stopping a header's height short of the top, with a handle.
+- **Motion, decided first**: the existing `sheet` role slides it in from its edge on a spring while the `scrim` fades in; it leaves quicker than it came. The content arrives all at once, because people act on a sheet straight away. A bottom sheet follows the finger when dragged: past a quarter of its height, or flicked, it closes; otherwise it springs back. Reduced motion fades it in place.
+- **A modal `<dialog>`**: the browser puts it in the top layer and makes the page inert; the sheet stops the page scrolling. Esc fires `cancel`, which the sheet uses to play its exit. The dialog's own `closedby` isn't in Safari yet, so a click on the dimmed page is handled by the sheet. Focus goes to the first field or control (Chrome makes scrolling areas focusable, so the browser's own choice could be the scrolling body), and the browser returns it to the trigger on closing.
+- **How overlays stack**: menus and tooltips opened inside a sheet are part of it and open after it, so they sit above it. Toasts would be inert behind it, so while it's open the stack renders inside its dialog (`lib/overlays.ts` keeps the open modals), and moves out of its way: to the bottom left beside a right-hand sheet, to the top of the screen above a bottom sheet.
+- **Names**: shadcn's parts (Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose), with `side` and `size` in the system's words. Measured for the Menu, inferred for the Sheet: agents follow the docs whichever names are used, and reach for shadcn's without them.
+
 ## 11. The nineteen rules
 
 `npm run rules:check` enforces these on every file and fails on a violation.
@@ -578,7 +589,7 @@ Each component is built only from the foundations above, with every state, and a
 1. No pure black.
 2. Shadows only through the depth channel; no rings.
 3. Semantic tokens only: no hex, no color functions, no arbitrary colors, no Tailwind palette colors.
-4. One file per component; components import only React, Lucide, Motion, `cn`, the motion roles, the anchor helper and other components.
+4. One file per component; components import only React (and react-dom for portals), Lucide, Motion, `cn`, the motion roles, the anchor and overlays helpers and other components.
 5. Dark only: no `dark:` variants.
 6. Real controls: no clickable `<div>` or `<span>`.
 7. Spacing by role (`related`, `group`, `section`, `gutter`, `safe`) or on the 4px grid steps.

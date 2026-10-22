@@ -486,6 +486,9 @@
         "@utility pb-safe": {
           "padding-bottom": "env(safe-area-inset-bottom, 0px)"
         },
+        "@utility max-h-sheet": {
+          "max-height": "calc(100% - var(--spacing-header))"
+        },
         "@utility touch-row": {
           "min-height": "max(var(--control-sm), var(--touch-target))"
         },
@@ -741,6 +744,18 @@
       ]
     },
     {
+      "name": "overlays",
+      "type": "registry:lib",
+      "title": "Overlays",
+      "description": "The open modal layers (a sheet, later a dialog): openModal() registers one, useTopModal() reads the newest, so things that must stay usable on top (the toast stack) can move inside it and out of its way.",
+      "files": [
+        {
+          "path": "lib/overlays.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -881,7 +896,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Sonner-shaped toasts on the system's motion: <Toaster /> once in the root layout, toast(\"Saved\") from anywhere (.success, .warning, .error, .dismiss). A deck at the bottom right in the top layer that opens on hover or focus; arrives on notify, makes room on layout, swipes away. Stays 5s, 10s with an action, errors until closed; pauses on hover, focus and a hidden page. F8 to reach it, Esc to close.",
+      "description": "Sonner-shaped toasts on the system's motion: <Toaster /> once in the root layout, toast(\"Saved\") from anywhere (.success, .warning, .error, .dismiss). A deck at the bottom right in the top layer that opens on hover or focus; arrives on notify, makes room on layout, swipes away. Stays 5s, 10s with an action, errors until closed; pauses on hover, focus and a hidden page. F8 to reach it, Esc to close. While a sheet is open the stack moves inside it and out of its way.",
       "dependencies": [
         "lucide-react@1.50.0",
         "motion@14.0.0"
@@ -891,7 +906,8 @@
         "@ai-native/cn",
         "@ai-native/motion",
         "@ai-native/button",
-        "@ai-native/icon"
+        "@ai-native/icon",
+        "@ai-native/overlays"
       ],
       "files": [
         {
@@ -920,6 +936,29 @@
       "files": [
         {
           "path": "components/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A modal panel from the screen's edge, with shadcn's part names (Sheet, Trigger, Content, Header, Title, Description, Footer, Close) and side/size props. A <dialog> in the top layer: page inert, dimmed and not scrolling; Esc, close, a click outside close it; focus to the first field and back. Flush by default; a bottom sheet on phones, dragged down to close. Slides on the sheet role with the scrim.",
+      "dependencies": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0"
+      ],
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/motion",
+        "@ai-native/overlays",
+        "@ai-native/button"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sheet.tsx",
           "type": "registry:ui"
         }
       ]

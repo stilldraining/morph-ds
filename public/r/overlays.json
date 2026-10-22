@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "overlays",
+  "title": "Overlays",
+  "description": "The open modal layers (a sheet, later a dialog): openModal() registers one, useTopModal() reads the newest, so things that must stay usable on top (the toast stack) can move inside it and out of its way.",
+  "files": [
+    {
+      "path": "lib/overlays.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\n/*\n * The modal layers that are open, newest last: a sheet now, a dialog later. While one\n * is open the browser makes the rest of the page inert, so anything that must stay\n * usable on top of it (the toast stack) moves inside it, and out of its way.\n */\n\nexport type Modal = {\n  /** The open <dialog>: what goes on top of the modal renders inside it. */\n  element: HTMLElement;\n  /** The edge it covers, so things can keep clear of it. */\n  edge: \"top\" | \"right\" | \"bottom\" | \"left\";\n};\n\nlet open: Modal[] = [];\nconst listeners = new Set<() => void>();\nconst emit = () => listeners.forEach((listener) => listener());\n\n/** Registers an open modal; call the returned function when it closes. */\nexport function openModal(modal: Modal) {\n  open = [...open, modal];\n  emit();\n  return () => {\n    open = open.filter((m) => m !== modal);\n    emit();\n  };\n}\n\nconst subscribe = (listener: () => void) => {\n  listeners.add(listener);\n  return () => listeners.delete(listener);\n};\n\n/** The newest open modal, or null. */\nexport const useTopModal = () => useSyncExternalStore(subscribe, () => open.at(-1) ?? null, () => null);\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

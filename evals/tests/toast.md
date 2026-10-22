@@ -455,6 +455,34 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 - Motion: opens and closes on `motionRole.reveal`, growing out of its trigger from the side it lands on; a submenu opens after `timing.menuSubOpen` (100ms) of pointing and closes `timing.menuSubClose` (150ms) after the pointer moves to another item. Reduced motion: it fades in place.
 - A shortcut is only shown; make the keys work elsewhere too.
 
+### Sheet
+
+[sheet](/r/sheet.json): `components/ui/sheet.tsx`. `import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose } from "@/components/ui/sheet"`.
+
+```tsx
+<Sheet>
+  <SheetTrigger><Button>Edit profile</Button></SheetTrigger>   // wraps one Button
+  <SheetContent side="right" size="md">
+    <SheetHeader>
+      <SheetTitle>Edit profile</SheetTitle>
+      <SheetDescription>How others see you on the team.</SheetDescription>
+    </SheetHeader>
+    {/* fields and content: the body scrolls; header and footer stay in place */}
+    <SheetFooter>
+      <SheetClose><Button>Cancel</Button></SheetClose>
+      <Button variant="primary" onClick={save}>Save</Button>
+    </SheetFooter>
+  </SheetContent>
+</Sheet>
+```
+
+- A task that needs room but belongs to this page. A quick decision is a dialog (planned); a page is a page.
+- `side`: `"right"` (default), `"left"`, `"top"`, `"bottom"`. `size` for left and right sheets: `sm` 320, `md` 480 (default), `lg` 640. `showClose` (default true) shows the close button. Controlled with `open` and `onOpenChange`.
+- Flush against its edge: `bg-surface-3`, hairline, `shadow-level-3`, square corners. On phones it's always a bottom sheet with rounded top corners and a handle, dragged down to close.
+- A modal `<dialog>`: the page behind is dimmed (`bg-scrim`), inert and doesn't scroll. Esc, the close button, `SheetClose` or a click on the dimmed page close it. Focus goes to the first field (an `autoFocus` element wins) and returns to the trigger.
+- Motion: `motionRole.sheet(edge)` with `motionRole.scrim`; content arrives all at once. Reduced motion: fades in place.
+- While it's open, toasts render inside it and move out of its way; menus and tooltips inside it sit above it.
+
 ## Rules for agents editing these components
 
 `npm run rules:check` enforces 1 to 19 and fails the build on a violation.
@@ -462,7 +490,7 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
 2. Shadows only through the depth channel: `shadow-level-1` to `shadow-level-4` (or `shadow-none`). No other `shadow-*`, no `drop-shadow`, `box-shadow` or `ring-*` (Tailwind draws rings with box-shadow). Edges are borders or outlines.
 3. Semantic tokens only: no hex or `rgb()`, `hsl()`, `oklch()` literals, no arbitrary values such as `bg-[#123456]` or `text-[var(--violet-400)]`, and no Tailwind palette colors such as `bg-red-500` or `text-white`.
-4. One component per file. Inside `components/ui`, import only `react`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion`, `@/lib/anchor` and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
+4. One component per file. Inside `components/ui`, import only `react`, `react-dom`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion`, `@/lib/anchor`, `@/lib/overlays` and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
 5. Dark only: no `dark:` variants.
 6. Interactive elements are `<button>` or `<a>`, never a clickable `<div>` or `<span>`.
 7. Spacing uses the roles (`gap-related`, `gap-group`, `gap-section`, `px-gutter`, `pb-gutter`, `pt-safe`, `pb-safe`) or the 4px grid steps listed above, with no arbitrary values.
