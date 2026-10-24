@@ -274,6 +274,9 @@ const pmOptions = ["pnpm", "npm", "yarn", "bun"].map((v) => ({ value: v, label: 
 const segSizes = ["sm", "md", "lg"]
   .map((size) => `<div class="brow"><span class="meta segl">${size}</span>${seg({ label: "Install method " + size, size, value: "command", options: [{ value: "command", label: "Command" }, { value: "manual", label: "Manual" }] })}${render(h(Button, { size }, "Button"))}</div>`)
   .join("");
+const sml = [{ value: "s", label: "Small" }, { value: "m", label: "Medium" }, { value: "l", label: "Large" }].map((o) => ({ ...o, label: o.label[0], spokenLabel: o.label }));
+// A toolbar's surface, as the component page's dock draws it.
+const inToolbar = (html) => `<span style="display:inline-flex;width:fit-content;padding:4px;border:1px solid var(--line-subtle);border-radius:var(--radius-card);background:var(--surface-1)">${html}</span>`;
 const segForms = [
   ["Text", seg({ label: "Package manager", value: "npm", options: pmOptions })],
   ["Icons", seg({ label: "View", value: "grid", options: [{ value: "grid", label: "Grid", icon: h(lucide.LayoutGrid) }, { value: "list", label: "List", icon: h(lucide.List) }] })],
@@ -281,6 +284,12 @@ const segForms = [
   ["Focus", seg({ label: "Package manager focus", value: "npm", options: pmOptions }).replace('aria-checked="true"', 'aria-checked="true" data-force="focus"')],
   ["One disabled", seg({ label: "Plan", value: "free", options: [{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }, { value: "team", label: "Team", disabled: true }] })],
   ["All disabled", seg({ label: "Plan disabled", value: "free", disabled: true, options: [{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }] })],
+].map(([name, html]) => `<div class="cstate"><span class="meta">${name}</span>${html}</div>`).join("");
+// plain: no track, inside a toolbar whose surface already holds it. Shown beside the
+// default in the same toolbar, so the difference is the point.
+const segToolbar = [
+  ["With its track (the default)", inToolbar(seg({ label: "Size in a toolbar, with track", value: "m", options: sml }))],
+  ["plain: no track", inToolbar(seg({ plain: true, label: "Size in a toolbar", value: "m", options: sml }))],
 ].map(([name, html]) => `<div class="cstate"><span class="meta">${name}</span>${html}</div>`).join("");
 const segSurfaces = surfaceSteps
   .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${seg({ label: "Size on " + token, value: "m", options: [{ value: "s", label: "S" }, { value: "m", label: "M" }, { value: "l", label: "L" }] })}</div>`)
@@ -368,6 +377,8 @@ const menuStates = [
   stateMenu("Danger, highlighted", h(dm.DropdownMenuItem, { variant: "danger", icon: h(lucide.Trash2) }, "Delete"), "focus"),
   stateMenu("Disabled", h(dm.DropdownMenuItem, { disabled: true, icon: h(lucide.Archive) }, "Archive")),
   stateMenu("Tick", h(dm.DropdownMenuCheckboxItem, { checked: true, onCheckedChange: noop }, "Show hidden files")),
+  stateMenu("Radio, chosen", h(dm.DropdownMenuRadioGroup, { value: "name", onValueChange: noop }, h(dm.DropdownMenuRadioItem, { value: "name" }, "Name"))),
+  stateMenu("Disabled, with its reason", h(dm.DropdownMenuItem, { disabled: true, description: "Only the owner can archive" }, "Archive")),
 ].join("");
 const menuTiming = tableOf("Menu timing", ["Moment", "Time", "From"], [
   ["Opens: fade, 96% and 4px from the trigger", ms(motion.roles.reveal.animate.transition.duration), codeCell("motionRole.reveal")],
@@ -767,7 +778,8 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .bctitle { font-family: var(--family-display); font-size: var(--size-24); line-height: var(--leading-24); font-weight: 600; }
 .bcnarrow { width: 280px; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); }
 .cpad { margin-top: 8px; }
-.bsurf > div > a, .bsurf > div > div { align-self: stretch; }
+/* Cards fill their cell; a control such as a Segmented control keeps its own width. */
+.bsurf > div > a, .bsurf > div > div:not([role="radiogroup"]) { align-self: stretch; }
 .tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tgrid .cstate { padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); min-height: 140px; }
 .tstage { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-end; flex: 1; }
@@ -946,6 +958,7 @@ ${forcedCss}
       <p class="note">Rendered from <code>components/ui/segmented-control.tsx</code>, held still. In the app the pill travels on the layout role; with reduced motion it jumps.</p>
       <div class="spec"><h3>Sizes, beside a button</h3><div class="panel segsizes">${segSizes}</div></div>
       <div class="spec"><h3>Forms and states</h3><div class="cgrid">${segForms}</div></div>
+      <div class="spec"><h3>In a toolbar</h3><p class="note">Inside a toolbar, whose own surface already holds it, <code>plain</code> drops the track: a grey track on a grey bar is one box too many.</p><div class="cgrid">${segToolbar}</div></div>
       <div class="spec"><h3>On every surface</h3><div class="bsurf">${segSurfaces}</div></div>
     </section>
 
