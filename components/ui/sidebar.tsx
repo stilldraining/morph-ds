@@ -49,6 +49,8 @@ type State = {
 const Ctx = React.createContext<State | null>(null);
 /** Inside the phone's sheet: never collapsed, and choosing a page closes it. */
 const InSheet = React.createContext(false);
+/** Collapsing folds to the rail (collapsible "icon"): labels fade and pages fold away. Hiding instead moves everything out as one piece. */
+const Rail = React.createContext(false);
 
 const use = (part: string) => {
   const value = React.useContext(Ctx);
@@ -174,6 +176,7 @@ export function Sidebar({ children, collapsible = "icon", label = "Main", classN
       </Sheet>
     );
   }
+  // Hidden, it keeps an 8px sliver, so the panel beside it keeps its margin on every side.
   return (
     <nav
       ref={nav}
@@ -181,9 +184,24 @@ export function Sidebar({ children, collapsible = "icon", label = "Main", classN
       aria-label={label}
       data-collapsed={collapsed || undefined}
       inert={hidden}
-      className={cn("flex h-full shrink-0 flex-col overflow-hidden", hidden ? "w-0" : collapsed ? "w-rail" : "w-sidebar", className)}
+      className={cn("flex h-full shrink-0 flex-col overflow-hidden", hidden ? "w-2" : collapsed ? "w-rail" : "w-sidebar", className)}
     >
-      {children}
+      <Rail.Provider value={collapsible === "icon"}>
+        {collapsible === "offcanvas" ? (
+          // Hiding moves the content out whole: it keeps its width, so nothing reflows or
+          // truncates, slides out with the edge on the layout spring and fades on the fade role.
+          <motion.div
+            initial={false}
+            animate={{ x: hidden ? "-100%" : 0, opacity: hidden ? 0 : 1 }}
+            transition={{ default: motionRole.layout, opacity: motionRole.fade }}
+            className="flex h-full w-sidebar shrink-0 flex-col"
+          >
+            {children}
+          </motion.div>
+        ) : (
+          children
+        )}
+      </Rail.Provider>
     </nav>
   );
 }
@@ -192,12 +210,14 @@ export function Sidebar({ children, collapsible = "icon", label = "Main", classN
 const useFolded = () => {
   const { collapsed } = use("Sidebar part");
   const inSheet = React.useContext(InSheet);
-  return collapsed && !inSheet;
+  const rail = React.useContext(Rail);
+  return collapsed && !inSheet && rail;
 };
 
 /**
  * The top: the product's mark, then its name. 24px in, so a 16px mark lines up with the
- * icons below. In the rail the mark stays and everything after it fades.
+ * icons below. In the rail the mark stays and everything after it fades. What follows the
+ * mark fills the row, so a SidebarTrigger given ml-auto sits at its end.
  */
 export function SidebarHeader({ children, className }: { children: React.ReactNode; className?: string }) {
   const folded = useFolded();
@@ -206,7 +226,7 @@ export function SidebarHeader({ children, className }: { children: React.ReactNo
     <div className={cn("flex h-header shrink-0 items-center gap-2 px-6 whitespace-nowrap *:first:shrink-0", className)}>
       {mark}
       {rest.length > 0 && (
-        <motion.span initial={false} animate={{ opacity: folded ? 0 : 1 }} transition={motionRole.fade} className="flex min-w-0 items-center gap-2">
+        <motion.span initial={false} animate={{ opacity: folded ? 0 : 1 }} transition={motionRole.fade} className="flex min-w-0 flex-1 items-center gap-2">
           {rest}
         </motion.span>
       )}
@@ -228,12 +248,12 @@ export function SidebarFooter({ children, className }: { children: React.ReactNo
 
 const GroupLabel = React.createContext<string | undefined>(undefined);
 
-/** A set of places under one label. */
+/** A set of places under one label. Each group after the first stands a group's space apart from the one before. */
 export function SidebarGroup({ children, className }: { children: React.ReactNode; className?: string }) {
   const id = React.useId();
   return (
     <GroupLabel.Provider value={id}>
-      <div role="group" aria-labelledby={id} className={cn("flex flex-col", className)}>
+      <div role="group" aria-labelledby={id} className={cn("flex flex-col not-first:mt-group", className)}>
         {children}
       </div>
     </GroupLabel.Provider>
@@ -474,7 +494,7 @@ export function SidebarMenuSub({ children, className }: { children: React.ReactN
 
   return (
     <div ref={box} id={item?.subId} inert={!open} className={cn("overflow-hidden", !open && "h-0")}>
-      <ul className={cn("my-0.5 ml-4 flex flex-col gap-0.5 border-l border-line-subtle pl-2", className)}>{children}</ul>
+      <ul className={cn("mt-1 mb-0.5 ml-2 flex flex-col gap-0.5 border-l border-line-subtle pl-1", className)}>{children}</ul>
     </div>
   );
 }
@@ -540,6 +560,7 @@ function sectionInView(ids: readonly string[], scroller: Element | null) {
  */
 export function SidebarSections({ sections, className }: SidebarSectionsProps) {
   const [current, setCurrent] = React.useState(0);
+  const markId = React.useId();
   const folded = useFolded();
   const loaded = useLoaded();
   const ids = React.useMemo(() => sections.map((s) => s.id), [sections]);
@@ -557,27 +578,32 @@ export function SidebarSections({ sections, className }: SidebarSectionsProps) {
     };
   }, [ids]);
 
-  if (folded) return null;
+  // In the rail the sections fold away on the layout spring, so the places below move up
+  // smoothly instead of jumping.
   return (
-    <motion.div initial={loaded ? { height: 0 } : false} animate={{ height: "auto" }} transition={motionRole.layout} className="overflow-hidden">
-      <ul className={cn("relative my-0.5 ml-4 flex flex-col border-l border-line-subtle pl-2", className)}>
-        <motion.span
-          aria-hidden="true"
-          initial={false}
-          animate={{ y: `${current * 100}%` }}
-          transition={motionRole.layout}
-          className="absolute top-0 -left-px h-7 w-px bg-current text-fg-default"
-        />
+    <motion.div
+      initial={loaded ? { height: 0 } : false}
+      animate={{ height: folded ? 0 : "auto" }}
+      transition={motionRole.layout}
+      inert={folded}
+      className="overflow-hidden"
+    >
+      {/* The tree line runs under the first letter of the page above; the section in view is
+          marked by a short line on it, the height of the text, travelling on the layout spring. */}
+      <ul className={cn("mt-1 mb-0.5 ml-2 flex flex-col border-l border-line-subtle", className)}>
         {sections.map((s, i) => (
           <li key={s.id}>
             <a
               href={`#${s.id}`}
               aria-current={i === current ? "location" : undefined}
               className={cn(
-                "flex h-7 items-center rounded-control px-2 text-caption whitespace-nowrap transition-state outline-none focus-ring hover:text-fg-default",
+                "relative flex h-7 items-center rounded-control pr-2 pl-3 text-caption whitespace-nowrap transition-state outline-none focus-ring hover:text-fg-default",
                 i === current ? "text-fg-default" : "text-fg-tertiary",
               )}
             >
+              {i === current && (
+                <motion.span layoutId={markId} transition={motionRole.layout} aria-hidden="true" className="absolute inset-y-1.5 -left-px w-px bg-current" />
+              )}
               {s.label}
             </a>
           </li>

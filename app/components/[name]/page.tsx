@@ -1,27 +1,63 @@
-import { Download } from "lucide-react";
+import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
-import { CodeBlock } from "@/components/ui/code-block";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
-// Phase 1 of the component page: proving the address, the static export and caching.
-// Every component gets a page; the list is fixed at build time, as a static export needs.
-const components = ["button"];
+import { pages, sections } from "../pages";
+import { AiHandoff, InstallCommand } from "./page-actions";
 
+// A static list, as the snapshot and prerendering need: every component with a page.
 export function generateStaticParams() {
-  return components.map((name) => ({ name }));
+  return Object.keys(pages).map((name) => ({ name }));
 }
 
-export default async function ComponentPage({ params }: PageProps<"/components/[name]">) {
+// Reading the address waits on the request, so it sits inside a boundary, as Next asks for
+// instant navigation. Every listed page is prerendered whole, so the fallback is never seen there.
+export default function ComponentPage({ params }: PageProps<"/components/[name]">) {
+  return (
+    <Suspense fallback={<article className="mx-auto w-full max-w-page px-gutter pt-6" />}>
+      <Page params={params} />
+    </Suspense>
+  );
+}
+
+async function Page({ params }: { params: PageProps<"/components/[name]">["params"] }) {
   "use cache";
   const { name } = await params;
+  const docs = pages[name];
   return (
-    <main className="mx-auto flex max-w-reading flex-col gap-section px-gutter py-section">
-      <h1 className="text-title-md text-fg-default">{name}</h1>
-      <Tooltip content="Downloads the file">
-        <Button icon={<Download />}>Download</Button>
-      </Tooltip>
-      <CodeBlock code={`<Button icon={<Download />}>Download</Button>`} />
-    </main>
+    // From md the content's left edge moves in by a toggle's width, and the toggle hangs in
+    // that margin: the breadcrumb, title and everything below share one left edge. Phones
+    // have no margin to spare, so there it sits at the row's end, keeping that edge clear.
+    <article className="mx-auto flex w-full max-w-page flex-col px-gutter pt-6 pb-24 md:pl-16">
+      <div className="relative flex h-8 items-center gap-related">
+        <span className="order-last ml-auto inline-flex md:absolute md:top-0 md:right-full md:order-none md:mr-2 md:ml-0">
+          <SidebarTrigger />
+        </span>
+        {/* The breadcrumb answers to its container: the full trail where there's room. */}
+        <div className="@container min-w-0 flex-1">
+          <Breadcrumb items={[{ label: "Components" }, { label: docs.name }]} />
+        </div>
+      </div>
+      <header className="mt-12 flex flex-col gap-related">
+        <h1 className="text-title-md text-fg-default">{docs.name}</h1>
+        <p className="max-w-reading text-body-md text-fg-secondary">{docs.summary}</p>
+      </header>
+      <div className="mt-section flex flex-wrap items-center justify-between gap-related">
+        <InstallCommand slug={name} />
+        <AiHandoff name={docs.name} slug={name} />
+      </div>
+
+      {/* The stage and the sections are filled in phases 3 and 4. */}
+      <section id={sections[0].id} aria-label={sections[0].label} className="mt-group grid h-96 place-items-center rounded-panel border border-line-subtle bg-surface-0">
+        <span className="text-caption text-fg-tertiary">The preview arrives in phase 3</span>
+      </section>
+      {sections.slice(1).map((s) => (
+        <section key={s.id} id={s.id} className="mt-24 flex min-h-64 scroll-mt-6 flex-col gap-related">
+          <h2 className="text-heading-md text-fg-default">{s.label}</h2>
+          <p className="text-body-sm text-fg-tertiary">Arrives in phase 4.</p>
+        </section>
+      ))}
+    </article>
   );
 }

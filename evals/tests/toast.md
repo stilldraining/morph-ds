@@ -385,7 +385,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - A few words of plain text for one control, with an optional shortcut shown as a small Kbd. Nothing clickable inside: that is a popover.
 - Wraps one trigger that takes focus. Shows after `timing.tooltipShow` (400ms) on mouse hover or keyboard focus; never on touch, so it only repeats or adds to what's on screen. Hides at once. Within `timing.tooltipSkip` (300ms) of one closing, the next shows at once with no entrance.
 - Esc closes it without moving focus; the pointer can move onto it; it stays while hovered or focused (WCAG 1.4.13). The trigger is described by it (`aria-describedby`) unless it only repeats the trigger's label.
-- Dark (`bg-surface-4`, hairline, `shadow-level-4`), `text-caption` in default text, `rounded-inline`, wraps at 240px, no arrow. Opens on `side` (default `top`), 6px away, and flips when there's no room.
+- Dark (`bg-surface-4`, hairline, `shadow-level-4`), `text-caption` in default text, `rounded-inline`, wraps at 240px whatever it sits inside, no arrow. Opens on `side` (default `top`), 6px away, and flips when there's no room. Above or below, `align="start"` or `"end"` lines it up with the trigger's edge instead of centring it, for a wide trigger whose text starts at its edge.
 - Enters on `motionRole.reveal` from the side it landed on; with reduced motion it fades in place.
 - `disabled` keeps it mounted but never showing, for a trigger whose own label is in view (a sidebar item outside the rail); switching it on doesn't rebuild the trigger.
 
@@ -546,13 +546,13 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
 
 - The app's main navigation: places in groups, one level of pages under a place. Actions are a Menu; views within a page a Segmented control.
 - shadcn's part names, with the system's props: `SidebarMenuButton` takes `href` (else it's a button with `onClick`), `icon` (an icon element, `<Inbox />`), `isActive`, `badge` and `tooltip` (the rail's name; the label when it's text). There is no `asChild`: pass the app's link component once, `<SidebarProvider link={Link}>`; plain `<a>` reloads the page and the marker can't travel.
-- `Sidebar` `collapsible`: `"icon"` (default) folds to the 64px rail, so every top-level item needs an icon; `"offcanvas"` hides it, for a sidebar without icons (the component page); `"none"` never collapses. `label` names the `<nav>` ("Main").
+- `Sidebar` `collapsible`: `"icon"` (default) folds to the 64px rail, so every top-level item needs an icon; `"offcanvas"` hides it to an 8px sliver, so `SidebarInset` keeps its margin, for a sidebar without icons (the component page); `"none"` never collapses. `label` names the `<nav>` ("Main").
 - Collapsing: `SidebarTrigger` or Ctrl B / ⌘ B (ignored while typing). Remembered in the `sidebar_state` cookie; pass its value as `defaultOpen` so it renders right at once. `useSidebar()` returns `state`, `isMobile`, `toggleSidebar`, `openMobile`, `setOpenMobile`.
 - Screens: the sidebar (`w-sidebar`, 240) from `lg`; the rail (`w-rail`, 64) on tablets, expandable; on phones, under `md`, a bottom sheet (the Sheet) opened by `SidebarTrigger`, closing as soon as a page is chosen.
 - `SidebarMenuSub`: a place's pages, folding open with a chevron; they open by themselves while one of them is current. `defaultOpen` on `SidebarMenuItem` starts them open.
 - `<SidebarSections sections={[{ id, label }]} />` inside the current page's `SidebarMenuItem`: its sections on a hairline; a line follows the one in view as any area scrolls; each links to `#id`.
 - Look: on the canvas, no fill or edge of its own; items as Menu items (32px, 44 on touch, `text-body-sm` in secondary text, 16px icons, `rounded-control`, hover `lift`); the current page on a `lift-hover` fill with default text; group labels `text-label-sm` tertiary. `SidebarInset` is the content on a raised `bg-surface-1` panel (`rounded-panel`, hairline) that scrolls; flush on phones.
-- Motion: the current page's fill travels on `motionRole.layout` (a shared layoutId); collapsing narrows on `layout` while labels fade on `fade`; pages and sections fold on `layout`. Reduced motion: the fill, width and folds jump; fades stay.
+- Motion: the current page's fill travels on `motionRole.layout` (a shared layoutId); collapsing to the rail narrows on `layout` while labels fade on `fade`; hiding (`offcanvas`) moves the content out whole, sliding on `layout` and fading on `fade`, so nothing reflows; pages and sections fold on `layout`. Reduced motion: the fill, width and folds jump; fades stay.
 
 ## Rules for agents editing these components
 

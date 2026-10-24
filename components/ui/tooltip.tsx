@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useAnimate, useReducedMotionConfig } from "motion/react";
 
-import { anchorSupported, placeFallback, setAnchor, sideOf } from "@/lib/anchor";
+import { anchorSupported, placeFallback, setAnchor, sideOf, type Align } from "@/lib/anchor";
 import { cn } from "@/lib/cn";
 import { motionRole, timing, type Side } from "@/lib/motion";
 import { Kbd, type KeyName } from "@/components/ui/kbd";
@@ -29,6 +29,8 @@ export type TooltipProps = {
   shortcut?: readonly (KeyName | (string & {}))[];
   /** The side it opens on; it flips to the opposite side when there is no room. */
   side?: Side;
+  /** Above or below, which end it lines up with: centred (default), or along the trigger's start or end edge, for a wide trigger whose text starts at its edge. */
+  align?: Align;
   /** One element that takes focus: a Button, a link, an input. */
   children: React.ReactElement<TriggerProps>;
   /** Never shows, while the trigger's own label is in view (a sidebar item outside the rail). Kept mounted, so the trigger isn't rebuilt when it turns on. */
@@ -40,6 +42,11 @@ const placement: Record<Side, string> = {
   right: "anchor-right",
   bottom: "anchor-bottom",
   left: "anchor-left",
+};
+/** Above or below, lined up with the trigger's start or end edge (the same placements the Menu uses). */
+const aligned: Partial<Record<Side, Record<"start" | "end", string>>> = {
+  top: { start: "anchor-top-start", end: "anchor-top-end" },
+  bottom: { start: "anchor-bottom-start", end: "anchor-bottom-end" },
 };
 
 /**
@@ -60,7 +67,7 @@ const setRef = <T,>(ref: React.Ref<T> | undefined, value: T) => {
  * before showing and hides at once; Esc closes it, and the pointer can move onto it.
  * Touch screens get no tooltip, so never put anything in one that isn't also elsewhere.
  */
-export function Tooltip({ content, shortcut, side = "top", disabled = false, children }: TooltipProps) {
+export function Tooltip({ content, shortcut, side = "top", align = "center", disabled = false, children }: TooltipProps) {
   const id = React.useId();
   const tipId = `${id}-tooltip`;
   const [scope, animate] = useAnimate<HTMLSpanElement>();
@@ -82,7 +89,7 @@ export function Tooltip({ content, shortcut, side = "top", disabled = false, chi
     setAnchor(t, tip, `--tooltip-${id.replace(/[^\w-]/g, "")}`);
     if (!instant) tip.style.opacity = "0";
     if (!tip.matches(":popover-open")) tip.showPopover();
-    const placed = anchorSupported() ? sideOf(t, tip, side) : placeFallback(t, tip, side);
+    const placed = anchorSupported() ? sideOf(t, tip, side) : placeFallback(t, tip, side, align);
 
     const reveal = motionRole.reveal(placed);
     const { transition: enter, ...to } = reveal.animate;
@@ -219,10 +226,11 @@ export function Tooltip({ content, shortcut, side = "top", disabled = false, chi
           release();
         }}
         className={cn(
-          "hidden max-w-60 items-center gap-2 overflow-visible rounded-inline border border-line-subtle bg-surface-4 px-2 py-1 text-caption text-fg-default shadow-level-4 open:flex",
+          // Wraps at 240px whatever it sits inside: it inherits white-space from its trigger's parents.
+          "hidden max-w-60 items-center gap-2 overflow-visible rounded-inline border border-line-subtle bg-surface-4 px-2 py-1 text-start text-caption whitespace-normal text-fg-default shadow-level-4 open:flex",
           // An invisible margin bridges the gap, so the pointer can cross onto the tooltip.
           "before:absolute before:-inset-2",
-          placement[side],
+          (align !== "center" && aligned[side]?.[align]) || placement[side],
         )}
       >
         <span>{content}</span>

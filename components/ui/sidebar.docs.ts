@@ -22,6 +22,7 @@ export const sidebarDocs: ComponentDocs = {
     moves: [
       { part: "the current page's fill", trigger: "choosing a page", change: "travels from the page you left to the one you chose", role: "layout" },
       { part: "sidebar", trigger: "collapsing and expanding (the trigger, Ctrl B)", change: "narrows to the rail and back; icons stay where they are", role: "layout" },
+      { part: "a hidden sidebar's content", trigger: "hiding and showing (collapsible offcanvas)", change: "moves out whole: keeps its layout, slides out with the edge and fades, then back", role: "layout" },
       { part: "labels, group labels, counts", trigger: "collapsing and expanding", change: "fade out and back in", role: "fade" },
       { part: "a place's pages", trigger: "its chevron, or one of them becoming current", change: "fold open and shut; the chevron swaps by crossfade", role: "layout" },
       { part: "the page's sections", trigger: "arriving on the page; scrolling it", change: "open beneath it; a line beside them follows the section in view", role: "layout" },

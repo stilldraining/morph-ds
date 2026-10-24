@@ -19,6 +19,18 @@ const origin = `http://127.0.0.1:${port}`;
 
 // The pages to save, by address. Each is written as <name>.html at the top of site/.
 const pages = { button: "/components/button" };
+// Plain files the pages link to, saved as they are: the library still holds the foundations.
+const files = ["/library.html"];
+// Links between saved pages point at the saved files instead of the app's addresses.
+const links = [...Object.entries(pages).map(([name, address]) => [address, `${name}.html`]), ...files.map((f) => [f, f.slice(1)])];
+
+// Something already answering here would be saved instead of this build.
+try {
+  await fetch(origin);
+  throw new Error(`Port ${port} is already in use; stop whatever is running there first.`);
+} catch (error) {
+  if (error instanceof Error && error.message.startsWith("Port")) throw error;
+}
 
 const server = spawn(process.execPath, [join(root, "node_modules/next/dist/bin/next"), "start", "-p", String(port)], { cwd: root, stdio: "ignore" });
 const stop = () => server.kill();
@@ -74,7 +86,12 @@ async function save(path) {
  * and never counted as arrived, so the page waits forever. So every address takes one
  * form, relative to the page, which sits at the top of the folder: tags, data and base.
  */
-const boot = `self.TURBOPACK_CHUNK_BASE_PATH="${folder}/"`;
+// Next's router resolves links against the site's root, where the saved files aren't, so a
+// click on a link to another saved file is handed to the browser, which finds it beside this one.
+const boot =
+  `self.TURBOPACK_CHUNK_BASE_PATH="${folder}/";` +
+  `document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey)return;` +
+  `var h=a.getAttribute("href");if(!h||h.charAt(0)==="#"||/^[a-z]+:/i.test(h))return;e.preventDefault();e.stopImmediatePropagation();location.href=a.href},true)`;
 
 for (const [name, address] of Object.entries(pages)) {
   const res = await fetch(origin + address);
@@ -82,9 +99,23 @@ for (const [name, address] of Object.entries(pages)) {
   let html = await res.text();
   for (const asset of new Set(html.match(assetPattern) ?? [])) await save(asset);
   html = html.replaceAll("/_next/static/", `${folder}/static/`);
+  // In tags and in React's data alike, so a link works however Next follows it.
+  for (const [from, to] of links) html = html.replace(new RegExp(`(["'])${from.replaceAll(".", "\\.")}(?=[#"'\\\\])`, "g"), `$1${to}`);
   html = html.replace("<head>", `<head><script>${boot}</script>`);
   if (!html.includes("TURBOPACK_CHUNK_BASE_PATH")) throw new Error(`${address}: no <head> to start in`);
   writeFileSync(join(out, `${name}.html`), html);
+}
+
+for (const path of files) {
+  const res = await fetch(origin + path);
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  let body = Buffer.from(await res.arrayBuffer());
+  // The library is written as a fragment for a private page's main page, which gets wrapped.
+  // Served as an extra file it isn't, so it gets the document start it would otherwise lack.
+  if (path.endsWith(".html") && !/^\s*<!doctype/i.test(body.toString("utf8"))) {
+    body = Buffer.concat([Buffer.from(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n`), body]);
+  }
+  writeFileSync(join(out, path.slice(1)), body);
 }
 
 /*
