@@ -35,6 +35,8 @@ type Common = {
   peek?: number | false;
   /** Numbers each line, in tertiary text. */
   lineNumbers?: boolean;
+  /** Under a preview, on its solid surface: no header, folded to 128px with "View code" in the middle. */
+  attached?: boolean;
   className?: string;
 };
 
@@ -60,11 +62,12 @@ export type CodeBlockProps =
 
 /**
  * Code people read and copy, coloured on the server. A see-through lift card with a
- * header (file name, copy), long code folded to a peek with "Show all", and install
- * commands that switch between package managers. A server component.
+ * header (file name, copy), long code folded to a peek with "Show all" at its foot, and
+ * install commands that switch between package managers. attached puts it under a
+ * preview instead. A server component.
  */
 export async function CodeBlock(props: CodeBlockProps) {
-  const { peek, lineNumbers, className } = props;
+  const { peek, lineNumbers, attached, className } = props;
   if (props.commands) {
     const entries = await Promise.all(
       (Object.entries(props.commands) as [PackageManager, string][]).map(async ([manager, command]) => [manager, { html: await highlight(command, "bash"), text: command }] as const),
@@ -73,7 +76,7 @@ export async function CodeBlock(props: CodeBlockProps) {
   }
   const lang = props.lang ?? "tsx";
   const html = await highlight(props.code, lang, props.highlight);
-  return <CodeBlockFrame title={props.title ?? lang} html={html} text={props.code} peek={peek} lineNumbers={lineNumbers} className={className} />;
+  return <CodeBlockFrame title={props.title ?? lang} html={html} text={props.code} peek={peek} lineNumbers={lineNumbers} attached={attached} className={className} />;
 }
 
 /** Code inside a sentence: a command, a prop, a file name. */

@@ -7,7 +7,8 @@ export const codeBlockDocs: ComponentDocs = {
     "Code to read or copy: a usage example, a file, a change, a command.",
     "One component: <CodeBlock code lang title highlight lineNumbers peek />, or <CodeBlock commands={{ pnpm, npm, yarn, bun }} /> for an install command. Code inside a sentence is <Code>.",
     "A server component: Shiki colours the code on the server, so no highlighting code reaches the browser.",
-    "Long code (more than peek + 4 lines; peek is 12) shows a peek that fades at its foot, with \"Show all N lines\". peek={false} shows it all.",
+    "Long code (more than peek + 4 lines; peek is 12) shows a peek that fades at its foot, with \"Show all N lines\" there; once open it stays open. peek={false} shows it all.",
+    "attached puts it under a preview on a solid surface: no header, the copy button floats, and it folds to 128px behind a fade with \"View code\" in the middle.",
     "highlight={[3, 4]} highlights lines, from 1. In the code, // [!code ++] and // [!code --] mark added and removed lines.",
     'With Next\'s cacheComponents on, render it inside a "use cache" scope (the page or a component around it): Shiki reads the clock while it colours, which a prerender refuses outside a cache.',
   ],
@@ -20,7 +21,7 @@ export const codeBlockDocs: ComponentDocs = {
     feeling: "Quiet: only the parts you touch answer, and the code itself never moves.",
     moves: [
       { part: "copy icon", trigger: "copying", change: "crossfades to a tick, and back after two seconds", role: "fade" },
-      { part: "body", trigger: "Show all and Show less", change: "opens to its full height, or back to the peek; the fade at its foot goes and comes back", role: "layout" },
+      { part: "body", trigger: "Show all, or View code when attached", change: "opens to its full height and stays open; the fade goes; focus moves to copy", role: "layout" },
       { part: "package manager pill", trigger: "choosing a package manager", change: "slides to the choice", role: "layout" },
       { part: "command", trigger: "choosing a package manager", change: "the new command fades in", role: "fade" },
     ],
@@ -28,8 +29,8 @@ export const codeBlockDocs: ComponentDocs = {
     donts: ["Don't animate the code in: it's there to be read.", "Don't make the tick a special case: it's the same crossfade as everywhere else."],
   },
   keyboard: [
-    { keys: ["Tab"], does: "Reaches copy, the package manager choice, the code itself (so a long line can scroll sideways with the arrow keys) and Show all." },
-    { keys: ["Enter"], does: "On copy, copies the code; on Show all, opens or closes the block." },
+    { keys: ["Tab"], does: "Reaches copy, the package manager choice, the code itself (so a long line can scroll sideways with the arrow keys) and Show all (View code when attached)." },
+    { keys: ["Enter"], does: "On copy, copies the code; on Show all or View code, opens the block and moves focus to copy." },
     { keys: ["←", "→"], does: "In the package manager choice, moves between managers." },
   ],
   accessibility: [

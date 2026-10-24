@@ -462,7 +462,7 @@ const codeInline = `<p class="text-body-md text-fg-default">Run ${render(h(Code,
 const codeTiming = tableOf("Code block timing", ["Moment", "Time", "From"], [
   ["The copy icon crossfades to a tick, and back", ms(motion.roles.fade.duration), codeCell("motionRole.fade")],
   ["The tick stays", `${motion.timing.copied / 1000}s`, codeCell("timing.copied")],
-  ["Show all opens, Show less closes (spring)", ms(motion.roles.layout.visualDuration), codeCell("motionRole.layout")],
+  ["Show all, or View code when attached, opens it (spring)", ms(motion.roles.layout.visualDuration), codeCell("motionRole.layout")],
   ["A new install command fades in", ms(motion.roles.fade.duration), codeCell("motionRole.fade")],
 ]);
 

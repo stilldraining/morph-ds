@@ -507,7 +507,8 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 - An async server component: Shiki colours the code on the server with the `--code-*` tokens, so no highlighting code reaches the browser. `lang` is any Shiki language (`"tsx"` by default). Never pass a Shiki theme.
 - Under Next's `cacheComponents`, render it inside a `"use cache"` scope (the page, or a component around the blocks): Shiki reads the clock while colouring, which a prerender refuses outside a cache.
 - `highlight`: line numbers from 1. In the code, `// [!code ++]` and `// [!code --]` mark added and removed lines. `lineNumbers` numbers lines in tertiary text.
-- Long code (more than `peek` + 4 lines; `peek` is 12) shows a peek that fades at its foot with "Show all N lines", opening on `motionRole.layout`; `peek={false}` shows it all.
+- Long code (more than `peek` + 4 lines; `peek` is 12) shows a peek that fades at its foot with "Show all N lines" there, opening on `motionRole.layout` and staying open; focus then moves to copy. `peek={false}` shows it all.
+- `attached`: code under a preview, on a solid surface (`bg-surface-1`): no header, the copy button floats top right, and it folds to 128px behind a fade into that surface with "View code" in the middle.
 - `commands`: one install command per package manager; the header switches between them with a Segmented control, and the choice is shared by every block and remembered.
 - Look: a see-through `bg-lift` card (like Card), hairline, `rounded-card`; a 40px header with the file name in `text-code-sm` secondary text and a copy button. Code is `text-code-md`; highlighted lines get `bg-lift-hover` and a 2px `line-brand` edge; added and removed lines the positive and danger subtle fills.
 - Motion: the copy icon crossfades to a tick on `motionRole.fade` and back after `timing.copied` (2s), and "Copied" is announced; a new command fades in. Reduced motion: the height jumps, the fades stay.

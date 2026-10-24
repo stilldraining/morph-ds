@@ -11,15 +11,10 @@ import {
   Scan,
   Snail,
 } from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useAnimate,
-  useReducedMotionConfig,
-} from "motion/react";
+import { motion } from "motion/react";
 
 import { Button } from "@/components/ui/button";
-import { CopyButton } from "@/components/ui/code-block-frame";
+import { CodeBlockFrame } from "@/components/ui/code-block-frame";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -71,86 +66,6 @@ function toHtml(lines: Token[][]) {
     )
     .join("\n");
   return `<pre class="shiki system" tabindex="0"><code>${body}</code></pre>`;
-}
-/*
- * The code, attached under the stage as in round 5: a 128px peek on the raised surface
- * behind a fade, with "View code" in the middle. Opening grows it to full height on the
- * layout role while the fade goes on the fade role, then focus moves to the copy button.
- * With reduced motion it opens at once. The copy button works while it's folded too.
- */
-function StageCode({ html, text }: { html: string; text: string }) {
-  const reduce = useReducedMotionConfig();
-  const [open, setOpen] = React.useState(false);
-  const [box, animate] = useAnimate<HTMLDivElement>();
-  const id = React.useId();
-
-  React.useEffect(() => {
-    // "View code" has gone; the copy button takes its focus.
-    if (open)
-      box.current?.querySelector("button")?.focus({ preventScroll: true });
-  }, [open, box]);
-
-  const view = () => {
-    const el = box.current;
-    if (!el || reduce) return setOpen(true);
-    const from = el.offsetHeight;
-    setOpen(true);
-    // Once the spring settles the height is free again, so a change of code resizes it.
-    animate(el, { height: [from, el.scrollHeight] }, motionRole.layout).then(
-      () => {
-        el.style.height = "";
-      },
-    );
-  };
-
-  return (
-    <div
-      ref={box}
-      id={id}
-      className={cn(
-        "relative overflow-hidden border-t border-line-subtle bg-surface-1",
-        !open && "h-32",
-      )}
-    >
-      <div
-        className="code-body pr-12"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-      <div className="absolute top-2 right-3">
-        <CopyButton
-          text={text}
-          onCopy={(copied) =>
-            copiedToast(
-              copied,
-              "Code copied",
-              "Paste it into the file where the button goes.",
-            )
-          }
-        />
-      </div>
-      <AnimatePresence initial={false}>
-        {!open && (
-          <motion.div
-            exit={{ opacity: 0 }}
-            transition={motionRole.fade}
-            className="pointer-events-none absolute inset-0 grid place-items-center bg-linear-to-b from-surface-1/20 to-surface-1 to-78%"
-          >
-            {/* A solid plate, so code under the see-through Secondary fill never shows through. */}
-            <span className="pointer-events-auto inline-flex rounded-control bg-surface-1">
-              <Button
-                size="sm"
-                aria-expanded={false}
-                aria-controls={id}
-                onClick={view}
-              >
-                View code
-              </Button>
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
 }
 
 const toText = (lines: Token[][]) =>
@@ -356,7 +271,19 @@ export function Stage({ slug, docs }: { slug: string; docs: Docs }) {
             </div>
           </div>
         </div>
-        <StageCode html={toHtml(code)} text={toText(code)} />
+        <CodeBlockFrame
+          attached
+          title={preview.file}
+          html={toHtml(code)}
+          text={toText(code)}
+          onCopy={(copied) =>
+            copiedToast(
+              copied,
+              "Code copied",
+              "Paste it into the file where the button goes.",
+            )
+          }
+        />
       </section>
     </>
   );

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Check, Copy, FileCode, Terminal } from "lucide-react";
 import type { LucideProps } from "lucide-react";
-import { motion, useAnimate, useReducedMotionConfig } from "motion/react";
+import { AnimatePresence, motion, useAnimate, useReducedMotionConfig } from "motion/react";
 
 import { cn } from "@/lib/cn";
 import { motionRole, timing } from "@/lib/motion";
@@ -111,6 +111,13 @@ export type CodeBlockFrameProps = {
   /** Long code shows this many lines, fading at the foot, with "Show all". */
   peek?: number | false;
   lineNumbers?: boolean;
+  /**
+   * Under a preview, on its solid surface: no header, the copy button floats, and the code
+   * folds to 128px behind a fade into that surface with "View code" in the middle.
+   */
+  attached?: boolean;
+  /** Hears whether a copy worked, so a page can add a toast saying where to paste it. */
+  onCopy?: (copied: boolean) => void;
   className?: string;
 };
 
@@ -118,11 +125,40 @@ export type CodeBlockFrameProps = {
  * The browser side of a code block: its header, copying, showing all of a long block,
  * and the package manager switch. Rendered by CodeBlock; use CodeBlock rather than this.
  */
-export function CodeBlockFrame({ title, html, text = "", commands, peek = 12, lineNumbers = false, className }: CodeBlockFrameProps) {
-  const manager = useManager();
+export function CodeBlockFrame(props: CodeBlockFrameProps) {
+  return props.attached ? <AttachedFrame {...props} /> : <StandaloneFrame {...props} />;
+}
+
+/*
+ * Opening, in both forms: the code grows to its full height on the layout role; with
+ * reduced motion it jumps. Once open it stays open, and focus moves from the button that
+ * opened it (now gone) to the copy button.
+ */
+function useOpening<E extends HTMLElement>(copyArea: React.RefObject<HTMLElement | null>) {
   const reduce = useReducedMotionConfig();
-  const [body, animate] = useAnimate<HTMLDivElement>();
+  const [body, animate] = useAnimate<E>();
   const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    if (open) copyArea.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [open, copyArea]);
+  const openAll = (property: "height" | "maxHeight") => {
+    const el = body.current;
+    if (!el || reduce) return setOpen(true);
+    const from = el.getBoundingClientRect().height;
+    if (property === "height") setOpen(true);
+    // Once the spring settles nothing caps the height, so a change of code resizes it.
+    animate(el, { [property]: [from, el.scrollHeight] }, motionRole.layout).then(() => {
+      el.style[property] = "";
+      setOpen(true);
+    });
+  };
+  return { body, open, openAll };
+}
+
+function StandaloneFrame({ title, html, text = "", commands, peek = 12, lineNumbers = false, onCopy, className }: CodeBlockFrameProps) {
+  const manager = useManager();
+  const header = React.useRef<HTMLDivElement>(null);
+  const { body, open, openAll } = useOpening<HTMLDivElement>(header);
   // The first command shows at once; a switch fades the new one in.
   const [first] = React.useState(manager);
   const lines = text.split("\n").length;
@@ -131,21 +167,9 @@ export function CodeBlockFrame({ title, html, text = "", commands, peek = 12, li
   const collapsed = folds && !open;
   const shown = commands ? commands[manager] : { html: html ?? "", text };
 
-  /** Opens to full height, or back to the peek, on the layout role; with reduced motion it jumps. */
-  const toggle = () => {
-    const el = body.current;
-    if (!el || reduce) return setOpen(!open);
-    const from = el.getBoundingClientRect().height;
-    const style = getComputedStyle(el.querySelector("pre") ?? el);
-    const to = open ? Number(peek) * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) : el.scrollHeight;
-    // The body is a plain element, so once the spring settles React's style takes over again:
-    // open, nothing caps the height; closed, the peek.
-    animate(el, { maxHeight: [from, to] }, motionRole.layout).then(() => setOpen(!open));
-  };
-
   return (
     <div className={cn("relative overflow-hidden rounded-card border border-line-subtle bg-lift text-fg-default", className)}>
-      <div className="flex h-10 items-center gap-2 border-b border-line-subtle pr-1 pl-4">
+      <div ref={header} className="flex h-10 items-center gap-2 border-b border-line-subtle pr-1 pl-4">
         <Icon icon={commands ? Terminal : FileCode} className="text-fg-secondary" />
         <span className="min-w-0 flex-1 truncate text-code-sm text-fg-secondary">{commands ? "Terminal" : title}</span>
         {commands && (
@@ -156,7 +180,7 @@ export function CodeBlockFrame({ title, html, text = "", commands, peek = 12, li
             options={managers.map((m) => ({ value: m, label: m }))}
           />
         )}
-        <CopyButton text={shown.text} />
+        <CopyButton text={shown.text} onCopy={onCopy} />
       </div>
       <div className="relative">
         {commands ? (
@@ -171,14 +195,51 @@ export function CodeBlockFrame({ title, html, text = "", commands, peek = 12, li
             dangerouslySetInnerHTML={{ __html: shown.html }}
           />
         )}
-        {folds && (
-          <div className={cn("flex justify-center", collapsed ? "absolute inset-x-0 bottom-3" : "pb-3")}>
-            <Button size="sm" variant={collapsed ? "secondary" : "ghost"} aria-expanded={!collapsed} onClick={toggle}>
-              {collapsed ? `Show all ${lines} lines` : "Show less"}
+        {/* At the foot, where the code has already faded out. */}
+        {collapsed && (
+          <div className="absolute inset-x-0 bottom-3 flex justify-center">
+            <Button size="sm" aria-expanded={false} onClick={() => openAll("maxHeight")}>
+              {`Show all ${lines} lines`}
             </Button>
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/*
+ * Attached under a preview, as on the component page's stage (round 5's design): a 128px
+ * fold on the solid raised surface, behind a fade into it, with View code in the middle.
+ * The fade covers the code with that surface's colour, which is why it needs a solid
+ * surface; the fade itself goes on the fade role. The copy button works while folded too.
+ */
+function AttachedFrame({ html = "", text = "", onCopy, className }: CodeBlockFrameProps) {
+  const id = React.useId();
+  const copyArea = React.useRef<HTMLDivElement>(null);
+  const { body, open, openAll } = useOpening<HTMLDivElement>(copyArea);
+  return (
+    <div ref={body} id={id} className={cn("relative overflow-hidden border-t border-line-subtle bg-surface-1", !open && "h-32", className)}>
+      <div className="code-body pr-12" dangerouslySetInnerHTML={{ __html: html }} />
+      <div ref={copyArea} className="absolute top-2 right-3">
+        <CopyButton text={text} onCopy={onCopy} />
+      </div>
+      <AnimatePresence initial={false}>
+        {!open && (
+          <motion.div
+            exit={{ opacity: 0 }}
+            transition={motionRole.fade}
+            className="pointer-events-none absolute inset-0 grid place-items-center bg-linear-to-b from-surface-1/20 to-surface-1 to-78%"
+          >
+            {/* A solid plate, so code under the see-through Secondary fill never shows through. */}
+            <span className="pointer-events-auto inline-flex rounded-control bg-surface-1">
+              <Button size="sm" aria-expanded={false} aria-controls={id} onClick={() => openAll("height")}>
+                View code
+              </Button>
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
