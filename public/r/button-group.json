@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-group",
+  "title": "Button group",
+  "description": "Buttons joined into one control: a split button (an action and its menu) or a few related actions, with one outline, a quiet line at each join, and parts that press with colour only.",
+  "registryDependencies": [
+    "@ai-native/theme",
+    "@ai-native/cn",
+    "@ai-native/button"
+  ],
+  "files": [
+    {
+      "path": "components/ui/button-group.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/cn\";\nimport { ButtonGroupContext } from \"@/components/ui/button\";\n\nexport type ButtonGroupProps = {\n  /** Names the group for screen readers: \"Copy for an AI\". */\n  label: string;\n  /** Buttons of one variant and one size: secondary, primary or danger. A menu's trigger Button can be one. */\n  children: React.ReactNode;\n  className?: string;\n};\n\n/**\n * Buttons that belong together, joined into one control: a split button (an action and its\n * menu) or a few related actions. Shares one outline with a quiet line at each join. Its\n * parts press with colour only, so the joins never open.\n */\nexport function ButtonGroup({ label, children, className }: ButtonGroupProps) {\n  return (\n    <ButtonGroupContext value={true}>\n      <div role=\"group\" aria-label={label} className={cn(\"button-group\", className)}>\n        {children}\n      </div>\n    </ButtonGroupContext>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "categories": [
+    "actions"
+  ],
+  "type": "registry:ui"
+}

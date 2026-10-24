@@ -593,6 +593,31 @@
         "@utility mask-fade-bottom": {
           "mask-image": "linear-gradient(to bottom, rgb(0 0 0) calc(100% - 6rem), transparent calc(100% - 3rem))"
         },
+        "@utility button-group": {
+          "display": "inline-flex",
+          "align-items": "stretch",
+          "& > button:not(:first-of-type)": {
+            "border-top-left-radius": "0",
+            "border-bottom-left-radius": "0",
+            "border-left-width": "0"
+          },
+          "& > button:not(:last-of-type)": {
+            "border-top-right-radius": "0",
+            "border-bottom-right-radius": "0"
+          },
+          "& > button[data-variant=\"secondary\"]:not(:last-of-type):not(:disabled)": {
+            "border-right-color": "var(--line-subtle)"
+          },
+          "& > button[data-variant=\"primary\"]:not(:last-of-type):not(:disabled)": {
+            "border-right-color": "var(--brand-pressed)"
+          },
+          "& > button[data-variant=\"danger\"]:not(:last-of-type):not(:disabled)": {
+            "border-right-color": "var(--danger-pressed)"
+          },
+          "& > button:focus-visible": {
+            "z-index": "1"
+          }
+        },
         "@utility touch-row": {
           "min-height": "max(var(--control-sm), var(--touch-target))"
         },
@@ -885,6 +910,26 @@
       "files": [
         {
           "path": "components/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "actions"
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button group",
+      "description": "Buttons joined into one control: a split button (an action and its menu) or a few related actions, with one outline, a quiet line at each join, and parts that press with colour only.",
+      "registryDependencies": [
+        "@ai-native/theme",
+        "@ai-native/cn",
+        "@ai-native/button"
+      ],
+      "files": [
+        {
+          "path": "components/ui/button-group.tsx",
           "type": "registry:ui"
         }
       ],

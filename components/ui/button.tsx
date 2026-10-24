@@ -36,21 +36,38 @@ const interactive: Record<ButtonVariant, string> = {
   ghost: "hover:bg-lift-hover active:bg-lift-pressed",
   danger: "hover:bg-danger-hover active:bg-danger-pressed",
 };
+/*
+ * Open: a menu's trigger keeps its pressed fill while the menu shows, hovered or not. Only a
+ * menu's (aria-haspopup); a disclosure such as the Sidebar toggle uses aria-expanded too
+ * but stays at rest.
+ */
+const openLook: Record<ButtonVariant, string> = {
+  primary: "bg-brand-pressed hover:bg-brand-pressed",
+  secondary: "bg-lift-pressed hover:bg-lift-pressed",
+  ghost: "bg-lift-pressed hover:bg-lift-pressed",
+  danger: "bg-danger-pressed hover:bg-danger-pressed",
+};
 /** A toggle that is on: secondary and ghost only. */
 const selected = "bg-brand-subtle text-fg-on-brand-subtle";
 const selectedInteractive = "hover:bg-brand-subtle-hover active:bg-brand-subtle-pressed";
 /*
  * A ghost button's icons rest in the dim grey and turn white with the hover, press and open
  * fills, so a row of ghost icons stays quiet until one is pointed at. Its text stays white.
- * On or disabled, the icon takes the button's own colour.
+ * On, open or disabled, the icon takes the button's own colour.
  */
-const quietIcon = "text-fg-tertiary transition-state group-hover:text-fg-default group-active:text-fg-default group-aria-expanded:text-fg-default";
+const quietIcon = "text-fg-tertiary transition-state group-hover:text-fg-default group-active:text-fg-default";
 const disabledLook: Record<ButtonVariant, string> = {
   primary: "border-transparent bg-disabled text-fg-disabled",
   secondary: "border-line-disabled bg-disabled text-fg-disabled",
   ghost: "border-transparent bg-transparent text-fg-disabled",
   danger: "border-transparent bg-disabled text-fg-disabled",
 };
+
+/**
+ * Set by ButtonGroup: a joined part presses with colour only, since shrinking would pull it
+ * away from its neighbour and open a gap at the join.
+ */
+export const ButtonGroupContext = React.createContext(false);
 
 /**
  * Loading shows a spinner only once the wait passes 150ms, then keeps it at least
@@ -143,12 +160,16 @@ export function Button(props: ButtonProps) {
   } = props;
 
   const busy = useVisibleBusy(loading);
+  const grouped = React.useContext(ButtonGroupContext);
   const s = sizes[size];
   const iconOnly = children === undefined || children === null;
   const isToggle = pressed !== undefined && (variant === "secondary" || variant === "ghost");
   const on = isToggle && pressed;
   const live = !disabled && !loading;
-  const iconTone = variant === "ghost" && !disabled && !on ? quietIcon : undefined;
+  // A menu's trigger gets these from DropdownMenuTrigger.
+  const aria = props as { "aria-haspopup"?: unknown; "aria-expanded"?: unknown };
+  const menuOpen = Boolean(aria["aria-haspopup"]) && (aria["aria-expanded"] === true || aria["aria-expanded"] === "true");
+  const iconTone = variant === "ghost" && !disabled && !on && !menuOpen ? quietIcon : undefined;
 
   const classes = cn(
     "group relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-control border select-none transition-state focus-ring touch-target",
@@ -158,6 +179,7 @@ export function Button(props: ButtonProps) {
     fullWidth && "w-full",
     disabled ? cn(disabledLook[variant], "cursor-not-allowed") : cn(rest[variant], on && selected, on && variant === "secondary" && "border-line-brand"),
     live && (on ? selectedInteractive : interactive[variant]),
+    live && menuOpen && openLook[variant],
     loading && "cursor-progress",
     className,
   );
@@ -194,7 +216,9 @@ export function Button(props: ButtonProps) {
     "aria-label": iconOnly ? label : (props as { "aria-label"?: string })["aria-label"],
     "aria-busy": loading || undefined,
     "aria-pressed": isToggle ? Boolean(pressed) : undefined,
-    whileTap: live ? motionRole.press.whileTap : undefined,
+    // For ButtonGroup's join colour.
+    "data-variant": variant,
+    whileTap: live && !grouped ? motionRole.press.whileTap : undefined,
     transition: motionRole.press.transition,
   };
 

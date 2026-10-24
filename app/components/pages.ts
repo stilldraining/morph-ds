@@ -9,6 +9,7 @@ export const pages: Record<string, ComponentDocs> = {
 /** Every component, in the sidebar's order. Those without a page yet open their library section. */
 export const components: { name: string; slug: string; library: string }[] = [
   { name: "Button", slug: "button", library: "button" },
+  { name: "Button group", slug: "button-group", library: "button-group" },
   { name: "Kbd", slug: "kbd", library: "kbd" },
   { name: "Card", slug: "card", library: "card" },
   { name: "Breadcrumb", slug: "breadcrumb", library: "breadcrumb" },

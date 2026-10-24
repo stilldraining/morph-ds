@@ -3,6 +3,7 @@
 import { ChevronDown, Copy, FileText, Plug, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { CopyButton } from "@/components/ui/code-block-frame";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
@@ -60,7 +61,8 @@ export function AiHandoff({ name, slug }: { name: string; slug: string }) {
     `then follow the ${name} section of the system's llms.txt: its props, rules and motion.`;
   const copyPrompt = () => copy(prompt, "Prompt copied", "Paste it into Claude Code, Codex, Cursor or v0.");
   return (
-    <span className="inline-flex items-center gap-1">
+    // One control: the prompt, and its menu of other ways in.
+    <ButtonGroup label="Hand this to an AI">
       <Button size="sm" icon={<Sparkles />} onClick={copyPrompt}>
         Copy prompt
       </Button>
@@ -84,6 +86,6 @@ export function AiHandoff({ name, slug }: { name: string; slug: string }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </span>
+    </ButtonGroup>
   );
 }

@@ -499,6 +499,15 @@ Each component is built only from the foundations above, with every state, and a
 - **Motion**: the `press` role (a 97% spring) on tap, `fade` between the label and the spinner. With reduced motion the press is colour only.
 - **Behaviour**: the type defaults to `button`, so it never submits a form by accident; `href` renders a real link; `touch-target` gives every size a 44px tap area on touch screens.
 
+### Button group
+
+`components/ui/button-group.tsx`. Buttons that belong together, joined into one control: a split button (Copy prompt and its menu) or a few related actions. The owner asked for it while reviewing the component page, where Copy prompt and its arrow sat apart.
+
+- **The owner's three calls** (2026-10-24, all as recommended): joined, as shadcn's ButtonGroup and GitHub's Primer do, rather than Material's 2px gap or apart; shadcn's name and shape (`<ButtonGroup>` around ordinary Buttons), because the Menu test showed models reach for shadcn's names; and a split button's arrow keeps its pressed fill while its menu is open and doesn't turn, like every menu trigger.
+- **The join**: inner corners square, the shared edge drawn once, and the join a line quieter than the outline (`line-subtle`; the pressed colour on primary and danger). The owner found the first mock's join too bright: it drew both buttons' edges on top of each other, about twice as bright as one line. The `button-group` utility does the joining; Button exposes its variant as `data-variant` for the join colour.
+- **Motion**: decided first. Parts press with colour only, through a context ButtonGroup sets, because a joined part that shrank would pull away from its neighbour and open a gap. A focused part draws its ring above its neighbours.
+- **Found building it**: Button had no open state, though the state table says a trigger keeps its pressed look while its menu shows. A menu's trigger (one with `aria-haspopup`) now does, hovered or not. A disclosure such as the Sidebar toggle also sets `aria-expanded` but stays at rest, and its icon stays grey.
+
 ### Kbd
 
 `components/ui/kbd.tsx`. A key on the keyboard, in text: shortcuts in tooltips, menus, search fields and docs.

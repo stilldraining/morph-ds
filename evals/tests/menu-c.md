@@ -279,8 +279,33 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - `loading`: keeps its width, shows a spinner once the wait passes 150ms and for at least 400ms, ignores clicks, sets `aria-busy`.
 - `pressed` with `onPressedChange` makes a secondary or ghost button a toggle (`aria-pressed`); on, it takes the violet tint.
 - `disabled`: no hover, press or motion. `href` renders an `<a>`. The type defaults to `button`, so it never submits a form by accident.
-- Press shrinks it to 97% on the `press` motion role; it has `focus-ring` and `touch-target` built in.
+- Press shrinks it to 97% on the `press` motion role (not inside a ButtonGroup); it has `focus-ring` and `touch-target` built in. As a menu's trigger it keeps its pressed fill while the menu is open.
 - Rounded with `rounded-control` (8px) to match inputs. Don't restyle it with colour or size classes; choose a variant and size.
+
+### Button group
+
+[button-group](/r/button-group.json): `components/ui/button-group.tsx`. `import { ButtonGroup } from "@/components/ui/button-group"`.
+
+```tsx
+<ButtonGroup label="Hand this to an AI">                       // a split button: an action and its menu
+  <Button size="sm" icon={<Sparkles />} onClick={copyPrompt}>Copy prompt</Button>
+  <DropdownMenu>
+    <DropdownMenuTrigger>
+      <Button size="sm" icon={<ChevronDown />} label="More ways to hand this to an AI" />
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end">…</DropdownMenuContent>
+  </DropdownMenu>
+</ButtonGroup>
+<ButtonGroup label="Message">                                   // a few related actions
+  <Button size="sm">Archive</Button><Button size="sm">Snooze</Button><Button size="sm">Report</Button>
+</ButtonGroup>
+```
+
+- Buttons joined into one control: one outline, square inner corners, and a quiet line at each join (`line-subtle`; the pressed colour on primary and danger).
+- `label` is required: it names the group (`role="group"`) for screen readers. Each icon-only part still has its own `label`.
+- Every part the same variant and size: secondary, primary or danger. Ghost buttons have no edge to join; put them side by side instead.
+- Its parts press with colour only (no shrink, so a join never opens). A focused part draws its ring above its neighbours. A split button's arrow keeps its pressed fill while its menu is open, like every menu trigger, and doesn't turn.
+- To choose one option of a few, use a Segmented control instead.
 
 ### Kbd
 

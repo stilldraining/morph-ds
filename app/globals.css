@@ -720,6 +720,38 @@
   mask-image: linear-gradient(to bottom, rgb(0 0 0) calc(100% - 6rem), transparent calc(100% - 3rem));
 }
 
+/*
+ * ButtonGroup's join: buttons side by side as one control. Inner corners go square, the
+ * shared edge is drawn once, and the join is a line quieter than the outline (line-subtle;
+ * the pressed colour on a filled button). A focused part draws its ring above its
+ * neighbours. Parts are buttons; a menu's panel inside the group isn't a part.
+ */
+@utility button-group {
+  display: inline-flex;
+  align-items: stretch;
+  & > button:not(:first-of-type) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left-width: 0;
+  }
+  & > button:not(:last-of-type) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  & > button[data-variant="secondary"]:not(:last-of-type):not(:disabled) {
+    border-right-color: var(--line-subtle);
+  }
+  & > button[data-variant="primary"]:not(:last-of-type):not(:disabled) {
+    border-right-color: var(--brand-pressed);
+  }
+  & > button[data-variant="danger"]:not(:last-of-type):not(:disabled) {
+    border-right-color: var(--danger-pressed);
+  }
+  & > button:focus-visible {
+    z-index: 1;
+  }
+}
+
 /* A row in a list, such as a menu item: the small control height, growing to the tap size on touch screens. */
 @utility touch-row {
   min-height: max(var(--control-sm), var(--touch-target));

@@ -142,6 +142,7 @@ async function loadComponents() {
   const React = (await import("react")).default;
   const server = await import("react-dom/server");
   const { Button } = await import(pathToFileURL(join(cacheDir, "components/ui/button.mjs")).href);
+  const { ButtonGroup } = await import(pathToFileURL(join(cacheDir, "components/ui/button-group.mjs")).href);
   const { Kbd } = await import(pathToFileURL(join(cacheDir, "components/ui/kbd.mjs")).href);
   const card = await import(pathToFileURL(join(cacheDir, "components/ui/card.mjs")).href);
   const { Breadcrumb } = await import(pathToFileURL(join(cacheDir, "components/ui/breadcrumb.mjs")).href);
@@ -154,9 +155,9 @@ async function loadComponents() {
   const codeParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block-frame.mjs")).href)) };
   const sidebarParts = await import(pathToFileURL(join(cacheDir, "components/ui/sidebar.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide };
+  return { h: React.createElement, render: server.renderToStaticMarkup, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide };
 }
-const { h, render, Button, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide } = await loadComponents();
+const { h, render, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -189,6 +190,13 @@ const buttonGrid = buttonVariants
 const buttonSizes = ["xs", "sm", "md", "lg"]
   .map((size) => `<tr><th scope="row" class="meta">${size}</th><td>${btn({ size, icon: h(lucide.Plus) }, "New")}</td><td>${btn({ size, icon: h(lucide.Settings), label: "Settings" })}</td><td class="meta">${px(`var(--control-${size})`)}</td></tr>`)
   .join("");
+// Button group: a split button on each filled variant, and a few related actions.
+const group = (label, ...parts) => render(h(ButtonGroup, { label }, ...parts));
+const buttonGroups = [
+  group("Hand this to an AI", h(Button, { size: "sm", icon: h(lucide.Sparkles) }, "Copy prompt"), h(Button, { size: "sm", icon: h(lucide.ChevronDown), label: "More ways", "aria-haspopup": "menu" })),
+  group("Merge", h(Button, { size: "sm", variant: "primary", icon: h(lucide.GitMerge) }, "Merge"), h(Button, { size: "sm", variant: "primary", icon: h(lucide.ChevronDown), label: "Other ways to merge", "aria-haspopup": "menu" })),
+  group("Message", h(Button, { size: "sm" }, "Archive"), h(Button, { size: "sm" }, "Snooze"), h(Button, { size: "sm" }, "Report")),
+].join("");
 const buttonIcons = [
   btn({ variant: "primary", icon: h(lucide.Plus) }, "New project"),
   btn({ icon: h(lucide.Download) }, "Export"),
@@ -915,6 +923,7 @@ ${forcedCss}
       <div class="spec"><h3>Every state</h3><div class="scroll"><table><thead><tr><th></th>${buttonStates.map(([n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${buttonGrid}</tbody></table></div></div>
       <div class="spec"><h3>Sizes</h3><div class="scroll"><table><thead><tr><th>Size</th><th>Button</th><th>Icon only</th><th>Height</th></tr></thead><tbody>${buttonSizes}</tbody></table></div></div>
       <div class="spec"><h3>With icons</h3><div class="panel brow">${buttonIcons}</div></div>
+      <div class="spec" id="button-group"><h3>Button group</h3><p class="note">Rendered from <code>components/ui/button-group.tsx</code>: joined into one control, with a quiet line at each join. Its parts press with colour only.</p><div class="panel brow">${buttonGroups}</div></div>
       <div class="spec"><h3>On every surface</h3><p class="note">Secondary and ghost use lift, so they always sit just above their background, the recess included.</p><div class="bsurf">${buttonSurfaces}</div></div>
     </section>
 
