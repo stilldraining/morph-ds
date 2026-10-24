@@ -204,7 +204,7 @@ type SurfaceProps = {
 
 /**
  * The popover surface of a menu level: bg-surface-4, a hairline, shadow-level-4 and
- * rounded-card, with a 6px inset so its 6px item corners nest. It opens on the reveal
+ * rounded-card, with a 6px inset around its rounded-control items. It opens on the reveal
  * role from the side it lands on, even after a flip, and closes with the reveal fade.
  */
 function Surface({ id, open, getOwner, getFocus, placement, onBack, onArrive, labelledBy, className, children }: SurfaceProps) {
@@ -403,6 +403,29 @@ export function DropdownMenuContent({ children, side = "bottom", align = "start"
 
 /* ---------- Items ---------- */
 
+/**
+ * An item's label, and the grey line under it: what it does, or why it can't be chosen.
+ * The line is the item's description to screen readers, not part of its name, and stays
+ * readable when the item is disabled.
+ */
+function useItemText(children: React.ReactNode, description: React.ReactNode | undefined) {
+  const id = React.useId();
+  const text = (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span id={`${id}-label`}>{children}</span>
+      {description && (
+        <span id={`${id}-description`} className="text-caption text-fg-secondary">
+          {description}
+        </span>
+      )}
+    </span>
+  );
+  const aria = description ? { "aria-labelledby": `${id}-label`, "aria-describedby": `${id}-description` } : {};
+  // Two lines: the row reads from the top, and the icon, tick or dot lines up with the label.
+  const row = description ? "items-start py-1.5" : undefined;
+  return { text, aria, row };
+}
+
 const itemBase =
   "relative flex w-full shrink-0 cursor-default touch-row items-center gap-2 rounded-control px-2 text-left text-body-sm outline-none select-none";
 /** The highlight is on at once, with no fade, so it keeps up with a fast hand. Pressing shows the pressed colour. */
@@ -466,12 +489,16 @@ function ItemBase({ role, disabled = false, danger = false, checked, onActivate,
 
 /** An icon in a row: secondary, or the row's danger or disabled colour. */
 function RowIcon({ icon, tone }: { icon: IconElement; tone: "default" | "danger" | "disabled" }) {
-  return <Icon icon={icon} className={tone === "danger" ? "text-fg-danger" : tone === "disabled" ? "text-fg-disabled" : "text-fg-secondary"} />;
+  return (
+    <span className="flex h-5 shrink-0 items-center">
+      <Icon icon={icon} className={tone === "danger" ? "text-fg-danger" : tone === "disabled" ? "text-fg-disabled" : "text-fg-secondary"} />
+    </span>
+  );
 }
 
 function Shortcut({ keys }: { keys: Keys }) {
   return (
-    <span aria-hidden className="ml-auto pl-4 text-fg-secondary">
+    <span aria-hidden className="ml-auto flex h-5 items-center pl-4 text-fg-secondary">
       <Kbd keys={keys} />
     </span>
   );
@@ -487,14 +514,17 @@ export type DropdownMenuItemProps = {
   variant?: "default" | "danger";
   /** Shown and reachable, but can't be chosen. */
   disabled?: boolean;
+  /** A grey line under the label: what it does, or why it's disabled. */
+  description?: React.ReactNode;
   /** Runs when it's chosen; the menu then closes. */
   onSelect?: () => void;
   className?: string;
 };
 
-export function DropdownMenuItem({ children, icon, shortcut, variant = "default", disabled = false, onSelect, className }: DropdownMenuItemProps) {
+export function DropdownMenuItem({ children, icon, shortcut, variant = "default", disabled = false, description, onSelect, className }: DropdownMenuItemProps) {
   const root = use(Root, "DropdownMenuItem");
   const tone = disabled ? "disabled" : variant;
+  const { text, aria, row } = useItemText(children, description);
   return (
     <ItemBase
       role="menuitem"
@@ -504,18 +534,26 @@ export function DropdownMenuItem({ children, icon, shortcut, variant = "default"
         onSelect?.();
         root.dismiss(true);
       }}
-      className={className}
+      className={cn(row, className)}
+      {...aria}
     >
       {icon && <RowIcon icon={icon} tone={tone} />}
-      <span className="flex-1">{children}</span>
+      {text}
       {shortcut && <Shortcut keys={shortcut} />}
     </ItemBase>
   );
 }
 
-/** The space an item's tick or dot sits in, so labels line up. */
-function Indicator({ on, children }: { on: boolean; children: React.ReactNode }) {
-  return <span className={cn("flex size-4 shrink-0 items-center justify-center", !on && "invisible")}>{children}</span>;
+/**
+ * The tick of a chosen item, at the row's end, so labels start at the menu's edge like
+ * every other item's. Its space is kept when it's off, so the menu's width doesn't change.
+ */
+function Indicator({ on }: { on: boolean }) {
+  return (
+    <span className={cn("flex h-5 w-4 shrink-0 items-center justify-center", !on && "invisible")}>
+      <Icon icon={Check} />
+    </span>
+  );
 }
 
 export type DropdownMenuCheckboxItemProps = {
@@ -523,12 +561,15 @@ export type DropdownMenuCheckboxItemProps = {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
+  /** A grey line under the label: what it does, or why it's disabled. */
+  description?: React.ReactNode;
   className?: string;
 };
 
 /** A tick. A click or Space changes it and leaves the menu open, so several can be set; Enter changes it and closes. */
-export function DropdownMenuCheckboxItem({ children, checked, onCheckedChange, disabled = false, className }: DropdownMenuCheckboxItemProps) {
+export function DropdownMenuCheckboxItem({ children, checked, onCheckedChange, disabled = false, description, className }: DropdownMenuCheckboxItemProps) {
   const root = use(Root, "DropdownMenuCheckboxItem");
+  const { text, aria, row } = useItemText(children, description);
   return (
     <ItemBase
       role="menuitemcheckbox"
@@ -538,12 +579,11 @@ export function DropdownMenuCheckboxItem({ children, checked, onCheckedChange, d
         onCheckedChange(!checked);
         if (how === "Enter") root.dismiss(true);
       }}
-      className={className}
+      className={cn(row, className)}
+      {...aria}
     >
-      <Indicator on={checked}>
-        <Icon icon={Check} />
-      </Indicator>
-      <span className="flex-1">{children}</span>
+      {text}
+      <Indicator on={checked} />
     </ItemBase>
   );
 }
@@ -568,14 +608,17 @@ export type DropdownMenuRadioItemProps = {
   children: React.ReactNode;
   value: string;
   disabled?: boolean;
+  /** A grey line under the label: what it does, or why it's disabled. */
+  description?: React.ReactNode;
   className?: string;
 };
 
 /** One option of a radio group. Like a tick, a click or Space leaves the menu open; Enter closes it. */
-export function DropdownMenuRadioItem({ children, value, disabled = false, className }: DropdownMenuRadioItemProps) {
+export function DropdownMenuRadioItem({ children, value, disabled = false, description, className }: DropdownMenuRadioItemProps) {
   const root = use(Root, "DropdownMenuRadioItem");
   const group = use(Radio, "DropdownMenuRadioItem");
   const on = group.value === value;
+  const { text, aria, row } = useItemText(children, description);
   return (
     <ItemBase
       role="menuitemradio"
@@ -585,12 +628,11 @@ export function DropdownMenuRadioItem({ children, value, disabled = false, class
         group.onValueChange(value);
         if (how === "Enter") root.dismiss(true);
       }}
-      className={className}
+      className={cn(row, className)}
+      {...aria}
     >
-      <Indicator on={on}>
-        <span className="size-1.5 rounded-full bg-current" />
-      </Indicator>
-      <span className="flex-1">{children}</span>
+      {text}
+      <Indicator on={on} />
     </ItemBase>
   );
 }

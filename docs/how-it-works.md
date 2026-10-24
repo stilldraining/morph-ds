@@ -305,6 +305,10 @@ Every component uses the same states, and each state is switched on by the attri
 
 When states meet, disabled wins, then loading, then pressed, then hover. Selected, open and invalid sit underneath and combine with those. Focus always draws on top. Tailwind's `hover:` already applies only on devices that can hover, so nothing stays stuck in hover after a tap.
 
+A control never changes size when its value changes. The owner caught the component page's phone dock growing 27px between Rest and Disabled, which moved every button in it by up to 14px between taps. A control that shows its value as text keeps the widest value's width by stacking every value in one grid cell with only the current one visible, which measures the real text rather than guessing a width. Swatches, letters and pictures already follow it, since every choice is the same size.
+
+A state can be held still: `data-force="hover"`, `"active"` or `"focus"` switches it on without a pointer or keyboard. The stylesheet redefines Tailwind's `hover:` and `active:` variants, and `focus-ring`, to match the attribute too, so the component page's preview shows a real component in a held state rather than a copy of its styles. The library, which renders components to static HTML, uses the same attribute. Only previews and documentation set it.
+
 ### The box
 
 - **Durations**, named by their milliseconds: `--duration-0`, `50`, `100`, `150`, `200`, `250`, `300`, `350`, `400`, `500`, and `800` and `1600` for loops. Nothing a person waits on runs longer than 400ms. Product code uses them as `duration-150`; Tailwind accepts any number there, so rule 13 holds it to these.
@@ -411,10 +415,11 @@ A card in a 240px sidebar and the same card in a wide main column need different
 
 - Full height is `h-dvh` or `min-h-dvh`. `h-screen` and `100vh` are wrong on phones, where the address bar makes them taller than what is visible. Rule 16 enforces it.
 - One scroll area per region: the main area scrolls; header and navigation stay put.
+- **Scrollbars**: `scrollbar-quiet` makes a region's scrollbar thin and faint. `scrollbar-balanced` keeps its space on both sides (`scrollbar-gutter: stable both-edges`): on Windows the scrollbar takes about 10px on the right, and the owner saw the component page as pushed left until both sides matched. It also stops content shifting when a page grows long enough to scroll. Overlay scrollbars (macOS, phones) take no space, so it changes nothing there. `SidebarInset`, the main content panel, has both.
 
 ### Touch and safe areas
 
-- **Tap areas.** Every interactive control carries `touch-target`. On touch screens an invisible `::after` grows its tap area to at least 44px; with a mouse it is the control's own size. Controls look the same on every device.
+- **Tap areas.** Every interactive control carries `touch-target`. On touch screens an invisible `::after` grows its tap area to at least 44px; with a mouse it is the control's own size. Controls look the same on every device. `show-touch-targets` on a container switches the touch size on and outlines every tap area inside: the component page's Tap area tool.
 - **Touch is the pointer, not the width.** `--touch-target` switches on under `(pointer: coarse)`, so a touch laptop gets touch tap areas and a tablet with a trackpad does not. Text inputs use `pointer-coarse:text-label-lg`, 16px, so iPhones don't zoom in when tapped.
 - **Safe areas.** `pt-safe` on headers and `pb-safe` on bottom bars keep content clear of the notch and the home indicator; `px-gutter` already respects the side insets in landscape.
 
@@ -430,7 +435,7 @@ Every spacing role and control height is one variable. A compact density is ther
 
 ## 8. Radius and layers
 
-- **Radius** is named by role, never by size: `rounded-inline` (4px), `rounded-control` (6px), `rounded-card` (12px), `rounded-overlay` (16px), `rounded-panel` (16px, for app panels and preview stages) and `rounded-full`. Changing what a card looks like is one token, not a search-and-replace.
+- **Radius** is named by role, never by size: `rounded-inline` (4px), `rounded-control` (8px; it was 6px until the owner found the component page's controls too square next to round 5's), `rounded-card` (12px), `rounded-overlay` (16px), `rounded-panel` (16px, for app panels and preview stages) and `rounded-full`. Changing what a card looks like is one token, not a search-and-replace.
 - **Layers** mirror elevation, so a lighter surface also stacks higher: `z-sticky`, `z-dropdown`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`. The browser's top layer (`<dialog>`, the Popover API) is preferred and needs none of them.
 - **Motion** runs on Motion (`motion`, pinned at 14.0.0), imported from `motion/react` in client files only. See section 6.
 
@@ -486,7 +491,7 @@ Each component is built only from the foundations above, with every state, and a
 
 - **Variants**: `secondary` (the default), `primary`, `ghost` and `danger`. Secondary is the default so a primary button is always a deliberate choice; one primary per view.
 - **Sizes**: the control heights, `sm` 32, `md` 40, `lg` 48, so a button lines up with the inputs beside it. Labels use `text-label-md` (`text-label-lg` at `lg`); icons size themselves from the label (16px, 20px at `lg`), or take a standalone size when the button is icon only.
-- **Shape**: `rounded-control`, 6px, matching inputs.
+- **Shape**: `rounded-control`, 8px, matching inputs.
 - **States**: hover and press change the fill (the lift steps for secondary and ghost); focus draws the ring; `pressed` turns a secondary or ghost button into a toggle with the violet tint; `loading` keeps the width, shows a spinner after 150ms for at least 400ms and ignores clicks; `disabled` switches off hover, press and motion.
 - **Why the colours are picked in code**: Tailwind orders `hover:` after `disabled:`, so a disabled button styled with variants would still change colour under the pointer. The component chooses its class list from its state instead, so disabled always wins.
 - **Motion**: the `press` role (a 97% spring) on tap, `fade` between the label and the spinner. With reduced motion the press is colour only.
@@ -539,7 +544,7 @@ Each component is built only from the foundations above, with every state, and a
 - **Look**: a `bg-lift` track with the chosen option on a raised pill: `lift-pressed`, a hairline edge and `shadow-level-1`. Translucent, so it works on every surface; the pill stands 1.26–1.33:1 above the track. Unselected labels are secondary text, because tertiary falls below 4.5:1 on the track from surface 3 up.
 - **Motion, decided first**: the pill is one shape that travels to the new choice with a shared layout animation on `motionRole.layout`, the role written for "a highlight travelling between options". Labels change colour through `transition-state`. With reduced motion the pill jumps and the colours still fade.
 - **Behaviour**: a radio group. Tab lands on the chosen option; the arrow keys move and choose, wrapping round.
-- **Sizes**: the control heights, 32, 40 and 48, with the button's label sizes, so it lines up beside a button and an input. The track uses `rounded-control` like a button, the pill the smaller `rounded-inline`.
+- **Sizes**: the control heights, 32, 40 and 48, with the button's label sizes, so it lines up beside a button and an input. The track and the pill both use `rounded-control` (8px): nested at the smaller `rounded-inline` the pill looked boxy, and the owner preferred the rounder pill of the round 5 dock. An icon or a single letter (S, M, L) sits in a square option; words keep the button's side padding. `plain` drops the track inside a toolbar, where a grey track on a grey bar was one box too many (the owner's call on the component page's dock); its options light up on hover instead.
 
 ### Tooltip
 
@@ -572,7 +577,8 @@ Each component is built only from the foundations above, with every state, and a
 - **How it's written, decided by test**: shadcn's part names (`DropdownMenu`, `…Trigger`, `…Content`, `…Item`, `…CheckboxItem`, `…RadioGroup`, `…Sub` and the rest), with item details in the system's own words: `icon`, `shortcut` (keys as for Kbd) and `variant="danger"`. Three ways of writing it were tested (`evals/`): with the docs, Gemini, GPT and Claude Haiku wrote all three perfectly; without the docs, all three reached for shadcn's names, and their answers came far closer to working with these names (4 type errors) than with short ones (17).
 - **Motion, decided first**: it grows out of its trigger on the reveal role, from whichever side it lands on, and fades out. The highlight is on at once, not faded, because a fading highlight leaves a trail of half-lit items behind a fast hand. Choosing uses press: the item takes the pressed colour while held, and the menu closes the moment it's released. Five ways of confirming a choice were compared live, and press was chosen. A submenu opens after 100ms of pointing and closes 150ms after the pointer settles elsewhere, so the pointer can cut across on its way to it.
 - **Behaviour**: the WAI-ARIA menu button pattern. Arrows move and wrap, Home and End jump, letters type ahead, → and ← open and close submenus, Esc closes a level and returns focus, Tab closes everything. Disabled items can be reached but not chosen. Ticks and radios stay open when changed with a click or Space, and close with Enter.
-- **Look**: the popover surface with a 6px inset; items 32px (44px on touch) with `rounded-control`, so the corners nest. Danger items in danger text on `danger-subtle`. Labels in secondary text. 192 to 320px wide.
+- **Look**: the popover surface with a 6px inset; items 32px (44px on touch) with `rounded-control`. A chosen tick or radio item shows a tick at the row's end (a dot on the left until 2026-10-24: the space it kept on every row left a gap between the menu's edge and its labels, which the owner found odd). Danger items in danger text on `danger-subtle`. Labels in secondary text. 192 to 320px wide.
+- **Descriptions**: any item can take a `description`, a `text-caption` line under its label in secondary text: what it does, or why it's disabled (round 5's state menu said "Secondary and ghost only" under Selected; the first build dropped it because the Menu couldn't, and the owner caught it). It is the item's `aria-describedby`, not part of its name, and stays readable when the item is disabled. Secondary rather than tertiary text, because tertiary is below 4.5:1 on the popover surface.
 - **Overlay**: manual popovers in the top layer, with the menu's own Esc and click-outside handling, so the closing fade can play.
 
 ### Sheet

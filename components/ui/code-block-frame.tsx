@@ -43,8 +43,12 @@ const subscribe = (listener: () => void) => {
 };
 const useManager = () => React.useSyncExternalStore(subscribe, readManager, () => "pnpm" as const);
 
-/** Copies the code. The icon crossfades to a tick for a moment and "Copied" is read out. */
-function CopyButton({ text }: { text: string }) {
+/**
+ * Copies the text. The icon crossfades to a tick for a moment and "Copied" is read out.
+ * onCopy hears whether it worked, so a page can add a toast saying where to paste it.
+ * Also used by the component page: its install command and the code under its stage.
+ */
+export function CopyButton({ text, label = "Copy code", onCopy }: { text: string; label?: string; onCopy?: (copied: boolean) => void }) {
   const [copied, setCopied] = React.useState(false);
   React.useEffect(() => {
     if (!copied) return;
@@ -54,13 +58,15 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       type="button"
-      aria-label="Copy code"
+      aria-label={label}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
           setCopied(true);
+          onCopy?.(true);
         } catch {
           setCopied(false);
+          onCopy?.(false);
         }
       }}
       className="relative inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-control text-fg-secondary transition-state hover:bg-lift-hover hover:text-fg-default focus-ring touch-target"

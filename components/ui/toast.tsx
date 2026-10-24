@@ -89,7 +89,7 @@ const icons: Partial<Record<ToastKind, { icon: LucideIcon; tone: string }>> = {
 
 /** The toast's surface: the popover level, a hairline drawn inside its edge, the overlay shadow. */
 const surface = "overflow-hidden rounded-card bg-surface-4 shadow-level-4 outline outline-1 -outline-offset-1 outline-line-subtle";
-/** Its row. Corners nest: 12 outside, a 6px inset, 6 on the buttons. One line is 44px, the touch size. */
+/** Its row: 12px corners outside, a 6px inset, rounded-control buttons. One line is 44px, the touch size. */
 const row = "flex items-start gap-3 py-1.5 pr-1.5 pl-4";
 
 type BodyProps = Pick<ToastData, "kind" | "title" | "description" | "action"> & { onClose: () => void };

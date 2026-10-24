@@ -2,8 +2,18 @@
  * The shape of a component's write-up: `components/ui/<name>.docs.ts`, beside the
  * component. It holds what the code can't say. Props, contrast and motion timings are
  * read from the code itself when the component page and its AI Markdown are built.
- * The shape grows with the component page (the preview's controls come next).
+ * The shape grows with the component page.
  */
+
+/** One thing the preview's dock can change, and what each choice means. */
+export type PreviewControl = {
+  /** The key the component's preview reads: "variant". */
+  key: string;
+  /** As the dock and the AI Markdown name it: "Variant". */
+  name: string;
+  /** Each choice, with the sentence the stage's corner shows when it's chosen or pointed at. */
+  options: { value: string; label: string; explain: string }[];
+};
 
 export type ComponentDocs = {
   /** As it reads in the sidebar and the page title: "Kbd". */
@@ -32,4 +42,12 @@ export type ComponentDocs = {
   related: { name: string; when: string }[];
   /** Choices that could differ between styles, kept for morph. */
   morph: string[];
+  /** The component page's preview: what the dock changes, where it starts, and what each tool shows. */
+  preview?: {
+    controls: PreviewControl[];
+    /** The choice of each control when the page opens, and on Reset. */
+    start: Record<string, string>;
+    /** What the corner says when each preview tool is switched on. */
+    tools: { slow: string; reduced: string; taps: string };
+  };
 };

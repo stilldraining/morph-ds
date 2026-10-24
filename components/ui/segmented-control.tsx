@@ -16,6 +16,8 @@ export type SegmentedControlOption<V extends string> = {
   icon?: IconElement;
   /** Show the icon alone; the label is still read out. */
   iconOnly?: boolean;
+  /** Read out instead of a short label: "Small" for an option labelled S. */
+  spokenLabel?: string;
   disabled?: boolean;
 };
 
@@ -30,6 +32,8 @@ export type SegmentedControlProps<V extends string> = Omit<React.ComponentProps<
   size?: SegmentedControlSize;
   /** Split the full width equally between the options. */
   fullWidth?: boolean;
+  /** No track, for a toolbar whose own surface holds it. The options keep their size, so it is 4px shorter. */
+  plain?: boolean;
   disabled?: boolean;
 };
 
@@ -53,6 +57,7 @@ export function SegmentedControl<V extends string>({
   options,
   size = "sm",
   fullWidth = false,
+  plain = false,
   disabled = false,
   className,
   ...props
@@ -81,12 +86,14 @@ export function SegmentedControl<V extends string>({
       role="radiogroup"
       aria-label={label}
       aria-disabled={disabled || undefined}
-      className={cn("inline-flex rounded-control bg-lift p-0.5", fullWidth && "flex w-full", className)}
+      className={cn("inline-flex rounded-control", plain ? "gap-0.5" : "bg-lift p-0.5", fullWidth && "flex w-full", className)}
       {...props}
     >
       {options.map((option, i) => {
         const on = option.value === value;
         const live = usable(i);
+        // An icon, or a single letter (S, M, L), sits in a square.
+        const square = option.iconOnly || [...option.label].length === 1;
         return (
           <button
             key={option.value}
@@ -96,7 +103,7 @@ export function SegmentedControl<V extends string>({
             type="button"
             role="radio"
             aria-checked={on}
-            aria-label={option.iconOnly ? option.label : undefined}
+            aria-label={option.spokenLabel ?? (option.iconOnly ? option.label : undefined)}
             disabled={!live}
             tabIndex={i === tabStop ? 0 : -1}
             onClick={() => live && onValueChange(option.value)}
@@ -107,12 +114,14 @@ export function SegmentedControl<V extends string>({
               move(i, step);
             }}
             className={cn(
-              "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-inline whitespace-nowrap transition-state focus-ring touch-target",
+              "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control whitespace-nowrap transition-state focus-ring touch-target",
               s.item,
               s.text,
-              option.iconOnly && s.square,
+              square && s.square,
               fullWidth && "flex-1",
               !live ? "cursor-not-allowed text-fg-disabled" : on ? "text-fg-default" : "text-fg-secondary hover:text-fg-default",
+              // Without a track, pointing at an option lights it like a toolbar button.
+              plain && live && !on && "hover:bg-lift-hover",
             )}
           >
             {on && (
@@ -120,7 +129,7 @@ export function SegmentedControl<V extends string>({
                 aria-hidden
                 layoutId={pill}
                 transition={motionRole.layout}
-                className="absolute inset-0 rounded-inline border border-line-subtle bg-lift-pressed shadow-level-1"
+                className="absolute inset-0 rounded-control border border-line-subtle bg-lift-pressed shadow-level-1"
               />
             )}
             <span className={cn("relative inline-flex items-center", s.gap)}>

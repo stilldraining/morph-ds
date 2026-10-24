@@ -129,11 +129,11 @@ Regions that don't fit become overlays (the `sheet` motion role) instead of sque
 
 **Grids**: no 12-column grid. Inside a region, a set of items uses `grid grid-fill-sm` / `-md` / `-lg`: as many columns as fit, each at least 192 / 240 / 320px wide.
 
-**Height**: full height is `h-dvh` or `min-h-dvh`, never `h-screen` or `100vh` (a phone's address bar makes those taller than the screen). One scroll area per region: the main area scrolls; header and navigation stay put.
+**Height**: full height is `h-dvh` or `min-h-dvh`, never `h-screen` or `100vh` (a phone's address bar makes those taller than the screen). One scroll area per region: the main area scrolls; header and navigation stay put. A region that scrolls beside others gets `scrollbar-quiet` (thin, faint); one whose content is centred also gets `scrollbar-balanced`, which keeps the scrollbar's space on both sides so the content looks centred. SidebarInset has both.
 
 **Touch and safe areas**:
 
-- Every interactive control has `touch-target`: on touch screens its tap area grows to at least 44px without changing how it looks. It uses the `::after` pseudo-element.
+- Every interactive control has `touch-target`: on touch screens its tap area grows to at least 44px without changing how it looks. It uses the `::after` pseudo-element. `show-touch-targets` on a container outlines every tap area inside at the touch size (a docs tool, not product UI).
 - Touch is detected by the pointer (`pointer-coarse:`), not the width. Text inputs use `pointer-coarse:text-label-lg` so iPhones don't zoom in on focus.
 - `pt-safe` on headers and `pb-safe` on bottom bars keep content clear of the notch and the home indicator. `px-gutter` already respects the side insets.
 
@@ -146,7 +146,7 @@ Radius is named by role, never by size. Tailwind's `rounded-sm`, `rounded-lg` an
 | Class | Size | Use |
 | --- | --- | --- |
 | `rounded-inline` | 4px | Kbd, inline code, small chips, tooltips |
-| `rounded-control` | 6px | Buttons, inputs, selects, menu items |
+| `rounded-control` | 8px | Buttons, inputs, selects, menu items |
 | `rounded-card` | 12px | Cards, popovers, menus, toasts, code blocks |
 | `rounded-overlay` | 16px | Dialogs and drawers |
 | `rounded-panel` | 16px | App panels and preview stages: the large regions of a layout |
@@ -212,6 +212,7 @@ Every component uses the same states, each set by the attribute that already des
 - Selected uses the brand tint fill and its "on" text; hover and press still apply on top.
 - Disabled wins over everything, then loading, then pressed, then hover. Selected, open and invalid combine with those.
 - Loading keeps the control's size, shows a spinner after 150ms and keeps it for at least 400ms.
+- `data-force="hover"`, `"active"` or `"focus"` holds that state still, for previews and documentation only (`hover:`, `active:` and `focus-ring` honour it). Never set it in product UI.
 
 ### Motion
 
@@ -274,7 +275,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - `pressed` with `onPressedChange` makes a secondary or ghost button a toggle (`aria-pressed`); on, it takes the violet tint.
 - `disabled`: no hover, press or motion. `href` renders an `<a>`. The type defaults to `button`, so it never submits a form by accident.
 - Press shrinks it to 97% on the `press` motion role; it has `focus-ring` and `touch-target` built in.
-- Rounded with `rounded-control` (6px) to match inputs. Don't restyle it with colour or size classes; choose a variant and size.
+- Rounded with `rounded-control` (8px) to match inputs. Don't restyle it with colour or size classes; choose a variant and size.
 
 ### Kbd
 
@@ -370,6 +371,9 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - A radio group: `Tab` lands on the chosen option; arrow keys move and choose, wrapping round.
 - A `bg-lift` track; the chosen option on a raised pill (`bg-lift-pressed`, hairline edge, `shadow-level-1`) that travels on `motionRole.layout`; with reduced motion it jumps. Unselected labels are secondary text.
 - `size`: `sm` 32 (default), `md` 40, `lg` 48, the control heights, so it lines up with buttons and inputs. `fullWidth` splits the width equally. `disabled` on the group or an option.
+- An icon-only or single-letter option is square; words get the button's side padding.
+- `plain` drops the track, for a toolbar whose own surface holds it: options light up on hover like toolbar buttons, and it is 4px shorter.
+- An option's `spokenLabel` is read out in place of a short label: `{ value: "sm", label: "S", spokenLabel: "Small" }`.
 
 ### Tooltip
 
@@ -441,20 +445,21 @@ toast.dismiss(id)                         // or toast.dismiss() for all
       <DropdownMenuRadioItem value="date">Date</DropdownMenuRadioItem>
     </DropdownMenuRadioGroup>
     <DropdownMenuSeparator />
-    <DropdownMenuItem disabled>Archive</DropdownMenuItem>
+    <DropdownMenuItem disabled description="Only the owner can archive">Archive</DropdownMenuItem>
     <DropdownMenuItem variant="danger" icon={<Trash2 />} onSelect={remove}>Delete</DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
 ```
 
 - A list of actions or choices opened from one Button. For going to pages use links; for a value in a form, a select.
-- Items: `icon` (an icon element, `<Pencil />`), `shortcut` (keys as for Kbd: `["mod", "E"]`), `variant` (`"default"` or `"danger"`), `disabled`, `onSelect`.
+- Items: `icon` (an icon element, `<Pencil />`), `shortcut` (keys as for Kbd: `["mod", "E"]`), `variant` (`"default"` or `"danger"`), `disabled`, `description` (a grey line under the label), `onSelect`.
+- `description` says what an item does, or why it's disabled: a disabled item should say why. Every item kind takes it; screen readers hear it as the item's description.
 - `DropdownMenuCheckboxItem` (`checked`, `onCheckedChange`) and `DropdownMenuRadioGroup` (`value`, `onValueChange`) with `DropdownMenuRadioItem` (`value`) stay open when changed; anything else closes the menu.
 - `DropdownMenuLabel` names a group; `DropdownMenuSeparator` divides groups.
 - Submenus: `DropdownMenuSub` holding a `DropdownMenuSubTrigger` and a `DropdownMenuSubContent`.
 - Opens below its trigger, lined up with its start edge, and flips when there's no room. Keyboard: Enter, Space or ↓ opens; arrows move; → and ← open and close a submenu; letters jump; Esc closes.
 - `DropdownMenuContent` takes `side` (`"bottom"` or `"top"`) and `align` (`"start"` or `"end"`).
-- Look: the popover surface (`bg-surface-4`, hairline, `shadow-level-4`, `rounded-card`) with a 6px inset; items 32px (44px on touch screens) with `rounded-control`, so the corners nest. The highlight is on at once, with no fade; pressing an item shows the pressed colour. Labels are secondary text.
+- Look: the popover surface (`bg-surface-4`, hairline, `shadow-level-4`, `rounded-card`) with a 6px inset; items 32px (44px on touch screens) with `rounded-control`. A chosen tick or radio shows a tick at the row's end, so every label starts at the same edge. The highlight is on at once, with no fade; pressing an item shows the pressed colour. Labels are secondary text.
 - Motion: opens and closes on `motionRole.reveal`, growing out of its trigger from the side it lands on; a submenu opens after `timing.menuSubOpen` (100ms) of pointing and closes `timing.menuSubClose` (150ms) after the pointer moves to another item. Reduced motion: it fades in place.
 - A shortcut is only shown; make the keys work elsewhere too.
 
@@ -583,5 +588,6 @@ Also:
 - Never convey state by color alone: pair it with text, an icon or `sr-only` text.
 - Disclosures set `aria-expanded` and `aria-controls`. Every focusable element has `focus-ring`, and every interactive control has `touch-target`.
 - Components that use hooks or browser APIs start with `"use client"`.
+- A control never changes size when its value changes, so nothing beside it moves under the pointer. When it shows its value as text, reserve the widest value's width: put every value in one grid cell (`inline-grid`, each `col-start-1 row-start-1`) and make all but the current one `invisible`.
 - To add a color, put it in `app/globals.css`, then run `npm run tokens:sync`. Do not edit the `theme` item in registry.json by hand; it is generated.
 - After editing run `npm run check`, then `npx next build && npm run classes:check` (Tailwind silently drops a misspelled class), then `npm run registry:build`.

@@ -76,8 +76,9 @@ for (const dir of ["components/ui", "components/demo", "app"]) {
       missing.get(key).add(where);
     };
     for (const [cls] of source.matchAll(token)) {
+      // A near miss that resolves is a real utility (bg-linear-to-b is not "line"), not a typo.
       const near = misspelling(cls);
-      if (near) {
+      if (near && !css.includes("." + escapeClass(cls))) {
         note(`${cls}  (looks like a misspelling of "${near}")`);
         continue;
       }

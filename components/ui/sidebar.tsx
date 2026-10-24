@@ -621,7 +621,7 @@ export function SidebarInset({ children, className }: { children: React.ReactNod
   return (
     <main
       className={cn(
-        "flex min-w-0 flex-1 flex-col overflow-y-auto scrollbar-quiet",
+        "flex min-w-0 flex-1 flex-col overflow-y-auto scrollbar-quiet scrollbar-balanced",
         screen === "phone" ? "bg-surface-0" : "m-2 ml-0 rounded-panel border border-line-subtle bg-surface-1",
         className,
       )}

@@ -3,17 +3,23 @@
 import { ChevronDown, Copy, FileText, Plug, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/code-block-frame";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { Tooltip } from "@/components/ui/tooltip";
 
-/** Copies, then says what to do with it. The note matters more than the tick: people copy to paste somewhere. */
+/** After a copy, says what to do with it. The note matters more than the tick: people copy to paste somewhere. */
+export function copiedToast(copied: boolean, title: string, description: string) {
+  if (copied) toast(title, { description });
+  else toast.error("Couldn't copy", { description: "The browser blocked the clipboard here." });
+}
+
 async function copy(text: string, title: string, description: string) {
   try {
     await navigator.clipboard.writeText(text);
-    toast(title, { description });
+    copiedToast(true, title, description);
   } catch {
-    toast.error("Couldn't copy", { description: "The browser blocked the clipboard here." });
+    copiedToast(false, title, description);
   }
 }
 
@@ -34,12 +40,11 @@ export function InstallCommand({ slug }: { slug: string }) {
           </code>
         </span>
       </Tooltip>
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<Copy />}
+      {/* The tick, like the code's copy button, and the toast saying where to paste it. */}
+      <CopyButton
+        text={command}
         label="Copy the command"
-        onClick={() => copy(command, "Command copied", "Paste it into your project's terminal.")}
+        onCopy={(copied) => copiedToast(copied, "Command copied", "Paste it into your project's terminal.")}
       />
     </span>
   );

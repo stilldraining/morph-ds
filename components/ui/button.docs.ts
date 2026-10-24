@@ -50,4 +50,57 @@ export const buttonDocs: ComponentDocs = {
     { name: "Kbd", when: "A key people press, shown inside a button" },
   ],
   morph: ["Corner roundness", "Press depth", "Primary fill: solid, gradient or outline", "Secondary: lift and edge, or edge only"],
+  preview: {
+    controls: [
+      {
+        key: "variant",
+        name: "Variant",
+        options: [
+          // Primary first: it reads as the top of the order, though secondary is the default.
+          { value: "primary", label: "Primary", explain: "The one main action in a view." },
+          { value: "secondary", label: "Secondary", explain: "The default, for most actions." },
+          { value: "ghost", label: "Ghost", explain: "Quiet: toolbars and repeated actions." },
+          { value: "danger", label: "Danger", explain: "Destroys something. Ask first." },
+        ],
+      },
+      {
+        key: "size",
+        name: "Size",
+        options: [
+          { value: "sm", label: "Small", explain: "32px high. Lines up with a small input." },
+          { value: "md", label: "Medium", explain: "40px high. Lines up with a medium input." },
+          { value: "lg", label: "Large", explain: "48px high. Lines up with a large input." },
+        ],
+      },
+      {
+        key: "icon",
+        name: "Icon",
+        options: [
+          { value: "none", label: "No icon", explain: "Text only." },
+          { value: "before", label: "Icon before", explain: "An icon before the label says what it does." },
+          { value: "after", label: "Icon after", explain: "An icon after the label says where it leads, like a menu." },
+          { value: "only", label: "Icon only", explain: "No text. It needs a label to be read out, and a tooltip." },
+        ],
+      },
+      {
+        key: "state",
+        name: "State",
+        options: [
+          { value: "rest", label: "Rest", explain: "It's live: point at it, press it, or tab to it." },
+          { value: "hover", label: "Hover", explain: "The fill steps up one." },
+          { value: "pressed", label: "Pressed", explain: "The fill steps up again and it shrinks to 97%." },
+          { value: "focus", label: "Focus", explain: "A 2px ring, shown when it's reached from the keyboard." },
+          { value: "selected", label: "Selected", explain: "A toggle that's on takes the violet tint. Secondary and ghost only." },
+          { value: "loading", label: "Loading", explain: "The spinner waits 150ms, then stays at least 400ms, so quick actions never flash. Clicks are ignored meanwhile." },
+          { value: "disabled", label: "Disabled", explain: "No hover, no press. It wins over every other state." },
+        ],
+      },
+    ],
+    start: { variant: "primary", size: "md", icon: "before", state: "rest" },
+    tools: {
+      slow: "Quarter speed. Press it: it shrinks to 97% in 100ms and settles in 250ms; colours change in 150ms.",
+      reduced: "For people who ask for less movement: no shrink on press; colours still change.",
+      taps: "On touch screens it can be tapped anywhere in at least 44 by 44px, without growing.",
+    },
+  },
 };

@@ -3,6 +3,30 @@
 @source not "../evals";
 
 /*
+ * Held states, for the component page's preview: hover, press and focus also apply when
+ * an element carries data-force="hover" (or "active", "focus"), so a state can be held
+ * still without changing the component. Nothing else ever sets the attribute.
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-force~="hover"] {
+    @slot;
+  }
+}
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  &[data-force~="active"] {
+    @slot;
+  }
+}
+
+/*
  * Color and depth. Dark only.
  *
  * Two tiers. Primitives are raw ramps and are never used by components.
@@ -385,7 +409,7 @@
    * used; rules:check enforces it. rounded-full stays for pills and avatars.
    */
   --radius-inline: 0.25rem; /* 4px: kbd, inline code, small chips, tooltips */
-  --radius-control: 0.375rem; /* 6px: buttons, inputs, selects, menu items */
+  --radius-control: 0.5rem; /* 8px: buttons, inputs, selects, menu items */
   --radius-card: 0.75rem; /* 12px: cards, popovers, menus, toasts, code blocks */
   --radius-overlay: 1rem; /* 16px: dialogs and drawers */
   --radius-panel: 1rem; /* 16px: app panels and preview stages, the large regions of a layout */
@@ -679,6 +703,15 @@
   scrollbar-color: var(--line-default) transparent;
 }
 
+/*
+ * The scrollbar's space kept on both sides, so content centred in a scrolling region looks
+ * centred: without it the right side reads wider by the scrollbar's width. Also stops the
+ * content shifting when the region starts to scroll. Overlay scrollbars take no space.
+ */
+@utility scrollbar-balanced {
+  scrollbar-gutter: stable both-edges;
+}
+
 /* A collapsed long block fades out at its foot, whatever surface it sits on. */
 @utility mask-fade-bottom {
   /* Gone by 3rem from the foot, so nothing shows through a button sitting there. */
@@ -688,6 +721,16 @@
 /* A row in a list, such as a menu item: the small control height, growing to the tap size on touch screens. */
 @utility touch-row {
   min-height: max(var(--control-sm), var(--touch-target));
+}
+
+/* Outlines every tap area inside, at the touch size: the component page's Tap area tool. */
+@utility show-touch-targets {
+  --touch-target: 2.75rem;
+  & .touch-target::after {
+    outline: 1px dashed var(--line-strong);
+    outline-offset: -1px;
+    border-radius: var(--radius-control);
+  }
 }
 
 @utility touch-target {
@@ -821,7 +864,8 @@
 
 /* The focus ring: drawn on top of every other state, and instant. */
 @utility focus-ring {
-  &:focus-visible {
+  &:focus-visible,
+  &[data-force~="focus"] {
     outline: 2px solid var(--line-focus);
     outline-offset: 2px;
   }
