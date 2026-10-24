@@ -2,50 +2,15 @@
 // on, for the neutral surfaces and the violet tint. Translucent fills are composited
 // over each surface first. Fails below the threshold noted beside each group.
 import { readTokens } from "./lib/css.mjs";
+import { oklabL, over, ratio, resolver } from "./lib/contrast.mjs";
 
 const { root: base, tint } = readTokens();
-
-const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const luminance = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-const ratio = (a, b) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
-const oklabL = ([r, g, b]) => {
-  const [R, G, B] = [r, g, b].map(lin);
-  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
-  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
-  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
-  return (0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s) * 100;
-};
-const over = ({ rgb, alpha }, under) => rgb.map((c, i) => c * alpha + under[i] * (1 - alpha));
-
-/** Resolves a token to { rgb, alpha }: a hex, a var() alias, or color-mix(in srgb, X N%, transparent). */
-function resolver(overrides) {
-  const vars = { ...base, ...overrides };
-  const resolve = (name, depth = 0) => {
-    if (depth > 12) throw new Error(`--${name}: alias chain too deep`);
-    const value = vars[`--${name}`];
-    if (value === undefined) throw new Error(`--${name} is not defined`);
-    const alias = /^var\(--([\w-]+)\)$/.exec(value);
-    if (alias) return resolve(alias[1], depth + 1);
-    const mix = /^color-mix\(in srgb, var\(--([\w-]+)\) ([\d.]+)%, transparent\)$/.exec(value);
-    if (mix) {
-      const inner = resolve(mix[1], depth + 1);
-      return { rgb: inner.rgb, alpha: inner.alpha * (parseFloat(mix[2]) / 100) };
-    }
-    if (/^#[0-9a-f]{6}$/i.test(value)) return { rgb: hexToRgb(value), alpha: 1 };
-    throw new Error(`--${name} does not resolve to a color (got "${value}")`);
-  };
-  return resolve;
-}
 
 const failures = [];
 const summary = [];
 
 for (const [themeName, overrides] of [["neutral", {}], ["violet-tint", tint]]) {
-  const get = resolver(overrides);
+  const get = resolver(base, overrides);
   const surfaces = [0, 1, 2, 3, 4].map((n) => get(`surface-${n}`).rgb);
   // "r" is the recess, one step below the canvas: quietened content sits on it.
   const recess = get("surface-recess").rgb;
@@ -76,6 +41,8 @@ for (const [themeName, overrides] of [["neutral", {}], ["violet-tint", tint]]) {
   group("intent text on recess and surfaces 0-3", 4.5, intents.map((i) => [`fg-${i}`, null, lower]));
   // Toasts sit on surface 4 and say their kind with an intent-coloured icon: a graphic, so 3:1.
   group("intent icons on surface 4 (toasts)", 3, intents.map((i) => [`fg-${i}`, null, [4]]));
+  // A value lozenge (a component page's API rows) is code on a lift-hover fill: an option in brand, a default in secondary.
+  group("value lozenges on lift-hover, recess and surfaces 0-3", 4.5, ["fg-brand", "fg-secondary"].map((t) => [t, "lift-hover", lower]));
   // Code blocks are a lift card; every syntax colour must read on one over recess and surfaces 0-3.
   group("syntax colours on a code block (lift) over recess and surfaces 0-3", 4.5, ["fg", "keyword", "string", "function", "constant", "comment", "punctuation", "parameter"].map((t) => [`code-${t}`, "lift", lower]));
   group("fg-default on lift fills, all states, every surface (AAA)", 7, ["", "-hover", "-pressed"].map((s) => ["fg-default", `lift${s}`, all]));

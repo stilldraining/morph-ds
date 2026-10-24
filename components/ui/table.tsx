@@ -13,7 +13,8 @@ export type TableProps = React.ComponentProps<"table">;
  * Rows of facts to read across. A hairline frame with the header on a faint band.
  * It never squeezes below the form width (480px); in a narrower space it scrolls
  * sideways inside its frame. Every table has a name: a TableCaption or an aria-label
- * (rule 19). Rows don't respond to the pointer: this is a table for reading.
+ * (rule 19). Rows don't respond to the pointer: this is a table for reading. Cells in
+ * a row share their first line's baseline, so code, keys and text read level.
  */
 export function Table({ className, ...props }: TableProps) {
   return (
@@ -66,7 +67,7 @@ export function TableHead({ className, scope, ...props }: React.ComponentProps<"
     <th
       scope={scope ?? (isColumn ? "col" : "row")}
       className={cn(
-        "px-4 text-left align-top",
+        "px-4 text-left align-baseline",
         isColumn ? "py-2 text-label-sm whitespace-nowrap text-fg-secondary" : "py-3 text-body-sm text-fg-default",
         className,
       )}
@@ -76,5 +77,5 @@ export function TableHead({ className, scope, ...props }: React.ComponentProps<"
 }
 
 export function TableCell({ className, ...props }: React.ComponentProps<"td">) {
-  return <td className={cn("px-4 py-3 align-top", className)} {...props} />;
+  return <td className={cn("px-4 py-3 align-baseline", className)} {...props} />;
 }

@@ -15,6 +15,21 @@ export type PreviewControl = {
   options: { value: string; label: string; explain: string }[];
 };
 
+/**
+ * A colour pair to measure: the text or line (fg) on each fill it sits on, each composited
+ * over every surface. The docs builder measures it from the live tokens.
+ */
+export type ContrastPair = {
+  /** As the Accessibility table names it: "Primary label". */
+  label: string;
+  /** The token drawn: "fg-on-brand", "line-focus". */
+  fg: string;
+  /** The fills it sits on, each state's: ["brand", "brand-hover"]; "surface" for none. Leave out for the bare surface only. */
+  on?: string[];
+  /** The ratio WCAG asks for: 4.5 for text, 3 for icons and focus rings, null when exempt (disabled). */
+  needs: number | null;
+};
+
 export type ComponentDocs = {
   /** As it reads in the sidebar and the page title: "Kbd". */
   name: string;
@@ -40,6 +55,12 @@ export type ComponentDocs = {
   /** Rules for using it. A rule a check enforces names its rule number. */
   rules: { rule: string; checkedBy?: number }[];
   related: { name: string; when: string }[];
+  /** The Installation section's "Use it" example: an import and the smallest real use. */
+  usage?: string;
+  /** Under the API table: where any prop it doesn't list goes. */
+  apiNote?: string;
+  /** The Accessibility section's contrast table, measured from the tokens. */
+  contrast?: ContrastPair[];
   /** Choices that could differ between styles, kept for morph. */
   morph: string[];
   /** The component page's preview: what the dock changes, where it starts, and what each tool shows. */

@@ -1,0 +1,711 @@
+{
+  "breadcrumb": {
+    "api": [
+      {
+        "name": "items",
+        "type": "readonly BreadcrumbItem[]",
+        "example": null,
+        "default": null,
+        "required": true,
+        "does": "From the top level down to the current page, which comes last."
+      }
+    ],
+    "install": {
+      "item": "breadcrumb",
+      "packages": [
+        "lucide-react@1.50.0",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/breadcrumb.tsx",
+        "lib/cn.ts",
+        "components/ui/icon.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "button": {
+    "api": [
+      {
+        "name": "variant",
+        "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\"",
+        "example": null,
+        "default": "\"secondary\"",
+        "required": false,
+        "does": "How loud it is: secondary (the default) for most actions, primary for the one main action, ghost for quiet ones, danger for what destroys."
+      },
+      {
+        "name": "size",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
+        "example": null,
+        "default": "\"md\"",
+        "required": false,
+        "does": "The control height: xs 28 for toolbars, sm 32, md 40, lg 48."
+      },
+      {
+        "name": "icon",
+        "type": "IconElement",
+        "example": "<Download />",
+        "default": null,
+        "required": false,
+        "does": "An icon before the label: what the action is."
+      },
+      {
+        "name": "iconEnd",
+        "type": "IconElement",
+        "example": "<ArrowRight />",
+        "default": null,
+        "required": false,
+        "does": "An icon after the label: where it goes."
+      },
+      {
+        "name": "directional",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Flip the icons in right-to-left languages, for arrows and chevrons."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Busy: keeps its width, shows a spinner, ignores clicks."
+      },
+      {
+        "name": "pressed",
+        "type": "boolean",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Makes it a toggle (secondary and ghost). On, it takes the violet tint."
+      },
+      {
+        "name": "onPressedChange",
+        "type": "(pressed: boolean) => void",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Called with the new value when a toggle is pressed."
+      },
+      {
+        "name": "fullWidth",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Fill the width of the container, for stacked actions on small screens."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "The name read out. Required when there's no text."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Renders a link that looks like a button, so navigation stays a real link."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Can't be used: no hover, press or motion. Wins over every other state."
+      }
+    ],
+    "install": {
+      "item": "button",
+      "packages": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/button.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/icon.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": [
+      {
+        "label": "Primary label",
+        "needs": 4.5,
+        "min": 5.05,
+        "max": 7.37
+      },
+      {
+        "label": "Secondary label",
+        "needs": 4.5,
+        "min": 9.76,
+        "max": 16.59
+      },
+      {
+        "label": "Ghost label",
+        "needs": 4.5,
+        "min": 9.76,
+        "max": 17.56
+      },
+      {
+        "label": "Ghost icon",
+        "needs": 3,
+        "min": 4.31,
+        "max": 5.83
+      },
+      {
+        "label": "Danger label",
+        "needs": 4.5,
+        "min": 6.23,
+        "max": 12.49
+      },
+      {
+        "label": "Selected label",
+        "needs": 4.5,
+        "min": 8.26,
+        "max": 12.63
+      },
+      {
+        "label": "Focus ring",
+        "needs": 3,
+        "min": 5.81,
+        "max": 7.86
+      },
+      {
+        "label": "Disabled label",
+        "needs": null,
+        "min": 3.68,
+        "max": 3.69
+      }
+    ]
+  },
+  "button-group": {
+    "api": [
+      {
+        "name": "label",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": true,
+        "does": "Names the group for screen readers: \"Copy for an AI\"."
+      }
+    ],
+    "install": {
+      "item": "button-group",
+      "packages": [
+        "clsx",
+        "tailwind-merge",
+        "lucide-react@1.50.0",
+        "motion@14.0.0"
+      ],
+      "files": [
+        "components/ui/button-group.tsx",
+        "lib/cn.ts",
+        "components/ui/button.tsx",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/icon.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "card": {
+    "api": [
+      {
+        "name": "href",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Makes the whole card one link. Put no other links or buttons inside it: one link can't contain another (rule 18). A card with actions is a plain card."
+      }
+    ],
+    "install": {
+      "item": "card",
+      "packages": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/card.tsx",
+        "lib/cn.ts"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "code-block": {
+    "api": [
+      {
+        "name": "peek",
+        "type": "number | false",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Long code shows this many lines, fading at the foot, with \"Show all\". false shows it all."
+      },
+      {
+        "name": "lineNumbers",
+        "type": "boolean",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Numbers each line, in tertiary text."
+      },
+      {
+        "name": "attached",
+        "type": "boolean",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Under a preview, on its solid surface: no header, folded to 128px with \"View code\" in the middle."
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "The code to show, as plain text. It is highlighted for you."
+      },
+      {
+        "name": "lang",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "A Shiki language: \"tsx\" (default), \"ts\", \"css\", \"bash\", \"json\"..."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "The file name in the header; the language when left out."
+      },
+      {
+        "name": "highlight",
+        "type": "readonly number[]",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Lines to highlight, from 1."
+      },
+      {
+        "name": "commands",
+        "type": "never",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Install commands, one per package manager; the header switches between them and remembers the choice."
+      }
+    ],
+    "install": {
+      "item": "code-block",
+      "packages": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "shiki@4.5.0",
+        "@shikijs/transformers@4.5.0",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/code-block.tsx",
+        "components/ui/code-block-frame.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/icon.tsx",
+        "components/ui/button.tsx",
+        "components/ui/segmented-control.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "dropdown-menu": {
+    "api": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Controlled open state. Leave out to let the menu manage itself."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Open when it first appears, while the menu manages itself."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Called with the new state when the menu opens or closes."
+      }
+    ],
+    "install": {
+      "item": "dropdown-menu",
+      "packages": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/dropdown-menu.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "lib/anchor.ts",
+        "components/ui/icon.tsx",
+        "components/ui/kbd.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "kbd": {
+    "api": [
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\"",
+        "example": null,
+        "default": "\"md\"",
+        "required": false,
+        "does": "md (the default) beside text; sm inside a tight 16px line, as in a tooltip."
+      },
+      {
+        "name": "platform",
+        "type": "\"other\" | \"mac\"",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Only for docs and tests, to show one computer's keys. Leave it out in product UI."
+      },
+      {
+        "name": "keys",
+        "type": "never",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "One key or a shortcut, shown side by side. Named keys show what this computer calls them: \"mod\" is ⌘ on a Mac and Ctrl elsewhere. Anything else shows as written."
+      }
+    ],
+    "install": {
+      "item": "kbd",
+      "packages": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/kbd.tsx",
+        "lib/cn.ts"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "segmented-control": {
+    "api": [
+      {
+        "name": "label",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": true,
+        "does": "Names the group for screen readers: \"Package manager\"."
+      },
+      {
+        "name": "value",
+        "type": "V",
+        "example": null,
+        "default": null,
+        "required": true,
+        "does": "The chosen option's value. Set it from onValueChange."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: V) => void",
+        "example": null,
+        "default": null,
+        "required": true,
+        "does": "Called with the new value when an option is chosen."
+      },
+      {
+        "name": "options",
+        "type": "readonly SegmentedControlOption<V>[]",
+        "example": null,
+        "default": null,
+        "required": true,
+        "does": "Two to five options."
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "example": null,
+        "default": "\"sm\"",
+        "required": false,
+        "does": "The control heights, matching Button: sm 32, md 40, lg 48."
+      },
+      {
+        "name": "fullWidth",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Split the full width equally between the options."
+      },
+      {
+        "name": "plain",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "No track, for a toolbar whose own surface holds it. The options keep their size, so it is 4px shorter."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "No option can be chosen. To turn off one option, set disabled on that option."
+      }
+    ],
+    "install": {
+      "item": "segmented-control",
+      "packages": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/segmented-control.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/icon.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "sheet": {
+    "api": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Controlled open state. Leave out to let the sheet manage itself."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Open when it first appears, while the sheet manages itself."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Called with the new state when the sheet opens or closes."
+      }
+    ],
+    "install": {
+      "item": "sheet",
+      "packages": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/sheet.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "lib/overlays.ts",
+        "components/ui/button.tsx",
+        "components/ui/icon.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "sidebar": {
+    "api": [
+      {
+        "name": "collapsible",
+        "type": "\"icon\" | \"none\" | \"offcanvas\"",
+        "example": null,
+        "default": "\"icon\"",
+        "required": false,
+        "does": "\"icon\" folds to the 64px rail (every top-level item needs an icon); \"offcanvas\" hides it; \"none\" never collapses."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "example": null,
+        "default": "\"Main\"",
+        "required": false,
+        "does": "Names the navigation for screen readers."
+      }
+    ],
+    "install": {
+      "item": "sidebar",
+      "packages": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/sidebar.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/icon.tsx",
+        "components/ui/button.tsx",
+        "components/ui/sheet.tsx",
+        "lib/overlays.ts",
+        "components/ui/tooltip.tsx",
+        "lib/anchor.ts",
+        "components/ui/kbd.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "table": {
+    "api": [],
+    "install": {
+      "item": "table",
+      "packages": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/table.tsx",
+        "lib/cn.ts"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "toast": {
+    "api": null,
+    "install": {
+      "item": "toast",
+      "packages": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/toast.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/button.tsx",
+        "components/ui/icon.tsx",
+        "lib/overlays.ts"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "tooltip": {
+    "api": [
+      {
+        "name": "content",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": true,
+        "does": "A few words of plain text: what the control does, or its full name."
+      },
+      {
+        "name": "shortcut",
+        "type": "readonly (KeyName | (string & {}))[]",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "A keyboard shortcut for the same action, shown after the text: [\"mod\", \"C\"]."
+      },
+      {
+        "name": "side",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+        "example": null,
+        "default": "\"top\"",
+        "required": false,
+        "does": "The side it opens on; it flips to the opposite side when there is no room."
+      },
+      {
+        "name": "align",
+        "type": "\"center\" | \"start\" | \"end\"",
+        "example": null,
+        "default": "\"center\"",
+        "required": false,
+        "does": "Above or below, which end it lines up with: centred (default), or along the trigger's start or end edge, for a wide trigger whose text starts at its edge."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Never shows, while the trigger's own label is in view (a sidebar item outside the rail). Kept mounted, so the trigger isn't rebuilt when it turns on."
+      }
+    ],
+    "install": {
+      "item": "tooltip",
+      "packages": [
+        "motion@14.0.0",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        "components/ui/tooltip.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "lib/anchor.ts",
+        "components/ui/kbd.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  }
+}

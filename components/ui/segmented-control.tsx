@@ -24,7 +24,9 @@ export type SegmentedControlOption<V extends string> = {
 export type SegmentedControlProps<V extends string> = Omit<React.ComponentProps<"div">, "onChange" | "children"> & {
   /** Names the group for screen readers: "Package manager". */
   label: string;
+  /** The chosen option's value. Set it from onValueChange. */
   value: V;
+  /** Called with the new value when an option is chosen. */
   onValueChange: (value: V) => void;
   /** Two to five options. */
   options: readonly SegmentedControlOption<V>[];
@@ -34,6 +36,7 @@ export type SegmentedControlProps<V extends string> = Omit<React.ComponentProps<
   fullWidth?: boolean;
   /** No track, for a toolbar whose own surface holds it. The options keep their size, so it is 4px shorter. */
   plain?: boolean;
+  /** No option can be chosen. To turn off one option, set disabled on that option. */
   disabled?: boolean;
 };
 

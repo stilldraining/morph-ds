@@ -35,7 +35,9 @@ export type SheetProps = {
   children: React.ReactNode;
   /** Controlled open state. Leave out to let the sheet manage itself. */
   open?: boolean;
+  /** Open when it first appears, while the sheet manages itself. */
   defaultOpen?: boolean;
+  /** Called with the new state when the sheet opens or closes. */
   onOpenChange?: (open: boolean) => void;
 };
 

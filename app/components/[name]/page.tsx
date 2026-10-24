@@ -3,8 +3,9 @@ import { Suspense } from "react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
-import { pages, sections } from "../pages";
+import { pages } from "../pages";
 import { AiHandoff, InstallCommand } from "./page-actions";
+import { Sections } from "./sections";
 import { Stage } from "./stage";
 
 // A static list, as the snapshot and prerendering need: every component with a page.
@@ -51,13 +52,7 @@ async function Page({ params }: { params: PageProps<"/components/[name]">["param
       </div>
 
       {docs.preview && <Stage slug={name} docs={docs.preview} />}
-      {/* The sections are filled in phase 4. */}
-      {sections.slice(1).map((s) => (
-        <section key={s.id} id={s.id} className="mt-24 flex min-h-64 scroll-mt-6 flex-col gap-related">
-          <h2 className="text-heading-md text-fg-default">{s.label}</h2>
-          <p className="text-body-sm text-fg-tertiary">Arrives in phase 4.</p>
-        </section>
-      ))}
+      <Sections docs={docs} slug={name} />
     </article>
   );
 }

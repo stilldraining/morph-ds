@@ -94,7 +94,9 @@ export type DropdownMenuProps = {
   children: React.ReactNode;
   /** Controlled open state. Leave out to let the menu manage itself. */
   open?: boolean;
+  /** Open when it first appears, while the menu manages itself. */
   defaultOpen?: boolean;
+  /** Called with the new state when the menu opens or closes. */
   onOpenChange?: (open: boolean) => void;
 };
 

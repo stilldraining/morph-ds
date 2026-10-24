@@ -6,7 +6,7 @@ export const buttonDocs: ComponentDocs = {
   use: [
     "Anything that does something: save, send, delete, open a dialog. Navigation that should look like a button takes href.",
     "variant: secondary (default), primary for the one main action in a view, ghost for quiet and repeated actions, danger for what destroys.",
-    "size: sm 32, md 40 (default), lg 48, matching the control heights.",
+    "size: xs 28 (toolbars), sm 32, md 40 (default), lg 48, matching the control heights.",
     "icon before the label says what it does; iconEnd after it says where it goes. Icons are elements: icon={<Download />}. Icon-only buttons need label.",
     "loading keeps its width and shows a spinner once the wait passes 150ms; pressed with onPressedChange makes a toggle.",
   ],
@@ -48,6 +48,18 @@ export const buttonDocs: ComponentDocs = {
     { name: "Menu", when: "A button that opens a list of actions" },
     { name: "Segmented control", when: "One choice from a few" },
     { name: "Kbd", when: "A key people press, shown inside a button" },
+  ],
+  usage: 'import { Button } from "@/components/ui/button"\n\n<Button>Download</Button>',
+  apiNote: "Anything not listed passes to the <button>, or to the <a> when there's an href.",
+  contrast: [
+    { label: "Primary label", fg: "fg-on-brand", on: ["brand", "brand-hover", "brand-pressed"], needs: 4.5 },
+    { label: "Secondary label", fg: "fg-default", on: ["lift", "lift-hover", "lift-pressed"], needs: 4.5 },
+    { label: "Ghost label", fg: "fg-default", on: ["surface", "lift-hover", "lift-pressed"], needs: 4.5 },
+    { label: "Ghost icon", fg: "fg-tertiary", needs: 3 },
+    { label: "Danger label", fg: "fg-on-danger", on: ["danger", "danger-hover", "danger-pressed"], needs: 4.5 },
+    { label: "Selected label", fg: "fg-on-brand-subtle", on: ["brand-subtle", "brand-subtle-hover", "brand-subtle-pressed"], needs: 4.5 },
+    { label: "Focus ring", fg: "line-focus", needs: 3 },
+    { label: "Disabled label", fg: "fg-disabled", on: ["disabled"], needs: null },
   ],
   morph: ["Corner roundness", "Press depth", "Primary fill: solid, gradient or outline", "Secondary: lift and edge, or edge only"],
   preview: {

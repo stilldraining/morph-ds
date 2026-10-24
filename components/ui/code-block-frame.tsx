@@ -168,12 +168,18 @@ function StandaloneFrame({ title, html, text = "", commands, peek = 12, lineNumb
   const shown = commands ? commands[manager] : { html: html ?? "", text };
 
   return (
-    <div className={cn("relative overflow-hidden rounded-card border border-line-subtle bg-lift text-fg-default", className)}>
+    <div className={cn("@container relative overflow-hidden rounded-card border border-line-subtle bg-lift text-fg-default", className)}>
       <div ref={header} className="flex h-10 items-center gap-2 border-b border-line-subtle pr-1 pl-4">
-        <Icon icon={commands ? Terminal : FileCode} className="text-fg-secondary" />
-        <span className="min-w-0 flex-1 truncate text-code-sm text-fg-secondary">{commands ? "Terminal" : title}</span>
+        {/* In a narrow block the name gives way first, so the switch and copy always fit:
+            it truncates, and below 320px it goes, rather than being cut mid-icon. */}
+        <span className={cn("flex min-w-0 flex-1 items-center gap-2 overflow-hidden", commands && "@max-xs:invisible")}>
+          <Icon icon={commands ? Terminal : FileCode} className="text-fg-secondary" />
+          <span className="min-w-0 truncate text-code-sm text-fg-secondary">{commands ? "Terminal" : title}</span>
+        </span>
         {commands && (
+          // Plain: the header is already a bar, so a track inside it would be a box too many.
           <SegmentedControl
+            plain
             label="Package manager"
             value={manager}
             onValueChange={chooseManager}

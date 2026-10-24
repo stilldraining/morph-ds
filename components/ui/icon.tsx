@@ -23,6 +23,8 @@ export type IconSize = keyof typeof sizeClasses;
  * An icon handed to a component: an element, <Download />. Unlike the icon itself
  * (Download), an element can be written in server code and passed to a component that
  * runs in the browser.
+ *
+ * @example <Download />
  */
 export type IconElement = React.ReactElement<LucideProps>;
 

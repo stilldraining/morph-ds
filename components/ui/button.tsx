@@ -94,12 +94,16 @@ function useVisibleBusy(loading: boolean) {
 }
 
 type CommonProps = {
-  /** secondary (the default), primary for the one main action, ghost, or danger. */
+  /** How loud it is: secondary (the default) for most actions, primary for the one main action, ghost for quiet ones, danger for what destroys. */
   variant?: ButtonVariant;
+  /** The control height: xs 28 for toolbars, sm 32, md 40, lg 48. */
   size?: ButtonSize;
   /** An icon before the label: what the action is. */
   icon?: IconElement;
-  /** An icon after the label: where it goes. */
+  /**
+   * An icon after the label: where it goes.
+   * @example <ArrowRight />
+   */
   iconEnd?: IconElement;
   /** Flip the icons in right-to-left languages, for arrows and chevrons. */
   directional?: boolean;
@@ -107,6 +111,7 @@ type CommonProps = {
   loading?: boolean;
   /** Makes it a toggle (secondary and ghost). On, it takes the violet tint. */
   pressed?: boolean;
+  /** Called with the new value when a toggle is pressed. */
   onPressedChange?: (pressed: boolean) => void;
   /** Fill the width of the container, for stacked actions on small screens. */
   fullWidth?: boolean;
@@ -114,7 +119,13 @@ type CommonProps = {
 };
 
 /** Text, or an icon with a label for screen readers. */
-type Content = { children: React.ReactNode; label?: string } | { children?: never; label: string; icon: IconElement };
+type Content =
+  | {
+      children: React.ReactNode;
+      /** The name read out. Required when there's no text. */
+      label?: string;
+    }
+  | { children?: never; label: string; icon: IconElement };
 
 // Motion redefines these handlers, so the native ones are left out.
 type MotionConflicts = "onAnimationStart" | "onAnimationEnd" | "onAnimationIteration" | "onDrag" | "onDragStart" | "onDragEnd" | "style";
@@ -125,6 +136,7 @@ type AsLink = CommonProps &
   Omit<React.ComponentProps<"a">, keyof CommonProps | "children" | MotionConflicts> & {
     /** Renders a link that looks like a button, so navigation stays a real link. */
     href: string;
+    /** Can't be used: no hover, press or motion. Wins over every other state. */
     disabled?: boolean;
   };
 

@@ -42,6 +42,7 @@ type Common = {
 
 export type CodeBlockProps =
   | (Common & {
+      /** The code to show, as plain text. It is highlighted for you. */
       code: string;
       /** A Shiki language: "tsx" (default), "ts", "css", "bash", "json"... */
       lang?: string;
