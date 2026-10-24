@@ -363,6 +363,7 @@
   --spacing-related: var(--space-related);
   --spacing-group: var(--space-group);
   --spacing-section: var(--space-section);
+  --spacing-control-xs: var(--control-xs);
   --spacing-control-sm: var(--control-sm);
   --spacing-control-md: var(--control-md);
   --spacing-control-lg: var(--control-lg);
@@ -545,6 +546,7 @@
   --space-gutter: 1rem; /* 16 on phones, 24 from sm, 32 from lg: content to screen edge */
 
   /* Control heights: every control of one size shares a height. */
+  --control-xs: 1.75rem; /* 28: toolbars and dense rows */
   --control-sm: 2rem; /* 32 */
   --control-md: 2.5rem; /* 40, the default */
   --control-lg: 3rem; /* 48 */

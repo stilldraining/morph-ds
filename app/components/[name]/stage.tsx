@@ -73,24 +73,6 @@ function toHtml(lines: Token[][]) {
   return `<pre class="shiki system" tabindex="0"><code>${body}</code></pre>`;
 }
 /*
- * The stage's tools: quiet 28px buttons, grey until pointed at, like the Code block's copy
- * button. Docs chrome, kept small so the component on the stage is the loudest thing.
- * On, a toggle takes the system's selected look.
- */
-function ToolButton({ className, ...props }: React.ComponentProps<"button">) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className={cn(
-        "relative inline-grid h-7 min-w-7 shrink-0 cursor-pointer place-items-center rounded-control text-fg-tertiary transition-state hover:bg-lift-hover hover:text-fg-default aria-expanded:bg-lift-hover aria-expanded:text-fg-default aria-pressed:bg-brand-subtle aria-pressed:text-fg-on-brand-subtle focus-ring touch-target",
-        className,
-      )}
-    />
-  );
-}
-
-/*
  * The code, attached under the stage as in round 5: a 128px peek on the raised surface
  * behind a fade, with "View code" in the middle. Opening grows it to full height on the
  * layout role while the fade goes on the fade role, then focus moves to the copy button.
@@ -286,40 +268,47 @@ export function Stage({ slug, docs }: { slug: string; docs: Docs }) {
             className="absolute top-1/2 right-3 flex -translate-y-1/2 flex-col gap-0.5 rounded-card border border-line-subtle bg-surface-1 p-0.5 max-md:hidden"
           >
             <Tooltip content="Slow motion" side="left">
-              <ToolButton
-                aria-label="Slow motion"
-                aria-pressed={tools.slow}
-                onClick={() => toggle("slow")}
-              >
-                <Icon icon={<Snail />} size="sm" />
-              </ToolButton>
+              <Button
+                variant="ghost"
+                size="xs"
+                icon={<Snail />}
+                label="Slow motion"
+                pressed={tools.slow}
+                onPressedChange={() => toggle("slow")}
+              />
             </Tooltip>
             <Tooltip content="Reduced motion" side="left">
-              <ToolButton
-                aria-label="Reduced motion"
-                aria-pressed={tools.reduced}
-                onClick={() => toggle("reduced")}
-              >
-                <Icon icon={<Accessibility />} size="sm" />
-              </ToolButton>
+              <Button
+                variant="ghost"
+                size="xs"
+                icon={<Accessibility />}
+                label="Reduced motion"
+                pressed={tools.reduced}
+                onPressedChange={() => toggle("reduced")}
+              />
             </Tooltip>
             <Tooltip content="Tap area" side="left">
-              <ToolButton
-                aria-label="Tap area"
-                aria-pressed={tools.taps}
-                onClick={() => toggle("taps")}
-              >
-                <Icon icon={<Scan />} size="sm" />
-              </ToolButton>
+              <Button
+                variant="ghost"
+                size="xs"
+                icon={<Scan />}
+                label="Tap area"
+                pressed={tools.taps}
+                onPressedChange={() => toggle("taps")}
+              />
             </Tooltip>
             <span
               aria-hidden="true"
               className="mx-1 my-0.5 border-t border-line-subtle"
             />
             <Tooltip content="Reset" side="left">
-              <ToolButton aria-label="Reset" onClick={reset}>
-                <Icon icon={<RotateCcw />} size="sm" />
-              </ToolButton>
+              <Button
+                variant="ghost"
+                size="xs"
+                icon={<RotateCcw />}
+                label="Reset"
+                onClick={reset}
+              />
             </Tooltip>
           </div>
 
@@ -348,7 +337,7 @@ export function Stage({ slug, docs }: { slug: string; docs: Docs }) {
             <div
               role="toolbar"
               aria-label={`Configure the ${slug}`}
-              className="flex items-center gap-1 rounded-card border border-line-subtle bg-surface-1 p-1 shadow-level-2 md:hidden"
+              className="flex items-center gap-0.5 rounded-card border border-line-subtle bg-surface-1 p-1 shadow-level-2 md:hidden"
             >
               {preview.dock.map((control, i) => (
                 <React.Fragment key={control.key}>
@@ -459,9 +448,10 @@ function DockMenu({
     <span ref={wrap} className="contents">
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger>
-          <ToolButton
+          <Button
+            variant="ghost"
+            size="xs"
             aria-label={`${spec.name}: ${current?.label ?? ""}`}
-            className="inline-flex gap-1 px-2 text-label-md text-fg-default"
           >
             {control.kind === "stepper" ? (
               <Widest
@@ -480,7 +470,7 @@ function DockMenu({
               size="xs"
               className="text-fg-tertiary"
             />
-          </ToolButton>
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top">
           <DropdownMenuRadioGroup
@@ -543,12 +533,18 @@ function ToolsMenu({
     <span ref={wrap} className="contents">
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger>
-          <ToolButton
-            aria-label="Preview tools"
-            className={cn(on && "bg-brand-subtle text-fg-on-brand-subtle")}
-          >
-            <Icon icon={<Ellipsis />} size="sm" />
-          </ToolButton>
+          {/* A menu, not a toggle, so the tint while a tool is on is set here rather than with pressed. */}
+          <Button
+            variant="ghost"
+            size="xs"
+            icon={
+              <Ellipsis
+                className={on ? "text-fg-on-brand-subtle" : undefined}
+              />
+            }
+            label="Preview tools"
+            className={cn(on && "bg-brand-subtle")}
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="end">
           {(Object.keys(toolNames) as (keyof Tools)[]).map((tool) => (
@@ -711,20 +707,22 @@ function DockItem({
       aria-label={spec.name}
       className="flex shrink-0 items-center"
     >
-      <ToolButton
-        aria-label={`Previous ${spec.name.toLowerCase()}`}
+      <Button
+        variant="ghost"
+        size="xs"
+        icon={<ChevronLeft />}
+        directional
+        label={`Previous ${spec.name.toLowerCase()}`}
         onClick={() => step(-1)}
-      >
-        <Icon icon={<ChevronLeft />} size="sm" directional />
-      </ToolButton>
+      />
       <DropdownMenu>
         <DropdownMenuTrigger>
-          <ToolButton className="min-w-24 px-2 text-label-md text-fg-default">
+          <Button variant="ghost" size="xs" className="min-w-24">
             <Widest
               values={spec.options.map((o) => o.label)}
               current={current?.label ?? ""}
             />
-          </ToolButton>
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start">
           <DropdownMenuRadioGroup
@@ -744,12 +742,14 @@ function DockItem({
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <ToolButton
-        aria-label={`Next ${spec.name.toLowerCase()}`}
+      <Button
+        variant="ghost"
+        size="xs"
+        icon={<ChevronRight />}
+        directional
+        label={`Next ${spec.name.toLowerCase()}`}
         onClick={() => step(1)}
-      >
-        <Icon icon={<ChevronRight />} size="sm" directional />
-      </ToolButton>
+      />
     </div>
   );
 }

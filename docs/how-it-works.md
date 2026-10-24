@@ -240,6 +240,7 @@ Here every line height is a whole multiple of 4, and so is every control height,
 
 | Control | Label role | Space above, text, space below |
 | --- | --- | --- |
+| `h-control-xs` (28px) | `text-label-md` (20px line) | 4 + 20 + 4 |
 | `h-control-sm` (32px) | `text-label-sm` (16px line) | 8 + 16 + 8 |
 | `h-control-md` (40px) | `text-label-md` (20px line) | 10 + 20 + 10 |
 | `h-control-lg` (48px) | `text-label-lg` (24px line) | 12 + 24 + 12 |
@@ -388,7 +389,7 @@ Tailwind's own, unchanged, because AI tools already write them correctly:
 
 The outer two grow with the screen. Each role is a `:root` variable (`--space-related`...) that Tailwind maps to `gap-related`, `p-group`, `py-section` and the rest; `px-gutter` is its own utility because it also respects the phone's side insets, and `pb-gutter` is its partner for things pinned to the bottom edge, such as toasts, clearing the home indicator.
 
-**Control heights**: `h-control-sm` (32), `h-control-md` (40), `h-control-lg` (48), also variables.
+**Control heights**: `h-control-xs` (28, for toolbars and dense rows), `h-control-sm` (32), `h-control-md` (40), `h-control-lg` (48), also variables.
 
 **Content widths**: `max-w-reading` (640, long text at about 70 characters a line), `max-w-form` (480), `max-w-page` (1280).
 
@@ -490,8 +491,9 @@ Each component is built only from the foundations above, with every state, and a
 `components/ui/button.tsx`. The first component, and the pattern the others follow.
 
 - **Variants**: `secondary` (the default), `primary`, `ghost` and `danger`. Secondary is the default so a primary button is always a deliberate choice; one primary per view.
-- **Sizes**: the control heights, `sm` 32, `md` 40, `lg` 48, so a button lines up with the inputs beside it. Labels use `text-label-md` (`text-label-lg` at `lg`); icons size themselves from the label (16px, 20px at `lg`), or take a standalone size when the button is icon only.
+- **Sizes**: the control heights, `xs` 28 (toolbars and dense rows, like round 5's tools and the Sidebar's section links; still 44px to tap on touch screens), `sm` 32, `md` 40, `lg` 48, so a button lines up with the inputs beside it. Labels use `text-label-md` (`text-label-lg` at `lg`); icons size themselves from the label (16px, 20px at `lg`), or take a standalone size when the button is icon only.
 - **Shape**: `rounded-control`, 8px, matching inputs.
+- **Quiet icons**: a ghost button's icons rest in the dim grey and turn white with its hover, press and open fills; its text stays white. The owner chose this on 2026-10-24 over a separate quiet variant, after the system had three looks for one small icon action (white ghost buttons, a hand-built light-grey copy button, hand-built dim-grey stage tools). GitHub's Primer does the same: its quiet button keeps a muted icon at rest and on hover. The dim grey is at least 4.72:1 on surfaces 0 to 3 and 4.33:1 on menus and toasts, above the 3:1 an icon needs. The copy button is now a ghost Button whose icon holds the copy glyph and the tick, which still crossfade.
 - **States**: hover and press change the fill (the lift steps for secondary and ghost); focus draws the ring; `pressed` turns a secondary or ghost button into a toggle with the violet tint; `loading` keeps the width, shows a spinner after 150ms for at least 400ms and ignores clicks; `disabled` switches off hover, press and motion.
 - **Why the colours are picked in code**: Tailwind orders `hover:` after `disabled:`, so a disabled button styled with variants would still change colour under the pointer. The component chooses its class list from its state instead, so disabled always wins.
 - **Motion**: the `press` role (a 97% spring) on tap, `fade` between the label and the spinner. With reduced motion the press is colour only.

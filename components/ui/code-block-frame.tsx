@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, Copy, FileCode, Terminal } from "lucide-react";
+import type { LucideProps } from "lucide-react";
 import { motion, useAnimate, useReducedMotionConfig } from "motion/react";
 
 import { cn } from "@/lib/cn";
@@ -44,9 +45,28 @@ const subscribe = (listener: () => void) => {
 const useManager = () => React.useSyncExternalStore(subscribe, readManager, () => "pnpm" as const);
 
 /**
- * Copies the text. The icon crossfades to a tick for a moment and "Copied" is read out.
- * onCopy hears whether it worked, so a page can add a toast saying where to paste it.
- * Also used by the component page: its install command and the code under its stage.
+ * The copy icon and the tick, layered in one icon's space: they crossfade on the fade role.
+ * Handed to Button as its icon, so it takes the Button's size, stroke and colour; the tick
+ * keeps its own green.
+ */
+function CopyGlyph({ copied, className }: LucideProps & { copied: boolean }) {
+  return (
+    <span aria-hidden className={cn(className, "inline-grid")}>
+      <motion.span className="col-start-1 row-start-1 inline-flex" initial={false} animate={{ opacity: copied ? 0 : 1 }} transition={motionRole.fade}>
+        <Icon icon={Copy} />
+      </motion.span>
+      <motion.span className="col-start-1 row-start-1 inline-flex text-fg-positive" initial={false} animate={{ opacity: copied ? 1 : 0 }} transition={motionRole.fade}>
+        <Icon icon={Check} />
+      </motion.span>
+    </span>
+  );
+}
+
+/**
+ * Copies the text: a ghost Button whose icon crossfades to a tick for a moment, and
+ * "Copied" is read out. onCopy hears whether it worked, so a page can add a toast saying
+ * where to paste it. Also used by the component page: its install command and the code
+ * under its stage.
  */
 export function CopyButton({ text, label = "Copy code", onCopy }: { text: string; label?: string; onCopy?: (copied: boolean) => void }) {
   const [copied, setCopied] = React.useState(false);
@@ -56,31 +76,27 @@ export function CopyButton({ text, label = "Copy code", onCopy }: { text: string
     return () => window.clearTimeout(timer);
   }, [copied]);
   return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-          onCopy?.(true);
-        } catch {
-          setCopied(false);
-          onCopy?.(false);
-        }
-      }}
-      className="relative inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-control text-fg-secondary transition-state hover:bg-lift-hover hover:text-fg-default focus-ring touch-target"
-    >
-      <motion.span className="col-start-1 row-start-1 inline-flex" initial={false} animate={{ opacity: copied ? 0 : 1 }} transition={motionRole.fade}>
-        <Icon icon={Copy} size="sm" />
-      </motion.span>
-      <motion.span className="col-start-1 row-start-1 inline-flex text-fg-positive" initial={false} animate={{ opacity: copied ? 1 : 0 }} transition={motionRole.fade}>
-        <Icon icon={Check} size="sm" />
-      </motion.span>
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        label={label}
+        icon={<CopyGlyph copied={copied} />}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setCopied(true);
+            onCopy?.(true);
+          } catch {
+            setCopied(false);
+            onCopy?.(false);
+          }
+        }}
+      />
       <span className="sr-only" aria-live="polite">
         {copied ? "Copied" : ""}
       </span>
-    </button>
+    </>
   );
 }
 

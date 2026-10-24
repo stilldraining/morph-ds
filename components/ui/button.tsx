@@ -9,10 +9,11 @@ import { motionRole } from "@/lib/motion";
 import { Icon, type IconElement, type IconSize } from "@/components/ui/icon";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
-/** Each size is a control height, so a button lines up with the inputs beside it. */
+/** Each size is a control height, so a button lines up with the inputs beside it. xs is for toolbars and dense rows. */
 const sizes: Record<ButtonSize, { box: string; square: string; text: string; gap: string; icon: IconSize }> = {
+  xs: { box: "h-control-xs px-2", square: "w-control-xs px-0", text: "text-label-md", gap: "gap-1", icon: "sm" },
   sm: { box: "h-control-sm px-3", square: "w-control-sm px-0", text: "text-label-md", gap: "gap-1.5", icon: "sm" },
   md: { box: "h-control-md px-4", square: "w-control-md px-0", text: "text-label-md", gap: "gap-2", icon: "md" },
   lg: { box: "h-control-lg px-5", square: "w-control-lg px-0", text: "text-label-lg", gap: "gap-2", icon: "lg" },
@@ -38,6 +39,12 @@ const interactive: Record<ButtonVariant, string> = {
 /** A toggle that is on: secondary and ghost only. */
 const selected = "bg-brand-subtle text-fg-on-brand-subtle";
 const selectedInteractive = "hover:bg-brand-subtle-hover active:bg-brand-subtle-pressed";
+/*
+ * A ghost button's icons rest in the dim grey and turn white with the hover, press and open
+ * fills, so a row of ghost icons stays quiet until one is pointed at. Its text stays white.
+ * On or disabled, the icon takes the button's own colour.
+ */
+const quietIcon = "text-fg-tertiary transition-state group-hover:text-fg-default group-active:text-fg-default group-aria-expanded:text-fg-default";
 const disabledLook: Record<ButtonVariant, string> = {
   primary: "border-transparent bg-disabled text-fg-disabled",
   secondary: "border-line-disabled bg-disabled text-fg-disabled",
@@ -141,9 +148,10 @@ export function Button(props: ButtonProps) {
   const isToggle = pressed !== undefined && (variant === "secondary" || variant === "ghost");
   const on = isToggle && pressed;
   const live = !disabled && !loading;
+  const iconTone = variant === "ghost" && !disabled && !on ? quietIcon : undefined;
 
   const classes = cn(
-    "relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-control border select-none transition-state focus-ring touch-target",
+    "group relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-control border select-none transition-state focus-ring touch-target",
     s.box,
     s.text,
     iconOnly && s.square,
@@ -158,12 +166,12 @@ export function Button(props: ButtonProps) {
     <>
       <motion.span className={cn("inline-flex items-center", s.gap)} initial={false} animate={{ opacity: busy ? 0 : 1 }} transition={motionRole.fade}>
         {iconOnly ? (
-          icon && <Icon icon={icon} size={s.icon} directional={directional} />
+          icon && <Icon icon={icon} size={s.icon} directional={directional} className={iconTone} />
         ) : (
           <>
-            {icon && <Icon icon={icon} directional={directional} />}
+            {icon && <Icon icon={icon} directional={directional} className={iconTone} />}
             {children}
-            {iconEnd && <Icon icon={iconEnd} directional={directional} />}
+            {iconEnd && <Icon icon={iconEnd} directional={directional} className={iconTone} />}
           </>
         )}
       </motion.span>
@@ -181,7 +189,9 @@ export function Button(props: ButtonProps) {
 
   const shared = {
     className: classes,
-    "aria-label": iconOnly ? label : undefined,
+    // Icon only: the label names it. Otherwise its text does, unless an aria-label is given
+    // (a glyph such as "M" for Medium).
+    "aria-label": iconOnly ? label : (props as { "aria-label"?: string })["aria-label"],
     "aria-busy": loading || undefined,
     "aria-pressed": isToggle ? Boolean(pressed) : undefined,
     whileTap: live ? motionRole.press.whileTap : undefined,

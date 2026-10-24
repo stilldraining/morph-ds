@@ -92,7 +92,7 @@ Two tiers. Primitives (`--neutral-*`, `--violet-*`, `--green-*`, `--yellow-*`, `
 
 **The 4px grid** (the box): padding, margin and gap otherwise use only `0.5` (2px), `1` (4), `1.5` (6), `2` (8), `3` (12), `4` (16), `5` (20), `6` (24), `8` (32), `10` (40), `12` (48), `16` (64), `20` (80), `24` (96). Spacing inside a component (a button's padding, an icon's gap) uses these. No arbitrary values such as `p-[13px]`. `m-auto` is allowed.
 
-**Control heights**: `h-control-sm` (32px), `h-control-md` (40px, default), `h-control-lg` (48px). Controls of one size share one height.
+**Control heights**: `h-control-xs` (28px, toolbars and dense rows), `h-control-sm` (32px), `h-control-md` (40px, default), `h-control-lg` (48px). Controls of one size share one height.
 
 **Screen sizes**: Tailwind's own, unchanged: `sm:` 640, `md:` 768, `lg:` 1024, `xl:` 1280, `2xl:` 1536. Pages and the app shell use them. Components never do: they respond to their container, with `@container` on a parent and `@sm:`, `@md:`... on the child, so they work wherever they're placed.
 
@@ -251,8 +251,9 @@ Built on the foundations above, each with every state. The library page (`npm ru
 <Button type="submit" variant="primary" fullWidth>Create account</Button>
 ```
 
-- `variant`: `secondary` (default), `primary`, `ghost`, `danger`. `size`: `sm` 32, `md` 40 (default), `lg` 48, matching the control heights.
+- `variant`: `secondary` (default), `primary`, `ghost`, `danger`. `size`: `xs` 28 (toolbars and dense rows), `sm` 32, `md` 40 (default), `lg` 48, matching the control heights.
 - `icon` before the label says what the action is; `iconEnd` after it says where it goes. Icons size themselves from the label.
+- A ghost button's icons rest in the dim grey (`fg-tertiary`) and turn white with its hover, press and open fills; its text stays white. Use a ghost icon-only button for quiet actions: close, copy, toolbar tools. Don't recolour icons yourself.
 - `loading`: keeps its width, shows a spinner once the wait passes 150ms and for at least 400ms, ignores clicks, sets `aria-busy`.
 - `pressed` with `onPressedChange` makes a secondary or ghost button a toggle (`aria-pressed`); on, it takes the violet tint.
 - `disabled`: no hover, press or motion. `href` renders an `<a>`. The type defaults to `button`, so it never submits a form by accident.

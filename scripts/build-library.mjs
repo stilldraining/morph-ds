@@ -82,7 +82,7 @@ const spaceRoles = ["related", "group", "section", "gutter"].map((r) => {
   }
   return { r, steps };
 });
-const controls = ["sm", "md", "lg"].map((s) => ({ s, h: px(`var(--control-${s})`) }));
+const controls = ["xs", "sm", "md", "lg"].map((s) => ({ s, h: px(`var(--control-${s})`) }));
 const containers = Object.entries(tokens.themeVars).filter(([k]) => k.startsWith("container-")).map(([k, v]) => ({ name: k.replace("container-", ""), v: px(v) }));
 const regionsH = ["header", "tabbar"].map((n) => ({ name: n, v: px(tokens.themeVars[`spacing-${n}`]) }));
 const radii = Object.entries(tokens.themeVars).filter(([k]) => k.startsWith("radius-")).map(([k, v]) => ({ name: k.replace("radius-", ""), v: px(v) }));
@@ -186,7 +186,7 @@ const buttonGrid = buttonVariants
   .map(([variant, text]) => `<tr><th scope="row" class="meta">${variant}</th>${buttonStates.map(([name, extra]) =>
     name === "Selected" && !["secondary", "ghost"].includes(variant) ? `<td><span class="meta">n/a</span></td>` : `<td>${btn({ variant, ...extra }, text)}</td>`).join("")}</tr>`)
   .join("");
-const buttonSizes = ["sm", "md", "lg"]
+const buttonSizes = ["xs", "sm", "md", "lg"]
   .map((size) => `<tr><th scope="row" class="meta">${size}</th><td>${btn({ size, icon: h(lucide.Plus) }, "New")}</td><td>${btn({ size, icon: h(lucide.Settings), label: "Settings" })}</td><td class="meta">${px(`var(--control-${size})`)}</td></tr>`)
   .join("");
 const buttonIcons = [
