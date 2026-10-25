@@ -510,7 +510,7 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 <p>Run <Code>npm run check</Code> before committing.</p>
 ```
 
-- Code to read and copy. Code inside a sentence is `<Code>`; a key is Kbd.
+- Code to read and copy. A piece of code in a sentence or a table cell is `<Code>`, a lozenge (Kbd's shape: `bg-lift-hover`, `rounded-inline`, 20px); `tone` is `default`, `brand` (types and values in an API table) or `secondary` (a default value). Long code wraps inside the one lozenge. Lozenges on stacked lines touch, so list several as a row, not a sentence. A key is Kbd.
 - An async server component: Shiki colours the code on the server with the `--code-*` tokens, so no highlighting code reaches the browser. `lang` is any Shiki language (`"tsx"` by default). Never pass a Shiki theme.
 - Under Next's `cacheComponents`, render it inside a `"use cache"` scope (the page, or a component around the blocks): Shiki reads the clock while colouring, which a prerender refuses outside a cache.
 - `highlight`: line numbers from 1. In the code, `// [!code ++]` and `// [!code --]` mark added and removed lines. `lineNumbers` numbers lines in tertiary text.

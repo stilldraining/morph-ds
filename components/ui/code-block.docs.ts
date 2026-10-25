@@ -5,7 +5,7 @@ export const codeBlockDocs: ComponentDocs = {
   summary: "Code people read and copy, coloured with the system's syntax tokens.",
   use: [
     "Code to read or copy: a usage example, a file, a change, a command.",
-    "One component: <CodeBlock code lang title highlight lineNumbers peek />, or <CodeBlock commands={{ pnpm, npm, yarn, bun }} /> for an install command. Code inside a sentence is <Code>.",
+    "One component: <CodeBlock code lang title highlight lineNumbers peek />, or <CodeBlock commands={{ pnpm, npm, yarn, bun }} /> for an install command. A piece of code in a sentence or a table cell is <Code>, a lozenge; tone brand for types and values, secondary for a default.",
     "A server component: Shiki colours the code on the server, so no highlighting code reaches the browser.",
     "Long code (more than peek + 4 lines; peek is 12) shows a peek that fades at its foot, with \"Show all N lines\" there; once open it stays open. peek={false} shows it all.",
     "attached puts it under a preview on a solid surface: no header, the copy button floats, and it folds to 128px behind a fade with \"View code\" in the middle.",

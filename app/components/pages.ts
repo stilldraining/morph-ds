@@ -14,7 +14,11 @@ export const components: { name: string; slug: string; library: string }[] = [
   { name: "Card", slug: "card", library: "card" },
   { name: "Breadcrumb", slug: "breadcrumb", library: "breadcrumb" },
   { name: "Table", slug: "table", library: "table" },
-  { name: "Segmented control", slug: "segmented-control", library: "segmented" },
+  {
+    name: "Segmented control",
+    slug: "segmented-control",
+    library: "segmented",
+  },
   { name: "Tooltip", slug: "tooltip", library: "tooltip" },
   { name: "Toast", slug: "toast", library: "toast" },
   { name: "Menu", slug: "menu", library: "menu" },
@@ -39,6 +43,5 @@ export const sections = [
   { id: "installation", label: "Installation" },
   { id: "api", label: "API" },
   { id: "keyboard", label: "Keyboard" },
-  { id: "accessibility", label: "Accessibility" },
   { id: "related", label: "Related" },
 ] as const;

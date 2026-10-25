@@ -41,8 +41,8 @@ for (const [themeName, overrides] of [["neutral", {}], ["violet-tint", tint]]) {
   group("intent text on recess and surfaces 0-3", 4.5, intents.map((i) => [`fg-${i}`, null, lower]));
   // Toasts sit on surface 4 and say their kind with an intent-coloured icon: a graphic, so 3:1.
   group("intent icons on surface 4 (toasts)", 3, intents.map((i) => [`fg-${i}`, null, [4]]));
-  // A value lozenge (a component page's API rows) is code on a lift-hover fill: an option in brand, a default in secondary.
-  group("value lozenges on lift-hover, recess and surfaces 0-3", 4.5, ["fg-brand", "fg-secondary"].map((t) => [t, "lift-hover", lower]));
+  // Code is a lozenge on a lift-hover fill; its brand and secondary tones (types and defaults in an API table) must read.
+  group("Code lozenge tones on lift-hover, recess and surfaces 0-3", 4.5, ["fg-brand", "fg-secondary"].map((t) => [t, "lift-hover", lower]));
   // Code blocks are a lift card; every syntax colour must read on one over recess and surfaces 0-3.
   group("syntax colours on a code block (lift) over recess and surfaces 0-3", 4.5, ["fg", "keyword", "string", "function", "constant", "comment", "punctuation", "parameter"].map((t) => [`code-${t}`, "lift", lower]));
   group("fg-default on lift fills, all states, every surface (AAA)", 7, ["", "-hover", "-pressed"].map((s) => ["fg-default", `lift${s}`, all]));

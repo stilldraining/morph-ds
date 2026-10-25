@@ -20,7 +20,7 @@ export type PreviewControl = {
  * over every surface. The docs builder measures it from the live tokens.
  */
 export type ContrastPair = {
-  /** As the Accessibility table names it: "Primary label". */
+  /** What the pair is, in words: "Primary label". */
   label: string;
   /** The token drawn: "fg-on-brand", "line-focus". */
   fg: string;
@@ -51,6 +51,7 @@ export type ComponentDocs = {
   };
   /** How it works with a keyboard. Empty when it can't be reached by keyboard. */
   keyboard: { keys: string[]; does: string }[];
+  /** What it does for screen readers, touch and focus, and what the user of it must do. For the Markdown copy; the page doesn't show it. */
   accessibility: string[];
   /** Rules for using it. A rule a check enforces names its rule number. */
   rules: { rule: string; checkedBy?: number }[];
@@ -59,7 +60,7 @@ export type ComponentDocs = {
   usage?: string;
   /** Under the API table: where any prop it doesn't list goes. */
   apiNote?: string;
-  /** The Accessibility section's contrast table, measured from the tokens. */
+  /** Its colour pairs, measured from the tokens by the docs builder. For the Markdown copy and the contrast check; the page doesn't show them. */
   contrast?: ContrastPair[];
   /** Choices that could differ between styles, kept for morph. */
   morph: string[];

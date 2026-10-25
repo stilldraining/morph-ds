@@ -28,7 +28,7 @@ export const tableDocs: ComponentDocs = {
   rules: [
     { rule: "Every Table has a TableCaption or an aria-label.", checkedBy: 19 },
     { rule: "Don't use a table for layout." },
-    { rule: "Code values in cells go in inline code; long descriptions in secondary text." },
+    { rule: "Code values in cells go in a Code lozenge; long descriptions in secondary text." },
   ],
   related: [
     { name: "Card", when: "One thing on its own, rather than many in rows" },

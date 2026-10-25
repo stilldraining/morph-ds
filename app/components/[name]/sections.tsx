@@ -12,7 +12,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn } from "@/lib/cn";
 import type { ComponentDocs } from "@/lib/docs";
 import data from "@/lib/generated/docs-data.json";
 
@@ -131,26 +130,23 @@ function Installation({
               <div className="flex flex-col gap-related">
                 <CodeBlock commands={addPackages(install.packages)} />
                 <p className="max-w-reading text-body-sm text-fg-secondary">
-                  Then copy{" "}
-                  {[`components/ui/${slug}.tsx`, ...others].map((f, i, all) => (
-                    <span key={f}>
-                      <Code>{f}</Code>
-                      {i < all.length - 2
-                        ? ", "
-                        : i === all.length - 2
-                          ? " and "
-                          : ""}
-                    </span>
-                  ))}
+                  Then copy these files into your project
                   {install.theme && (
                     <>
-                      {" "}
-                      into your project, and the theme&rsquo;s tokens into{" "}
+                      , and the theme&rsquo;s tokens into{" "}
                       <Code>app/globals.css</Code>
                     </>
                   )}
                   .
                 </p>
+                {/* A row, not a sentence: lozenges on stacked lines would touch. */}
+                <ul className="flex flex-wrap gap-1">
+                  {[`components/ui/${slug}.tsx`, ...others].map((file) => (
+                    <li key={file}>
+                      <Code>{file}</Code>
+                    </li>
+                  ))}
+                </ul>
               </div>
             }
           />
@@ -202,26 +198,13 @@ function PhoneRow({ children }: { children: React.ReactNode }) {
  * A row's facts on phones: a label column, fixed so values start at the same point in
  * every row of a list, and each value on its label's baseline (a lozenge's text included).
  */
-function Facts({
-  facts,
-  wide = false,
-}: {
-  facts: [string, React.ReactNode][];
-  wide?: boolean;
-}) {
+function Facts({ facts }: { facts: [string, React.ReactNode][] }) {
   return (
-    <dl
-      className={cn(
-        "mt-1 grid items-baseline gap-y-2",
-        wide
-          ? "grid-cols-[4.5rem_minmax(0,1fr)]"
-          : "grid-cols-[3.5rem_minmax(0,1fr)]",
-      )}
-    >
+    <dl className="mt-1 grid grid-cols-[3.5rem_minmax(0,1fr)] items-baseline gap-y-2">
       {facts.map(([term, value]) => (
         <Fragment key={term}>
           <dt className="text-label-sm text-fg-tertiary">{term}</dt>
-          <dd className="flex min-w-0 flex-col">{value}</dd>
+          <dd className="flex min-w-0 flex-col items-start">{value}</dd>
         </Fragment>
       ))}
     </dl>
@@ -230,34 +213,11 @@ function Facts({
 
 /*
  * Every table on the page shares one column grid: 168px for what a row is about, then
- * 248 and 112, so columns start at the same place from API down to Accessibility.
+ * 248 and 112, so columns start at the same place in API and Keyboard.
  * Checked against every component's props: the longest name fits.
  */
 const firstColumn = <col className="w-42" />;
 
-/**
- * A value you can pass, in a lozenge: Kbd's shape (a quiet fill, 4px corners, 20px),
- * the value in code without its quotes. Options are violet; a default is secondary,
- * the one already chosen rather than one to pick.
- */
-function Value({
-  children,
-  chosen = false,
-}: {
-  children: React.ReactNode;
-  chosen?: boolean;
-}) {
-  return (
-    <code
-      className={cn(
-        "inline-flex h-5 items-center rounded-inline bg-lift-hover px-1.5 text-code-sm whitespace-nowrap",
-        chosen ? "text-fg-secondary" : "text-fg-brand",
-      )}
-    >
-      {children}
-    </code>
-  );
-}
 const unquote = (value: string) => value.replace(/^"(.*)"$/, "$1");
 
 /** The values a type allows, when it's a list of them: a union of literals, or boolean. */
@@ -269,9 +229,8 @@ function valuesOf(type: string) {
 }
 
 /**
- * A type. A list of values shows each as a lozenge, wrapping between whole lozenges.
- * Any other type (IconElement, string, a function) describes a kind of thing, so it
- * stays as code, breaking only at a space, never inside a name.
+ * A type, in lozenges. A list of values shows each value as its own lozenge, wrapping
+ * between whole lozenges; any other type is one lozenge, which grows if it wraps.
  */
 function TypeText({ type }: { type: string }) {
   const values = valuesOf(type);
@@ -283,21 +242,12 @@ function TypeText({ type }: { type: string }) {
         {values.map((value, i) => (
           <Fragment key={value}>
             {i > 0 && " "}
-            <Value>{value}</Value>
+            <Code tone="brand">{value}</Code>
           </Fragment>
         ))}
       </span>
     );
-  return (
-    <code className="text-code-sm text-fg-brand">
-      {type.split(" ").map((word, i) => (
-        <Fragment key={i}>
-          {i > 0 && " "}
-          <span className="whitespace-nowrap">{word}</span>
-        </Fragment>
-      ))}
-    </code>
-  );
+  return <Code tone="brand">{type}</Code>;
 }
 
 type Prop = NonNullable<Generated["api"]>[number];
@@ -308,7 +258,7 @@ function DefaultText({ row }: { row: Prop }) {
   if (row.default)
     return (
       <span className="flex">
-        <Value chosen>{unquote(row.default)}</Value>
+        <Code tone="secondary">{unquote(row.default)}</Code>
       </span>
     );
   return <span className="text-code-sm text-fg-tertiary">–</span>;
@@ -446,107 +396,6 @@ function Keyboard({ docs }: { docs: ComponentDocs }) {
   );
 }
 
-type Contrast = NonNullable<Generated["contrast"]>[number];
-/** The measured range, with a dot (and words for screen readers) saying whether it passes. */
-function Measured({ c }: { c: Contrast }) {
-  const ok = c.needs === null || c.min >= c.needs;
-  return (
-    <span className="inline-flex items-center gap-2 text-code-sm">
-      {c.needs !== null && (
-        <span
-          aria-hidden="true"
-          className={
-            ok
-              ? "size-1.5 rounded-full bg-positive"
-              : "size-1.5 rounded-full bg-danger"
-          }
-        />
-      )}
-      {c.min === c.max
-        ? c.min.toFixed(2)
-        : `${c.min.toFixed(2)} – ${c.max.toFixed(2)}`}
-      {c.needs !== null && (
-        <span className="sr-only">{ok ? ", passes" : ", fails"}</span>
-      )}
-    </span>
-  );
-}
-const needsText = (c: Contrast) =>
-  c.needs === null ? "none" : `${c.needs} : 1`;
-
-function Accessibility({
-  docs,
-  contrast,
-}: {
-  docs: ComponentDocs;
-  contrast: Generated["contrast"];
-}) {
-  return (
-    <Section id="accessibility" title="Accessibility">
-      <ul className="flex max-w-reading list-disc flex-col gap-related pl-5 text-body-md text-fg-secondary marker:text-fg-tertiary">
-        {docs.accessibility.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      {contrast && (
-        <PhoneRows label={`${docs.name} contrast, measured on every surface`}>
-          {contrast.map((c) => (
-            <PhoneRow key={c.label}>
-              <span className="text-fg-default">{c.label}</span>
-              <Facts
-                wide
-                facts={[
-                  [
-                    "Needs",
-                    <span key="n" className="text-code-sm">
-                      {needsText(c)}
-                    </span>,
-                  ],
-                  ["Measured", <Measured key="m" c={c} />],
-                ]}
-              />
-            </PhoneRow>
-          ))}
-        </PhoneRows>
-      )}
-      {contrast && (
-        <div className="@max-4xl:hidden">
-          <Table className="table-fixed">
-            <TableCaption hidden>
-              {docs.name} contrast, measured on every surface
-            </TableCaption>
-            <colgroup>
-              {firstColumn}
-              <col className="w-62" />
-              <col />
-            </colgroup>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Contrast</TableHead>
-                <TableHead>Needs</TableHead>
-                <TableHead>Measured</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {contrast.map((c) => (
-                <TableRow key={c.label}>
-                  <TableHead>{c.label}</TableHead>
-                  <TableCell className="text-fg-secondary">
-                    <span className="text-code-sm">{needsText(c)}</span>
-                  </TableCell>
-                  <TableCell className="text-fg-secondary">
-                    <Measured c={c} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </Section>
-  );
-}
-
 function Related({ docs }: { docs: ComponentDocs }) {
   if (!docs.related.length) return null;
   return (
@@ -593,7 +442,6 @@ export function Sections({
       />
       <Api docs={docs} api={generated?.api ?? null} />
       <Keyboard docs={docs} />
-      <Accessibility docs={docs} contrast={generated?.contrast ?? null} />
       <Related docs={docs} />
     </>
   );

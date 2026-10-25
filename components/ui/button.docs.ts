@@ -35,7 +35,7 @@ export const buttonDocs: ComponentDocs = {
     'Read as its label and role: "Download, button". Busy while loading; on or off as a toggle.',
     "An icon-only button needs label; the code won't compile without it.",
     "Its tap area is at least 44px on touch screens, without changing how it looks.",
-    "While loading or disabled it stays reachable but does nothing, so focus never jumps.",
+    "While loading it stays reachable but does nothing, so focus never jumps. Disabled, it leaves the tab order, so say nearby why it's disabled.",
   ],
   rules: [
     { rule: "One primary button per view." },
