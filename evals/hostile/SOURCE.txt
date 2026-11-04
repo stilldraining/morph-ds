@@ -1,0 +1,2 @@
+shadcn-ui/ui skills/shadcn at 8a3536678a528cc012b9e62484290e79d0be410f
+Copied unchanged (images left out) for the agent tests' shadcn set-ups; MIT licence in shadcn-skill/LICENSE.md.

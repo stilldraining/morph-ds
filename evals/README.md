@@ -49,12 +49,16 @@ Use the newest version of each you can reach, and name it exactly in the reply's
 
 ## Agent tests
 
-The briefs above hand an agent its docs. Agent tests don't: `npm run evals:agents` gives an ordinary job to Claude Code working in a real project that uses the system, and nothing about the system or the test. So they measure whether the system *reaches* the agent, not only whether its docs are clear. `evals/agents.mjs` says which jobs (the Button's held-out jobs above, with the same checks) and which set-ups ("arms"): the components alone, the guides beside them as installed today, and a morph-ds block in `AGENTS.md`.
+The briefs above hand an agent its docs. Agent tests don't: `npm run evals:agents` gives an ordinary job to Claude Code working in a real project that uses the system, and nothing about the system or the test. So they measure whether the system *reaches* the agent, not only whether its docs are clear. `evals/agents.mjs` says which jobs and which set-ups ("arms").
 
-- Each run gets its own copy of one project (React, TypeScript, Tailwind; the Button and MotionRoot installed by `npx morph-ds add` from this registry, served locally). The agent can read, write, run `tsc` and add components; it has no web, and none of this machine's settings, MCP servers, skills or memory.
-- Scored from the files on disk, the first draft and the final file: types (the project's own TypeScript), rules, the job's checks and habits from other libraries. From the transcript: whether it read the guide or the component before writing, ran `tsc`, and what the run cost.
+- Jobs: the Button's held-out jobs and the other components' briefs above, with the same checks; and edit jobs, which change a file the project already has (its starting copy is in `start/`).
+- Set-ups: the components alone; the guides beside them; the guides and morph-ds's note in `AGENTS.md`; and each of the last two with shadcn's own skill (pinned in `hostile/`) and MCP server installed, as shadcn's docs tell people to, to see whether the system holds when shadcn is pulling the other way.
+
+- Each run gets its own copy of one project (React, TypeScript, Tailwind; every component a job is about installed by `npx morph-ds add` from this registry, served locally). The agent can read, write, run `tsc` and add components; it has no web, and none of this machine's settings, MCP servers, skills or memory (Claude Code's built-in skills stay on).
+- Scored from the files on disk, the first draft and the final file: types (the project's own TypeScript), rules, the job's checks and habits from other libraries. From the transcript: whether it read the job's component guide or source before writing, ran `tsc`, used shadcn's skill, MCP or CLI, and what the run cost. An edit job's first draft is the file after its first change.
 - `npm run evals:agents -- --reference` puts the reference answers where an agent would write them. Every one must come out right; that proves the harness.
-- `npm run evals:agents -- --round base --models haiku,sonnet,opus --runs 5`. Results go to `agents/<round>/results.md`, with every run's transcript, files and score.
+- `npm run evals:agents -- --round base --models haiku,sonnet,opus --runs 5`. Results go to `agents/<round>/results.md`, with every run's files and score; its full transcript stays on this machine (git ignores it).
+- `npm run evals:agents -- --round <round> --recheck` scores a round's saved files again against the checks as they are now, keeping each run's type results: for a check found wrong after a round.
 
 The command-line `claude` must be signed in (`claude auth login`). Runs count against that account's usage.
 

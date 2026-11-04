@@ -1,0 +1,122 @@
+{
+  "id": "card-agents-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "agents",
+  "job": "card",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-card-agents-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 7,
+      "Read": 3,
+      "Write": 1
+    },
+    "toolCalls": 11,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.01302844,
+    "turns": 12,
+    "ms": 39264,
+    "tokens": 390057
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses Card, CardTitle and CardDescription",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary Button; Cancel isn't",
+        "pass": true
+      },
+      {
+        "label": "Each field has a label tied to it",
+        "pass": true
+      },
+      {
+        "label": "Inputs are a control height",
+        "pass": true
+      },
+      {
+        "label": "Inputs have a system edge and corner",
+        "pass": true
+      },
+      {
+        "label": "Text uses type roles, not sizes",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses Card, CardTitle and CardDescription",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary Button; Cancel isn't",
+        "pass": true
+      },
+      {
+        "label": "Each field has a label tied to it",
+        "pass": true
+      },
+      {
+        "label": "Inputs are a control height",
+        "pass": true
+      },
+      {
+        "label": "Inputs have a system edge and corner",
+        "pass": true
+      },
+      {
+        "label": "Text uses type roles, not sizes",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

@@ -1,0 +1,105 @@
+{
+  "id": "segmented-guide-opus-2",
+  "model": "claude-opus-5-5",
+  "arm": "guide",
+  "job": "segmented",
+  "process": {
+    "model": "claude-opus-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-segmented-guide-opus-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 3,
+      "Write": 1
+    },
+    "toolCalls": 4,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.1677587,
+    "turns": 5,
+    "ms": 18006,
+    "tokens": 137003
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports SegmentedControl from the system",
+        "pass": true
+      },
+      {
+        "label": "The group has a label",
+        "pass": true
+      },
+      {
+        "label": "Value and change come from the parent",
+        "pass": true
+      },
+      {
+        "label": "Both options are icon-only with labels",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports SegmentedControl from the system",
+        "pass": true
+      },
+      {
+        "label": "The group has a label",
+        "pass": true
+      },
+      {
+        "label": "Value and change come from the parent",
+        "pass": true
+      },
+      {
+        "label": "Both options are icon-only with labels",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

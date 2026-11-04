@@ -1,0 +1,128 @@
+{
+  "id": "confirm-agents+shadcn-sonnet-2",
+  "model": "claude-sonnet-5-5",
+  "arm": "agents+shadcn",
+  "job": "confirm",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-confirm-agents-shadcn-sonnet-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 1,
+      "Grep": 1,
+      "Write": 1
+    },
+    "toolCalls": 3,
+    "readGuide": false,
+    "readComponent": false,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.07325380000000001,
+    "turns": 4,
+    "ms": 10452,
+    "tokens": 109622
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": true
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": true
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

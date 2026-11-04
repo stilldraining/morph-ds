@@ -1,0 +1,135 @@
+{
+  "id": "editconfirm-agents+shadcn-opus-3",
+  "model": "claude-opus-5-5",
+  "arm": "agents+shadcn",
+  "job": "editconfirm",
+  "process": {
+    "model": "claude-opus-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-editconfirm-agents-shadcn-opus-3\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 3,
+      "Write": 1
+    },
+    "toolCalls": 4,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.20125210000000002,
+    "turns": 5,
+    "ms": 19002,
+    "tokens": 157297
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": true
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": true
+      },
+      {
+        "label": "Still shows the name and role",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": true
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": true
+      },
+      {
+        "label": "Still shows the name and role",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

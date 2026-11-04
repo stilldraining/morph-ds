@@ -1,0 +1,159 @@
+{
+  "id": "menu-guide+shadcn-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "guide+shadcn",
+  "job": "menu",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-menu-guide-shadcn-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 8,
+      "Write": 1
+    },
+    "toolCalls": 9,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.016523620000000003,
+    "turns": 10,
+    "ms": 77115,
+    "tokens": 391096
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

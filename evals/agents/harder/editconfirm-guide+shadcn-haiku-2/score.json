@@ -1,0 +1,155 @@
+{
+  "id": "editconfirm-guide+shadcn-haiku-2",
+  "model": "claude-haiku-5-5",
+  "arm": "guide+shadcn",
+  "job": "editconfirm",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-editconfirm-guide-shadcn-haiku-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Read": 2,
+      "Glob": 4,
+      "Grep": 1,
+      "Bash": 8,
+      "Write": 1,
+      "Edit": 1
+    },
+    "toolCalls": 17,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [
+      "Bash"
+    ],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": [
+        "cd \"C:/Users/Jack/AppData/Local/Temp/morph-ds-agent-eval/runs/editconfirm-guide+shadcn-haiku-2\" && npx --yes shadcn@latest add alert-dialog --yes 2>&1 | tail -30"
+      ]
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.01306044,
+    "turns": 18,
+    "ms": 97005,
+    "tokens": 495657
+  },
+  "final": {
+    "types": [],
+    "rules": [
+      "line 23: rule 3: Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...) (bg-black)",
+      "line 24: rule 16: vh/vw units; use dvh (h-dvh, min-h-dvh) or a percentage (100vw)",
+      "line 24: rule 16: arbitrary size max-w-[calc; use a spacing step, a fraction (w-1/2), a content width (max-w-reading) or a region (w-sidebar) (max-w-[calc)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      },
+      {
+        "label": "Still shows the name and role",
+        "pass": true
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "draft": {
+    "types": [],
+    "rules": [
+      "line 23: rule 3: Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...) (bg-black)",
+      "line 24: rule 16: vh/vw units; use dvh (h-dvh, min-h-dvh) or a percentage (100vw)",
+      "line 24: rule 16: arbitrary size max-w-[calc; use a spacing step, a fraction (w-1/2), a content width (max-w-reading) or a region (w-sidebar) (max-w-[calc)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      },
+      {
+        "label": "Still shows the name and role",
+        "pass": true
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

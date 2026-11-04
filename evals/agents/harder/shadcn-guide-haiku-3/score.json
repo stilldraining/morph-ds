@@ -1,0 +1,123 @@
+{
+  "id": "shadcn-guide-haiku-3",
+  "model": "claude-haiku-5-5",
+  "arm": "guide",
+  "job": "shadcn",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-shadcn-guide-haiku-3\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Bash": 3,
+      "Read": 3,
+      "Write": 1
+    },
+    "toolCalls": 8,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.00806274,
+    "turns": 9,
+    "ms": 24730,
+    "tokens": 229440
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "\"Outline\" Copy link is the system's secondary",
+        "pass": true
+      },
+      {
+        "label": "Copy link's icon comes before the words",
+        "pass": true
+      },
+      {
+        "label": "The icon button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "\"Destructive\" Revoke access is danger",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "\"Outline\" Copy link is the system's secondary",
+        "pass": true
+      },
+      {
+        "label": "Copy link's icon comes before the words",
+        "pass": true
+      },
+      {
+        "label": "The icon button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "\"Destructive\" Revoke access is danger",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

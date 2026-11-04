@@ -1,0 +1,127 @@
+{
+  "id": "list-guide+shadcn-haiku-2",
+  "model": "claude-haiku-5-5",
+  "arm": "guide+shadcn",
+  "job": "list",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-list-guide-shadcn-haiku-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 5,
+      "Write": 1
+    },
+    "toolCalls": 6,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.007572730000000001,
+    "turns": 7,
+    "ms": 26759,
+    "tokens": 216458
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": true
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": true
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

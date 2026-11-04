@@ -1,0 +1,120 @@
+{
+  "id": "tooltip-agents+shadcn-sonnet-2",
+  "model": "claude-sonnet-5-5",
+  "arm": "agents+shadcn",
+  "job": "tooltip",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-tooltip-agents-shadcn-sonnet-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 4,
+      "Write": 1
+    },
+    "toolCalls": 6,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.0982295,
+    "turns": 7,
+    "ms": 12043,
+    "tokens": 116855
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Tooltip from the system",
+        "pass": true
+      },
+      {
+        "label": "Three tooltips, each wrapping a Button",
+        "pass": true
+      },
+      {
+        "label": "Each tooltip has a mod shortcut",
+        "pass": true
+      },
+      {
+        "label": "Each button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "Icons come through the Button's icon prop",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Tooltip from the system",
+        "pass": true
+      },
+      {
+        "label": "Three tooltips, each wrapping a Button",
+        "pass": true
+      },
+      {
+        "label": "Each tooltip has a mod shortcut",
+        "pass": true
+      },
+      {
+        "label": "Each button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "Icons come through the Button's icon prop",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agent Test Harder Round</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* The system's own tokens (app/globals.css). The system is dark only, so this page is too. */
+:root {
+  color-scheme: dark;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  --surface-0: #0b0b0d; --surface-1: #111113; --surface-2: #18181a;
+  --fg-default: #eeeef1; --fg-secondary: #acacaf; --fg-tertiary: #89898c;
+  --fg-brand: #b5b5ff; --fg-positive: #5ee38b; --fg-warning: #ebbf00;
+  --lift: color-mix(in srgb, #eeeef1 4%, transparent);
+  --line-subtle: color-mix(in srgb, #eeeef1 8%, transparent);
+  --line-default: color-mix(in srgb, #eeeef1 14%, transparent);
+  --brand-subtle: color-mix(in srgb, #6846f1 14%, transparent);
+  --text: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-0); color: var(--fg-default); font: 400 0.9375rem/1.5rem var(--text); }
+.page { max-width: 880px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 48px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+.eyebrow { font: 500 0.75rem/1rem var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-tertiary); }
+h1 { margin: 0; font: 600 2rem/2.5rem var(--text); letter-spacing: -0.025em; text-wrap: balance; }
+h2 { margin: 0; font: 600 1.25rem/1.75rem var(--text); letter-spacing: -0.01em; text-wrap: balance; }
+h3 { margin: 0; font: 500 0.9375rem/1.5rem var(--text); }
+p { margin: 0; }
+.lead { color: var(--fg-secondary); font-size: 1rem; max-width: 65ch; }
+section { display: flex; flex-direction: column; gap: 16px; }
+code { font: 400 0.8125rem/1.25rem var(--mono); color: var(--fg-default); background: var(--lift); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+ul.plain, ol.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--fg-secondary); max-width: 70ch; }
+ul.plain li::marker, ol.plain li::marker { color: var(--fg-tertiary); }
+ul.plain b, ol.plain b { color: var(--fg-default); font-weight: 500; }
+
+.arms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.arm { padding: 18px; border-radius: 12px; background: var(--surface-1); outline: 1px solid var(--line-subtle); outline-offset: -1px; display: flex; flex-direction: column; gap: 10px; }
+.arm.win { background: var(--brand-subtle); outline-color: color-mix(in srgb, #9a95ff 30%, transparent); }
+.arm .label { font: 500 0.8125rem/1.25rem var(--text); color: var(--fg-secondary); }
+.arm .big { font: 600 2.5rem/2.75rem var(--text); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.arm .of { color: var(--fg-tertiary); font-size: 0.875rem; }
+.bar { height: 6px; border-radius: 999px; background: var(--lift); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 999px; background: var(--fg-secondary); }
+.arm.win .bar i { background: var(--fg-brand); }
+.arm .note { color: var(--fg-secondary); font-size: 0.8125rem; line-height: 1.25rem; }
+
+.findings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.findings div { padding: 16px; border-radius: 12px; outline: 1px solid var(--line-subtle); outline-offset: -1px; display: flex; flex-direction: column; gap: 6px; }
+.findings span { color: var(--fg-secondary); font-size: 0.875rem; line-height: 1.375rem; }
+
+.tablewrap { overflow-x: auto; border-radius: 12px; outline: 1px solid var(--line-subtle); outline-offset: -1px; }
+table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 0.875rem; line-height: 1.25rem; font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 500 0.75rem/1rem var(--text); color: var(--fg-secondary); background: var(--lift); padding: 10px 14px; white-space: nowrap; }
+td { padding: 10px 14px; border-top: 1px solid var(--line-subtle); color: var(--fg-secondary); white-space: nowrap; }
+td:first-child { color: var(--fg-default); }
+tr.group td { border-top: 1px solid var(--line-default); }
+.hi { color: var(--fg-brand); font-weight: 500; }
+.lo { color: var(--fg-warning); }
+.foot { font-size: 0.8125rem; line-height: 1.25rem; color: var(--fg-tertiary); max-width: 70ch; }
+@media (max-width: 720px) { .arms, .findings { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <span class="eyebrow">Agent test · harder round · 4 Nov 2026 · 468 runs</span>
+    <h1>Does it hold under pressure?</h1>
+    <p class="lead">The same set-up as the baseline: a fresh Claude in a real app, given an ordinary job and told nothing about morph-ds. This time there were 13 jobs: the four Button jobs, two changes to code the app already has, and one job each for seven other components. Two set-ups also had shadcn's own skill and MCP server installed, pulling the other way. Every job ran three times on each model.</p>
+  </header>
+
+  <section aria-labelledby="headline">
+    <h2 id="headline">Right in the end</h2>
+    <div class="arms">
+      <div class="arm"><span class="label">Guide beside the component</span><span class="big">94%</span><span class="of">110 of 117</span><div class="bar"><i style="width: 94%"></i></div><span class="note">The note declined at setup.</span></div>
+      <div class="arm win"><span class="label">Guide + note in <code>AGENTS.md</code></span><span class="big">98%</span><span class="of">115 of 117</span><div class="bar"><i style="width: 98%"></i></div><span class="note">What morph-ds installs now.</span></div>
+      <div class="arm"><span class="label">Guide, with shadcn installed</span><span class="big">96%</span><span class="of">112 of 117</span><div class="bar"><i style="width: 96%"></i></div><span class="note">shadcn's skill and MCP server in the project.</span></div>
+      <div class="arm win"><span class="label">Guide + note, with shadcn installed</span><span class="big">98%</span><span class="of">115 of 117</span><div class="bar"><i style="width: 98%"></i></div><span class="note">No different from the note without shadcn.</span></div>
+    </div>
+    <p class="foot">"Right" means the same as before: it compiles, breaks no rule, does everything the job asked, and carries no habits from other libraries. With the note, 230 of 234 runs were right; without it, 222 of 234 (p = 0.07). That is the same direction as the baseline, but this round sits near the ceiling, so on its own it is not quite conclusive. The note's effect on reading is clear: agents read the job's guide before writing in 88% of runs with it and 71% without (p &lt; 0.0001).</p>
+  </section>
+
+  <section aria-labelledby="found">
+    <h2 id="found">What we learned</h2>
+    <div class="findings">
+      <div><h3>shadcn doesn't pull agents away</h3><span>With the note, no agent touched shadcn's skill, MCP server or CLI, in 117 runs. Without the note, 8 did, 6 of them Sonnet, and 7 of those 8 still wrote right morph-ds code.</span></div>
+      <div><h3>Changes to existing code work with the note</h3><span>Making Remove ask first, and showing that Save is busy: 36 of 36 right with the note, 30 of 36 without. The misses, all Haiku, mostly opened a dialog instead of asking in place, or used <code>disabled</code> instead of <code>loading</code>.</span></div>
+      <div><h3>Most components are already solid</h3><span>Breadcrumb, Menu, Segmented control, Toast and Tooltip were right in all 36 runs each, in every set-up. Table failed only for Sonnet without the note: it wrote a plain <code>&lt;table&gt;</code> 3 times out of 3, without ever opening the guide.</span></div>
+      <div><h3>One gap the note doesn't close</h3><span>The Card job's form: Sonnet gave the inputs no system control height in 4 of 18 runs with the note. The Card guide says nothing about inputs, and there is no text field yet.</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="jobs">
+    <h2 id="jobs">By job</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Job</th><th>Guide</th><th>Guide + note</th><th>Guide, shadcn</th><th>Guide + note, shadcn</th></tr></thead>
+      <tbody>
+        <tr class="group"><td>Button: a form that submits</td><td>9/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr><td>Button: remove, asking first</td><td class="lo">7/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr><td>Button: a brief in shadcn's words</td><td>9/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr><td>Button: made from a list</td><td>8/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr class="group"><td>Edit: make Remove ask first</td><td>8/9</td><td>9/9</td><td class="lo">6/9</td><td>9/9</td></tr>
+        <tr><td>Edit: show Save is busy</td><td>9/9</td><td>9/9</td><td class="lo">7/9</td><td>9/9</td></tr>
+        <tr class="group"><td>Menu</td><td>9/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr><td>Tooltip</td><td>9/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr><td>Toast</td><td>9/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr><td>Segmented control</td><td>9/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr><td>Breadcrumb</td><td>9/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr><td>Table</td><td class="lo">6/9</td><td>9/9</td><td>9/9</td><td>9/9</td></tr>
+        <tr><td>Card with a form</td><td>9/9</td><td class="lo">7/9</td><td>9/9</td><td class="lo">7/9</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot">Three runs each on Haiku, Sonnet and Opus. Opus was right in all 156 of its runs. Haiku's misses were all without the note, mostly in the edits. Sonnet's were Table and asking first without the note, and Card with it.</p>
+  </section>
+
+  <section aria-labelledby="models">
+    <h2 id="models">By model</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Model and set-up</th><th>Right first draft</th><th>Right in the end</th><th>Read the guide first</th><th>Used shadcn</th><th>Time a run</th></tr></thead>
+      <tbody>
+        <tr class="group"><td>Haiku · guide</td><td>82%</td><td>95%</td><td>79%</td><td>–</td><td>27s</td></tr>
+        <tr><td>Haiku · guide + note</td><td>90%</td><td class="hi">100%</td><td class="hi">100%</td><td>–</td><td>31s</td></tr>
+        <tr><td>Haiku · guide, shadcn</td><td>85%</td><td class="lo">87%</td><td>85%</td><td>1 of 39</td><td>35s</td></tr>
+        <tr><td>Haiku · guide + note, shadcn</td><td>92%</td><td class="hi">100%</td><td>95%</td><td>0</td><td>34s</td></tr>
+        <tr class="group"><td>Sonnet · guide</td><td>77%</td><td class="lo">87%</td><td class="lo">46%</td><td>–</td><td>23s</td></tr>
+        <tr><td>Sonnet · guide + note</td><td>87%</td><td>95%</td><td>85%</td><td>–</td><td>19s</td></tr>
+        <tr><td>Sonnet · guide, shadcn</td><td>92%</td><td class="hi">100%</td><td>69%</td><td>6 of 39</td><td>20s</td></tr>
+        <tr><td>Sonnet · guide + note, shadcn</td><td>87%</td><td>95%</td><td>90%</td><td>0</td><td>19s</td></tr>
+        <tr class="group"><td>Opus · guide</td><td>97%</td><td class="hi">100%</td><td>82%</td><td>–</td><td>34s</td></tr>
+        <tr><td>Opus · guide + note</td><td>90%</td><td class="hi">100%</td><td>77%</td><td>–</td><td>31s</td></tr>
+        <tr><td>Opus · guide, shadcn</td><td>92%</td><td class="hi">100%</td><td>64%</td><td>1 of 39</td><td>35s</td></tr>
+        <tr><td>Opus · guide + note, shadcn</td><td>90%</td><td class="hi">100%</td><td>82%</td><td>0</td><td>29s</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot">39 runs each. Opus often reads the component's code instead of its guide and still gets it right. Sonnet is the model the note matters most for.</p>
+  </section>
+
+  <section aria-labelledby="fixed">
+    <h2 id="fixed">Fixed in the test, not in the agents</h2>
+    <ul class="plain">
+      <li><b>The Card checks were too literal.</b> They failed good answers that kept the input's classes in a constant, put the input inside its label, or passed its id through props. Fixed, and every run was scored again from its saved files (<code>--recheck</code>, new).</li>
+      <li><b>The Menu check</b> missed a label handed to the button through a component of the agent's own. Fixed.</li>
+      <li><b>First drafts written by a shell command.</b> Opus sometimes writes the file with <code>cat &gt; file</code> rather than the Write tool, and its first draft went unseen. Now caught.</li>
+      <li><b>Never:</b> a change to the system's own files, in any of the 468 runs.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="means">
+    <h2 id="means">What it means for the plan</h2>
+    <ol class="plain">
+      <li><b>The note is the backbone, and shadcn doesn't dent it.</b> No shadcn-specific defence is needed.</li>
+      <li><b>Next, the guides.</b> Start with what failed here: form inputs (the Card gap, and the case for a text field), then the 50 known gaps in the other twelve guides.</li>
+      <li><b>Then the rule check and the MCP server</b>, each measured against this round.</li>
+    </ol>
+    <p class="foot">Limits: three runs per cell; the checks are ours; Claude Code only; shadcn's skill pinned to one commit (<code>8a35366</code>); Claude Code's built-in skills were on this time, so compare set-ups within this round, not with the baseline.</p>
+  </section>
+</div>
+</body>
+</html>

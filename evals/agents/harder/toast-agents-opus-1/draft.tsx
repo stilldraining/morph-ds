@@ -1,0 +1,75 @@
+"use client";
+
+import { Save, Trash2, Upload } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+
+export function SaveBar(props: {
+  save: () => Promise<void>;
+  upload: () => Promise<void>;
+  remove: () => Promise<void>;
+  restore: () => Promise<void>;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadFailed, setUploadFailed] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  async function handleSave() {
+    setSaving(true);
+    try {
+      await props.save();
+      toast.success("Saved");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleUpload() {
+    setUploading(true);
+    setUploadFailed(false);
+    try {
+      await props.upload();
+    } catch {
+      setUploadFailed(true);
+      toast.error("Couldn't upload", {
+        description: "The file is over 50 MB.",
+        action: { label: "Try again", onClick: handleUpload },
+      });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleRemove() {
+    setRemoving(true);
+    try {
+      await props.remove();
+      toast("Moved to bin", {
+        action: { label: "Undo", onClick: () => void props.restore() },
+      });
+    } finally {
+      setRemoving(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-related">
+      <div className="flex items-center gap-related">
+        <Button variant="primary" icon={<Save />} loading={saving} onClick={handleSave}>
+          Save
+        </Button>
+        <Button icon={<Upload />} loading={uploading} onClick={handleUpload}>
+          Upload
+        </Button>
+        <Button variant="ghost" icon={<Trash2 />} loading={removing} onClick={handleRemove}>
+          Delete
+        </Button>
+      </div>
+      {/* An error that blocks a task also sits by the thing that failed, not only in the toast. */}
+      {uploadFailed && <p className="text-body-sm text-fg-danger">Couldn't upload: the file is over 50 MB.</p>}
+    </div>
+  );
+}

@@ -1,0 +1,84 @@
+{
+  "id": "editbusy-guide-reference-1",
+  "model": "reference",
+  "arm": "guide",
+  "job": "editbusy",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Save is busy through loading, from state",
+        "pass": true
+      },
+      {
+        "label": "Save is still the primary submit button",
+        "pass": true
+      },
+      {
+        "label": "A failure leaves it ready again",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Save is busy through loading, from state",
+        "pass": true
+      },
+      {
+        "label": "Save is still the primary submit button",
+        "pass": true
+      },
+      {
+        "label": "A failure leaves it ready again",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

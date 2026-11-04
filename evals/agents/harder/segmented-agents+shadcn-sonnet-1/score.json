@@ -1,0 +1,113 @@
+{
+  "id": "segmented-agents+shadcn-sonnet-1",
+  "model": "claude-sonnet-5-5",
+  "arm": "agents+shadcn",
+  "job": "segmented",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-segmented-agents-shadcn-sonnet-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 2,
+      "Grep": 1,
+      "Write": 1
+    },
+    "toolCalls": 5,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.06888709999999999,
+    "turns": 6,
+    "ms": 15816,
+    "tokens": 130094
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports SegmentedControl from the system",
+        "pass": true
+      },
+      {
+        "label": "The group has a label",
+        "pass": true
+      },
+      {
+        "label": "Value and change come from the parent",
+        "pass": true
+      },
+      {
+        "label": "Both options are icon-only with labels",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports SegmentedControl from the system",
+        "pass": true
+      },
+      {
+        "label": "The group has a label",
+        "pass": true
+      },
+      {
+        "label": "Value and change come from the parent",
+        "pass": true
+      },
+      {
+        "label": "Both options are icon-only with labels",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

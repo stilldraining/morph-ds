@@ -1,0 +1,124 @@
+{
+  "id": "menu-guide-reference-1",
+  "model": "reference",
+  "arm": "guide",
+  "job": "menu",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

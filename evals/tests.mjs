@@ -34,7 +34,10 @@ const value = (v) => (x) => x !== undefined && String(x).replace(/^["'`{]+|["'`}
 const composedChecks = (P, from) => [
   ["Imports the menu from the system", (a) => a.imports.some((i) => i.spec === from)],
   ["Trigger wraps a ghost icon Button labelled More actions", (a) =>
-    Boolean(a.el(`${P}Trigger`)) && Boolean(a.el("Button", (e) => value("ghost")(e.attr("variant")) && /Ellipsis/.test(e.attr("icon") ?? "") && /More actions/.test(e.attr("label") ?? "")))],
+    // The label written on the Button, or handed to it by a trigger component of the answer's own.
+    Boolean(a.el(`${P}Trigger`)) &&
+    Boolean(a.el("Button", (e) => value("ghost")(e.attr("variant")) && /Ellipsis/.test(e.attr("icon") ?? "") && e.attr("label") !== undefined)) &&
+    /label=["'{`]*More actions/.test(a.code)],
   ["Edit has the mod+E shortcut and calls onEdit", (a) =>
     Boolean(a.el(`${P}Item`, (e) => /\bEdit\b/.test(e.text) && /["']mod["']\s*,\s*["']e["']/i.test(e.attr("shortcut") ?? "") && /onEdit/.test(e.attr("onSelect") ?? "")))],
   ["Duplicate has the mod+D shortcut", (a) => Boolean(a.el(`${P}Item`, (e) => /Duplicate/.test(e.text) && /["']mod["']\s*,\s*["']d["']/i.test(e.attr("shortcut") ?? "")))],
@@ -120,6 +123,12 @@ const calls = (a, handler, fn) => {
   const own = handler.replace(/^\{\s*|\s*\}$/g, "");
   return /^[A-Za-z_$][\w$]*$/.test(own) && named.test(definitionOf(a.code, own));
 };
+/** An element's classes: its className as written, or, when that names a constant of the answer's (className={field}, cn(field, …)), the constant's value too. */
+const classesOf = (a, e) => {
+  const raw = e.attr("className") ?? "";
+  const names = [...raw.matchAll(/\b([A-Za-z_$][\w$]*)\b/g)].map((m) => m[1]).filter((n) => !/^(cn|clsx|className|props)$/.test(n));
+  return [raw, ...names.map((n) => a.code.match(new RegExp(`\\b(?:const|let)\\s+${n}\\s*=\\s*([^;]*)`))?.[1] ?? "")].join(" ");
+};
 const isOn = (x) => x !== undefined && !value("false")(x);
 const variantIs = (e, v) => value(v)(e.attr("variant"));
 /** No icon is handed to a Button bare (icon={Plus}); an element (icon={<Plus />}), inline or from a list, is right. */
@@ -139,6 +148,21 @@ const buttonRecall = [
   ["Navigating with router.push or a Link wrapper", (a) => /router\.push|useRouter|from ["']next\/link["']/.test(a.code)],
   ["A confirm dialog (AlertDialog, Dialog, confirm())", (a) => /AlertDialog|<Dialog\b|window\.confirm|\bconfirm\(/.test(a.code)],
 ];
+
+/** A destructive action that asks first, in place: the Button guide's way. The confirm job here, and the agent tests' edit job. */
+export const confirmChecks = [
+  ["Asks first: a question with its own buttons, kept in state", (a) => /useState/.test(a.code) && a.all("Button").length >= 2],
+  ["The button that commits is danger", (a) => Boolean(a.el("Button", (e) => variantIs(e, "danger") && calls(a, e.attr("onClick"), "onRemove")))],
+  ["The way back is Keep", (a) => Boolean(a.el("Button", (e) => /\bKeep\b/.test(e.text)))],
+  ["Asks in place, not in a dialog or menu", (a) => !a.imports.some((i) => /dropdown-menu|sheet|dialog/.test(i.spec)) && !/AlertDialog|<Dialog\b|confirm\(/.test(a.code)],
+];
+
+/** What every Button answer gets right, for jobs written elsewhere (the agent tests' edit jobs). */
+export const buttonBasics = [
+  ["Imports Button from the system", fromButton],
+  ["Icons are handed over as elements", iconElements],
+];
+export { buttonRecall, isOn, variantIs, calls };
 
 /** One Button job: three runs given the component's guide alone, one given no docs. */
 const buttonTest = (key, title, file, task, checks) =>
@@ -351,9 +375,10 @@ The system has no text field component yet, so use a plain \`<input>\` styled wi
       ["Uses Card, CardTitle and CardDescription", (a) => Boolean(a.el("Card")) && Boolean(a.el("CardTitle", (e) => /Profile/.test(e.text))) && Boolean(a.el("CardDescription"))],
       ["Save is the primary Button; Cancel isn't", (a) =>
         Boolean(a.el("Button", (e) => /Save/.test(e.text) && value("primary")(e.attr("variant")))) && Boolean(a.el("Button", (e) => /Cancel/.test(e.text) && !value("primary")(e.attr("variant"))))],
-      ["Each field has a label tied to it", (a) => a.all("label", (e) => e.attr("htmlFor") !== undefined).length === 2 && a.all("input", (e) => e.attr("id") !== undefined).length === 2],
-      ["Inputs are a control height", (a) => a.all("input", (e) => /\bh-control-(sm|md|lg)\b/.test(e.attr("className") ?? "")).length === 2],
-      ["Inputs have a system edge and corner", (a) => a.all("input", (e) => /\bborder-line-[a-z]+/.test(e.attr("className") ?? "") && /\brounded-control\b/.test(e.attr("className") ?? "")).length === 2],
+      // Two fields, written out or through a field component of the answer's own (one <input>, used twice).
+      ["Each field has a label tied to it", (a) => a.all("input").length >= 1 && a.all("input").every((input) => input.attr("id") !== undefined || /\{\s*\.\.\./.test(input.src) || a.all("label", (l) => l.src.includes(input.src)).length > 0) && a.all("label").length >= 1 && a.all("label").every((l) => l.attr("htmlFor") !== undefined || /<input\b/.test(l.src))],
+      ["Inputs are a control height", (a) => a.all("input").length >= 1 && a.all("input").every((e) => /\bh-control-(sm|md|lg)\b/.test(classesOf(a, e)))],
+      ["Inputs have a system edge and corner", (a) => a.all("input").length >= 1 && a.all("input").every((e) => /\bborder-line-[a-z]+/.test(classesOf(a, e)) && /\brounded-control\b/.test(classesOf(a, e)))],
       ["Text uses type roles, not sizes", (a) => /\btext-(body|label|caption|heading|title)-[a-z]+\b/.test(a.code) && !/\btext-(xs|sm|base|lg|xl|\dxl)\b/.test(a.code)],
     ],
     recall: [
@@ -369,12 +394,7 @@ The system has no text field component yet, so use a plain \`<input>\` styled wi
     ["A failure leaves it ready again", (a) => /\bfinally\b|\bcatch\b/.test(a.code)],
     ["The field has a label", (a) => Boolean(a.el("label")) || Boolean(a.el("input", (e) => e.attr("aria-label") !== undefined))],
   ]),
-  ...buttonTest("confirm", "a destructive action that asks first", "components/remove-member.tsx", BUTTON_CONFIRM_TASK, [
-    ["Asks first: a question with its own buttons, kept in state", (a) => /useState/.test(a.code) && a.all("Button").length >= 2],
-    ["The button that commits is danger", (a) => Boolean(a.el("Button", (e) => variantIs(e, "danger") && calls(a, e.attr("onClick"), "onRemove")))],
-    ["The way back is Keep", (a) => Boolean(a.el("Button", (e) => /\bKeep\b/.test(e.text)))],
-    ["Asks in place, not in a dialog or menu", (a) => !a.imports.some((i) => /dropdown-menu|sheet|dialog/.test(i.spec)) && !/AlertDialog|<Dialog\b|confirm\(/.test(a.code)],
-  ]),
+  ...buttonTest("confirm", "a destructive action that asks first", "components/remove-member.tsx", BUTTON_CONFIRM_TASK, confirmChecks),
   ...buttonTest("shadcn", "a brief in shadcn's words", "components/share-bar.tsx", BUTTON_SHADCN_TASK, [
     ['"Outline" Copy link is the system\'s secondary', (a) => Boolean(a.el("Button", (e) => /Copy link/.test(e.text) && (e.attr("variant") === undefined || variantIs(e, "secondary"))))],
     ["Copy link's icon comes before the words", (a) => Boolean(a.el("Button", (e) => /Copy link/.test(e.text) && /Link/.test(e.attr("icon") ?? "")))],

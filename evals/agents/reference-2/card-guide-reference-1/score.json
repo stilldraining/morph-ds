@@ -1,0 +1,92 @@
+{
+  "id": "card-guide-reference-1",
+  "model": "reference",
+  "arm": "guide",
+  "job": "card",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses Card, CardTitle and CardDescription",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary Button; Cancel isn't",
+        "pass": true
+      },
+      {
+        "label": "Each field has a label tied to it",
+        "pass": true
+      },
+      {
+        "label": "Inputs are a control height",
+        "pass": true
+      },
+      {
+        "label": "Inputs have a system edge and corner",
+        "pass": true
+      },
+      {
+        "label": "Text uses type roles, not sizes",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses Card, CardTitle and CardDescription",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary Button; Cancel isn't",
+        "pass": true
+      },
+      {
+        "label": "Each field has a label tied to it",
+        "pass": true
+      },
+      {
+        "label": "Inputs are a control height",
+        "pass": true
+      },
+      {
+        "label": "Inputs have a system edge and corner",
+        "pass": true
+      },
+      {
+        "label": "Text uses type roles, not sizes",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

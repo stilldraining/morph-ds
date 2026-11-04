@@ -1,0 +1,84 @@
+{
+  "id": "breadcrumb-agents+shadcn-reference-1",
+  "model": "reference",
+  "arm": "agents+shadcn",
+  "job": "breadcrumb",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Breadcrumb from the system",
+        "pass": true
+      },
+      {
+        "label": "One Breadcrumb with an items list",
+        "pass": true
+      },
+      {
+        "label": "Home, Projects and Atlas link to their pages",
+        "pass": true
+      },
+      {
+        "label": "Settings, the current page, has no link",
+        "pass": true
+      },
+      {
+        "label": "The heading is an h1",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Breadcrumb from the system",
+        "pass": true
+      },
+      {
+        "label": "One Breadcrumb with an items list",
+        "pass": true
+      },
+      {
+        "label": "Home, Projects and Atlas link to their pages",
+        "pass": true
+      },
+      {
+        "label": "Settings, the current page, has no link",
+        "pass": true
+      },
+      {
+        "label": "The heading is an h1",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

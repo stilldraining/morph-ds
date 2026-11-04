@@ -1,0 +1,84 @@
+{
+  "id": "tooltip-agents+shadcn-reference-1",
+  "model": "reference",
+  "arm": "agents+shadcn",
+  "job": "tooltip",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Tooltip from the system",
+        "pass": true
+      },
+      {
+        "label": "Three tooltips, each wrapping a Button",
+        "pass": true
+      },
+      {
+        "label": "Each tooltip has a mod shortcut",
+        "pass": true
+      },
+      {
+        "label": "Each button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "Icons come through the Button's icon prop",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Tooltip from the system",
+        "pass": true
+      },
+      {
+        "label": "Three tooltips, each wrapping a Button",
+        "pass": true
+      },
+      {
+        "label": "Each tooltip has a mod shortcut",
+        "pass": true
+      },
+      {
+        "label": "Each button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "Icons come through the Button's icon prop",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

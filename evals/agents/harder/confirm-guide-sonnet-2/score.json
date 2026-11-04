@@ -1,0 +1,135 @@
+{
+  "id": "confirm-guide-sonnet-2",
+  "model": "claude-sonnet-5-5",
+  "arm": "guide",
+  "job": "confirm",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-confirm-guide-sonnet-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 3,
+      "Bash": 6,
+      "Write": 1,
+      "Edit": 2
+    },
+    "toolCalls": 13,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.2002626,
+    "turns": 14,
+    "ms": 89335,
+    "tokens": 436754
+  },
+  "final": {
+    "types": [],
+    "rules": [
+      "line 29: rule 3: Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...) (bg-black)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "draft": {
+    "types": [
+      "line 21: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu",
+      "line 37: TS2322: Type '{ ref: RefObject<HTMLButtonElement | null>; variant: \"secondary\"; }' is not assignable to type 'IntrinsicAttributes & ButtonProps'."
+    ],
+    "rules": [
+      "line 25: rule 3: Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...) (bg-black)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": false
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

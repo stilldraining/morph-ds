@@ -1,0 +1,123 @@
+{
+  "id": "list-guide-sonnet-2",
+  "model": "claude-sonnet-5-5",
+  "arm": "guide",
+  "job": "list",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-list-guide-sonnet-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 2,
+      "Read": 1,
+      "Bash": 3,
+      "Write": 1
+    },
+    "toolCalls": 7,
+    "readGuide": false,
+    "readComponent": false,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.1129257,
+    "turns": 8,
+    "ms": 25219,
+    "tokens": 190504
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": true
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": true
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

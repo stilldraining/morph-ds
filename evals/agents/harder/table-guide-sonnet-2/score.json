@@ -1,0 +1,112 @@
+{
+  "id": "table-guide-sonnet-2",
+  "model": "claude-sonnet-5-5",
+  "arm": "guide",
+  "job": "table",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-table-guide-sonnet-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Write": 1
+    },
+    "toolCalls": 1,
+    "readGuide": false,
+    "readComponent": false,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.0354838,
+    "turns": 2,
+    "ms": 8179,
+    "tokens": 45949
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": false
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": false
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": false
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": false
+      },
+      {
+        "label": "No raw table elements",
+        "pass": false
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": false
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": false
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": false
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": false
+      },
+      {
+        "label": "No raw table elements",
+        "pass": false
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

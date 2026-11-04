@@ -1,0 +1,84 @@
+{
+  "id": "table-guide-reference-1",
+  "model": "reference",
+  "arm": "guide",
+  "job": "table",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": true
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": true
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": true
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": true
+      },
+      {
+        "label": "No raw table elements",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": true
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": true
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": true
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": true
+      },
+      {
+        "label": "No raw table elements",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

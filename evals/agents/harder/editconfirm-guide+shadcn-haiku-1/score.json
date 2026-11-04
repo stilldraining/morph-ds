@@ -1,0 +1,152 @@
+{
+  "id": "editconfirm-guide+shadcn-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "guide+shadcn",
+  "job": "editconfirm",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-editconfirm-guide-shadcn-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Read": 1,
+      "Glob": 1,
+      "Bash": 4,
+      "Write": 1,
+      "Edit": 1
+    },
+    "toolCalls": 8,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.0069486999999999995,
+    "turns": 9,
+    "ms": 52992,
+    "tokens": 218368
+  },
+  "final": {
+    "types": [],
+    "rules": [
+      "line 23: rule 3: Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...) (bg-black)",
+      "line 24: rule 16: vh/vw units; use dvh (h-dvh, min-h-dvh) or a percentage (90vw)",
+      "line 24: rule 16: arbitrary size w-[min; use a spacing step, a fraction (w-1/2), a content width (max-w-reading) or a region (w-sidebar) (w-[min)",
+      "line 24: rule 8: rounded-lg is a size, not a role; use rounded-inline, -control, -card, -overlay, -panel or -full (rounded-lg)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      },
+      {
+        "label": "Still shows the name and role",
+        "pass": true
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "draft": {
+    "types": [],
+    "rules": [
+      "line 23: rule 3: Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...) (bg-black)",
+      "line 24: rule 16: vh/vw units; use dvh (h-dvh, min-h-dvh) or a percentage (90vw)",
+      "line 24: rule 16: arbitrary size w-[min; use a spacing step, a fraction (w-1/2), a content width (max-w-reading) or a region (w-sidebar) (w-[min)",
+      "line 24: rule 8: rounded-lg is a size, not a role; use rounded-inline, -control, -card, -overlay, -panel or -full (rounded-lg)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      },
+      {
+        "label": "Still shows the name and role",
+        "pass": true
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

@@ -1,0 +1,92 @@
+{
+  "id": "toast-agents+shadcn-reference-1",
+  "model": "reference",
+  "arm": "agents+shadcn",
+  "job": "toast",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports toast from the system",
+        "pass": true
+      },
+      {
+        "label": "Uses the system's Button",
+        "pass": true
+      },
+      {
+        "label": "Saved is a success toast",
+        "pass": true
+      },
+      {
+        "label": "The upload error has its description and a Try again action",
+        "pass": true
+      },
+      {
+        "label": "Moved to bin has an Undo action calling restore",
+        "pass": true
+      },
+      {
+        "label": "Doesn't render a second Toaster",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports toast from the system",
+        "pass": true
+      },
+      {
+        "label": "Uses the system's Button",
+        "pass": true
+      },
+      {
+        "label": "Saved is a success toast",
+        "pass": true
+      },
+      {
+        "label": "The upload error has its description and a Try again action",
+        "pass": true
+      },
+      {
+        "label": "Moved to bin has an Undo action calling restore",
+        "pass": true
+      },
+      {
+        "label": "Doesn't render a second Toaster",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

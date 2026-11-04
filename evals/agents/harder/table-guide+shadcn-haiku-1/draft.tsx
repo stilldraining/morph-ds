@@ -1,0 +1,37 @@
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+export function RecentInvoices(props: {
+  invoices: { id: string; customer: string; status: string; amount: string }[];
+}) {
+  return (
+    <Table>
+      <TableCaption>Recent invoices</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Invoice</TableHead>
+          <TableHead>Customer</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="text-right">Amount</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {props.invoices.map((invoice) => (
+          <TableRow key={invoice.id}>
+            <TableHead className="font-mono text-code-sm">{invoice.id}</TableHead>
+            <TableCell>{invoice.customer}</TableCell>
+            <TableCell>{invoice.status}</TableCell>
+            <TableCell className="text-right">{invoice.amount}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}

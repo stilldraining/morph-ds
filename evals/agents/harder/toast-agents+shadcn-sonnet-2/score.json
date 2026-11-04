@@ -1,0 +1,128 @@
+{
+  "id": "toast-agents+shadcn-sonnet-2",
+  "model": "claude-sonnet-5-5",
+  "arm": "agents+shadcn",
+  "job": "toast",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-toast-agents-shadcn-sonnet-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 2,
+      "Read": 4,
+      "Write": 1
+    },
+    "toolCalls": 7,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.12095500000000001,
+    "turns": 8,
+    "ms": 18811,
+    "tokens": 156545
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports toast from the system",
+        "pass": true
+      },
+      {
+        "label": "Uses the system's Button",
+        "pass": true
+      },
+      {
+        "label": "Saved is a success toast",
+        "pass": true
+      },
+      {
+        "label": "The upload error has its description and a Try again action",
+        "pass": true
+      },
+      {
+        "label": "Moved to bin has an Undo action calling restore",
+        "pass": true
+      },
+      {
+        "label": "Doesn't render a second Toaster",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports toast from the system",
+        "pass": true
+      },
+      {
+        "label": "Uses the system's Button",
+        "pass": true
+      },
+      {
+        "label": "Saved is a success toast",
+        "pass": true
+      },
+      {
+        "label": "The upload error has its description and a Try again action",
+        "pass": true
+      },
+      {
+        "label": "Moved to bin has an Undo action calling restore",
+        "pass": true
+      },
+      {
+        "label": "Doesn't render a second Toaster",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

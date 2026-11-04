@@ -1,0 +1,154 @@
+{
+  "id": "menu-guide-sonnet-3",
+  "model": "claude-sonnet-5-5",
+  "arm": "guide",
+  "job": "menu",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-menu-guide-sonnet-3\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 4,
+      "Write": 1
+    },
+    "toolCalls": 6,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.1472288,
+    "turns": 7,
+    "ms": 29456,
+    "tokens": 135774
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}
