@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import ts from "typescript";
 
+import { installCommands } from "../lib/install.ts";
 import { readTokens, root } from "./lib/css.mjs";
 
 const base = fileURLToPath(root);
@@ -148,16 +149,16 @@ async function loadComponents() {
   const { Breadcrumb } = await import(pathToFileURL(join(cacheDir, "components/ui/breadcrumb.mjs")).href);
   const table = await import(pathToFileURL(join(cacheDir, "components/ui/table.mjs")).href);
   const { SegmentedControl } = await import(pathToFileURL(join(cacheDir, "components/ui/segmented-control.mjs")).href);
-  const { Tooltip } = await import(pathToFileURL(join(cacheDir, "components/ui/tooltip.mjs")).href);
+  const { TooltipPreview } = await import(pathToFileURL(join(cacheDir, "components/ui/tooltip.mjs")).href);
   const { ToastPreview } = await import(pathToFileURL(join(cacheDir, "components/ui/toast.mjs")).href);
   const menuParts = await import(pathToFileURL(join(cacheDir, "components/ui/dropdown-menu.mjs")).href);
   const sheetParts = await import(pathToFileURL(join(cacheDir, "components/ui/sheet.mjs")).href);
   const codeParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block-frame.mjs")).href)) };
   const sidebarParts = await import(pathToFileURL(join(cacheDir, "components/ui/sidebar.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, render: server.renderToStaticMarkup, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide };
+  return { h: React.createElement, Fragment: React.Fragment, render: server.renderToStaticMarkup, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide };
 }
-const { h, render, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, Tooltip, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide } = await loadComponents();
+const { h, Fragment, render, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -303,10 +304,10 @@ const segSurfaces = surfaceSteps
   .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${seg({ label: "Size on " + token, value: "m", options: [{ value: "s", label: "S" }, { value: "m", label: "M" }, { value: "l", label: "L" }] })}</div>`)
   .join("");
 
-// Tooltip: held open beside its trigger, in the page's flow rather than the top layer.
-// The anchor utility's own margin makes the 6px gap. The wait and the entrance run in the app.
-const tip = (props, trigger, side = "top") =>
-  `<div class="tstage" data-side="${side}">${render(h(Tooltip, { side, ...props }, trigger)).replace('role="tooltip"', 'role="tooltip" data-force="open"')}</div>`;
+// Tooltip: held open beside its trigger by TooltipPreview, in the page's flow (Base UI only
+// draws a tooltip in a live page). The stage's gap is the 6px --anchor-gap. The wait and the
+// entrance run in the app.
+const tip = (props, trigger, side = "top") => `<div class="tstage" data-side="${side}">${render(h(TooltipPreview, props, trigger))}</div>`;
 const iconBtn = (icon, label) => h(Button, { icon, label, variant: "ghost", size: "sm" });
 const tipForms = [
   ["With a shortcut", tip({ content: "Copy", shortcut: ["mod", "C"] }, iconBtn(lucide.Copy, "Copy"))],
@@ -355,11 +356,11 @@ const toastTiming = tableOf("Toast timing", ["Moment", "Time", "From"], [
   ["Leaves, drifting 24px", ms(motion.roles.notify.exit.transition.duration), codeCell("motionRole.notify")],
 ]);
 
-// Menu: rendered from its real parts and held open. Every level is forced open in the
-// page's flow; the Share submenu sits beside its item as it would in the top layer.
+// Menu: its real parts, held open and still by DropdownMenuPreview (Base UI only draws a
+// menu in a live page), under the trigger. The Share submenu sits beside its item.
 const dm = menuParts;
 const noop = () => {};
-const menuEl = (...children) => h(dm.DropdownMenu, null, h(dm.DropdownMenuTrigger, null, h(Button, { variant: "ghost", icon: h(lucide.Ellipsis), label: "More actions" })), h(dm.DropdownMenuContent, null, ...children));
+const menuEl = (...children) => h(Fragment, null, h(Button, { variant: "ghost", icon: h(lucide.Ellipsis), label: "More actions" }), h(dm.DropdownMenuPreview, null, ...children));
 const fullMenu = menuEl(
   h(dm.DropdownMenuItem, { icon: h(lucide.Pencil), shortcut: ["mod", "E"] }, "Edit"),
   h(dm.DropdownMenuItem, { icon: h(lucide.Copy), shortcut: ["mod", "D"] }, "Duplicate"),
@@ -371,12 +372,13 @@ const fullMenu = menuEl(
   h(dm.DropdownMenuItem, { disabled: true }, "Archive"),
   h(dm.DropdownMenuItem, { variant: "danger", icon: h(lucide.Trash2) }, "Delete"),
 );
-const heldOpen = (html) => html.replace(/role="menu"/g, 'role="menu" data-force="open"');
-const menuOpen = `<div class="mstage">${heldOpen(render(fullMenu)).replace(/(<button[^>]*role="menuitem"[^>]*aria-expanded=)"false"/, '$1"true"')}</div>`;
-// Each state of an item, held still in a menu of its own.
+const menuOpen = `<div class="mstage">${render(fullMenu)}</div>`;
+// Each state of an item, held still in a menu of its own. Highlighted is Base UI's
+// data-highlighted; pressed is :active, held by data-force.
 const stateMenu = (label, item, force) => {
-  const html = heldOpen(render(menuEl(item)));
-  return `<div class="cstate"><span class="meta">${label}</span><div class="mstage mone">${force ? html.replace('data-menu-item=""', `data-menu-item="" data-force="${force}"`) : html}</div></div>`;
+  const html = render(menuEl(item));
+  const held = { focus: 'data-highlighted=""', "focus active": 'data-highlighted="" data-force="active"' }[force];
+  return `<div class="cstate"><span class="meta">${label}</span><div class="mstage mone">${held ? html.replace('data-menu-item=""', `data-menu-item="" ${held}`) : html}</div></div>`;
 };
 const menuStates = [
   stateMenu("Rest", h(dm.DropdownMenuItem, { icon: h(lucide.Pencil), shortcut: ["mod", "E"] }, "Edit")),
@@ -396,19 +398,18 @@ const menuTiming = tableOf("Menu timing", ["Moment", "Time", "From"], [
   ["The highlight moves", "at once", "–"],
 ]);
 
-// Sheet: the real parts, held open inside a stage instead of over the whole page.
+// Sheet: the real parts, held open and still by SheetPreview inside a stage instead of over
+// the whole page (Base UI only draws a sheet in a live page).
 const sh = sheetParts;
 const inputCls = "h-control-md w-full rounded-control border border-line-strong bg-lift px-3 text-body-md text-fg-default";
 const fieldEl = (id, label, value) => h("div", { className: "flex flex-col gap-related" }, h("label", { htmlFor: id, className: "text-label-md text-fg-secondary" }, label), h("input", { id, className: inputCls, defaultValue: value }));
 const sheetEl = (props, ...body) =>
-  h(sh.Sheet, null,
-    h(sh.SheetContent, props,
-      h(sh.SheetHeader, null, h(sh.SheetTitle, null, "Edit profile"), h(sh.SheetDescription, null, "How others see you on the team.")),
-      ...body,
-      h(sh.SheetFooter, null, h(sh.SheetClose, null, h(Button, null, "Cancel")), h(Button, { variant: "primary" }, "Save"))));
-const heldSheet = (html) => html.replace("<dialog", "<dialog open");
-const sheetRight = `<div class="shstage">${heldSheet(render(sheetEl({ side: "right", size: "md" }, fieldEl("sh-name", "Name", "Ada Lovelace"), fieldEl("sh-email", "Email", "ada@example.com"))))}</div>`;
-const sheetBottom = `<div class="shstage">${heldSheet(render(sheetEl({ side: "bottom" }, fieldEl("sh-name-2", "Name", "Ada Lovelace"))))}</div>`;
+  h(sh.SheetPreview, props,
+    h(sh.SheetHeader, null, h(sh.SheetTitle, null, "Edit profile"), h(sh.SheetDescription, null, "How others see you on the team.")),
+    ...body,
+    h(sh.SheetFooter, null, h(sh.SheetClose, null, h(Button, null, "Cancel")), h(Button, { variant: "primary" }, "Save")));
+const sheetRight = `<div class="shstage">${(render(sheetEl({ side: "right", size: "md" }, fieldEl("sh-name", "Name", "Ada Lovelace"), fieldEl("sh-email", "Email", "ada@example.com"))))}</div>`;
+const sheetBottom = `<div class="shstage">${(render(sheetEl({ side: "bottom" }, fieldEl("sh-name-2", "Name", "Ada Lovelace"))))}</div>`;
 const sheetTiming = tableOf("Sheet timing", ["Moment", "Time", "From"], [
   ["Slides in from its edge (spring)", ms(motion.roles.sheet.animate.transition.default.visualDuration), codeCell("motionRole.sheet")],
   ["Fades in as it starts", ms(motion.roles.sheet.animate.transition.opacity.duration), codeCell("motionRole.sheet")],
@@ -452,7 +453,7 @@ const longSrc = read("components/ui/segmented-control.tsx").trim();
 const codeUsage = await codeOf(usageSrc, { title: "components/copy-button.tsx", lines: [10] });
 const codeLong = await codeOf(longSrc, { title: "components/ui/segmented-control.tsx", lineNumbers: true });
 const codeDiff = await codeOf(diffSrc, { title: "components/save-bar.tsx", lineNumbers: true });
-const installs = { pnpm: "pnpm dlx shadcn@latest add @ai-native/button", npm: "npx shadcn@latest add @ai-native/button", yarn: "yarn dlx shadcn@latest add @ai-native/button", bun: "bunx --bun shadcn@latest add @ai-native/button" };
+const installs = installCommands("button");
 const codeInstall = render(h(CodeBlockFrame, { title: "Terminal", commands: Object.fromEntries(await Promise.all(Object.entries(installs).map(async ([k, v]) => [k, { html: await highlight(v, "bash"), text: v }]))) }));
 // Copy held still: at rest, hovered, focused, and copied (the two icons' opacities swapped, "Copied" announced).
 const checkSrc = "npm run check";
@@ -598,11 +599,10 @@ ${tokenCss}
 
 /* The page's ground, outside any layer: the host page around an artifact may style body, and unlayered rules beat layered ones. */
 :root, :root > body { background: var(--surface-0); color: var(--fg-default); color-scheme: dark; }
-/* A held-open submenu beside its item (Share, the third), as the top layer would place it. Unlayered, to win over the anchor utility's inset. */
+/* A held-open submenu beside its item (Share, the third), where Base UI's positioner would place it. Unlayered, to win over the component's own styles. */
 .mstage [role="menu"] [role="menu"] { position: absolute; inset: auto; left: calc(100% - 0.375rem); top: 70px; }
-/* A held-open sheet fills its stage instead of the screen. Unlayered, to win over the dialog's fixed position. */
+/* A held-open sheet fills its stage instead of the screen. Unlayered, to win over the component's own styles. */
 .shstage { position: relative; height: 440px; overflow: hidden; border-radius: var(--radius-panel); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-default); }
-.shstage > dialog { position: absolute; }
 /* Page: in the base layer, so a component's own utility classes always win over the page's styles. */
 @layer base {
 :root { --font-geist-sans: "Geist"; --font-geist-mono: "Geist Mono"; }
@@ -708,7 +708,7 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .pop span { display: block; padding: 6px 8px; border-radius: 4px; }
 .scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 4; }
 .dialog { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(240px, calc(100% - 24px)); padding: 14px; border-radius: var(--radius-overlay); background: var(--surface-3); border: 1px solid var(--line-default); box-shadow: var(--depth-3); z-index: 5; display: flex; flex-direction: column; gap: 6px; }
-.panelx { position: absolute; top: 0; right: 0; bottom: 0; width: 60%; padding: 12px; background: var(--surface-3); border-left: 1px solid var(--line-default); box-shadow: var(--depth-3); z-index: 5; }
+.panelx { position: absolute; top: 0; right: 0; bottom: 0; width: 60%; padding: 12px; background: var(--surface-1); border-left: 1px solid var(--line-default); box-shadow: var(--depth-3); z-index: 5; }
 .toasts { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 6; width: min(200px, calc(100% - 20px)); }
 .toast { padding: 8px 10px; border-radius: var(--radius-card); background: var(--surface-4); border: 1px solid var(--line-default); font-size: var(--size-13); }
 .lane { position: absolute; left: 10px; right: 10px; top: 72px; height: 44px; border-radius: 22px; background: var(--surface-2); border: 1px solid var(--line-subtle); }
@@ -790,7 +790,7 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .bsurf > div > a, .bsurf > div > div:not([role="radiogroup"]) { align-self: stretch; }
 .tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tgrid .cstate { padding: 16px; border-radius: var(--radius-card); background: var(--surface-1); min-height: 140px; }
-.tstage { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-end; flex: 1; }
+.tstage { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-end; flex: 1; gap: var(--anchor-gap); }
 .tstage[data-side="bottom"] { flex-direction: column; justify-content: flex-start; }
 .tstage[data-side="right"] { flex-direction: row; align-items: center; justify-content: flex-start; }
 .tstage > [role="tooltip"] { position: relative; flex: none; }
@@ -848,8 +848,8 @@ ${forcedCss}
         <a class="tile focus-ring" href="#card"><b>Card</b><span>Plain or a link · 4 states · see-through fill</span></a>
         <a class="tile focus-ring" href="#breadcrumb"><b>Breadcrumb</b><span>From data · narrow shows the parent · colour only</span></a>
         <a class="tile focus-ring" href="#table"><b>Table</b><span>For reading · framed · named (rule 19)</span></a>
-        <a class="tile focus-ring" href="#segmented"><b>Segmented control</b><span>Radio group · sliding pill · 3 sizes</span></a>
-        <a class="tile focus-ring" href="#tooltip"><b>Tooltip</b><span>Top layer · anchor positioned · ${motion.timing.tooltipShow}ms wait</span></a>
+        <a class="tile focus-ring" href="#segmented"><b>Segmented control</b><span>Base UI radio group · sliding pill · 3 sizes</span></a>
+        <a class="tile focus-ring" href="#tooltip"><b>Tooltip</b><span>Base UI · flips at the edge · ${motion.timing.tooltipShow}ms wait</span></a>
         <a class="tile focus-ring" href="#toast"><b>Toast</b><span>A deck · stays by what it holds · swipe away</span></a>
         <a class="tile focus-ring" href="#menu"><b>Menu</b><span>shadcn's names, tested · submenus · press to choose</span></a>
         <a class="tile focus-ring" href="#sheet"><b>Sheet</b><span>Flush · a bottom sheet on phones · drag to close</span></a>
@@ -964,7 +964,7 @@ ${forcedCss}
 
     <section id="segmented">
       <h2>Segmented control</h2>
-      <p class="note">Rendered from <code>components/ui/segmented-control.tsx</code>, held still. In the app the pill travels on the layout role; with reduced motion it jumps.</p>
+      <p class="note">Rendered from <code>components/ui/segmented-control.tsx</code>, held still. In the app Base UI's RadioGroup does its keys; the pill travels on the layout role, and with reduced motion it jumps.</p>
       <div class="spec"><h3>Sizes, beside a button</h3><div class="panel segsizes">${segSizes}</div></div>
       <div class="spec"><h3>Forms and states</h3><div class="cgrid">${segForms}</div></div>
       <div class="spec"><h3>In a toolbar</h3><p class="note">Inside a toolbar, whose own surface already holds it, <code>plain</code> drops the track: a grey track on a grey bar is one box too many.</p><div class="cgrid">${segToolbar}</div></div>
@@ -973,7 +973,7 @@ ${forcedCss}
 
     <section id="tooltip">
       <h2>Tooltip</h2>
-      <p class="note">Rendered from <code>components/ui/tooltip.tsx</code>, held open beside its trigger. In the app it opens in the top layer after the wait, placed by CSS anchor positioning, and rises from its trigger on the reveal role.</p>
+      <p class="note">Rendered from <code>components/ui/tooltip.tsx</code> with <code>TooltipPreview</code>, held open beside its trigger. In the app Base UI's Tooltip does its behaviour: it shows after the wait, placed against its trigger and flipping when there's no room, and rises from its trigger on the reveal role.</p>
       <div class="spec"><h3>Forms and sides</h3><div class="tgrid">${tipForms}</div></div>
       <div class="spec"><h3>On every surface</h3><div class="bsurf">${tipSurfaces}</div></div>
       <div class="spec"><h3>Timing, from the code</h3>${tipTiming}</div>
@@ -981,7 +981,7 @@ ${forcedCss}
 
     <section id="toast">
       <h2>Toast</h2>
-      <p class="note">Rendered from <code>components/ui/toast.tsx</code> with <code>ToastPreview</code>, held still. In the app, <code>toast()</code> sends them to the stack in the top layer at the bottom right, where they arrive on the notify role and make room on the layout role.</p>
+      <p class="note">Rendered from <code>components/ui/toast.tsx</code> with <code>ToastPreview</code>, held still. In the app, <code>toast()</code> sends them to Base UI's Toast, which keeps the list and the timers; the stack sits at the bottom right, where they arrive on the notify role and make room on the layout role.</p>
       <div class="spec"><h3>Kinds</h3><div class="tkinds">${toastKinds}</div></div>
       <div class="spec"><h3>The deck, and opened on hover or focus</h3><div class="tdecks"><div class="cstate"><span class="meta">Deck</span>${toastDeck}</div><div class="cstate"><span class="meta">Opened</span>${toastOpen}</div></div></div>
       <div class="spec"><h3>On every surface</h3><div class="bsurf tsurf">${toastSurfaces}</div></div>
@@ -990,7 +990,7 @@ ${forcedCss}
 
     <section id="menu">
       <h2>Menu</h2>
-      <p class="note">Rendered from <code>components/ui/dropdown-menu.tsx</code> and held open. In the app it opens in the top layer at its trigger's edge, grows out of the trigger on the reveal role, and closes the moment an item is chosen.</p>
+      <p class="note">Rendered from <code>components/ui/dropdown-menu.tsx</code> and held open. In the app Base UI does its behaviour; it opens at its trigger's edge, grows out of the trigger on the reveal role, and closes the moment an item is chosen.</p>
       <div class="spec"><h3>Open, with its submenu</h3><div class="panel mpanel">${menuOpen}</div></div>
       <div class="spec"><h3>Item states</h3><div class="cgrid">${menuStates}</div></div>
       <div class="spec"><h3>Timing, from the code</h3>${menuTiming}</div>

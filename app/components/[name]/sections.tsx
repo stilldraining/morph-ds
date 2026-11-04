@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { ComponentDocs } from "@/lib/docs";
+import { installCommands } from "@/lib/install";
 import data from "@/lib/generated/docs-data.json";
 
 import { components, pages } from "../pages";
@@ -26,12 +27,6 @@ import { InstallSwitch } from "./install-switch";
  */
 type Generated = (typeof data)[keyof typeof data];
 
-const shadcn = (slug: string) => ({
-  pnpm: `pnpm dlx shadcn@latest add @ai-native/${slug}`,
-  npm: `npx shadcn@latest add @ai-native/${slug}`,
-  yarn: `yarn dlx shadcn@latest add @ai-native/${slug}`,
-  bun: `bunx --bun shadcn@latest add @ai-native/${slug}`,
-});
 const addPackages = (packages: string[]) => ({
   pnpm: `pnpm add ${packages.join(" ")}`,
   npm: `npm install ${packages.join(" ")}`,
@@ -125,7 +120,7 @@ function Installation({
           lead={`Brings ${install.theme ? "the theme and " : ""}the ${others.length} small files it uses. Needs React 19 and Tailwind 4.`}
         >
           <InstallSwitch
-            command={<CodeBlock commands={shadcn(slug)} />}
+            command={<CodeBlock commands={installCommands(slug)} />}
             manual={
               <div className="flex flex-col gap-related">
                 <CodeBlock commands={addPackages(install.packages)} />

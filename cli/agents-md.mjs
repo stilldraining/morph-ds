@@ -1,0 +1,48 @@
+// The note morph-ds writes into a project's AGENTS.md, the file AI coding tools read when they
+// start (Claude Code, Codex, Cursor, Copilot and others). It tells them the project uses
+// morph-ds and to read a component's guide, which sits beside it, before using it: in the agent
+// tests (npm run evals:agents) agents with this note read the guide and got the job right in 60
+// runs of 60, against 54 with the guides alone. One source for morph-ds, its install test and
+// the agent tests, so what ships is what was measured.
+
+/** The block's first and last lines: everything between them is morph-ds's, and is rewritten as a whole. */
+export const start = "<!-- morph-ds:start (written by morph-ds, which updates this block) -->";
+export const end = "<!-- morph-ds:end -->";
+const block = /<!-- morph-ds:start[^\n]*-->[\s\S]*?<!-- morph-ds:end -->[^\S\n]*(\r?\n)?/;
+
+/**
+ * The note for one project: where its components are (from the folder AGENTS.md is in), the
+ * kind of file they are, and its package manager's way to run morph-ds.
+ */
+export function agentsBlock({ ui = "components/ui", extension = "tsx", runner = "npx" } = {}) {
+  return [
+    start,
+    "## UI: the morph-ds design system",
+    "",
+    `This project's interface is built with morph-ds. Its components are in \`${ui}\`, and each has a guide beside it: \`button.${extension}\` has \`button.md\`.`,
+    "",
+    "- Read a component's guide before you use or change it. Where it differs from what you remember, the guide is right.",
+    '- morph-ds is not shadcn/ui, though some names match. Its props, variants and tokens are its own; don\'t bring shadcn\'s (`variant="destructive"`, `size="icon"`, `asChild`, `bg-primary`).',
+    "- Style with the system's tokens and type roles, never raw colours or arbitrary values.",
+    `- Add a component with \`${runner} morph-ds add <name>\`.`,
+    end,
+    "",
+  ].join("\n");
+}
+
+/** Whether a file's text already holds the note. */
+export function hasAgentsBlock(text) {
+  return block.test(text ?? "");
+}
+
+/**
+ * AGENTS.md with the note in it: the note replaced where it is, or added after the file's own
+ * text, which is never touched; in the file's own line endings.
+ */
+export function withAgentsBlock(text, note) {
+  if (!text) return note;
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const ours = note.replace(/\r?\n/g, eol);
+  if (block.test(text)) return text.replace(block, () => ours);
+  return `${text.replace(/\s+$/, "")}${eol}${eol}${ours}`;
+}

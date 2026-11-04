@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -27,6 +30,10 @@ async function Page({ params }: { params: PageProps<"/components/[name]">["param
   "use cache";
   const { name } = await params;
   const docs = pages[name];
+  // A name with no page (a typed address) is rendered on request, so it ends in the 404 page here.
+  if (!docs) notFound();
+  // The component's guide for AI tools, generated from its code by npm run guides:build.
+  const guide = readFileSync(join(process.cwd(), "public/guides", `${name}.md`), "utf8");
   return (
     // From md the content's left edge moves in by a toggle's width, and the toggle hangs in
     // that margin: the breadcrumb, title and everything below share one left edge. Phones
@@ -48,7 +55,7 @@ async function Page({ params }: { params: PageProps<"/components/[name]">["param
       </header>
       <div className="mt-section flex flex-wrap items-center justify-between gap-related">
         <InstallCommand slug={name} />
-        <AiHandoff name={docs.name} slug={name} />
+        <AiHandoff name={docs.name} slug={name} guide={guide} />
       </div>
 
       {docs.preview && <Stage slug={name} docs={docs.preview} />}

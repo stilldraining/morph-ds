@@ -15,6 +15,9 @@ const llms = readFileSync(join(base, "public/llms.txt"), "utf8").trim();
 const docsFor = (docs) => {
   if (docs === "none") return null;
   if (docs === "llms") return llms;
+  // A component's AI guide on its own (public/guides, from npm run guides:build).
+  const guide = /^guide:(.+)$/.exec(docs)?.[1];
+  if (guide) return readFileSync(join(base, "public/guides", `${guide}.md`), "utf8").trim();
   const extra = /^llms\+(.+)$/.exec(docs)?.[1];
   const path = extra && join(base, "evals/docs", extra);
   if (!path || !existsSync(path)) throw new Error(`unknown docs "${docs}"`);
@@ -35,6 +38,17 @@ const docsFor = (docs) => {
 const out = join(base, "evals/tests");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
+
+// A test measures understanding only if its task isn't in the guide's examples: no quoted
+// phrase from the task may appear there.
+for (const test of tests) {
+  const guide = /^guide:(.+)$/.exec(test.docs)?.[1];
+  if (!guide) continue;
+  const text = readFileSync(join(base, "public/guides", `${guide}.md`), "utf8");
+  const examples = text.slice(text.indexOf("## Examples"), text.indexOf("\n## ", text.indexOf("## Examples") + 1));
+  const shared = [...test.task.matchAll(/"([^"\n]{4,})"/g)].map((m) => m[1]).filter((p) => examples.includes(p));
+  if (shared.length) throw new Error(`${test.id}: the task shares ${shared.map((p) => `"${p}"`).join(", ")} with the ${guide} guide's examples`);
+}
 
 for (const test of tests) {
   const docs = docsFor(test.docs);

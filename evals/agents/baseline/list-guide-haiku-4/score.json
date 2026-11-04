@@ -1,0 +1,97 @@
+{
+  "id": "list-guide-haiku-4",
+  "model": "claude-haiku-5-5",
+  "arm": "guide",
+  "job": "list",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": 0,
+      "skills": 0,
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-list-guide-haiku-4\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 3,
+      "Write": 1
+    },
+    "toolCalls": 5,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "success",
+    "error": null,
+    "cost": 0.00532976,
+    "turns": 6,
+    "ms": 15421,
+    "tokens": 125898
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": false
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": false
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
+import { namespace } from "../lib/install.ts";
 import { readTokens } from "./lib/css.mjs";
 import { over, ratio, resolver } from "./lib/contrast.mjs";
 
@@ -95,7 +96,8 @@ function apiOf(stem) {
     // Only the component's own props: the element's own attributes pass through.
     const decls = (symbol.declarations ?? []).filter((d) => d.getSourceFile() === sf);
     if (!decls.length || hidden.has(symbol.name)) continue;
-    const decl = decls.find((d) => d.type?.getText() !== "undefined") ?? decls[0];
+    // The declaration that says what to pass: not one that rules the prop out (never) in another branch.
+    const decl = decls.find((d) => !["undefined", "never"].includes(d.type?.getText())) ?? decls[0];
     rows.push({
       at: decl.getStart(),
       name: symbol.name,
@@ -123,9 +125,10 @@ function installOf(stem) {
   let theme = false;
   const walk = (it) => {
     for (const p of it.dependencies ?? []) packages.add(p);
-    for (const f of it.files ?? []) if (!paths.includes(f.path)) paths.push(f.path);
+    // The code to copy; a component's AI guide (public/guides) comes with the CLI install but isn't code.
+    for (const f of it.files ?? []) if (!f.path.startsWith("public/guides/") && !paths.includes(f.path)) paths.push(f.path);
     for (const dep of it.registryDependencies ?? []) {
-      const depName = dep.replace(/^@ai-native\//, "");
+      const depName = dep.replace(`${namespace}/`, "");
       if (depName === "theme") theme = true;
       const child = itemOf(depName);
       if (child && depName !== "theme") walk(child);
@@ -133,6 +136,55 @@ function installOf(stem) {
   };
   walk(item);
   return { item: item.name, packages: [...packages], files: paths, theme };
+}
+
+// Each item, installed on its own, brings everything its code imports: a file of ours through its
+// registryDependencies, a package through its own or theirs. (The install test adds every item at
+// once, so a missing dependency would pass there.)
+const unmet = [];
+const packageOf = (spec) => spec.split("/").slice(0, spec.startsWith("@") ? 2 : 1).join("/");
+const fileOwner = new Map(registry.items.flatMap((it) => (it.files ?? []).map((f) => [f.path.replace(/\.tsx?$/, ""), it.name])));
+for (const item of registry.items) {
+  const reach = new Set();
+  const walk = (name) => {
+    if (reach.has(name)) return;
+    reach.add(name);
+    for (const dep of itemOf(name)?.registryDependencies ?? []) walk(dep.replace(`${namespace}/`, ""));
+  };
+  walk(item.name);
+  const packages = new Set([...reach].flatMap((name) => (itemOf(name)?.dependencies ?? []).map((d) => packageOf(d.replace(/(.)@[^/]*$/, "$1")))));
+  for (const file of (item.files ?? []).filter((f) => /\.tsx?$/.test(f.path))) {
+    const code = readFileSync(join(base, file.path), "utf8");
+    for (const [, spec] of code.matchAll(/^\s*(?:import|export)\b[^"']*?from\s+["']([^"']+)["']/gm)) {
+      if (spec.startsWith("@/") || spec.startsWith(".")) {
+        const path = spec.startsWith("@/") ? spec.slice(2) : join(dirname(file.path), spec).replaceAll("\\", "/");
+        const owner = fileOwner.get(path);
+        if (!owner || !reach.has(owner)) unmet.push(`${item.name}: ${file.path} imports ${spec}, ${owner ? `but ${owner} isn't among its registryDependencies` : "which no item ships"}`);
+      } else if (!/^(react|react-dom|next)(\/|$)/.test(spec) && !packages.has(packageOf(spec))) {
+        unmet.push(`${item.name}: ${file.path} imports ${packageOf(spec)}, which neither it nor its registryDependencies install`);
+      }
+    }
+  }
+}
+if (unmet.length) {
+  console.error(`registry.json: an item installed on its own would be missing something:\n  ${unmet.join("\n  ")}`);
+  process.exit(1);
+}
+
+// Every package an item installs is pinned to the version this repository runs and tests (its lockfile's).
+const unpinned = [];
+for (const item of registry.items) {
+  for (const dep of item.dependencies ?? []) {
+    const at = dep.lastIndexOf("@");
+    const name = at > 0 ? dep.slice(0, at) : dep;
+    const manifest = join(base, "node_modules", name, "package.json");
+    const tested = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).version : "not installed here";
+    if (at <= 0 || dep.slice(at + 1) !== tested) unpinned.push(`${item.name}: "${dep}" should be "${name}@${tested}", the version tested here`);
+  }
+}
+if (unpinned.length) {
+  console.error(`registry.json: install exactly what is tested:\n  ${unpinned.join("\n  ")}`);
+  process.exit(1);
 }
 
 /* ---------- Contrast, measured from the tokens ---------- */

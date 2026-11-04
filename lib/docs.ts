@@ -60,6 +60,17 @@ export type ComponentDocs = {
   usage?: string;
   /** Under the API table: where any prop it doesn't list goes. */
   apiNote?: string;
+  /**
+   * For the AI guide: small, complete examples of real jobs. Each is a whole file, imports
+   * included; the guide builder copies them into lib/generated/guide-examples, where the
+   * type check and the rule check run on them.
+   */
+  examples?: { title: string; code: string }[];
+  /**
+   * For the AI guide: what an agent may remember from other libraries that is not so here,
+   * each with what to write instead: "There's no asChild: give it href to navigate."
+   */
+  notLike?: string[];
   /** Its colour pairs, measured from the tokens by the docs builder. For the Markdown copy and the contrast check; the page doesn't show them. */
   contrast?: ContrastPair[];
   /** Choices that could differ between styles, kept for morph. */

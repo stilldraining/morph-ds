@@ -1,0 +1,17 @@
+{
+  "name": "morph-ds",
+  "version": "0.1.0",
+  "description": "Adds the morph-ds design system's components to a project: npx morph-ds add button",
+  "type": "module",
+  "bin": {
+    "morph-ds": "./morph-ds.mjs"
+  },
+  "files": [
+    "morph-ds.mjs",
+    "agents-md.mjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

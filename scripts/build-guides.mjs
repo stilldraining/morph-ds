@@ -1,0 +1,230 @@
+// Builds each component's guide for AI tools (docs/ai-guides.md says what a guide is for):
+// public/guides/<component>.md, from the component's write-up (<component>.docs.ts), the
+// data generated from its code (lib/generated/docs-data.json) and the tokens
+// (app/globals.css). Its examples are also written to lib/generated/guide-examples, where
+// the type check and the rule check run on them, so a guide can't show code that doesn't
+// work. With --check, fails if anything is stale.
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { installCommand, namespace, shadcnVersion } from "../lib/install.ts";
+
+const base = join(import.meta.dirname, "..");
+const check = process.argv.includes("--check");
+const guidesDir = join(base, "public/guides");
+const examplesDir = join(base, "lib/generated/guide-examples");
+
+const ui = join(base, "components/ui");
+const stems = readdirSync(ui).filter((f) => f.endsWith(".docs.ts")).map((f) => f.replace(/\.docs\.ts$/, "")).sort();
+const docsOf = {};
+for (const stem of stems) {
+  const mod = await import(pathToFileURL(join(ui, `${stem}.docs.ts`)).href);
+  docsOf[stem] = Object.values(mod).find((v) => v && typeof v === "object" && "name" in v);
+}
+const stemOf = Object.fromEntries(stems.map((stem) => [docsOf[stem].name, stem]));
+const data = JSON.parse(readFileSync(join(base, "lib/generated/docs-data.json"), "utf8"));
+const css = readFileSync(join(base, "app/globals.css"), "utf8");
+
+const fence = (lang, code) => `\`\`\`${lang}\n${code.trim()}\n\`\`\``;
+const cell = (s) => s.replace(/\|/g, "\\|");
+const list = (items) => items.map((i) => `- ${i}`).join("\n");
+const sentence = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
+const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const problems = [];
+
+/*
+ * The system around a component, from the tokens: what an agent needs to style what sits
+ * beside it (a heading, a gap, a panel) when the guide is all it has.
+ */
+const names = (re) => [...new Set([...css.matchAll(re)].map((m) => m[1]))];
+const typeRoles = names(/^@utility text-((?:display|title|heading|body|label|caption|code)[a-z-]*) \{/gm);
+const fg = names(/^\s*--color-(fg-(?:default|secondary|tertiary|brand|positive|warning|danger|disabled)):/gm);
+const surfaces = names(/^\s*--color-(surface-(?:recess|[0-4])):/gm);
+const lines = names(/^\s*--color-(line-(?:subtle|default|strong)):/gm);
+const radii = names(/^\s*--radius-([a-z]+):/gm);
+const space = (name) => `${Number(new RegExp(`--space-${name}:\\s*([\\d.]+)rem`).exec(css)[1]) * 16}px`;
+/** Roles as families: text-body-sm/md/lg rather than three names. */
+const families = (prefix, roles) => {
+  const by = new Map();
+  for (const role of roles) {
+    const [family, ...rest] = role.split("-");
+    by.set(family, [...(by.get(family) ?? []), rest.join("-")]);
+  }
+  return [...by].map(([family, sizes]) => "`" + prefix + family + (sizes[0] ? `-${sizes.join("/")}` : "") + "`").join(", ");
+};
+const systemDigest = [
+  "## The system around it",
+  "Style what sits around it with the system's names, never Tailwind's own scale or colours (no text-xl, gap-4 or bg-zinc-900):",
+  list([
+    `Type roles: ${families("text-", typeRoles)}. A heading is \`text-heading-md\` or \`text-title-sm\`; text is \`text-body-md\` or \`text-body-sm\`.`,
+    `Text colour: ${fg.map((c) => `\`text-${c}\``).join(", ")}.`,
+    `Space between things: \`gap-related\` (${space("related")}: a label and its control, buttons side by side), \`gap-group\` (${space("group")}: items in a set), \`gap-section\` (sections of a page). Page edges: \`px-gutter\`. Widths: \`max-w-reading\`, \`max-w-form\`.`,
+    `Surfaces and edges: ${surfaces.length ? "`bg-surface-recess`, `bg-surface-0` to `-4`" : ""}, \`bg-lift\` for a see-through card; ${lines.map((l) => `\`border-${l}\``).join(", ")}; corners ${radii.map((r) => `\`rounded-${r}\``).join(", ")}.`,
+  ]),
+  "The full reference for the system is its llms.txt.",
+].join("\n\n");
+
+function related(stem, d) {
+  const items = d.related.map((r) => {
+    const other = stemOf[r.name];
+    if (!other) {
+      problems.push(`${stem}: related "${r.name}" isn't a component with a write-up`);
+      return `${r.name}: ${lower(r.when)}.`;
+    }
+    return `${r.name} (\`@/components/ui/${other}\`, guide \`${other}.md\`): ${lower(r.when)}.`;
+  });
+  // "Use something else" leaves out what the related list already names.
+  const named = new Set(d.related.map((r) => r.name));
+  const instead = d.instead.filter((i) => !named.has(i.use)).map((i) => {
+    if (/planned/i.test(i.use) && !/until/i.test(i.use)) problems.push(`${stem}: "${i.use}" names something planned without saying what to use until then`);
+    return `${i.when}: ${i.use}.`;
+  });
+  return [items.length ? list(items) : "", instead.length ? `Use something else:\n\n${list(instead)}` : ""].filter(Boolean).join("\n\n");
+}
+
+function builtIn(d, g) {
+  const items = [...d.accessibility.map(sentence)];
+  if (d.keyboard.length) items.push(`Keys: ${d.keyboard.map((k) => `${k.keys.join(" + ")}: ${lower(k.does).replace(/\.$/, "")}`).join("; ")}.`);
+  if (d.motion?.moves.length) {
+    items.push(
+      `Motion: ${d.motion.moves.map((m) => `${m.change} (${m.trigger})`).join("; ")}. With reduced motion: ${lower(sentence(d.motion.reduced))} That needs \`<MotionRoot>\` from \`@/components/ui/motion-root\` once, in the root layout.`,
+    );
+  }
+  const measured = (g.contrast ?? []).filter((c) => c.needs !== null);
+  if (measured.length) {
+    const closest = measured.reduce((a, c) => (c.min / c.needs < a.min / a.needs ? c : a));
+    items.push(
+      `Contrast meets WCAG 2.2 AA in every state, on every surface, in both of the system's (dark) themes; the closest is ${lower(closest.label)} at ${closest.min.toFixed(2)}:1 against ${closest.needs}:1. Don't change its colours.`,
+    );
+  }
+  return items.length ? `## Built in; don't rebuild\n\n${list(items)}` : "";
+}
+
+function guide(stem) {
+  const d = docsOf[stem];
+  const g = data[stem] ?? {};
+  for (const [field, has] of [["notLike", d.notLike?.length], ["examples", d.examples?.length], ["usage", d.usage]]) {
+    if (!has) problems.push(`${stem}: no ${field} (a guide without it can't do its job; see docs/ai-guides.md)`);
+  }
+  const parts = [
+    `# ${d.name}`,
+    "> For AI tools: this guide is the source of truth for this component. Where it differs from what you remember, follow it. The rest of the system (type, spacing, colour) is summed up near the end.",
+    d.summary,
+  ];
+  if (d.notLike?.length) parts.push(`## Not what you may remember\n\n${list(d.notLike)}`);
+  if (d.rules.length) parts.push(`## Rules\n\n${list(d.rules.map((r) => sentence(r.rule) + (r.checkedBy ? ` The rule check enforces it (rule ${r.checkedBy}).` : "")))}`);
+  if (d.usage) parts.push(`## Use\n\n${fence("tsx", d.usage)}`);
+  if (d.examples?.length) parts.push(["## Examples", ...d.examples.map((e) => `### ${e.title}\n\n${fence("tsx", e.code)}`)].join("\n\n"));
+  if (g.api?.length) {
+    const rows = g.api.map((r) => {
+      const dflt = r.required ? "required" : r.default ? `\`${cell(r.default)}\`` : "";
+      const does = [r.does, r.example ? `Example: \`${cell(r.example)}\`.` : ""].filter(Boolean).join(" ");
+      return `| \`${r.name}\` | \`${cell(r.type)}\` | ${dflt} | ${cell(does)} |`;
+    });
+    parts.push(["## Props", ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...rows].join("\n"), d.apiNote ?? ""].filter(Boolean).join("\n\n"));
+  }
+  const built = builtIn(d, g);
+  if (built) parts.push(built);
+  const rel = related(stem, d);
+  if (rel) parts.push(`## Related\n\n${rel}`);
+  parts.push(systemDigest);
+  if (g.install) {
+    const { packages, files, theme } = g.install;
+    const others = files.filter((f) => f !== `components/ui/${stem}.tsx`);
+    parts.push(
+      [
+        "## Install",
+        fence("bash", installCommand(stem)),
+        `It brings ${theme ? "the theme and " : ""}${others.map((f) => `\`${f}\``).join(", ")}, into the project's own folders (the \`ui\` and \`lib\` aliases in \`components.json\`, else \`components/ui\` and \`lib\`), with this guide beside the component; a JavaScript project gets them as \`.jsx\` and \`.js\` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from \`components.json\`: \`"registries": { "${namespace}": "<registry URL>/r/{name}.json" }\` (or \`--registry\`). Without the CLI: install ${packages.map((p) => `\`${p}\``).join(", ")}, then copy \`components/ui/${stem}.tsx\` and those files${theme ? ", and the theme's tokens into `app/globals.css`" : ""}.`,
+      ].join("\n\n"),
+    );
+  }
+  return parts.join("\n\n") + "\n";
+}
+
+// Everything this build writes, by path.
+const outputs = new Map();
+for (const stem of stems) {
+  outputs.set(join(guidesDir, `${stem}.md`), guide(stem));
+  (docsOf[stem].examples ?? []).forEach((e, i) => {
+    outputs.set(
+      join(examplesDir, `${stem}-${i + 1}.tsx`),
+      `// Generated from components/ui/${stem}.docs.ts by npm run guides:build: example ${i + 1}, "${e.title}". Don't edit.\n${e.code.trim()}\n`,
+    );
+  });
+}
+// llms.txt lists every guide between its markers, so an AI tool reading it finds them.
+const llmsPath = join(base, "public/llms.txt");
+const llms = readFileSync(llmsPath, "utf8").replace(/\r\n/g, "\n");
+const start = "<!-- guides:start -->";
+const end = "<!-- guides:end -->";
+if (!llms.includes(start) || !llms.includes(end)) problems.push(`public/llms.txt: no ${start} … ${end} markers for the list of guides`);
+const index = stems.map((stem) => `- [${docsOf[stem].name}](/guides/${stem}.md): ${docsOf[stem].summary}`).join("\n");
+outputs.set(llmsPath, llms.replace(new RegExp(`${start}[\\s\\S]*?${end}`), `${start}\n${index}\n${end}`));
+
+// Each component's registry item ships its guide as one of its ui files, with no target of its
+// own, so either CLI puts it in the project's ui folder, beside the component.
+const registry = JSON.parse(readFileSync(join(base, "registry.json"), "utf8"));
+for (const stem of stems) {
+  const item = registry.items.find((i) => i.name === stem);
+  const ships = item?.files.some((f) => f.path === `public/guides/${stem}.md` && f.type === "registry:ui" && !f.target);
+  if (!ships) problems.push(`registry.json: ${stem} doesn't ship its guide (public/guides/${stem}.md, a registry:ui file with no target)`);
+}
+
+// The system's own command is the only install command people or AI tools read. The registry
+// still works with shadcn's CLI, pinned (lib/install.ts) to the version registry:test proves.
+const pkg = JSON.parse(readFileSync(join(base, "package.json"), "utf8"));
+if (pkg.devDependencies?.shadcn !== shadcnVersion) problems.push(`package.json: shadcn is "${pkg.devDependencies?.shadcn}", but lib/install.ts pins ${shadcnVersion}; move them together`);
+const guideTexts = [...outputs].filter(([path]) => path.startsWith(guidesDir)).map(([path, text]) => [`public/guides/${path.slice(guidesDir.length + 1)}`, text]);
+for (const [file, text] of [["public/llms.txt", llms], ["README.md", readFileSync(join(base, "README.md"), "utf8")], ...guideTexts]) {
+  if (/\bshadcn(@[\w.-]+)?\s+add\b/.test(text)) problems.push(`${file}: shows shadcn's install command; the system's own is \`${installCommand("<name>")}\``);
+}
+for (const file of ["public/llms.txt", "README.md", "docs/how-it-works.md"]) {
+  if (!existsSync(join(base, file))) continue;
+  for (const [, version] of readFileSync(join(base, file), "utf8").matchAll(/shadcn@([\w.-]+)/g)) {
+    if (version !== shadcnVersion) problems.push(`${file}: names shadcn@${version}; the pinned version is ${shadcnVersion} (lib/install.ts)`);
+  }
+}
+
+// The docs count the rules ("the twenty rules", or "the 20 rules"); every count must match the list in llms.txt.
+const numberWords = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+for (const tens of "twenty thirty forty fifty sixty seventy eighty ninety".split(" ")) numberWords.push(tens, ...numberWords.slice(1, 10).map((unit) => `${tens}-${unit}`));
+const ruleList = llms.split("## Rules for agents editing these components")[1]?.split("\nAlso:")[0] ?? "";
+const ruleCount = ruleList.match(/^\d+\. /gm)?.length ?? 0;
+for (const file of ["public/llms.txt", "AGENTS.md", "README.md", "docs/how-it-works.md"]) {
+  for (const [, said] of readFileSync(join(base, file), "utf8").matchAll(/\bthe (\d+|[a-z]+(?:-[a-z]+)?) rules\b/gi)) {
+    const n = /^\d+$/.test(said) ? Number(said) : numberWords.indexOf(said.toLowerCase());
+    if (n >= 0 && n !== ruleCount) problems.push(`${file}: says "the ${said} rules", but llms.txt lists ${ruleCount}`);
+  }
+}
+
+const existing = (dir) => (existsSync(dir) ? readdirSync(dir).map((f) => join(dir, f)) : []);
+const extra = [...existing(guidesDir), ...existing(examplesDir)].filter((f) => !outputs.has(f));
+
+// A guide naming a component that doesn't exist fails the build. Missing parts, and planned
+// things without a stand-in, are warned about until every component's write-up has them.
+const isGap = (p) => /: no (notLike|examples|usage)|names something planned/.test(p);
+const broken = problems.filter((p) => !isGap(p));
+const gaps = problems.filter(isGap);
+if (broken.length) {
+  console.error(`AI guides have problems:\n  ${broken.join("\n  ")}`);
+  process.exit(1);
+}
+
+if (check) {
+  const stale = [...outputs].filter(([path, text]) => !existsSync(path) || readFileSync(path, "utf8").replace(/\r\n/g, "\n") !== text);
+  if (stale.length || extra.length) {
+    console.error(`The AI guides are out of date with the components (${stale.length + extra.length} files). Run: npm run guides:build`);
+    process.exit(1);
+  }
+  console.log(`AI guides are up to date for ${stems.length} components (${gaps.length} gaps to fill).`);
+} else {
+  mkdirSync(guidesDir, { recursive: true });
+  mkdirSync(examplesDir, { recursive: true });
+  for (const f of extra) rmSync(f);
+  for (const [path, text] of outputs) writeFileSync(path, text);
+  const words = (stem) => outputs.get(join(guidesDir, `${stem}.md`)).split(/\s+/).length;
+  console.log(`AI guides built for ${stems.length} components (button: ${words("button")} words), with ${[...outputs.keys()].filter((p) => p.startsWith(examplesDir)).length} checked examples.`);
+  if (gaps.length) console.log(`Gaps to fill (${gaps.length}), in ${[...new Set(gaps.map((g) => g.split(":")[0]))].join(", ")}: missing notLike, examples or usage, or something planned with no stand-in.`);
+}

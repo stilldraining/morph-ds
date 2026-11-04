@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { SegmentedControl } from "@/components/ui/segmented-control";
 
-/** Step 1 of Installation: the shadcn command, or the same thing done by hand. */
+/** Step 1 of Installation: the system's own command, or the same thing done by hand. */
 export function InstallSwitch({ command, manual }: { command: React.ReactNode; manual: React.ReactNode }) {
   const [how, setHow] = React.useState<"command" | "manual">("command");
   return (

@@ -29,7 +29,7 @@ export const breadcrumbDocs: ComponentDocs = {
     { rule: "Keep it off surface 4 (menus, popovers)." },
   ],
   related: [
-    { name: "Sidebar navigation", when: "Moving around the whole app" },
+    { name: "Sidebar", when: "Moving around the whole app" },
     { name: "Menu", when: "Will hold the folded middle of a long trail" },
   ],
   morph: ["Separator: slash, chevron or dot", "The current page's brightness"],

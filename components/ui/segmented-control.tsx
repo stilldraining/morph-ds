@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { motion } from "motion/react";
 
 import { cn } from "@/lib/cn";
@@ -48,10 +50,10 @@ const sizes: Record<SegmentedControlSize, { item: string; square: string; text: 
 };
 
 /**
- * One choice out of a few, all visible at once. Behaves as a radio group: Tab lands
- * on the chosen option, the arrow keys move and choose. The chosen option sits on a
- * raised pill that travels to the new choice on the layout role; with reduced motion
- * it jumps.
+ * One choice out of a few, all visible at once. A radio group on Base UI's RadioGroup,
+ * which does the behaviour: Tab lands on the chosen option, the arrow keys move and
+ * choose, skipping disabled ones. The chosen option sits on a raised pill that travels to
+ * the new choice on the layout role; with reduced motion it jumps.
  */
 export function SegmentedControl<V extends string>({
   label,
@@ -66,56 +68,29 @@ export function SegmentedControl<V extends string>({
   ...props
 }: SegmentedControlProps<V>) {
   const pill = React.useId();
-  const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const s = sizes[size];
-  const usable = (i: number) => !disabled && !options[i]?.disabled;
-  const chosen = options.findIndex((o) => o.value === value);
-  // The one option Tab lands on: the chosen one, or the first usable one.
-  const tabStop = chosen >= 0 && usable(chosen) ? chosen : options.findIndex((_, i) => usable(i));
-
-  const move = (from: number, step: number) => {
-    for (let n = 1; n <= options.length; n++) {
-      const i = (from + step * n + options.length * n) % options.length;
-      if (usable(i)) {
-        onValueChange(options[i].value);
-        refs.current[i]?.focus();
-        return;
-      }
-    }
-  };
 
   return (
-    <div
-      role="radiogroup"
+    <RadioGroup
+      value={value}
+      onValueChange={(next) => onValueChange(next as V)}
+      disabled={disabled}
       aria-label={label}
-      aria-disabled={disabled || undefined}
       className={cn("inline-flex rounded-control", plain ? "gap-0.5" : "bg-lift p-0.5", fullWidth && "flex w-full", className)}
       {...props}
     >
-      {options.map((option, i) => {
+      {options.map((option) => {
         const on = option.value === value;
-        const live = usable(i);
+        const live = !disabled && !option.disabled;
         // An icon, or a single letter (S, M, L), sits in a square.
         const square = option.iconOnly || [...option.label].length === 1;
         return (
-          <button
+          <Radio.Root
             key={option.value}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            aria-label={option.spokenLabel ?? (option.iconOnly ? option.label : undefined)}
-            disabled={!live}
-            tabIndex={i === tabStop ? 0 : -1}
-            onClick={() => live && onValueChange(option.value)}
-            onKeyDown={(event) => {
-              const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
-              if (!step) return;
-              event.preventDefault();
-              move(i, step);
-            }}
+            value={option.value}
+            disabled={option.disabled}
+            nativeButton
+            render={<button type="button" aria-label={option.spokenLabel ?? (option.iconOnly ? option.label : undefined)} />}
             className={cn(
               "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control whitespace-nowrap transition-state focus-ring touch-target",
               s.item,
@@ -139,9 +114,9 @@ export function SegmentedControl<V extends string>({
               {option.icon && <Icon icon={option.icon} size={option.iconOnly ? (size === "lg" ? "md" : "sm") : "text"} />}
               {!option.iconOnly && option.label}
             </span>
-          </button>
+          </Radio.Root>
         );
       })}
-    </div>
+    </RadioGroup>
   );
 }

@@ -14,8 +14,8 @@
       "item": "breadcrumb",
       "packages": [
         "lucide-react@1.50.0",
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/breadcrumb.tsx",
@@ -77,12 +77,20 @@
         "does": "Busy: keeps its width, shows a spinner, ignores clicks."
       },
       {
+        "name": "fullWidth",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Fill the width of the container, for stacked actions on small screens."
+      },
+      {
         "name": "pressed",
         "type": "boolean",
         "example": null,
         "default": null,
         "required": false,
-        "does": "Makes it a toggle (secondary and ghost). On, it takes the violet tint."
+        "does": "Makes it a toggle (secondary and ghost only). On, it takes the violet tint."
       },
       {
         "name": "onPressedChange",
@@ -93,20 +101,12 @@
         "does": "Called with the new value when a toggle is pressed."
       },
       {
-        "name": "fullWidth",
-        "type": "boolean",
-        "example": null,
-        "default": "false",
-        "required": false,
-        "does": "Fill the width of the container, for stacked actions on small screens."
-      },
-      {
         "name": "label",
         "type": "string",
         "example": null,
         "default": null,
         "required": false,
-        "does": "The name read out. Required when there's no text."
+        "does": "The name read out, for an icon-only button. Required when there's no text."
       },
       {
         "name": "href",
@@ -130,8 +130,8 @@
       "packages": [
         "lucide-react@1.50.0",
         "motion@14.0.0",
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/button.tsx",
@@ -207,8 +207,8 @@
     "install": {
       "item": "button-group",
       "packages": [
-        "clsx",
-        "tailwind-merge",
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0",
         "lucide-react@1.50.0",
         "motion@14.0.0"
       ],
@@ -238,8 +238,8 @@
     "install": {
       "item": "card",
       "packages": [
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/card.tsx",
@@ -309,7 +309,7 @@
       },
       {
         "name": "commands",
-        "type": "never",
+        "type": "Record<PackageManager, string>",
         "example": null,
         "default": null,
         "required": false,
@@ -323,8 +323,9 @@
         "motion@14.0.0",
         "shiki@4.5.0",
         "@shikijs/transformers@4.5.0",
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0",
+        "@base-ui/react@1.9.0"
       ],
       "files": [
         "components/ui/code-block.tsx",
@@ -370,10 +371,11 @@
     "install": {
       "item": "dropdown-menu",
       "packages": [
+        "@base-ui/react@1.9.0",
         "lucide-react@1.50.0",
         "motion@14.0.0",
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/dropdown-menu.tsx",
@@ -381,6 +383,7 @@
         "lib/motion.ts",
         "lib/motion-tokens.ts",
         "lib/anchor.ts",
+        "lib/overlays.ts",
         "components/ui/icon.tsx",
         "components/ui/kbd.tsx"
       ],
@@ -408,7 +411,7 @@
       },
       {
         "name": "keys",
-        "type": "never",
+        "type": "readonly (KeyName | (string & {}))[]",
         "example": null,
         "default": null,
         "required": false,
@@ -418,8 +421,8 @@
     "install": {
       "item": "kbd",
       "packages": [
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/kbd.tsx",
@@ -499,10 +502,11 @@
     "install": {
       "item": "segmented-control",
       "packages": [
+        "@base-ui/react@1.9.0",
         "lucide-react@1.50.0",
         "motion@14.0.0",
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/segmented-control.tsx",
@@ -545,10 +549,11 @@
     "install": {
       "item": "sheet",
       "packages": [
+        "@base-ui/react@1.9.0",
         "lucide-react@1.50.0",
         "motion@14.0.0",
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/sheet.tsx",
@@ -587,8 +592,9 @@
       "packages": [
         "lucide-react@1.50.0",
         "motion@14.0.0",
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0",
+        "@base-ui/react@1.9.0"
       ],
       "files": [
         "components/ui/sidebar.tsx",
@@ -612,8 +618,8 @@
     "install": {
       "item": "table",
       "packages": [
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/table.tsx",
@@ -628,10 +634,11 @@
     "install": {
       "item": "toast",
       "packages": [
+        "@base-ui/react@1.9.0",
         "lucide-react@1.50.0",
         "motion@14.0.0",
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/toast.tsx",
@@ -692,9 +699,10 @@
     "install": {
       "item": "tooltip",
       "packages": [
+        "@base-ui/react@1.9.0",
         "motion@14.0.0",
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         "components/ui/tooltip.tsx",
@@ -702,7 +710,8 @@
         "lib/motion.ts",
         "lib/motion-tokens.ts",
         "lib/anchor.ts",
-        "components/ui/kbd.tsx"
+        "components/ui/kbd.tsx",
+        "lib/overlays.ts"
       ],
       "theme": true
     },

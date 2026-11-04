@@ -1,0 +1,44 @@
+"use client";
+
+import { Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+
+/**
+ * The action at the end of a member's row. Removing can't be undone, so it asks first, in
+ * place: the button gives way to the question, with Keep and a danger button that commits.
+ */
+export function RemoveMember(props: { name: string; onRemove: () => void }) {
+  const { name, onRemove } = props;
+  const [asking, setAsking] = useState(false);
+  const start = useRef<HTMLButtonElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false);
+  // Focus follows the swap: to Keep when the question appears, back to the button when it goes.
+  useEffect(() => {
+    if (asking) keep.current?.focus();
+    else if (asked.current) start.current?.focus();
+    asked.current = asking;
+  }, [asking]);
+
+  if (!asking) {
+    return (
+      <Button ref={start} variant="ghost" size="sm" icon={<Trash2 />} aria-label={`Remove ${name}`} onClick={() => setAsking(true)}>
+        Remove
+      </Button>
+    );
+  }
+  return (
+    <div role="group" aria-label={`Remove ${name}`} className="flex items-center gap-related">
+      <p className="text-body-sm text-fg-secondary">Remove {name} from the team?</p>
+      <Button ref={keep} variant="ghost" size="sm" onClick={() => setAsking(false)}>
+        Keep
+      </Button>
+      {/* The button that commits is the danger one. */}
+      <Button variant="danger" size="sm" onClick={onRemove}>
+        Remove
+      </Button>
+    </div>
+  );
+}

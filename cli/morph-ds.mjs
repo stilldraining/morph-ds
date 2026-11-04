@@ -1,0 +1,520 @@
+#!/usr/bin/env node
+// morph-ds: adds the design system's components to a project.
+//
+//   npx morph-ds add button sheet     the components, with everything they need
+//   npx morph-ds list                 what can be added
+//
+// It reads the system's registry, from the project's components.json
+// ("registries": { "@morph-ds": ".../r/{name}.json" }) or --registry. Files land in the
+// project's own folders: the ui and lib aliases its components.json names ("@/components/ui"
+// and "@/lib" without one), found through tsconfig's paths (jsconfig's, in a JavaScript
+// project) as TypeScript finds them, and the files' imports of each other are rewritten to
+// those aliases. When the ui alias points into another package of a workspace, everything
+// lands in that package, by its own components.json. A JavaScript project ("tsx": false in
+// components.json, or a jsconfig.json and no tsconfig.json) gets each file's JavaScript copy,
+// which the registry carries beside its TypeScript: .jsx and .js files, and guides whose
+// examples are JavaScript. The theme lands in its own file, morph-ds.css, imported once from
+// the project's main stylesheet, so the system's tokens stay in one file instead of being
+// merged into the project's own CSS. Setting a project up, it offers a note in AGENTS.md that
+// sends AI coding tools to the guides (agents-md.mjs), and keeps that note up to date after.
+// Only Node's own modules: nothing to install before it runs.
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { createInterface } from "node:readline/promises";
+
+import { agentsBlock, hasAgentsBlock, withAgentsBlock } from "./agents-md.mjs";
+
+/** Ends a run. It sets the exit code and lets Node finish, rather than cutting it off with process.exit, which can crash on Windows while a request is still closing. */
+class Stop extends Error {}
+
+const namespace = "@morph-ds";
+/** One version, the package's own: npm always ships package.json beside the command. */
+const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+
+const help = `morph-ds ${version}: adds the morph-ds design system's components to a project.
+
+  npx morph-ds add <component...>   add components, with the theme and everything they need
+  npx morph-ds list                 list what can be added
+
+Files go to the folders components.json's aliases name (ui, lib), else @/components/ui and @/lib.
+A JavaScript project gets them as .jsx and .js files.
+
+Options
+  --registry <url>   the registry, as ".../r/{name}.json" (default: components.json's "${namespace}" entry)
+  --cwd <dir>        the project (default: here)
+  --overwrite        replace files that are already there
+  --skip-install     write the files, but don't install their npm packages
+  --agents-md        add the note in AGENTS.md that sends AI coding tools to the guides, without asking
+  --no-agents-md     don't add it (setting a project up, morph-ds asks)`;
+
+/** The project: --cwd, or here. */
+let cwd = process.cwd();
+
+async function main() {
+  /* ---------- Arguments: a command, names, and only the options above ---------- */
+  const valued = ["--registry", "--cwd"];
+  const switches = ["--overwrite", "--skip-install", "--agents-md", "--no-agents-md", "--help", "--version"];
+  const options = {};
+  const words = [];
+  const argv = process.argv.slice(2);
+  for (let i = 0; i < argv.length; i++) {
+    if (!argv[i].startsWith("-")) {
+      words.push(argv[i]);
+      continue;
+    }
+    // --cwd ../app and --cwd=../app both work.
+    const [name, inline] = argv[i].split(/=(.*)/s);
+    if (switches.includes(name) && inline === undefined) options[name] = true;
+    else if (valued.includes(name)) {
+      const value = inline ?? argv[++i];
+      if (!value || value.startsWith("--")) fail(`${name} needs a value, for example: ${name === "--cwd" ? "--cwd ../my-app" : "--registry <url>/r/{name}.json"}`);
+      options[name] = value;
+    } else fail(`Unknown option ${argv[i]}.\n\n${help}`);
+  }
+  const [command, ...names] = words;
+
+  if (options["--version"]) exit(version);
+  if (!command || options["--help"] || command === "help") exit(help);
+  if (options["--agents-md"] && options["--no-agents-md"]) fail("--agents-md and --no-agents-md say opposite things; pass one of them.");
+
+  cwd = resolve(options["--cwd"] ?? process.cwd());
+  if (!existsSync(cwd)) fail(`There's no folder at ${cwd}.`);
+
+  /* ---------- Where the registry is ---------- */
+  const entry = readJson(join(cwd, "components.json"))?.registries?.[namespace];
+  // components.json names a registry by its URL, or as { "url": ... } with headers.
+  const template = options["--registry"] ?? process.env.MORPH_DS_REGISTRY ?? (typeof entry === "string" ? entry : entry?.url);
+  if (!template) {
+    fail(
+      `Where's the registry? Pass --registry <url> (".../r/{name}.json"), or name it in components.json:\n` +
+        `  "registries": { "${namespace}": "<registry URL>/r/{name}.json" }`,
+    );
+  }
+  const urlOf = (name) => (template.includes("{name}") ? template.replace("{name}", name) : `${template.replace(/\/$/, "")}/${name}.json`);
+  async function fetchItem(name) {
+    let res;
+    try {
+      res = await fetch(urlOf(name));
+    } catch (error) {
+      fail(`Couldn't reach the registry at ${urlOf(name)}: ${error.message}`);
+    }
+    if (res.status === 404) return null;
+    if (!res.ok) fail(`The registry answered ${res.status} for ${urlOf(name)}.`);
+    try {
+      return await res.json();
+    } catch {
+      fail(`The registry's answer for ${urlOf(name)} isn't JSON. Is the registry URL right?`);
+    }
+  }
+
+  if (command === "list") {
+    const index = await fetchItem("registry");
+    if (!index) fail(`No registry index at ${urlOf("registry")}.`);
+    const shown = (index.items ?? []).filter((i) => i.type === "registry:ui");
+    const width = Math.max(0, ...shown.map((i) => i.name.length));
+    exit(shown.map((i) => `  ${i.name.padEnd(width)}  ${i.title ?? ""}`).join("\n") + "\n\nAdd one: npx morph-ds add button");
+  }
+  if (command !== "add") fail(`Unknown command "${command}".\n\n${help}`);
+  if (!names.length) fail("Which components? For example: npx morph-ds add button");
+
+  /* ---------- The project: its folders, by its own aliases ---------- */
+  let project = projectAt(cwd);
+  let aliases = aliasesOf(project);
+  let uiDir = folderOf(project, aliases.ui);
+  // An alias no path names may start with a workspace package ("@workspace/ui/components"), linked in node_modules.
+  const home = uiDir ? packageRoot(uiDir) : workspacePackage(project, aliases.ui);
+  if (!home) fail(`The ui alias "${aliases.ui}" doesn't lead to a folder: no path in tsconfig.json matches it, and it isn't a workspace package in node_modules.`);
+  if (!same(home, packageRoot(project.dir))) {
+    // A monorepo: the components live in the package the ui alias points into, by that package's own settings.
+    project = projectAt(home);
+    if (!project.components) {
+      fail(
+        `The ui alias "${aliases.ui}" points into ${show(home)}, which has no components.json of its own. ` +
+          `Add one there naming its aliases (ui and lib), as shadcn's monorepo setup does, then run this again.`,
+      );
+    }
+    aliases = aliasesOf(project);
+    uiDir = folderOf(project, aliases.ui);
+    if (!uiDir) fail(`${show(join(project.dir, "components.json"))}'s ui alias "${aliases.ui}" doesn't match a path in its tsconfig.json.`);
+  }
+  const libDir = folderOf(project, aliases.lib);
+  if (!libDir) fail(`The lib alias "${aliases.lib}" doesn't match a path in tsconfig.json.`);
+  // The components import the lib files, so both belong to one package, whose package.json gets their npm packages.
+  if (!same(packageRoot(libDir), packageRoot(uiDir))) fail(`The ui alias "${aliases.ui}" and the lib alias "${aliases.lib}" point into different packages; the components need both in one.`);
+
+  /* ---------- Its stylesheet, and its package manager ---------- */
+  const stylesheet = [
+    project.components?.tailwind?.css,
+    "app/globals.css",
+    "src/app/globals.css",
+    "styles/globals.css",
+    "src/styles/globals.css",
+    "src/index.css",
+    "app/global.css",
+  ]
+    .filter(Boolean)
+    .map((p) => join(project.dir, p))
+    .find((p) => existsSync(p) && /@import\s+["']tailwindcss["']/.test(readFileSync(p, "utf8")));
+  if (!stylesheet)
+    fail(
+      `The system needs Tailwind CSS v4. No stylesheet here imports it ('@import "tailwindcss";'); add one, or name it in components.json's "tailwind.css".`,
+    );
+  // The components' classes have no prefix, so a project that prefixes Tailwind's would get them unstyled.
+  const prefix = project.components?.tailwind?.prefix || readFileSync(stylesheet, "utf8").match(/@import\s+["']tailwindcss["'][^;\n]*\bprefix\((\w+)\)/)?.[1];
+  if (prefix) fail(`This project gives Tailwind's classes a prefix (${prefix}), and the system's components are written without one, so they would show unstyled.`);
+
+  // package.json's packageManager, else the nearest lockfile: here, or above in a workspace, whose lockfile sits at its root.
+  let manager = "npm";
+  for (let at = project.dir; ; at = dirname(at)) {
+    const declared = readJson(join(at, "package.json"))?.packageManager?.split("@")[0];
+    const locked = [
+      ["pnpm", "pnpm-lock.yaml"],
+      ["yarn", "yarn.lock"],
+      ["bun", "bun.lock"],
+      ["bun", "bun.lockb"],
+      ["npm", "package-lock.json"],
+    ].find(([, lockfile]) => existsSync(join(at, lockfile)))?.[0];
+    const found = ["npm", "pnpm", "yarn", "bun"].includes(declared) ? declared : locked;
+    if (found || dirname(at) === at) {
+      manager = found ?? "npm";
+      break;
+    }
+  }
+
+  /* ---------- The components and everything they depend on, in order ---------- */
+  const items = [];
+  const seen = new Set();
+  async function collect(name) {
+    const bare = name.replace(new RegExp(`^${namespace}/`), "");
+    if (seen.has(bare)) return;
+    seen.add(bare);
+    const item = await fetchItem(bare);
+    if (!item) fail(`There's no "${bare}" in the registry. See what there is: npx morph-ds list`);
+    for (const dep of item.registryDependencies ?? []) await collect(dep);
+    items.push(item);
+  }
+  for (const name of names) await collect(name);
+
+  /* ---------- Files ---------- */
+  // A file with a target of its own lands where shadcn's CLI puts it: under src/ if the project has one, at its root after "~/".
+  const srcDir = existsSync(join(project.dir, "src")) ? join(project.dir, "src") : project.dir;
+  function placeOf(item, file) {
+    if (file.target) return file.target.startsWith("~/") ? resolve(project.dir, file.target.slice(2)) : resolve(srcDir, file.target.replace(/^src\//, ""));
+    // Otherwise by its kind, keeping its path below the system's own folder: a component (and its guide) in ui, a helper in lib.
+    const [folder, systemFolder] = { "registry:ui": [uiDir, "components/ui/"], "registry:lib": [libDir, "lib/"] }[file.type] ?? [];
+    if (!folder) fail(`${item.name}: the registry has a ${file.type} file, ${file.path}, which this morph-ds doesn't place, so nothing was written. Is there a newer morph-ds?`);
+    return join(folder, file.path.startsWith(systemFolder) ? file.path.slice(systemFolder.length) : basename(file.path));
+  }
+  // In the system the files import each other as "@/components/ui/…" and "@/lib/…"; here, through the project's aliases.
+  const rewrites = [
+    ["@/components/ui/", `${aliases.ui}/`],
+    ["@/lib/", `${aliases.lib}/`],
+  ]
+    .filter(([from, to]) => from !== to)
+    .map(([from, to]) => [new RegExp(`(?<![\\w@/.-])${from.replaceAll("/", "\\/")}`, "g"), to]);
+  const rewrite = (text) => rewrites.reduce((out, [from, to]) => out.replace(from, () => to), text);
+
+  // A JavaScript project takes each file's JavaScript copy, from beside its TypeScript; a file with none holds no TypeScript.
+  function formOf(item, file) {
+    if (!project.javascript) return file;
+    if (file.javascript) return { ...file, ...file.javascript, target: file.target?.replace(/\.tsx$/, ".jsx").replace(/\.ts$/, ".js") };
+    if (/\.tsx?$/.test(file.path)) fail(`${item.name}: the registry has no JavaScript copy of ${file.path} for this JavaScript project, so nothing was written.`);
+    return file;
+  }
+
+  // Every file's place first, so a file that can't be placed leaves the project as it was.
+  const placed = [];
+  for (const item of items) {
+    for (const file of (item.files ?? []).map((f) => formOf(item, f))) {
+      const to = placeOf(item, file);
+      const inside = relative(project.dir, to);
+      if (!inside || inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside)) fail(`${item.name}: ${file.target ?? file.path} would land outside the project, so nothing was written.`);
+      placed.push([file, to]);
+    }
+  }
+
+  /* ---------- The note in AGENTS.md, for AI coding tools: asked once, when the project is set up ---------- */
+  // Setting up is the first install of the theme. A note already there is morph-ds's own, kept up to date.
+  const settingUp = items.some((i) => i.type === "registry:theme") && !existsSync(join(dirname(stylesheet), "morph-ds.css"));
+  const agentsFile = join(cwd, "AGENTS.md");
+  const agentsText = isFile(agentsFile) ? readFileSync(agentsFile, "utf8") : null;
+  const runner = { npm: "npx", pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx" }[manager];
+  let addNote = false;
+  let noteHint = "";
+  if (options["--no-agents-md"]) addNote = false;
+  else if (options["--agents-md"] || hasAgentsBlock(agentsText)) addNote = true;
+  else if (settingUp) {
+    // MORPH_DS_ANSWER answers for a script; with no one to ask (an AI agent running this), the output says how to add it.
+    const interactive = process.stdin.isTTY && process.stdout.isTTY;
+    const question = `AI coding tools read AGENTS.md when they start. Add a short note there telling them to read each component's guide first? (Y/n) `;
+    const answer = process.env.MORPH_DS_ANSWER ?? (interactive ? await ask(question) : null);
+    if (answer === null) noteHint = `\nAI coding tools read AGENTS.md. For them to read each component's guide first, add morph-ds's note there: ${runner} morph-ds add ${names.join(" ")} --agents-md`;
+    else addNote = !/^n/i.test(answer.trim());
+  }
+
+  const written = [];
+  const kept = [];
+  for (const [file, to] of placed) {
+    if (existsSync(to) && !options["--overwrite"]) {
+      kept.push(to);
+      continue;
+    }
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, rewrite(file.content));
+    written.push(show(to));
+  }
+
+  /* ---------- The theme: its own stylesheet, imported once ---------- */
+  const theme = items.find((i) => i.type === "registry:theme");
+  if (theme) {
+    const themeFile = join(dirname(stylesheet), "morph-ds.css");
+    writeFileSync(themeFile, themeCss(theme));
+    const sheet = readFileSync(stylesheet, "utf8");
+    const imported = sheet.includes("morph-ds.css");
+    if (!imported) {
+      // Straight after Tailwind's own import, so the theme's utilities and tokens are Tailwind's; in the file's own line endings.
+      const eol = sheet.includes("\r\n") ? "\r\n" : "\n";
+      const line = `@import "./morph-ds.css";`;
+      writeFileSync(stylesheet, sheet.replace(/@import\s+["']tailwindcss["'][^\n]*(\n|$)/, (match, end) => `${match}${end ? "" : eol}${line}${eol}`));
+    }
+    written.push(`${show(themeFile)}, the theme${imported ? "" : `, now imported from ${show(stylesheet)}`}`);
+  }
+
+  // The note names this project's folder, file kind and command; the rest of AGENTS.md is left as it is.
+  if (addNote) {
+    const next = withAgentsBlock(agentsText, agentsBlock({ ui: show(uiDir), extension: project.javascript ? "jsx" : "tsx", runner }));
+    if (next !== agentsText) {
+      writeFileSync(agentsFile, next);
+      written.push(`${show(agentsFile)}, ${hasAgentsBlock(agentsText) ? "its morph-ds note updated" : "a note sending AI coding tools to each component's guide"}`);
+    }
+  }
+
+  /** The theme item as CSS: Tailwind's tokens, then the rest of its rules as they are in the system. */
+  function themeCss(item) {
+    const block = (name, body, depth) => {
+      const pad = "  ".repeat(depth);
+      const lines = Object.entries(body).map(([key, value]) => (typeof value === "string" ? `${pad}  ${key}: ${value};` : block(key, value, depth + 1)));
+      return `${pad}${name} {\n${lines.join("\n")}\n${pad}}`;
+    };
+    const rules = [];
+    if (item.cssVars?.theme) rules.push(block("@theme inline", Object.fromEntries(Object.entries(item.cssVars.theme).map(([k, v]) => [`--${k}`, v])), 0));
+    for (const [selector, body] of Object.entries(item.css ?? {})) rules.push(block(selector, body, 0));
+    return `/* The morph-ds theme, written by \`npx morph-ds add\`. Don't edit: adding a component again rewrites it. */\n\n${rules.join("\n\n")}\n`;
+  }
+
+  /* ---------- npm packages, at the versions the system is tested with, in the package the files went to ---------- */
+  const packages = [...new Set(items.flatMap((i) => i.dependencies ?? []))];
+  let installed = "";
+  if (packages.length && !options["--skip-install"]) {
+    const add = { npm: ["install", "--save-exact"], pnpm: ["add", "--save-exact"], yarn: ["add", "--exact"], bun: ["add", "--exact"] }[manager];
+    // On Windows the package managers are scripts, run through the shell as one command line (the words are the registry's package names).
+    const result =
+      process.platform === "win32"
+        ? spawnSync([manager, ...add, ...packages].join(" "), { cwd: project.dir, stdio: "inherit", shell: true })
+        : spawnSync(manager, [...add, ...packages], { cwd: project.dir, stdio: "inherit" });
+    if (result.status !== 0) fail(`${manager} couldn't install ${packages.join(", ")}.`);
+    installed = `\nInstalled with ${manager}: ${packages.join(", ")}`;
+  }
+
+  const list = (paths) => paths.map((p) => `  ${p}`).join("\n");
+  exit(
+    [
+      same(project.dir, cwd) ? `Added ${names.join(", ")}:` : `Added ${names.join(", ")} to ${show(project.dir)}, where the ui alias points:`,
+      list(written),
+      kept.length ? `\nAlready there, kept (--overwrite replaces them):\n${list(kept.map(show))}` : "",
+      installed,
+      packages.length && options["--skip-install"] ? `\nStill to install: ${packages.join(" ")}` : "",
+      noteHint,
+      // The components expect MotionRoot around the app: reduced motion, tooltip timing and the stacking Base UI needs.
+      ["motion-root.tsx", "motion-root.jsx"].some((file) => existsSync(join(uiDir, file)))
+        ? `\nWrap the app in <MotionRoot> once, in the root layout, if it isn't already.`
+        : `\nThe components expect <MotionRoot> around the app: npx morph-ds add motion-root, then wrap the root layout in it once.`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
+}
+
+/* ---------- Reading a project ---------- */
+
+/** A project's settings: its components.json, its language, and the paths its imports resolve by (tsconfig's, or jsconfig's in a JavaScript project). */
+function projectAt(dir) {
+  const components = readJson(join(dir, "components.json"));
+  const config = ["tsconfig.json", "jsconfig.json"].map((name) => join(dir, name)).find(isFile);
+  if (!config) fail(`There's no tsconfig.json or jsconfig.json in ${show(dir) || "this folder"}. Run this in your project's folder, or point --cwd at it.`);
+  // JavaScript when components.json says "tsx": false; when it says nothing, when there's a jsconfig.json and no tsconfig.json.
+  const javascript = typeof components?.tsx === "boolean" ? !components.tsx : basename(config) === "jsconfig.json";
+  let options = compilerOptionsOf(config);
+  // A solution-style tsconfig (Vite's) leaves its paths to the configs it references.
+  if (!options.paths) {
+    for (const reference of readJson(config)?.references ?? []) {
+      const at = resolve(dir, reference.path);
+      const referenced = compilerOptionsOf(isFile(at) ? at : join(at, "tsconfig.json"));
+      if (referenced.paths) {
+        options = referenced;
+        break;
+      }
+    }
+  }
+  // Paths are relative to baseUrl, or without one to the file that names them.
+  return { dir, components, javascript, paths: options.paths ?? {}, pathsBase: options.baseUrl ?? options.pathsFrom };
+}
+
+/** The compiler options a tsconfig puts in force: its own over those it extends, with baseUrl, and the folder its paths are written in, resolved. */
+function compilerOptionsOf(file, seen = new Set()) {
+  if (seen.has(file)) return {};
+  seen.add(file);
+  const config = readJson(file);
+  if (!config) return {};
+  const here = dirname(file);
+  let options = {};
+  for (const parent of [config.extends ?? []].flat()) {
+    const found = extended(parent, here);
+    if (found) options = { ...options, ...compilerOptionsOf(found, seen) };
+  }
+  const own = config.compilerOptions ?? {};
+  if (own.baseUrl !== undefined) options.baseUrl = resolve(here, own.baseUrl);
+  if (own.paths) options = { ...options, paths: own.paths, pathsFrom: here };
+  return options;
+}
+
+/** The file an "extends" names: a path, or a file of a package in node_modules, with or without ".json". */
+function extended(spec, from) {
+  const tries = (path) => [path, `${path}.json`, join(path, "tsconfig.json")];
+  if (spec.startsWith(".") || isAbsolute(spec)) return tries(resolve(from, spec)).find(isFile) ?? null;
+  for (let at = from; ; at = dirname(at)) {
+    const found = tries(join(at, "node_modules", spec)).find(isFile);
+    if (found) return found;
+    if (dirname(at) === at) return null;
+  }
+}
+
+/** The project's ui and lib aliases: components.json's, filled in as shadcn's CLI does; without them, the system's folders under the project's root alias. */
+function aliasesOf(project) {
+  const named = project.components?.aliases ?? {};
+  // "@" when tsconfig maps "@/*", else its one "<prefix>/*" path, such as T3's "~/*".
+  const roots = Object.keys(project.paths).filter((key) => /^[^*]+\/\*$/.test(key));
+  const root = roots.includes("@/*") ? "@" : roots.length === 1 ? roots[0].slice(0, -2) : null;
+  const ui = named.ui ?? (named.components ? `${named.components}/ui` : root && `${root}/components/ui`);
+  const lib = named.lib ?? (named.utils ? named.utils.replace(/\/[^/]+$/, "") : root && `${root}/lib`);
+  if (!ui || !lib) {
+    fail(
+      `The components import each other through a path alias, and this project has none to use. Add one to tsconfig.json (jsconfig.json in a JavaScript project):\n` +
+        `  "compilerOptions": { "paths": { "@/*": ["./*"] } }   (or ["./src/*"] with a src folder)\n` +
+        `or name the folders in components.json: "aliases": { "ui": "@/components/ui", "lib": "@/lib" }`,
+    );
+  }
+  return { ui: ui.replace(/\/+$/, ""), lib: lib.replace(/\/+$/, "") };
+}
+
+/**
+ * The folder an alias such as "~/components/ui" stands for: where TypeScript looks for a file
+ * in it ("~/components/ui/button"), by tsconfig's paths, the longest matching prefix winning. So
+ * the files land where the imports written to them resolve.
+ */
+function folderOf(project, alias) {
+  const probe = `${alias}/_`;
+  let best = null;
+  for (const [key, targets] of Object.entries(project.paths)) {
+    const star = key.indexOf("*");
+    // A path with no "*" names one module, never a folder of them.
+    if (star === -1) continue;
+    const [before, after] = [key.slice(0, star), key.slice(star + 1)];
+    if (!probe.startsWith(before) || !probe.endsWith(after) || probe.length < before.length + after.length) continue;
+    if (best && before.length <= best.before.length) continue;
+    const target = [targets].flat()[0];
+    if (typeof target === "string") best = { before, target: target.replace("*", probe.slice(before.length, probe.length - after.length)) };
+  }
+  return best && project.pathsBase ? dirname(resolve(project.pathsBase, best.target)) : null;
+}
+
+/** The workspace package an alias such as "@workspace/ui/components" starts with, where node_modules links it; never an installed one. */
+function workspacePackage(project, alias) {
+  const name = alias
+    .split("/")
+    .slice(0, alias.startsWith("@") ? 2 : 1)
+    .join("/");
+  for (let at = project.dir; ; at = dirname(at)) {
+    const linked = join(at, "node_modules", name);
+    if (existsSync(join(linked, "package.json"))) {
+      const real = realpathSync(linked);
+      return real.split(/[\\/]/).includes("node_modules") ? null : real;
+    }
+    if (dirname(at) === at) return null;
+  }
+}
+
+/** The folder of the package a path belongs to: the nearest with a package.json. */
+function packageRoot(path) {
+  for (let at = path; ; at = dirname(at)) if (existsSync(join(at, "package.json")) || dirname(at) === at) return at;
+}
+
+/** tsconfig and components.json may hold comments and trailing commas; strings ("@/*") are left alone. */
+function withoutComments(text) {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      const start = i;
+      for (i++; i < text.length && text[i] !== '"'; i++) if (text[i] === "\\") i++;
+      out += text.slice(start, i + 1);
+    } else if (c === "/" && text[i + 1] === "/") {
+      while (i < text.length && text[i] !== "\n") i++;
+      out += "\n";
+    } else if (c === "/" && text[i + 1] === "*") {
+      i = text.indexOf("*/", i + 2) + 1;
+      if (i === 0) break;
+    } else out += c;
+  }
+  return out.replace(/,(\s*[}\]])/g, "$1");
+}
+function readJson(path) {
+  if (!isFile(path)) return null;
+  const text = readFileSync(path, "utf8");
+  try {
+    return JSON.parse(text);
+  } catch {
+    try {
+      return JSON.parse(withoutComments(text));
+    } catch {
+      return null;
+    }
+  }
+}
+function isFile(path) {
+  return existsSync(path) && statSync(path).isFile();
+}
+/** One question at the terminal; the answer as typed. */
+async function ask(question) {
+  const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return await terminal.question(question);
+  } finally {
+    terminal.close();
+  }
+}
+/** Two paths to one folder (path.relative ignores case where Windows does). */
+function same(a, b) {
+  return relative(a, b) === "";
+}
+
+try {
+  await main();
+} catch (error) {
+  if (!(error instanceof Stop)) throw error;
+}
+
+function show(path) {
+  return relative(cwd, path).replaceAll("\\", "/");
+}
+function exit(text) {
+  console.log(text);
+  process.exitCode = 0;
+  throw new Stop();
+}
+function fail(text) {
+  console.error(text);
+  process.exitCode = 1;
+  throw new Stop();
+}

@@ -11,7 +11,7 @@ export const tooltipDocs: ComponentDocs = {
   instead: [
     { when: "Links, buttons or anything to click", use: "a popover (planned)" },
     { when: "Something people must read to finish a task", use: "text on the page" },
-    { when: "Feedback after an action", use: "Toast (planned)" },
+    { when: "Feedback after an action", use: "Toast" },
     { when: "Explaining why a control is disabled", use: "text beside it: a disabled control can't be focused" },
   ],
   motion: {

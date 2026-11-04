@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import ts from "typescript";
 
+import { analyse, safe } from "./lib/answer.mjs";
 import { root } from "./lib/css.mjs";
 
 const base = fileURLToPath(root);
@@ -27,56 +28,6 @@ function codeOf(path) {
   if (extname(path) !== ".md") return text;
   const blocks = [...text.matchAll(/```[ \t]*(?:tsx|jsx|ts|typescript|javascript|js)?[^\n]*\n([\s\S]*?)```/g)].map((m) => m[1]);
   return blocks.sort((x, y) => y.length - x.length)[0] ?? null;
-}
-
-/** The parsed answer the checks read: imports and every JSX element with its props and text. */
-function analyse(code) {
-  const source = ts.createSourceFile("answer.tsx", code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const imports = [];
-  const els = [];
-  // String constants, so className={field} reads as the classes field holds.
-  const strings = {};
-  const collect = (node) => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && (ts.isStringLiteral(node.initializer) || ts.isNoSubstitutionTemplateLiteral(node.initializer))) {
-      strings[node.name.text] = node.initializer.text;
-    }
-    ts.forEachChild(node, collect);
-  };
-  collect(source);
-  const resolve = (text) => strings[/^\{\s*(\w+)\s*\}$/.exec(text)?.[1]] ?? text;
-  const textOf = (node) => {
-    const parts = [];
-    const walk = (n) => {
-      if (ts.isJsxText(n)) parts.push(n.text);
-      else if (ts.isJsxExpression(n) && n.expression && ts.isStringLiteral(n.expression)) parts.push(n.expression.text);
-      ts.forEachChild(n, walk);
-    };
-    walk(node);
-    return parts.join(" ").replace(/\s+/g, " ").trim();
-  };
-  const visit = (node) => {
-    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-      const names = [];
-      const clause = node.importClause;
-      if (clause?.name) names.push(clause.name.text);
-      if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings)) for (const e of clause.namedBindings.elements) names.push(e.name.text);
-      imports.push({ spec: node.moduleSpecifier.text, names });
-    }
-    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
-      const open = ts.isJsxElement(node) ? node.openingElement : node;
-      const attrs = {};
-      for (const p of open.attributes.properties) {
-        if (!ts.isJsxAttribute(p)) continue;
-        const init = p.initializer;
-        attrs[p.name.getText(source)] = !init ? "true" : ts.isStringLiteral(init) ? init.text : resolve(init.getText(source));
-      }
-      els.push({ tag: open.tagName.getText(source), attr: (name) => attrs[name], text: textOf(node), src: node.getText(source) });
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  const pick = (tag, test = () => true) => (e) => (!tag || e.tag === tag) && test(e);
-  return { code, imports, els, el: (tag, test) => els.find(pick(tag, test)), all: (tag, test) => els.filter(pick(tag, test)) };
 }
 
 // The project's compiler settings, so answers are checked as if they lived in the app.
@@ -101,7 +52,7 @@ const rows = [];
 for (const test of tests) {
   const runDir = join(base, "evals/runs", test.id);
   const runs = existsSync(runDir) ? readdirSync(runDir).filter((f) => /\.(md|tsx)$/.test(f)).map((f) => ({ name: basename(f, extname(f)), path: join(runDir, f) })) : [];
-  const reference = join(base, "evals/reference", `${test.id}.tsx`);
+  const reference = join(base, "evals/reference", `${test.reference ?? test.id}.tsx`);
   if (withReference && existsSync(reference)) runs.unshift({ name: "reference", path: reference });
   if (!runs.length) continue;
 
@@ -114,7 +65,8 @@ for (const test of tests) {
     return { ...run, code, file };
   });
   const written = answers.filter((a) => a.code !== null);
-  const errors = test.docs === "none" ? {} : typeErrors(written.map((a) => a.file), test.stub);
+  // A test that only records which API shape agents reach for is not type-checked.
+  const errors = test.family ? {} : typeErrors(written.map((a) => a.file), test.stub);
   const rules = written.length
     ? JSON.parse(execFileSync(process.execPath, [join(base, "scripts/check-rules.mjs"), "--files", ...written.map((a) => a.file)], { cwd: base, encoding: "utf8" }))
     : [];
@@ -133,20 +85,12 @@ for (const test of tests) {
       run: answer.name,
       model,
       extracted: true,
-      types: test.docs === "none" ? null : errors[answer.file] ?? [],
+      types: test.family ? null : errors[answer.file] ?? [],
       rules: ruleProblems,
       checks,
       recall: (test.recall ?? []).filter(([, fn]) => safe(fn, a)).map(([label]) => label),
       family: (test.family ?? []).filter(([, fn]) => safe(fn, a)).map(([label]) => label),
     });
-  }
-}
-
-function safe(fn, a) {
-  try {
-    return Boolean(fn(a));
-  } catch {
-    return false;
   }
 }
 

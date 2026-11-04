@@ -23,6 +23,7 @@
 //                                         18  a link card holds no other links
 //                                             or buttons
 //                                         19  every table has a caption or label
+//                                         20  interactive patterns come from Base UI
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,6 +45,8 @@ const targets = [
   { dir: "components/ui", strictImports: true, cssImports: false },
   { dir: "components/demo", strictImports: false, cssImports: false },
   { dir: "app", strictImports: false, cssImports: true }, // the root layout imports globals.css
+  // The AI guides' examples, as product code: a guide must not show code that breaks the rules.
+  { dir: "lib/generated/guide-examples", strictImports: false, cssImports: false },
 ];
 
 const palette =
@@ -274,6 +277,8 @@ const allowedImport = (spec, typeOnly, file) =>
   spec === "@/lib/overlays" ||
   spec === "shiki" ||
   spec === "@shikijs/transformers" ||
+  // Base UI does the behaviour of interactive parts, one component entry at a time.
+  /^@base-ui\/react\/[\w-]+$/.test(spec) ||
   /^@\/components\/ui\/[\w-]+$/.test(spec);
 
 /**
@@ -374,6 +379,16 @@ function checkFile(path, { strictImports, cssImports }) {
     for (const [index, rule, message, snippet] of treeProblems(path, code)) report(rule, message, index, snippet);
   }
 
+  // Rule 20: interactive patterns come from Base UI. A component that gives an element an
+  // ARIA widget role, or opens an overlay of its own, is built on the matching Base UI part,
+  // which brings the keyboard, focus and screen reader behaviour the pattern needs.
+  if (strictImports && where.endsWith(".tsx") && !/from\s+["']@base-ui\/react\//.test(code)) {
+    const widget = /role=[{"'\s]*["'](menu|menubar|menuitem\w*|dialog|alertdialog|tooltip|radiogroup|radio|tablist|tab|tabpanel|listbox|option|combobox|slider|switch|tree|treeitem|treegrid|grid)["']/;
+    const overlay = /\b(?:showPopover|showModal|createPortal)\s*\(|\bpopover=/;
+    const m = widget.exec(code) ?? overlay.exec(code);
+    if (m) report(20, "an interactive pattern (an ARIA widget role, or an overlay of its own) is built on its Base UI part, imported from @base-ui/react/<component>", m.index, m[0]);
+  }
+
   for (const m of code.matchAll(/[^\s"'`{}()<>=,;]+/g)) {
     if (code[m.index + m[0].length] === "=") continue; // a JSX prop name such as transition=, not a class
     const found = tokenProblems(m[0], strictImports);
@@ -387,7 +402,7 @@ function checkFile(path, { strictImports, cssImports }) {
     } else if (/^framer-motion(\/|$)/.test(spec)) {
       report(4, 'framer-motion is Motion\'s old name; import from "motion/react"', m.index, spec);
     } else if (strictImports && !allowedImport(spec, typeOnly, where)) {
-      report(4, "components/ui may import only react, react-dom, lucide-react, motion/react, @/lib/cn, @/lib/motion, @/lib/anchor, @/lib/overlays, shiki, @shikijs/transformers and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
+      report(4, "components/ui may import only react, react-dom, lucide-react, motion/react, @/lib/cn, @/lib/motion, @/lib/anchor, @/lib/overlays, shiki, @shikijs/transformers, @base-ui/react/<component> and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
     }
     // Motion's React API runs on the client, so its importers must be client components.
     if (spec === "motion/react" && !/^\s*["']use client["']/.test(code)) {

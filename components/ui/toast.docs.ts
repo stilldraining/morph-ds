@@ -31,16 +31,16 @@ export const toastDocs: ComponentDocs = {
     ],
   },
   keyboard: [
-    { keys: ["F8"], does: "Moves focus to the newest toast, opening the stack." },
+    { keys: ["F8"], does: "Moves focus to the newest toast, opening the stack. F6 does the same (Base UI's key)." },
     { keys: ["Shift", "Tab"], does: "Moves to older toasts; Tab moves through a toast's buttons." },
     { keys: ["Esc"], does: "Closes the focused toast. Focus moves to the next one, or back to where it was before F8." },
   ],
   accessibility: [
-    "The stack is a polite live region: a new toast is read when the person pauses. An error is read at once (role alert).",
+    "The stack is a polite live region: a new toast is read when the person pauses. An error is read out at once, as an urgent announcement.",
     "Timing follows WCAG 2.2.1: plain 5s, with an action 10s, an error until closed; every timer pauses on hover, on focus and while the page is hidden.",
     "Default text 13.0:1 or more on surface 4, secondary 6.7:1 or more, intent icons 6.3:1 or more.",
     "The close and action buttons are 32px with the touch-sized tap area; one line of toast is 44px.",
-    "It lives in the top layer. While a modal dialog is open the page behind it can't be reached, so the stack moves into the dialog (Sheet will do this).",
+    "Built on Base UI's Toast, which keeps the list, the timers and the announcements. While a sheet is open the page behind can't be reached, so the stack renders inside the sheet's layer and moves out of its way.",
   ],
   rules: [
     { rule: "One <Toaster /> per app, in the root layout inside <MotionRoot>." },
@@ -50,7 +50,7 @@ export const toastDocs: ComponentDocs = {
   ],
   related: [
     { name: "Button", when: "The action and close buttons inside it" },
-    { name: "Tooltip", when: "The other overlay in the top layer" },
+    { name: "Tooltip", when: "The other overlay that comes and goes on its own" },
     { name: "Sheet", when: "Takes the toasts inside itself while it is open" },
   ],
   morph: ["Deck, list or one at a time", "Neutral or tinted by kind", "Corner", "How far the stack steps back", "Bounce on arrival"],

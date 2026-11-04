@@ -5,7 +5,7 @@ This repository is a design system that lives in code. It produces user interfac
 ## Read first
 
 - [`docs/how-it-works.md`](docs/how-it-works.md): how the system is built and why, in depth.
-- [`public/llms.txt`](public/llms.txt): the token reference, the roles and the nineteen rules.
+- [`public/llms.txt`](public/llms.txt): the token reference, the roles and the twenty rules.
 
 ## Working agreements
 
@@ -26,13 +26,18 @@ This repository is a design system that lives in code. It produces user interfac
 ## Before finishing any change
 
 ```bash
-npm run check              # typecheck, lint, rules, tokens
+npm run check              # typecheck, lint, rules, tokens, and the docs data and guides
 npx next build             # then:
 npm run classes:check      # token classes exist in the built CSS
-npm run registry:build     # regenerate the theme and registry files
 npm run docs:build         # regenerate the component pages' data (props, install, contrast)
+npm run guides:build       # regenerate the components' AI guides (public/guides) and their list in llms.txt
+npm run registry:build     # regenerate the theme and registry files, with JavaScript copies (after the guides: the registry ships them)
+npm run registry:test      # install every component with morph-ds (plain, T3, own folders, monorepo, JavaScript) and shadcn, and prove each works
+npm run behaviour:test     # every component's behaviour in a real browser, on its bench in app/test
 npm run library:build      # regenerate the library page (public/library.html)
 ```
+
+When morph-ds (`cli/`), its JavaScript converter (`scripts/lib/javascript.mjs`) or `registry:test` change, also run `npm run registry:faults` (about ten minutes). It breaks them 29 ways, one at a time, and proves the checks still catch every fault, each for the right reason.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

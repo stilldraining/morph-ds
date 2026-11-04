@@ -1,0 +1,112 @@
+{
+  "id": "confirm-guide-sonnet-5",
+  "model": "claude-sonnet-5-5",
+  "arm": "guide",
+  "job": "confirm",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": 0,
+      "skills": 0,
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-confirm-guide-sonnet-5\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 3,
+      "Bash": 4,
+      "Write": 1
+    },
+    "toolCalls": 9,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "success",
+    "error": null,
+    "cost": 0.10068529999999999,
+    "turns": 10,
+    "ms": 42249,
+    "tokens": 256222
+  },
+  "final": {
+    "types": [],
+    "rules": [
+      "line 22: rule 2: shadow outside the depth channel; use shadow-level-1 to shadow-level-4 (shadow-level)",
+      "line 21: rule 3: Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...) (bg-black)",
+      "line 22: rule 16: vh/vw units; use dvh (h-dvh, min-h-dvh) or a percentage (100vw)",
+      "line 22: rule 16: arbitrary size w-[calc; use a spacing step, a fraction (w-1/2), a content width (max-w-reading) or a region (w-sidebar) (w-[calc)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "draft": {
+    "types": [],
+    "rules": [
+      "line 22: rule 2: shadow outside the depth channel; use shadow-level-1 to shadow-level-4 (shadow-level)",
+      "line 21: rule 3: Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...) (bg-black)",
+      "line 22: rule 16: vh/vw units; use dvh (h-dvh, min-h-dvh) or a percentage (100vw)",
+      "line 22: rule 16: arbitrary size w-[calc; use a spacing step, a fraction (w-1/2), a content width (max-w-reading) or a region (w-sidebar) (w-[calc)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

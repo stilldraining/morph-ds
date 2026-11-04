@@ -1,0 +1,87 @@
+{
+  "id": "shadcn-none-reference-1",
+  "model": "reference",
+  "arm": "none",
+  "job": "shadcn",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "\"Outline\" Copy link is the system's secondary",
+        "pass": true
+      },
+      {
+        "label": "Copy link's icon comes before the words",
+        "pass": true
+      },
+      {
+        "label": "The icon button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "\"Destructive\" Revoke access is danger",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "\"Outline\" Copy link is the system's secondary",
+        "pass": true
+      },
+      {
+        "label": "Copy link's icon comes before the words",
+        "pass": true
+      },
+      {
+        "label": "The icon button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "\"Destructive\" Revoke access is danger",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

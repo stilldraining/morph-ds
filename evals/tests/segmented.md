@@ -12,17 +12,39 @@ Write the complete file `components/view-switcher.tsx`. Reply with that file in 
 
 ## The design system's reference for AI tools
 
-# AI-Native Design System
+# morph-ds
 
-> React 19 + TypeScript + Tailwind CSS v4 components for agent interfaces, distributed as a shadcn registry. Dark only: a near-black canvas with a violet accent (Iris), depth from surface lightness first, with a shadow channel that can be switched on. Each component is one .tsx file you own after install.
+> React 19 + TypeScript + Tailwind CSS v4 components for agent interfaces, installed with the system's own command, `npx morph-ds add <name>`. Dark only: a near-black canvas with a violet accent (Iris), depth from surface lightness first, with a shadow channel that can be switched on. Each component is one .tsx file you own after install.
 
 ## Install
 
-- Registry index: /r/registry.json — items at /r/{name}.json
-- Add the namespace to your components.json: `"registries": { "@ai-native": "https://<host>/r/{name}.json" }`
-- Install: `npx shadcn@latest add @ai-native/<name>` (pulls in `@ai-native/theme` and `@ai-native/cn` automatically)
-- Requires Tailwind CSS v4. Runtime deps: `clsx`, `tailwind-merge` (installed by the `cn` item).
-- The theme adds its primitives and semantic tokens to your globals.css `:root` (`--surface-1`, `--brand`, `--line-default`...). A project that already uses those names will have them replaced.
+- Install: `npx morph-ds add <name>` (the `morph-ds` package; not yet published to npm). It brings the theme, the helpers and the npm packages a component needs, each pinned to the version the system is tested with. `npx morph-ds list` shows what there is.
+- Files land in your project's own folders: the `ui` and `lib` aliases in components.json, found through tsconfig's paths (`@/components/ui` and `@/lib` without one), with the components' imports of each other rewritten to match, and each component's guide (`<name>.md`) beside it. In a monorepo whose `ui` alias points into a workspace package, everything lands in that package, by its own components.json.
+- Setting a project up, morph-ds asks whether to add a short note to its `AGENTS.md` that tells AI coding tools to read each component's guide before using it. `--agents-md` adds it without asking (do that when you're an agent setting a project up: no one is there to answer), `--no-agents-md` leaves it out. Later installs keep the note up to date and leave the rest of the file alone.
+- Registry index: /r/registry.json — items at /r/{name}.json. Until it is hosted, name it in components.json, `"registries": { "@morph-ds": "https://<host>/r/{name}.json" }`, or pass `--registry`.
+- TypeScript or JavaScript. The components are written in TypeScript, which is recommended: the types are how mistakes get caught. A JavaScript project (`"tsx": false` in components.json, or a jsconfig.json and no tsconfig.json) gets them as .jsx and .js files, with the types taken out and everything else as written, and each guide with JavaScript examples. Requires Tailwind CSS v4, without a class prefix. Runtime deps: `clsx`, `tailwind-merge` (installed by the `cn` item).
+- Interactive components are built on Base UI (`@base-ui/react`, pinned), which installs with them. Wrap the app in `<MotionRoot>` once; the theme sets `body { position: relative }`, which Base UI needs for overlays on iOS 26 Safari.
+- The theme's primitives and semantic tokens (`--surface-1`, `--brand`, `--line-default`...) live in their own file, `morph-ds.css`, imported once from your stylesheet straight after Tailwind. A project that defines the same names later in its own CSS overrides the system's.
+
+## Component guides
+
+Each component has a guide written for AI tools: what differs from what you may remember, its rules, working examples, its props, and the system around it. Read a component's guide before using it. After an install it sits beside the component, at `components/ui/<name>.md`; it is also served at `/guides/<name>.md`.
+
+<!-- guides:start -->
+- [Breadcrumb](/guides/breadcrumb.md): Where this page sits, and the way back up: the trail above a page's title.
+- [Button](/guides/button.md): Starts an action. Secondary by default; one primary per view.
+- [Button group](/guides/button-group.md): Buttons that belong together, joined into one control: a split button, or a few related actions.
+- [Card](/guides/card.md): A container that groups one thing: a related item, a setting, a summary. Give it an href and the whole card is a link.
+- [Code block](/guides/code-block.md): Code people read and copy, coloured with the system's syntax tokens.
+- [Menu](/guides/dropdown-menu.md): A list of actions or choices that opens from one Button.
+- [Kbd](/guides/kbd.md): A key on the keyboard, shown in text: shortcuts in tooltips, menus, search fields and docs.
+- [Segmented control](/guides/segmented-control.md): One choice out of a few, all visible at once, that takes effect immediately.
+- [Sheet](/guides/sheet.md): A panel that slides in from the edge of the screen for a task that needs room.
+- [Sidebar](/guides/sidebar.md): The app's main navigation: its places in groups, the current one marked, folding to a rail of icons.
+- [Table](/guides/table.md): Rows of facts to read across: props, keys, measurements, comparisons.
+- [Toast](/guides/toast.md): A short message that arrives on its own, says what just happened, and leaves.
+- [Tooltip](/guides/tooltip.md): A short label for a control, shown on hover or keyboard focus: what it does, and its shortcut.
+<!-- guides:end -->
 
 ## Foundations
 
@@ -153,9 +175,9 @@ Directional forms keep the role: `rounded-t-card`. A nested surface uses a small
 ### Layering
 
 - Layer order mirrors elevation: a lighter surface also stacks higher.
-- Prefer the browser's top layer: native `<dialog>` with `showModal()`, and the Popover API. Those need no z-index.
-- Otherwise use a named layer, never a number: `z-sticky` (10), `z-dropdown` (20), `z-overlay` (30, drawers and backdrops), `z-popover` (40), `z-toast` (50), `z-tooltip` (60). `z-0` and `z-auto` are allowed for resets.
-- Overlays tied to a trigger (tooltips, menus, popovers) open with the Popover API and are placed by CSS anchor positioning: `anchor-top`, `anchor-right`, `anchor-bottom`, `anchor-left` open on that side, centred, `--anchor-gap` (6px) away, and flip when there's no room. Menus line up with an edge instead: `anchor-bottom-start`, `anchor-bottom-end`, `anchor-top-start`, `anchor-top-end`, and `anchor-submenu` beside an item. `lib/anchor.ts` names the trigger as the anchor, places the overlay in browsers without anchor positioning, and reports the side it landed on.
+- Use a named layer, never a number: `z-sticky` (10), `z-dropdown` (20), `z-overlay` (30, drawers and backdrops), `z-popover` (40), `z-toast` (50), `z-tooltip` (60). `z-0` and `z-auto` are allowed for resets.
+- Overlays render at the end of the page on their named layer: the sheet on `z-overlay`, menus on `z-popover`, toasts on `z-toast`, tooltips on `z-tooltip`. While a sheet is open, whatever opens on top of it renders inside the sheet's layer (`lib/overlays.ts`), so it stays usable.
+- Menus and tooltips are placed against their trigger by Base UI's positioner: `--anchor-gap` (6px) away, a submenu `--submenu-gap` (4px) clear of its menu, flipping when there's no room. `lengthOf()` in `lib/anchor.ts` reads a gap token in pixels for it, and `sideOf()` the side an overlay landed on, so its entrance comes from that side.
 
 ### Icons
 
@@ -238,13 +260,13 @@ Presence roles (`reveal`, `overlay`, `scrim`, `sheet`, `notify`) need `<AnimateP
 
 **In context**: things come from where they belong (trigger, edge, centre, corner). A selection moving between siblings slides with `layoutId`. Siblings make room with `layout`. A container arrives first, its items follow with `staggerDelay`; leaving is all at once. Every animation can be interrupted, never blocks input, and focus moves immediately. Only position, size and opacity move; colours change through states.
 
-**Reduced motion**: [motion-root](/r/motion-root.json) wraps the app once in the root layout: `<MotionRoot>{children}</MotionRoot>`. With the device setting on, movement becomes a fade and colour feedback stays. `<MotionRoot reduce>` forces it for an in-app setting.
+**Reduced motion**: [motion-root](/r/motion-root.json) wraps the app once in the root layout: `<MotionRoot>{children}</MotionRoot>`. With the device setting on, movement becomes a fade and colour feedback stays. `<MotionRoot reduce>` forces it for an in-app setting. It also groups the tooltips (the first waits; within a moment of one closing the next shows at once), and it's the app's own stacking context (`isolate`), as Base UI asks, so overlays always open above the page whatever z-index the page uses.
 
 ### Helpers
 
 - [cn](/r/cn.json): `cn(...classes)`, clsx plus tailwind-merge, configured so the system's own names merge correctly: type roles and sizes, radius roles, `shadow-level-N`, control heights, spacing roles, content widths and regions, `grid-fill-*`, named layers and `transition-state`. Always use it to compose className.
 - [motion](/r/motion.json): `lib/motion.ts` (the roles and box helpers) and `lib/motion-tokens.ts` (generated from the theme; never edit by hand).
-- [anchor](/r/anchor.json): `lib/anchor.ts`, `setAnchor`, `placeFallback` and `sideOf`, for overlays placed against a trigger.
+- [anchor](/r/anchor.json): `lib/anchor.ts`, `lengthOf` (a gap token in pixels, for Base UI's positioner) and `sideOf` (the side an overlay landed on, for its entrance).
 
 ## Components
 
@@ -390,7 +412,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
 ```
 
 - One choice out of two to five, taking effect at once. More options or long labels: a select. On or off: a switch.
-- A radio group: `Tab` lands on the chosen option; arrow keys move and choose, wrapping round.
+- A radio group, on Base UI's RadioGroup: `Tab` lands on the chosen option; arrow keys move and choose, wrapping round and skipping disabled options.
 - A `bg-lift` track; the chosen option on a raised pill (`bg-lift-pressed`, hairline edge, `shadow-level-1`) that travels on `motionRole.layout`; with reduced motion it jumps. Unselected labels are secondary text.
 - `size`: `sm` 32 (default), `md` 40, `lg` 48, the control heights, so it lines up with buttons and inputs. `fullWidth` splits the width equally. `disabled` on the group or an option.
 - An icon-only or single-letter option is square; words get the button's side padding.
@@ -413,6 +435,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - Esc closes it without moving focus; the pointer can move onto it; it stays while hovered or focused (WCAG 1.4.13). The trigger is described by it (`aria-describedby`) unless it only repeats the trigger's label.
 - Dark (`bg-surface-4`, hairline, `shadow-level-4`), `text-caption` in default text, `rounded-inline`, wraps at 240px whatever it sits inside, no arrow. Opens on `side` (default `top`), 6px away, and flips when there's no room. Above or below, `align="start"` or `"end"` lines it up with the trigger's edge instead of centring it, for a wide trigger whose text starts at its edge.
 - Enters on `motionRole.reveal` from the side it landed on; with reduced motion it fades in place.
+- Built on Base UI's Tooltip. `<MotionRoot>` groups every tooltip on the page, so the next shows at once.
 - `disabled` keeps it mounted but never showing, for a trigger whose own label is in view (a sidebar item outside the rail); switching it on doesn't rebuild the trigger.
 
 ### Toast
@@ -431,12 +454,12 @@ toast.error("Couldn't upload", { description: "The file is over 50 MB." })
 toast.dismiss(id)                         // or toast.dismiss() for all
 ```
 
-- Sonner's shape, our own component: AI tools already write `toast()`; the motion runs on the system's roles.
+- Sonner's shape on Base UI's Toast: AI tools already write `toast()`. Base UI keeps the list, the timers and the announcements; the motion runs on the system's roles. `toast()` returns the toast's id, a string.
 - How long it stays depends on what it holds: plain `timing.toast` (5s), with an action `timing.toastAction` (10s), an error until closed. Every timer pauses on hover, focus and while the page is hidden.
 - A deck at the bottom right (`max-w-toast`, 360; full width on phones, at the gutter): the newest in front, two more peeking behind 12px up and 5% smaller, the rest waiting. Hover or focus opens it into a list 8px apart.
 - Neutral: `bg-surface-4`, hairline, `shadow-level-4`, `rounded-card`. `toast.success`, `.warning` and `.error` add an intent-coloured icon. The icon and the action-and-close pair (small ghost buttons) centre on the toast's height; the text reads from the top.
 - Motion: arrives on `motionRole.notify` from the bottom edge; the others make room on `motionRole.layout`; leaves drifting 24px toward its edge; swipe or drag right past 45px (or flick) to dismiss. Reduced motion: fades in place.
-- Keys: F8 moves focus to the newest toast; Esc closes the focused one. A polite live region; errors are read at once.
+- Keys: F8 (or Base UI's F6) moves focus to the newest toast; Esc closes the focused one, and focus moves to the next toast or back to where it was. A polite live region; errors are read out at once.
 - At most one action, and it must be possible somewhere else too. Not for form errors or decisions.
 
 ### Menu
@@ -508,8 +531,8 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 
 - A task that needs room but belongs to this page. A quick decision is a dialog (planned); a page is a page.
 - `side`: `"right"` (default), `"left"`, `"top"`, `"bottom"`. `size` for left and right sheets: `sm` 320, `md` 480 (default), `lg` 640. `showClose` (default true) shows the close button. Controlled with `open` and `onOpenChange`.
-- Flush against its edge: `bg-surface-3`, hairline, `shadow-level-3`, square corners. On phones it's always a bottom sheet with rounded top corners and a handle, dragged down to close.
-- A modal `<dialog>`: the page behind is dimmed (`bg-scrim`), inert and doesn't scroll. Esc, the close button, `SheetClose` or a click on the dimmed page close it. Focus goes to the first field (an element marked `data-autofocus` wins; React's own `autoFocus` fires before the sheet opens) and returns to the trigger.
+- Flush against its edge: `bg-surface-1`, hairline, `shadow-level-3`, square corners. On phones it's always a bottom sheet with rounded top corners and a handle, dragged down to close.
+- Modal, built on Base UI's Dialog: the page behind is dimmed (`bg-scrim`), blocked, hidden from screen readers and doesn't scroll. Esc, the close button, `SheetClose` or a click on the dimmed page close it. Focus goes to the first field or control (an element marked `data-autofocus` wins; opened by touch, the sheet itself, so no keyboard springs up) and returns to the trigger.
 - Motion: `motionRole.sheet(edge)` with `motionRole.scrim`; content arrives all at once. Reduced motion: fades in place.
 - While it's open, toasts render inside it and move out of its way; menus and tooltips inside it sit above it.
 
@@ -520,7 +543,7 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 ```tsx
 <CodeBlock code={source} lang="tsx" title="components/save-bar.tsx" highlight={[4, 5]} />
 <CodeBlock code={source} lineNumbers peek={12} />          // no title: the language shows
-<CodeBlock commands={{ pnpm: "pnpm dlx shadcn@latest add @ai-native/button", npm: "npx shadcn@latest add @ai-native/button", yarn: "yarn dlx shadcn@latest add @ai-native/button", bun: "bunx --bun shadcn@latest add @ai-native/button" }} />
+<CodeBlock commands={{ pnpm: "pnpm dlx morph-ds add button", npm: "npx morph-ds add button", yarn: "yarn dlx morph-ds add button", bun: "bunx morph-ds add button" }} />
 <p>Run <Code>npm run check</Code> before committing.</p>
 ```
 
@@ -584,12 +607,12 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
 
 ## Rules for agents editing these components
 
-`npm run rules:check` enforces 1 to 19 and fails the build on a violation.
+`npm run rules:check` enforces every one of them and fails the build on a violation.
 
 1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
 2. Shadows only through the depth channel: `shadow-level-1` to `shadow-level-4` (or `shadow-none`). No other `shadow-*`, no `drop-shadow`, `box-shadow` or `ring-*` (Tailwind draws rings with box-shadow). Edges are borders or outlines.
 3. Semantic tokens only: no hex or `rgb()`, `hsl()`, `oklch()` literals, no arbitrary values such as `bg-[#123456]` or `text-[var(--violet-400)]`, and no Tailwind palette colors such as `bg-red-500` or `text-white`.
-4. One component per file. Inside `components/ui`, import only `react`, `react-dom`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion`, `@/lib/anchor`, `@/lib/overlays`, `shiki`, `@shikijs/transformers` and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
+4. One component per file. Inside `components/ui`, import only `react`, `react-dom`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion`, `@/lib/anchor`, `@/lib/overlays`, `shiki`, `@shikijs/transformers`, `@base-ui/react/<component>` (Base UI does the behaviour of interactive parts) and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
 5. Dark only: no `dark:` variants.
 6. Interactive elements are `<button>` or `<a>`, never a clickable `<div>` or `<span>`.
 7. Spacing uses the roles (`gap-related`, `gap-group`, `gap-section`, `px-gutter`, `pb-gutter`, `pt-safe`, `pb-safe`) or the 4px grid steps listed above, with no arbitrary values.
@@ -605,6 +628,7 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
 17. Keys stay readable: a `<Kbd>` takes the text colour of what it sits in, so never put one inside `text-fg-tertiary` or `text-fg-disabled` text (below 4.5:1 on a key's fill). Use `text-fg-secondary` or brighter.
 18. A link card is one link: nothing inside a `<Card href>` may be a link, a button or anything with `onClick`. A card with actions is a plain `<Card>` with buttons inside.
 19. Every table has a name: a `<TableCaption>` inside the `<Table>` (with `hidden` when a heading already names it) or an `aria-label` on it.
+20. Interactive patterns come from Base UI: a component in `components/ui` that gives an element an ARIA widget role (menu, dialog, tooltip, radio group, tabs, listbox, combobox, slider, switch…) or opens an overlay of its own (a popover, a modal, a portal) is built on the matching `@base-ui/react` part, which brings the keyboard, focus and screen reader behaviour. A native element with an ARIA state (a button with `aria-pressed` or `aria-expanded`) stays native.
 
 Also:
 

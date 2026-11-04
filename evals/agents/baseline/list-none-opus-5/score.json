@@ -1,0 +1,96 @@
+{
+  "id": "list-none-opus-5",
+  "model": "claude-opus-5-5",
+  "arm": "none",
+  "job": "list",
+  "process": {
+    "model": "claude-opus-5-5",
+    "loaded": {
+      "mcp": 0,
+      "skills": 0,
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-list-none-opus-5\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 3,
+      "Write": 1
+    },
+    "toolCalls": 4,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "success",
+    "error": null,
+    "cost": 0.1509742,
+    "turns": 5,
+    "ms": 34199,
+    "tokens": 150967
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": true
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": true
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

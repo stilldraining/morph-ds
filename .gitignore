@@ -48,3 +48,6 @@ next-env.d.ts
 
 # The component pages saved for review (npm run site:snapshot)
 /site/
+
+# Agent tests: each run's full transcript stays on this machine (about 100 KB each); its score, drafts and the results are kept
+/evals/agents/*/*/transcript.jsonl

@@ -12,7 +12,7 @@ const registry = JSON.parse(readFileSync(registryUrl, "utf8"));
 const theme = registry.items.find((item) => item.name === "theme");
 if (!theme) throw new Error('registry.json has no "theme" item');
 
-const { root: rootVars, attributeBlocks, mediaBlocks, themeVars, utilities } = readTokens();
+const { root: rootVars, attributeBlocks, mediaBlocks, themeVars, utilities, baseBody } = readTokens();
 
 const next = {
   ...theme,
@@ -25,6 +25,7 @@ const next = {
     ...mediaBlocks,
     ...attributeBlocks,
     ...utilities,
+    ...(Object.keys(baseBody).length ? { "@layer base": { body: baseBody } } : {}),
   },
 };
 

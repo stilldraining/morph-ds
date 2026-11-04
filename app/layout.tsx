@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI-Native Design System",
-  description: "Agent UI components distributed as a shadcn registry.",
+  title: "morph-ds",
+  description: "Agent UI components for React, TypeScript and Tailwind, installed with npx morph-ds add.",
 };
 
 // Applies the saved surface tint before first paint to avoid a flash. The system is

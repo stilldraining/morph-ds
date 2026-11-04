@@ -1,0 +1,105 @@
+{
+  "id": "confirm-guide-sonnet-4",
+  "model": "claude-sonnet-5-5",
+  "arm": "guide",
+  "job": "confirm",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": 0,
+      "skills": 0,
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-confirm-guide-sonnet-4\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 3,
+      "Bash": 4,
+      "Write": 1,
+      "Edit": 1
+    },
+    "toolCalls": 10,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "success",
+    "error": null,
+    "cost": 0.1077587,
+    "turns": 11,
+    "ms": 45274,
+    "tokens": 290678
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": false
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "draft": {
+    "types": [
+      "line 15: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu"
+    ],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": false
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": false
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

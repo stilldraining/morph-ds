@@ -18,7 +18,7 @@ const managers: readonly PackageManager[] = ["pnpm", "npm", "yarn", "bun"];
  * The package manager chosen on any install command: shared by every block on the
  * page, and remembered between visits. The server and the first render say pnpm.
  */
-const storageKey = "ai-native:package-manager";
+const storageKey = "morph-ds:package-manager";
 let chosen: PackageManager | null = null;
 const listeners = new Set<() => void>();
 const readManager = (): PackageManager => {

@@ -1,0 +1,55 @@
+# Kbd
+
+> For AI tools: this guide is the source of truth for this component. Where it differs from what you remember, follow it. The rest of the system (type, spacing, colour) is summed up near the end.
+
+A key on the keyboard, shown in text: shortcuts in tooltips, menus, search fields and docs.
+
+## Rules
+
+- Never put a Kbd in tertiary or disabled text. The rule check enforces it (rule 17).
+- Write shortcuts with keys and named keys ("mod", "shift"), so each computer shows its own.
+- Don't restyle it: no colour, size or corner classes.
+
+## Props
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "md"` | `"md"` | md (the default) beside text; sm inside a tight 16px line, as in a tooltip. |
+| `platform` | `"other" \| "mac"` |  | Only for docs and tests, to show one computer's keys. Leave it out in product UI. |
+| `keys` | `readonly (KeyName \| (string & {}))[]` |  | One key or a shortcut, shown side by side. Named keys show what this computer calls them: "mod" is ⌘ on a Mac and Ctrl elsewhere. Anything else shows as written. |
+
+## Built in; don't rebuild
+
+- Symbols carry a hidden full name, so a screen reader says "Command K", not the symbol.
+- It's plain text to assistive technology, which is right: it isn't a control.
+- Its text takes the colour around it. Keep that text secondary or brighter: tertiary drops below 4.5:1 on surfaces 2 to 4.
+
+## Related
+
+- Tooltip (`@/components/ui/tooltip`, guide `tooltip.md`): naming a control and its shortcut.
+- Menu (`@/components/ui/dropdown-menu`, guide `dropdown-menu.md`): shortcuts beside menu items.
+- Code block (`@/components/ui/code-block`, guide `code-block.md`): commands and code, not single keys.
+
+Use something else:
+
+- Showing code: inline code.
+- A key people click: a Button with the Kbd inside it.
+
+## The system around it
+
+Style what sits around it with the system's names, never Tailwind's own scale or colours (no text-xl, gap-4 or bg-zinc-900):
+
+- Type roles: `text-display-lg/md/sm`, `text-title-md/sm`, `text-heading-md/sm`, `text-body-lg/md/sm`, `text-label-lg/md/sm`, `text-caption`, `text-code-md/sm`. A heading is `text-heading-md` or `text-title-sm`; text is `text-body-md` or `text-body-sm`.
+- Text colour: `text-fg-default`, `text-fg-secondary`, `text-fg-tertiary`, `text-fg-disabled`, `text-fg-brand`, `text-fg-positive`, `text-fg-warning`, `text-fg-danger`.
+- Space between things: `gap-related` (8px: a label and its control, buttons side by side), `gap-group` (16px: items in a set), `gap-section` (sections of a page). Page edges: `px-gutter`. Widths: `max-w-reading`, `max-w-form`.
+- Surfaces and edges: `bg-surface-recess`, `bg-surface-0` to `-4`, `bg-lift` for a see-through card; `border-line-subtle`, `border-line-default`, `border-line-strong`; corners `rounded-inline`, `rounded-control`, `rounded-card`, `rounded-overlay`, `rounded-panel`.
+
+The full reference for the system is its llms.txt.
+
+## Install
+
+```bash
+npx morph-ds add kbd
+```
+
+It brings the theme and `lib/cn.ts`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/kbd.tsx` and those files, and the theme's tokens into `app/globals.css`.

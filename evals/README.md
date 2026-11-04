@@ -36,6 +36,7 @@ The scorer takes the longest code block from the reply and checks it four ways:
 | `table` | Do agents build tables from the documented parts, and name them (rule 19)? |
 | `segmented` | Do agents use `SegmentedControl`, or reach for a toggle group or tabs? |
 | `foundations` | Do agents write the system's own names for type, spacing and colour without breaking the rules? |
+| `button-submit`, `-confirm`, `-shadcn`, `-list` (each `-guide` and `-none`) | Does the Button guide (`public/guides/button.md`) get agents to right, idiomatic code first time, on jobs its examples don't show? Each job runs three times per model given the guide alone, and once given no docs. |
 
 ## Which models
 
@@ -45,6 +46,17 @@ The scorer takes the longest code block from the reply and checks it four ways:
 - Optionally, **an open-weights coding model** you use, such as a Qwen or DeepSeek coder.
 
 Use the newest version of each you can reach, and name it exactly in the reply's file name.
+
+## Agent tests
+
+The briefs above hand an agent its docs. Agent tests don't: `npm run evals:agents` gives an ordinary job to Claude Code working in a real project that uses the system, and nothing about the system or the test. So they measure whether the system *reaches* the agent, not only whether its docs are clear. `evals/agents.mjs` says which jobs (the Button's held-out jobs above, with the same checks) and which set-ups ("arms"): the components alone, the guides beside them as installed today, and a morph-ds block in `AGENTS.md`.
+
+- Each run gets its own copy of one project (React, TypeScript, Tailwind; the Button and MotionRoot installed by `npx morph-ds add` from this registry, served locally). The agent can read, write, run `tsc` and add components; it has no web, and none of this machine's settings, MCP servers, skills or memory.
+- Scored from the files on disk, the first draft and the final file: types (the project's own TypeScript), rules, the job's checks and habits from other libraries. From the transcript: whether it read the guide or the component before writing, ran `tsc`, and what the run cost.
+- `npm run evals:agents -- --reference` puts the reference answers where an agent would write them. Every one must come out right; that proves the harness.
+- `npm run evals:agents -- --round base --models haiku,sonnet,opus --runs 5`. Results go to `agents/<round>/results.md`, with every run's transcript, files and score.
+
+The command-line `claude` must be signed in (`claude auth login`). Runs count against that account's usage.
 
 ## Adding a test
 

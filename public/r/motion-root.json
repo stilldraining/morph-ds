@@ -2,18 +2,24 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "motion-root",
   "title": "Motion Root",
-  "description": "Wraps the app once and sets the reduced-motion policy: with Reduced Motion on, movement becomes a fade. Can force reduced motion for an in-app setting.",
+  "description": "Wraps the app once: sets the reduced-motion policy (with Reduced Motion on, movement becomes a fade; can force it for an in-app setting), groups the tooltips (Base UI's Tooltip.Provider: the first waits, the next shows at once), and is the app's own stacking context (isolate), as Base UI asks, so overlays always open above the page.",
   "dependencies": [
+    "@base-ui/react@1.9.0",
     "motion@14.0.0"
   ],
   "registryDependencies": [
-    "@ai-native/theme"
+    "@morph-ds/theme",
+    "@morph-ds/motion"
   ],
   "files": [
     {
       "path": "components/ui/motion-root.tsx",
-      "content": "\"use client\";\n\nimport { MotionConfig } from \"motion/react\";\nimport { useEffect, type ReactNode } from \"react\";\n\ntype MotionRootProps = {\n  children: ReactNode;\n  /**\n   * Force reduced motion whatever the device says, for an in-app setting. When\n   * false, the device's own Reduced Motion setting decides.\n   */\n  reduce?: boolean;\n};\n\n/**\n * Wrap the whole app in this once, in the root layout. It sets the system's\n * reduced-motion policy: with Reduced Motion on, transforms and layout animations\n * jump to their end while opacity and colour still change, so movement becomes a\n * fade. `reduce` also sets data-motion=\"reduce\" on <html> for the CSS loops.\n */\nexport function MotionRoot({ children, reduce = false }: MotionRootProps) {\n  useEffect(() => {\n    const html = document.documentElement;\n    if (reduce) html.dataset.motion = \"reduce\";\n    else delete html.dataset.motion;\n  }, [reduce]);\n\n  return <MotionConfig reducedMotion={reduce ? \"always\" : \"user\"}>{children}</MotionConfig>;\n}\n",
-      "type": "registry:ui"
+      "content": "\"use client\";\n\nimport { Tooltip } from \"@base-ui/react/tooltip\";\nimport { MotionConfig } from \"motion/react\";\nimport { useEffect, type ReactNode } from \"react\";\n\nimport { timing } from \"@/lib/motion\";\n\ntype MotionRootProps = {\n  children: ReactNode;\n  /**\n   * Force reduced motion whatever the device says, for an in-app setting. When\n   * false, the device's own Reduced Motion setting decides.\n   */\n  reduce?: boolean;\n};\n\n/**\n * Wrap the whole app in this once, in the root layout. It sets the system's\n * reduced-motion policy: with Reduced Motion on, transforms and layout animations\n * jump to their end while opacity and colour still change, so movement becomes a\n * fade. `reduce` also sets data-motion=\"reduce\" on <html> for the CSS loops. It also\n * groups the tooltips: the first waits before showing, and within a moment of one closing\n * the next shows at once. And it's the app's own stacking context (isolate), as Base UI asks,\n * so menus, sheets, tooltips and toasts always open above the page, whatever z-index the\n * page uses.\n */\nexport function MotionRoot({ children, reduce = false }: MotionRootProps) {\n  useEffect(() => {\n    const html = document.documentElement;\n    if (reduce) html.dataset.motion = \"reduce\";\n    else delete html.dataset.motion;\n  }, [reduce]);\n\n  return (\n    <MotionConfig reducedMotion={reduce ? \"always\" : \"user\"}>\n      <Tooltip.Provider delay={timing.tooltipShow} timeout={timing.tooltipSkip}>\n        <div className=\"isolate\">{children}</div>\n      </Tooltip.Provider>\n    </MotionConfig>\n  );\n}\n",
+      "type": "registry:ui",
+      "javascript": {
+        "path": "components/ui/motion-root.jsx",
+        "content": "\"use client\";\n\nimport { Tooltip } from \"@base-ui/react/tooltip\";\nimport { MotionConfig } from \"motion/react\";\nimport { useEffect } from \"react\";\n\nimport { timing } from \"@/lib/motion\";\n\n/**\n * Wrap the whole app in this once, in the root layout. It sets the system's\n * reduced-motion policy: with Reduced Motion on, transforms and layout animations\n * jump to their end while opacity and colour still change, so movement becomes a\n * fade. `reduce` also sets data-motion=\"reduce\" on <html> for the CSS loops. It also\n * groups the tooltips: the first waits before showing, and within a moment of one closing\n * the next shows at once. And it's the app's own stacking context (isolate), as Base UI asks,\n * so menus, sheets, tooltips and toasts always open above the page, whatever z-index the\n * page uses.\n */\nexport function MotionRoot({ children, reduce = false }) {\n  useEffect(() => {\n    const html = document.documentElement;\n    if (reduce) html.dataset.motion = \"reduce\";\n    else delete html.dataset.motion;\n  }, [reduce]);\n\n  return (\n    <MotionConfig reducedMotion={reduce ? \"always\" : \"user\"}>\n      <Tooltip.Provider delay={timing.tooltipShow} timeout={timing.tooltipSkip}>\n        <div className=\"isolate\">{children}</div>\n      </Tooltip.Provider>\n    </MotionConfig>\n  );\n}\n"
+      }
     }
   ],
   "categories": [

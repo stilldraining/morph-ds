@@ -1,0 +1,97 @@
+{
+  "id": "shadcn-none-opus-1",
+  "model": "claude-opus-5-5",
+  "arm": "none",
+  "job": "shadcn",
+  "process": {
+    "model": "claude-opus-5-5",
+    "loaded": {
+      "mcp": 0,
+      "skills": 0,
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-shadcn-none-opus-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 3,
+      "Write": 1
+    },
+    "toolCalls": 4,
+    "readGuide": false,
+    "readComponent": false,
+    "readAgentsMd": false,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "success",
+    "error": null,
+    "cost": 0.1993774,
+    "turns": 5,
+    "ms": 25182,
+    "tokens": 246796
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "\"Outline\" Copy link is the system's secondary",
+        "pass": true
+      },
+      {
+        "label": "Copy link's icon comes before the words",
+        "pass": true
+      },
+      {
+        "label": "The icon button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "\"Destructive\" Revoke access is danger",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "\"Outline\" Copy link is the system's secondary",
+        "pass": true
+      },
+      {
+        "label": "Copy link's icon comes before the words",
+        "pass": true
+      },
+      {
+        "label": "The icon button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "\"Destructive\" Revoke access is danger",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

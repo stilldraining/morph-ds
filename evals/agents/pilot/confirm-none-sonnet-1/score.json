@@ -1,0 +1,101 @@
+{
+  "id": "confirm-none-sonnet-1",
+  "model": "claude-sonnet-5-5",
+  "arm": "none",
+  "job": "confirm",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": 0,
+      "skills": 0,
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-confirm-none-sonnet-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 3,
+      "Bash": 7,
+      "Write": 1
+    },
+    "toolCalls": 12,
+    "readGuide": true,
+    "readComponent": true,
+    "readAgentsMd": false,
+    "typechecked": true,
+    "addedComponents": [
+      "cd C:/Users/Jack/AppData/Local/Temp/morph-ds-agent-eval/runs/confirm-none-sonnet-1 && timeout 30 npx morph-ds add sheet 2>&1 | tail -15; ls components/ui; grep -n \"className\\|import\" components/ui/sheet.tsx | head -60"
+    ],
+    "denied": [],
+    "outcome": "success",
+    "error": null,
+    "cost": 0.17102589999999998,
+    "turns": 13,
+    "ms": 59376,
+    "tokens": 573447
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": true
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

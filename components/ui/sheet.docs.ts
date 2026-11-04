@@ -36,9 +36,9 @@ export const sheetDocs: ComponentDocs = {
     { keys: ["Esc"], does: "Closes it; focus returns to what opened it." },
   ],
   accessibility: [
-    "A modal <dialog>: the page behind is inert, named by SheetTitle and described by SheetDescription.",
-    "Focus moves to the first field or control (an element marked data-autofocus wins), and returns to the trigger on closing.",
-    "Menus and tooltips opened inside it sit above it; toasts move inside it while it's open, so their buttons still work, and out of its way.",
+    "Modal, on Base UI's Dialog: the page behind is blocked and hidden from screen readers; it's named by SheetTitle and described by SheetDescription.",
+    "Focus moves to the first field or control (an element marked data-autofocus wins; opened by touch, the sheet itself), and returns to the trigger on closing.",
+    "Menus and tooltips opened inside it sit above it; toasts render inside its layer while it's open, so their buttons still work, and move out of its way.",
     "The page behind doesn't scroll while it's open.",
   ],
   rules: [

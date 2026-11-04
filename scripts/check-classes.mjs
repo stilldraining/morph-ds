@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { BACKSLASH, escapeClass, isTokenClass, names, prefixes, token } from "./lib/classes.mjs";
 import { root } from "./lib/css.mjs";
 
 const base = fileURLToPath(root);
@@ -21,23 +22,6 @@ const css = readdirSync(staticDir, { recursive: true })
   .filter((f) => f.endsWith(".css"))
   .map((f) => readFileSync(join(staticDir, f), "utf8"))
   .join("\n");
-
-// Class selectors escape these characters with a leading backslash.
-const BACKSLASH = String.fromCharCode(92);
-const special = [":", "/", ".", "[", "]", "%", "(", ")", "#", ","];
-const escapeClass = (cls) => special.reduce((s, ch) => s.split(ch).join(BACKSLASH + ch), cls);
-
-// Colour token utilities, control heights (h-control-md), transition-state and the layout
-// roles, widths and regions. Radius roles and layers are checked by rules:check, which
-// rejects any value that is not a known name.
-const prefixes =
-  "bg|text|border|ring|outline|divide|accent|placeholder|fill|stroke|from|to|h|min-h|max-h|size|shadow|transition|" +
-  "gap|gap-x|gap-y|p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|space-x|space-y|w|min-w|max-w|basis";
-const names =
-  "surface|fg|line|brand|positive|warning|danger|disabled|scrim|lift|control|level|size|display|title|heading|body|label|caption|code|state|" +
-  "related|group|section|gutter|safe|header|tabbar|reading|form|page|sidebar|rail|inspector";
-const isTokenClass = new RegExp(`(?:^|:)(?:${prefixes})-(?:${names})`);
-const token = /[^\s"'`{}()<>=,;]+/g;
 
 // A misspelled token name (`bg-surfce-2`) does not look like a token class, so it would
 // never be looked up. Flag any class whose name is within two edits of a real one.

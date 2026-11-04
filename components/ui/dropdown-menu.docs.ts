@@ -7,9 +7,10 @@ export const dropdownMenuDocs: ComponentDocs = {
     "Actions on one thing (Edit, Share, Delete), or a few settings for a view (ticks, a sort order).",
     "Parts follow shadcn's names: DropdownMenu, DropdownMenuTrigger around one Button, DropdownMenuContent, then items, labels, separators, ticks, radios and submenus.",
     'Item details use the system\'s words: icon, shortcut (keys as for Kbd: ["mod", "E"]) and variant="danger".',
+    'An item that goes somewhere takes href (and target="_blank" for a new tab): it\'s a real link, and closes the menu like any item.',
   ],
   instead: [
-    { when: "Going to another page", use: "links" },
+    { when: "Navigation the page shows all the time", use: "links" },
     { when: "Choosing a value in a form", use: "a select (planned)" },
     { when: "One or two actions", use: "Buttons, shown directly" },
     { when: "Two to five view options seen at once", use: "Segmented control" },
@@ -30,7 +31,7 @@ export const dropdownMenuDocs: ComponentDocs = {
     ],
   },
   keyboard: [
-    { keys: ["Enter"], does: "On the trigger, opens the menu on its first item (Space and ↓ too; ↑ opens on the last). On an item, chooses it." },
+    { keys: ["Enter"], does: "On the trigger, opens the menu on its first item (Space and ↓ too; ↑ opens on the last one that can be chosen). On an item, chooses it." },
     { keys: ["↑", "↓"], does: "Move between items, wrapping round. Disabled items can be reached, not chosen." },
     { keys: ["Home"], does: "The first item; End, the last. A letter jumps to the next item starting with it." },
     { keys: ["→"], does: "Opens a submenu on its first item; ← closes it and returns to its item." },

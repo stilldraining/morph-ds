@@ -109,29 +109,45 @@ type CommonProps = {
   directional?: boolean;
   /** Busy: keeps its width, shows a spinner, ignores clicks. */
   loading?: boolean;
-  /** Makes it a toggle (secondary and ghost). On, it takes the violet tint. */
-  pressed?: boolean;
-  /** Called with the new value when a toggle is pressed. */
-  onPressedChange?: (pressed: boolean) => void;
   /** Fill the width of the container, for stacked actions on small screens. */
   fullWidth?: boolean;
   className?: string;
 };
 
-/** Text, or an icon with a label for screen readers. */
-type Content =
+/**
+ * A toggle is secondary or ghost: pressed on a primary or danger button is a type error
+ * rather than a silent no-op. Keyed on pressed, not on variant, so a button that isn't a
+ * toggle takes any variant, computed ones included (variant={item.variant}).
+ */
+type Toggle =
+  | { pressed?: undefined; onPressedChange?: undefined }
   | {
-      children: React.ReactNode;
-      /** The name read out. Required when there's no text. */
-      label?: string;
-    }
-  | { children?: never; label: string; icon: IconElement };
+      /** Makes it a toggle (secondary and ghost only). On, it takes the violet tint. */
+      pressed: boolean;
+      /** Called with the new value when a toggle is pressed. */
+      onPressedChange?: (pressed: boolean) => void;
+      variant?: "secondary" | "ghost";
+    };
+
+/**
+ * Text, or an icon with a label for screen readers. label is for an icon-only button; a
+ * button with text is named by its text (aria-label overrides it, for a glyph like "M").
+ */
+type Content =
+  | { children: React.ReactNode; label?: never }
+  | {
+      children?: never;
+      /** The name read out, for an icon-only button. Required when there's no text. */
+      label: string;
+      icon: IconElement;
+    };
 
 // Motion redefines these handlers, so the native ones are left out.
 type MotionConflicts = "onAnimationStart" | "onAnimationEnd" | "onAnimationIteration" | "onDrag" | "onDragStart" | "onDragEnd" | "style";
 
-type AsButton = CommonProps & Content & Omit<React.ComponentProps<"button">, keyof CommonProps | "children" | MotionConflicts> & { href?: undefined };
+type AsButton = CommonProps & Toggle & Content & Omit<React.ComponentProps<"button">, keyof CommonProps | "children" | MotionConflicts> & { href?: undefined };
 type AsLink = CommonProps &
+  Toggle &
   Content &
   Omit<React.ComponentProps<"a">, keyof CommonProps | "children" | MotionConflicts> & {
     /** Renders a link that looks like a button, so navigation stays a real link. */
@@ -240,6 +256,9 @@ export function Button(props: ButtonProps) {
       <motion.a
         {...anchor}
         {...shared}
+        href={disabled ? undefined : anchor.href}
+        role={disabled ? "link" : undefined}
+        tabIndex={disabled ? -1 : anchor.tabIndex}
         aria-disabled={disabled || undefined}
         onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
           if (!live) {

@@ -1,6 +1,11 @@
 // Generated from app/globals.css by `npm run tokens:sync`. Do not edit by hand:
 // change the token in globals.css and re-run the sync.
 
+// In TypeScript the types lead: shadcn's installer drops the comments above a file's first
+// line of code, which would take the note on duration with it.
+export type DurationStep = keyof typeof duration;
+export type Curve = keyof typeof ease;
+
 /** Durations in seconds, keyed by their name in milliseconds: duration[150] is --duration-150. */
 export const duration = {
   0: 0,
@@ -26,6 +31,3 @@ export const ease = {
 
 /** Seconds between siblings that arrive as a group. */
 export const staggerStep = 0.03;
-
-export type DurationStep = keyof typeof duration;
-export type Curve = keyof typeof ease;

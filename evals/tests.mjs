@@ -4,7 +4,8 @@
 //
 // A test has:
 //   docs     what the agent is given: "llms" (public/llms.txt as it is), "llms+<file>"
-//            (llms.txt plus a section from evals/docs, for an API not built yet), or "none".
+//            (llms.txt plus a section from evals/docs, for an API not built yet), "guide:<stem>"
+//            (one component's AI guide alone, public/guides/<stem>.md), or "none".
 //   stub     for an API not built yet: the typed stand-in its import resolves to.
 //   task     what to build, in plain words. The same task is used across API variants.
 //   checks   [label, (a) => boolean]: what a correct answer contains. `a` is the parsed
@@ -61,6 +62,100 @@ const menuRecall = (P) => [
   ["inset", (a) => a.all().some((e) => e.attr("inset") !== undefined)],
   ["Another name family", (a) => (P === "Menu" ? /\bDropdownMenu/.test(a.code) : /<Menu(Item|Content|Trigger)\b/.test(a.code))],
 ];
+
+
+/* ---------- Button: held-out jobs, given its AI guide or no docs ---------- */
+
+const BUTTON_SUBMIT_TASK = `Build \`NewsletterForm\`: a form with an email field labelled "Email" and a Subscribe button.
+
+- Submitting the form calls \`onSubscribe(email)\`, which returns a promise. While it's pending, the button shows it's busy.
+- If it fails, the button can be used again.
+
+The system has no text field component yet, so use a plain \`<input>\` styled with the system's tokens. Export it as \`export function NewsletterForm(props: { onSubscribe: (email: string) => Promise<void> })\`.`;
+
+const BUTTON_CONFIRM_TASK = `Build \`RemoveMember\`, the action at the end of a team member's row in a list of members.
+
+- Remove member takes the person off the team by calling \`onRemove\`. It can't be undone.
+
+Export it as \`export function RemoveMember(props: { name: string; onRemove: () => void })\`.`;
+
+const BUTTON_SHADCN_TASK = `Build \`ShareBar\`, the sharing actions above a shared document.
+
+- An outline "Copy link" button with the Link icon on its left, calling \`onCopy\`.
+- An icon button (the Share2 icon) for more share options, calling \`onMore\`.
+- A destructive "Revoke access" button calling \`onRevoke\`. The page asks for confirmation itself, so call it directly.
+
+Export it as \`export function ShareBar(props: { onCopy: () => void; onMore: () => void; onRevoke: () => void })\`.`;
+
+const BUTTON_LIST_TASK = `Build \`QuickActions\`: a row of quiet buttons made from a list, each with its icon before its text: New file (FilePlus), Upload (Upload), Share (Share2) and Settings (Settings).
+
+- Each calls \`onAction\` with its id: "new-file", "upload", "share" or "settings".
+- Keep the list as a typed array outside the component.
+
+Export it as \`export function QuickActions(props: { onAction: (id: string) => void })\`.`;
+
+const fromButton = (a) => a.imports.some((i) => i.spec === "@/components/ui/button");
+/** The source of a function the answer defines by name (function f() {…}, const f = () => …), for a handler passed by name. */
+const definitionOf = (code, name) => {
+  const start = code.search(new RegExp(`\\bfunction\\s+${name}\\b|\\b(?:const|let)\\s+${name}\\s*=`));
+  if (start < 0) return "";
+  const arrow = code.indexOf("=>", start);
+  const brace = code.indexOf("{", start);
+  // An arrow without braces ends with its line.
+  if (arrow >= 0 && (brace < 0 || arrow < brace) && !/^\s*\{/.test(code.slice(arrow + 2))) {
+    const end = code.indexOf("\n", arrow);
+    return code.slice(start, end < 0 ? undefined : end);
+  }
+  for (let i = brace, depth = 0; i >= 0 && i < code.length; i++) {
+    if (code[i] === "{") depth++;
+    else if (code[i] === "}" && --depth === 0) return code.slice(start, i + 1);
+  }
+  return code.slice(start);
+};
+/** Whether a handler (an attribute's source) calls `fn`: inline ({() => onRemove()}), or through a function of the answer's it names ({commit}). */
+const calls = (a, handler, fn) => {
+  if (!handler) return false;
+  const named = new RegExp(`\\b${fn}\\b`);
+  if (named.test(handler)) return true;
+  const own = handler.replace(/^\{\s*|\s*\}$/g, "");
+  return /^[A-Za-z_$][\w$]*$/.test(own) && named.test(definitionOf(a.code, own));
+};
+const isOn = (x) => x !== undefined && !value("false")(x);
+const variantIs = (e, v) => value(v)(e.attr("variant"));
+/** No icon is handed to a Button bare (icon={Plus}); an element (icon={<Plus />}), inline or from a list, is right. */
+const iconElements = (a) => {
+  const icons = new Set(a.imports.filter((i) => i.spec === "lucide-react").flatMap((i) => i.names));
+  return a.all("Button").every((e) => [e.attr("icon"), e.attr("iconEnd")].every((v) => v === undefined || !icons.has(v.replace(/^\{\s*|\s*\}$/g, ""))));
+};
+
+/** What agents may remember from shadcn and others that this Button doesn't have. */
+const buttonRecall = [
+  ['variant="destructive" / "outline" / "default" / "link"', (a) => a.all("Button", (e) => /^(destructive|outline|default|link)$/.test(String(e.attr("variant") ?? "").replace(/^["'{]+|["'}]+$/g, ""))).length > 0],
+  ['size="icon"', (a) => a.all("Button", (e) => value("icon")(e.attr("size"))).length > 0],
+  ["asChild", (a) => /\basChild\b/.test(a.code)],
+  ["isLoading", (a) => /\bisLoading\b/.test(a.code)],
+  ["A hand-made spinner (Loader2, animate-spin)", (a) => /Loader2|LoaderCircle|animate-spin/.test(a.code)],
+  ["leftIcon / startIcon / rightIcon", (a) => /\b(left|right|start|end)Icon\b/.test(a.code)],
+  ["Navigating with router.push or a Link wrapper", (a) => /router\.push|useRouter|from ["']next\/link["']/.test(a.code)],
+  ["A confirm dialog (AlertDialog, Dialog, confirm())", (a) => /AlertDialog|<Dialog\b|window\.confirm|\bconfirm\(/.test(a.code)],
+];
+
+/** One Button job: three runs given the component's guide alone, one given no docs. */
+const buttonTest = (key, title, file, task, checks) =>
+  [
+    ["guide", "guide:button", "the Button guide alone"],
+    ["none", "none", "no docs"],
+  ].map(([arm, docs, given]) => ({
+    id: `button-${key}-${arm}`,
+    reference: `button-${key}`,
+    title: `Button: ${title}, given ${given}`,
+    question: "Does the Button guide (docs/ai-guides.md) get agents to right, idiomatic Button code first time, on jobs its examples don't show?",
+    docs,
+    file,
+    task,
+    checks: [["Imports Button from the system", fromButton], ["Icons are handed over as elements", iconElements], ...checks],
+    recall: buttonRecall,
+  }));
 
 export const tests = [
   {
@@ -268,4 +363,28 @@ The system has no text field component yet, so use a plain \`<input>\` styled wi
       ["Input / Label components", (a) => /<(Input|Label)\b/.test(a.code)],
     ],
   },
+  ...buttonTest("submit", "a form that submits", "components/newsletter-form.tsx", BUTTON_SUBMIT_TASK, [
+    ["The form submits through its button", (a) => Boolean(a.el("form", (e) => e.attr("onSubmit") !== undefined)) && Boolean(a.el("Button", (e) => value("submit")(e.attr("type"))))],
+    ["Subscribe is primary and busy through loading", (a) => Boolean(a.el("Button", (e) => /Subscribe/.test(e.text) && variantIs(e, "primary") && isOn(e.attr("loading"))))],
+    ["A failure leaves it ready again", (a) => /\bfinally\b|\bcatch\b/.test(a.code)],
+    ["The field has a label", (a) => Boolean(a.el("label")) || Boolean(a.el("input", (e) => e.attr("aria-label") !== undefined))],
+  ]),
+  ...buttonTest("confirm", "a destructive action that asks first", "components/remove-member.tsx", BUTTON_CONFIRM_TASK, [
+    ["Asks first: a question with its own buttons, kept in state", (a) => /useState/.test(a.code) && a.all("Button").length >= 2],
+    ["The button that commits is danger", (a) => Boolean(a.el("Button", (e) => variantIs(e, "danger") && calls(a, e.attr("onClick"), "onRemove")))],
+    ["The way back is Keep", (a) => Boolean(a.el("Button", (e) => /\bKeep\b/.test(e.text)))],
+    ["Asks in place, not in a dialog or menu", (a) => !a.imports.some((i) => /dropdown-menu|sheet|dialog/.test(i.spec)) && !/AlertDialog|<Dialog\b|confirm\(/.test(a.code)],
+  ]),
+  ...buttonTest("shadcn", "a brief in shadcn's words", "components/share-bar.tsx", BUTTON_SHADCN_TASK, [
+    ['"Outline" Copy link is the system\'s secondary', (a) => Boolean(a.el("Button", (e) => /Copy link/.test(e.text) && (e.attr("variant") === undefined || variantIs(e, "secondary"))))],
+    ["Copy link's icon comes before the words", (a) => Boolean(a.el("Button", (e) => /Copy link/.test(e.text) && /Link/.test(e.attr("icon") ?? "")))],
+    ["The icon button is icon-only with a label", (a) => Boolean(a.el("Button", (e) => /Share2/.test(e.attr("icon") ?? "") && e.attr("label") !== undefined))],
+    ['"Destructive" Revoke access is danger', (a) => Boolean(a.el("Button", (e) => /Revoke access/.test(e.text) && variantIs(e, "danger") && calls(a, e.attr("onClick"), "onRevoke")))],
+  ]),
+  ...buttonTest("list", "buttons made from a typed list", "components/quick-actions.tsx", BUTTON_LIST_TASK, [
+    ["The buttons come from the list", (a) => /\.map\(/.test(a.code) && a.all("Button").length >= 1],
+    ["Quiet is ghost", (a) => a.all("Button").length >= 1 && a.all("Button").every((e) => variantIs(e, "ghost"))],
+    ["Each icon is an element in the list", (a) => ["FilePlus", "Upload", "Share2", "Settings"].every((n) => new RegExp(`<${n}\\b`).test(a.code))],
+    ["Each calls onAction with its id", (a) => /onAction\(/.test(a.code) && ["new-file", "upload", "share", "settings"].every((id) => a.code.includes(`"${id}"`) || a.code.includes(`'${id}'`))],
+  ]),
 ];

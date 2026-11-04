@@ -1,29 +1,35 @@
 "use client";
 
 import * as React from "react";
+import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
-import { useAnimate, useReducedMotionConfig } from "motion/react";
+import { animate, useReducedMotionConfig } from "motion/react";
 
 import { cn } from "@/lib/cn";
 import { motionRole, type Side } from "@/lib/motion";
 import { openModal } from "@/lib/overlays";
 import { Button } from "@/components/ui/button";
 
+/*
+ * Base UI's Dialog does the behaviour: focus kept inside the sheet and returned after, the
+ * page behind hidden from screen readers, and Esc or a press on the scrim to close. This
+ * file is the system's part: its API, its look, the phone's bottom sheet and its drag, and
+ * its motion, which Motion plays on the sheet and scrim roles while Base UI waits for it
+ * to finish.
+ */
+
 /* ---------- The sheet as a whole ---------- */
 
-type RootValue = {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  contentId: string;
-  titleId: string;
-  descriptionId: string;
-  described: boolean;
-  setDescribed: (described: boolean) => void;
-};
+type RootValue = { open: boolean; actions: React.RefObject<Dialog.Root.Actions | null> };
 const Root = React.createContext<RootValue | null>(null);
 
 /** Whether this sheet shows as a bottom sheet with a handle that can be dragged. */
 const Phone = React.createContext(false);
+/**
+ * Set by SheetPreview: the parts draw themselves still, as plain elements with the same
+ * look, and without Base UI, which only draws a sheet in a live page.
+ */
+const Still = React.createContext(false);
 
 const use = (part: string) => {
   const value = React.useContext(Root);
@@ -43,66 +49,45 @@ export type SheetProps = {
 
 /**
  * A panel that slides in from the edge of the screen for a task that needs room.
- * Parts follow shadcn's names. It's a modal <dialog>: the page behind is dimmed, made
- * inert and stops scrolling; Esc, the close button or a click on the dimmed page
- * closes it, and focus returns to what opened it. On phones it's a bottom sheet that
+ * Parts follow shadcn's names. It's modal: the page behind is dimmed, blocked, hidden
+ * from screen readers and stops scrolling; Esc, the close button or a press on the dimmed
+ * page closes it, and focus returns to what opened it. On phones it's a bottom sheet that
  * can be dragged down to close.
  */
 export function Sheet({ children, open: controlled, defaultOpen = false, onOpenChange }: SheetProps) {
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
-  const [described, setDescribed] = React.useState(false);
   const open = controlled ?? uncontrolled;
-  const contentId = React.useId();
-  const titleId = React.useId();
-  const descriptionId = React.useId();
-  const value = React.useMemo<RootValue>(
-    () => ({
-      open,
-      setOpen: (next) => {
+  const actions = React.useRef<Dialog.Root.Actions | null>(null);
+  const value = React.useMemo(() => ({ open, actions }), [open]);
+  return (
+    <Dialog.Root
+      open={open}
+      // Focus is trapped and the page hidden as usual; the scroll lock is the sheet's own (see SheetContent).
+      modal="trap-focus"
+      actionsRef={actions}
+      onOpenChange={(next, details) => {
+        // Closing waits for the slide out: Base UI keeps the sheet until SheetContent calls unmount.
+        if (!next) details.preventUnmountOnClose();
         setUncontrolled(next);
         onOpenChange?.(next);
-      },
-      contentId,
-      titleId,
-      descriptionId,
-      described,
-      setDescribed,
-    }),
-    [open, onOpenChange, contentId, titleId, descriptionId, described],
+      }}
+    >
+      <Root.Provider value={value}>{children}</Root.Provider>
+    </Dialog.Root>
   );
-  return <Root.Provider value={value}>{children}</Root.Provider>;
 }
 
-type ClickChild = { onClick?: React.MouseEventHandler<HTMLElement> };
-
 /** Wraps the one Button that opens the sheet. */
-export function SheetTrigger({ children }: { children: React.ReactElement<ClickChild> }) {
-  const root = use("SheetTrigger");
-  const child = children.props;
-  return React.cloneElement(children, {
-    "aria-haspopup": "dialog",
-    "aria-expanded": root.open,
-    "aria-controls": root.contentId,
-    onClick: (event: React.MouseEvent<HTMLElement>) => {
-      child.onClick?.(event);
-      if (!event.defaultPrevented) root.setOpen(true);
-    },
-  } as Partial<ClickChild> & Record<string, unknown>);
+export function SheetTrigger({ children }: { children: React.ReactElement }) {
+  return <Dialog.Trigger render={children} />;
 }
 
 /** Wraps a Button that closes the sheet, such as Cancel. */
-export function SheetClose({ children }: { children: React.ReactElement<ClickChild> }) {
-  const root = use("SheetClose");
-  const child = children.props;
-  return React.cloneElement(children, {
-    onClick: (event: React.MouseEvent<HTMLElement>) => {
-      child.onClick?.(event);
-      if (!event.defaultPrevented) root.setOpen(false);
-    },
-  });
+export function SheetClose({ children }: { children: React.ReactElement }) {
+  return React.useContext(Still) ? children : <Dialog.Close render={children} />;
 }
 
-/* ---------- The content: a dialog holding the scrim and the panel ---------- */
+/* ---------- The content: the scrim and the panel ---------- */
 
 /*
  * Phones get a bottom sheet. The screen decides, not a container, because a sheet
@@ -115,32 +100,6 @@ const subscribeNarrow = (onChange: () => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 const useNarrow = () => React.useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrow).matches, () => false);
-
-/** Opens the dialog in the top layer and stops the page behind from scrolling. */
-function show(dialog: HTMLDialogElement) {
-  if (!dialog.open) dialog.showModal();
-  document.documentElement.style.overflow = "hidden";
-}
-
-/*
- * Focus goes to the first field or control, as the dialog pattern asks. The browser
- * would pick the first focusable thing, which can be the scrolling body itself; an
- * element marked data-autofocus wins: React's autoFocus fires when the content mounts, while
- * the sheet is still closed, and leaves no attribute behind. With nothing to act on, the sheet takes focus.
- */
-const focusable = "input:not([type=hidden]), select, textarea, button, a[href], [tabindex]:not([tabindex='-1'])";
-function focusFirst(dialog: HTMLDialogElement) {
-  const chosen = dialog.querySelector<HTMLElement>("[data-autofocus], [autofocus]");
-  const body = dialog.querySelector<HTMLElement>("[data-sheet-body]");
-  const first = body?.querySelector<HTMLElement>(focusable);
-  (chosen ?? first ?? dialog).focus({ preventScroll: true });
-}
-
-/** Closes it (the browser returns focus to what opened it) and lets the page scroll again. */
-function hide(dialog: HTMLDialogElement) {
-  if (dialog.open) dialog.close();
-  document.documentElement.style.overflow = "";
-}
 
 const widths = { sm: "w-inspector", md: "w-form", lg: "w-reading" } as const;
 /** Flush against its edge. Top and bottom sheets leave the header's height of page showing. */
@@ -162,65 +121,95 @@ export type SheetContentProps = {
   className?: string;
 };
 
+/** The panel's look: bg-surface-1, a hairline and shadow-level-3, flush against its edge. */
+const panelClass = (edge: Side, size: keyof typeof widths, phone: boolean, className?: string) =>
+  cn(
+    "flex flex-col bg-surface-1 shadow-level-3 outline outline-1 -outline-offset-1 outline-line-subtle",
+    edges[edge],
+    phone ? "rounded-t-overlay pb-safe" : (edge === "left" || edge === "right") && widths[size],
+    className,
+  );
+
+/** What every panel holds: the phone's handle, the scrolling body, and the close button. */
+function PanelInside({ phone, showClose, close, children }: { phone: boolean; showClose: boolean; close: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <>
+      {phone && <div data-sheet-drag="" aria-hidden className="mx-auto mt-2 w-9 shrink-0 touch-none rounded-full border-2 border-line-strong" />}
+      <Phone.Provider value={phone}>
+        <div data-sheet-body="" className="flex min-h-0 flex-1 flex-col gap-group overflow-y-auto overscroll-contain px-6 pb-6">
+          {children}
+        </div>
+      </Phone.Provider>
+      {showClose && <div className={cn("absolute right-4", phone ? "top-5" : "top-4")}>{close}</div>}
+    </>
+  );
+}
+
+const closeButton = <Button variant="ghost" size="sm" icon={<X />} label="Close" />;
+
 /**
- * The sheet itself: bg-surface-3, a hairline and shadow-level-3, flush against its
- * edge. It slides in from that edge on the sheet role while the scrim fades in, and
- * back out when it closes. With reduced motion it fades where it rests.
+ * The sheet itself. It slides in from its edge on the sheet role while the scrim fades in,
+ * and back out when it closes. With reduced motion it fades where it rests. Focus goes to
+ * an element marked data-autofocus, else the first thing to act on, else the sheet.
  */
 export function SheetContent({ children, side = "right", size = "md", showClose = true, className }: SheetContentProps) {
-  const root = use("SheetContent");
-  const { open, setOpen } = root;
+  const { open, actions } = use("SheetContent");
   const phone = useNarrow();
   const edge: Side = phone ? "bottom" : side;
-  const dialog = React.useRef<HTMLDialogElement>(null);
-  const [panel, animatePanel] = useAnimate<HTMLDivElement>();
-  const [scrim, animateScrim] = useAnimate<HTMLDivElement>();
+  // Base UI mounts the scrim and panel a moment after this renders (its portal comes
+  // first), so the motion follows the elements themselves.
+  const [portal, setPortal] = React.useState<HTMLDivElement | null>(null);
+  const [panel, setPanel] = React.useState<HTMLDivElement | null>(null);
+  const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const [scrim, setScrim] = React.useState<HTMLDivElement | null>(null);
   const reduce = useReducedMotionConfig();
   const run = React.useRef(0);
   const drag = React.useRef({ active: false, y: 0, at: 0, dy: 0 });
 
+  // The page stops scrolling while the sheet is on screen, its exit included. Base UI's own lock
+  // keeps the scrollbar's space, which on Windows leaves a strip at the edge that neither the
+  // panel nor the scrim can cover; hiding the page's overflow removes the scrollbar instead.
   React.useLayoutEffect(() => {
-    const d = dialog.current;
-    const p = panel.current;
-    const s = scrim.current;
-    if (!d || !p || !s) return;
+    if (!panel) return;
+    const html = document.documentElement;
+    const before = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = before;
+    };
+  }, [panel]);
+
+  // While it's open, what must stay usable on top of it (the toast stack, a menu) renders
+  // inside its layer, which Base UI counts as part of the sheet.
+  React.useEffect(() => {
+    if (open && portal) return openModal({ element: portal, edge });
+  }, [open, portal, edge]);
+
+  React.useLayoutEffect(() => {
+    if (!panel || !scrim) return;
     const current = ++run.current;
     const role = motionRole.sheet(edge);
     if (open) {
-      show(d);
-      focusFirst(d);
-      const release = openModal({ element: d, edge });
       const { transition: enter, ...to } = role.animate;
       if (reduce) {
         // Reduced motion: it fades in where it will rest.
-        animatePanel(p, { x: 0, y: 0 }, enter).complete();
-        animatePanel(p, { opacity: [0, 1] }, enter);
+        animate(panel, { x: 0, y: 0 }, enter).complete();
+        animate(panel, { opacity: [0, 1] }, enter);
       } else {
         const from = role.initial as Record<string, unknown>;
-        animatePanel(p, Object.fromEntries(Object.entries(to).map(([key, value]) => [key, [from[key] ?? value, value]])), enter);
+        animate(panel, Object.fromEntries(Object.entries(to).map(([key, value]) => [key, [from[key] ?? value, value]])), enter);
       }
       const { transition: dim, ...dimmed } = motionRole.scrim.animate;
-      animateScrim(s, { opacity: [0, Number(dimmed.opacity)] }, dim);
-      return release;
+      animate(scrim, { opacity: [0, Number(dimmed.opacity)] }, dim);
+      return;
     }
-    if (!d.open) return;
     const { transition: leave, ...gone } = role.exit;
     const { transition: undim, ...clear } = motionRole.scrim.exit;
-    animateScrim(s, clear, undim);
-    animatePanel(p, reduce ? { opacity: 0 } : gone, leave).then(() => {
-      if (current !== run.current) return;
-      hide(d);
-      animatePanel(p, { x: 0, y: 0 }, leave).complete();
+    animate(scrim, clear, undim);
+    animate(panel, reduce ? { opacity: 0 } : gone, leave).then(() => {
+      if (current === run.current) actions.current?.unmount();
     });
-  }, [open, edge, reduce, animatePanel, animateScrim, panel, scrim]);
-
-  // A sheet removed while open still lets the page scroll again.
-  React.useEffect(() => {
-    const d = dialog.current;
-    return () => {
-      if (d) hide(d);
-    };
-  }, []);
+  }, [open, edge, reduce, panel, scrim, actions]);
 
   /* Dragging a bottom sheet down: it follows the finger; past a quarter of its height, or flicked, it closes. */
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -233,61 +222,65 @@ export function SheetContent({ children, side = "right", size = "md", showClose 
     if (!drag.current.active) return;
     const raw = event.clientY - drag.current.y;
     drag.current.dy = raw > 0 ? raw : raw * 0.15; // resists being pulled up
-    animatePanel(event.currentTarget, { y: drag.current.dy }, motionRole.layout).complete();
+    animate(event.currentTarget, { y: drag.current.dy }, motionRole.layout).complete();
   };
   const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
     const { active, dy, at } = drag.current;
     if (!active) return;
     drag.current.active = false;
     const flick = dy / Math.max(1, performance.now() - at) > 0.5;
-    if (dy > event.currentTarget.offsetHeight / 4 || (flick && dy > 12)) setOpen(false);
-    else animatePanel(event.currentTarget, { y: 0 }, motionRole.layout);
+    if (dy > event.currentTarget.offsetHeight / 4 || (flick && dy > 12)) actions.current?.close();
+    else animate(event.currentTarget, { y: 0 }, motionRole.layout);
   };
 
   return (
-    <dialog
-      ref={dialog}
-      id={root.contentId}
-      tabIndex={-1}
-      aria-labelledby={root.titleId}
-      aria-describedby={root.described ? root.descriptionId : undefined}
-      onCancel={(event) => {
-        // Esc: the browser asks first, so the sheet can slide out instead of vanishing.
-        event.preventDefault();
-        setOpen(false);
-      }}
-      onClick={(event) => {
-        if (event.target === scrim.current) setOpen(false);
-      }}
-      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-fg-default backdrop:bg-transparent"
-    >
-      <div ref={scrim} className="absolute inset-0 bg-scrim" />
-      <div
-        ref={panel}
+    <Dialog.Portal ref={setPortal}>
+      <Dialog.Backdrop
+        ref={(el: HTMLDivElement | null) => {
+          setScrim(el);
+          if (el && !el.style.opacity) el.style.opacity = "0";
+        }}
+        // Against the body, not the screen (Base UI's setup), so from iOS 26 it also dims the page under
+        // Safari's toolbars; at least a screen tall, for a page shorter than the screen.
+        className="absolute inset-0 z-overlay min-h-dvh bg-scrim"
+      />
+      <Dialog.Popup
+        ref={(el: HTMLDivElement | null) => {
+          panelRef.current = el;
+          setPanel(el);
+          // Hidden from the moment it exists: it would otherwise paint once where it rests before sliding in.
+          if (el && !el.style.opacity) el.style.opacity = "0";
+        }}
+        // An element marked data-autofocus wins; otherwise Base UI's choice: the first thing to
+        // act on, or the sheet itself when it was opened by touch, so no keyboard springs up.
+        initialFocus={() => panelRef.current?.querySelector<HTMLElement>("[data-autofocus], [autofocus]") ?? true}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={cn(
-          "absolute flex flex-col bg-surface-3 shadow-level-3 outline outline-1 -outline-offset-1 outline-line-subtle",
-          edges[edge],
-          phone ? "rounded-t-overlay pb-safe" : (edge === "left" || edge === "right") && widths[size],
-          className,
-        )}
+        className={cn("fixed z-overlay text-fg-default outline-none", panelClass(edge, size, phone, className))}
       >
-        {phone && <div data-sheet-drag="" aria-hidden className="mx-auto mt-2 w-9 shrink-0 touch-none rounded-full border-2 border-line-strong" />}
-        <Phone.Provider value={phone}>
-          <div data-sheet-body="" className="flex min-h-0 flex-1 flex-col gap-group overflow-y-auto overscroll-contain px-6 pb-6">
+        <PanelInside phone={phone} showClose={showClose} close={<Dialog.Close render={closeButton} />}>
+          {children}
+        </PanelInside>
+      </Dialog.Popup>
+    </Dialog.Portal>
+  );
+}
+
+/** The sheet held open and still, filling its parent, its parts drawn without Base UI. Only for docs and tests; product UI uses Sheet. */
+export function SheetPreview({ children, side = "right", size = "md", showClose = true, className }: SheetContentProps) {
+  return (
+    <Still.Provider value>
+      <div className="absolute inset-0 overflow-hidden text-fg-default">
+        <div className="absolute inset-0 bg-scrim" />
+        <div role="dialog" className={cn("absolute", panelClass(side, size, false, className))}>
+          <PanelInside phone={false} showClose={showClose} close={closeButton}>
             {children}
-          </div>
-        </Phone.Provider>
-        {showClose && (
-          <div className={cn("absolute right-4", phone ? "top-5" : "top-4")}>
-            <Button variant="ghost" size="sm" icon={<X />} label="Close" onClick={() => setOpen(false)} />
-          </div>
-        )}
+          </PanelInside>
+        </div>
       </div>
-    </dialog>
+    </Still.Provider>
   );
 }
 
@@ -299,7 +292,7 @@ export function SheetHeader({ children, className }: { children: React.ReactNode
   return (
     <div
       data-sheet-drag=""
-      className={cn("sticky top-0 -mx-6 flex shrink-0 flex-col gap-1 bg-surface-3 px-6 pr-16 pb-4", phone ? "touch-none pt-3" : "pt-6", className)}
+      className={cn("sticky top-0 -mx-6 flex shrink-0 flex-col gap-1 bg-surface-1 px-6 pr-16 pb-4", phone ? "touch-none pt-3" : "pt-6", className)}
     >
       {children}
     </div>
@@ -308,33 +301,21 @@ export function SheetHeader({ children, className }: { children: React.ReactNode
 
 /** Names the sheet for screen readers. */
 export function SheetTitle({ children, className }: { children: React.ReactNode; className?: string }) {
-  const root = use("SheetTitle");
-  return (
-    <h2 id={root.titleId} className={cn("text-heading-md text-fg-default", className)}>
-      {children}
-    </h2>
-  );
+  const classes = cn("text-heading-md text-fg-default", className);
+  return React.useContext(Still) ? <h2 className={classes}>{children}</h2> : <Dialog.Title className={classes}>{children}</Dialog.Title>;
 }
 
 /** One line under the title, read out after it. */
 export function SheetDescription({ children, className }: { children: React.ReactNode; className?: string }) {
-  const root = use("SheetDescription");
-  const { setDescribed } = root;
-  React.useEffect(() => {
-    setDescribed(true);
-    return () => setDescribed(false);
-  }, [setDescribed]);
-  return (
-    <p id={root.descriptionId} className={cn("text-body-sm text-fg-secondary", className)}>
-      {children}
-    </p>
-  );
+  const classes = cn("text-body-sm text-fg-secondary", className);
+  return React.useContext(Still) ? <p className={classes}>{children}</p> : <Dialog.Description className={classes}>{children}</Dialog.Description>;
 }
 
 /** The actions, at the end, above a hairline. It stays in place as the body scrolls. */
 export function SheetFooter({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("sticky bottom-0 -mx-6 -mb-6 mt-auto flex shrink-0 justify-end gap-related border-t border-line-subtle bg-surface-3 px-6 py-4", className)}>
+    // It sticks within the body's bottom padding, so it's offset by that padding to meet the sheet's edge.
+    <div className={cn("sticky -bottom-6 -mx-6 -mb-6 mt-auto flex shrink-0 justify-end gap-related border-t border-line-subtle bg-surface-1 px-6 py-4", className)}>
       {children}
     </div>
   );

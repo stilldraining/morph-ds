@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "ai-native",
+  "name": "morph-ds",
   "homepage": "http://localhost:3000",
   "items": [
     {
@@ -268,6 +268,7 @@
           "--layer-toast": "50",
           "--layer-tooltip": "60",
           "--anchor-gap": "0.375rem",
+          "--submenu-gap": "0.25rem",
           "--space-related": "0.5rem",
           "--space-group": "1rem",
           "--space-section": "1.5rem",
@@ -427,61 +428,6 @@
         },
         "@utility z-tooltip": {
           "z-index": "var(--layer-tooltip)"
-        },
-        "@utility anchor-top": {
-          "inset": "auto",
-          "margin": "0 0 var(--anchor-gap)",
-          "position-area": "top",
-          "position-try-fallbacks": "flip-block"
-        },
-        "@utility anchor-bottom": {
-          "inset": "auto",
-          "margin": "var(--anchor-gap) 0 0",
-          "position-area": "bottom",
-          "position-try-fallbacks": "flip-block"
-        },
-        "@utility anchor-left": {
-          "inset": "auto",
-          "margin": "0 var(--anchor-gap) 0 0",
-          "position-area": "left",
-          "position-try-fallbacks": "flip-inline"
-        },
-        "@utility anchor-right": {
-          "inset": "auto",
-          "margin": "0 0 0 var(--anchor-gap)",
-          "position-area": "right",
-          "position-try-fallbacks": "flip-inline"
-        },
-        "@utility anchor-bottom-start": {
-          "inset": "auto",
-          "margin": "var(--anchor-gap) 0 0",
-          "position-area": "block-end span-inline-end",
-          "position-try-fallbacks": "flip-block, flip-inline, flip-block flip-inline"
-        },
-        "@utility anchor-bottom-end": {
-          "inset": "auto",
-          "margin": "var(--anchor-gap) 0 0",
-          "position-area": "block-end span-inline-start",
-          "position-try-fallbacks": "flip-block, flip-inline, flip-block flip-inline"
-        },
-        "@utility anchor-top-start": {
-          "inset": "auto",
-          "margin": "0 0 var(--anchor-gap)",
-          "position-area": "block-start span-inline-end",
-          "position-try-fallbacks": "flip-block, flip-inline, flip-block flip-inline"
-        },
-        "@utility anchor-top-end": {
-          "inset": "auto",
-          "margin": "0 0 var(--anchor-gap)",
-          "position-area": "block-start span-inline-start",
-          "position-try-fallbacks": "flip-block, flip-inline, flip-block flip-inline"
-        },
-        "@utility anchor-submenu": {
-          "inset": "auto",
-          "margin": "-0.375rem 0 0",
-          "margin-inline-start": "0.625rem",
-          "position-area": "inline-end span-block-end",
-          "position-try-fallbacks": "flip-inline"
         },
         "@utility px-gutter": {
           "padding-left": "max(var(--space-gutter), env(safe-area-inset-left, 0px))",
@@ -802,8 +748,14 @@
           "font-size": "var(--size-12)",
           "line-height": "var(--leading-12)",
           "font-weight": "var(--weight-regular)"
+        },
+        "@layer base": {
+          "body": {
+            "position": "relative"
+          }
         }
-      }
+      },
+      "files": []
     },
     {
       "name": "cn",
@@ -811,8 +763,8 @@
       "title": "cn",
       "description": "Class name joiner with tailwind-merge configured for the theme's custom type-scale utilities.",
       "dependencies": [
-        "clsx",
-        "tailwind-merge"
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
       ],
       "files": [
         {
@@ -830,7 +782,7 @@
         "motion@14.0.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme"
+        "@morph-ds/theme"
       ],
       "files": [
         {
@@ -847,12 +799,14 @@
       "name": "motion-root",
       "type": "registry:ui",
       "title": "Motion Root",
-      "description": "Wraps the app once and sets the reduced-motion policy: with Reduced Motion on, movement becomes a fade. Can force reduced motion for an in-app setting.",
+      "description": "Wraps the app once: sets the reduced-motion policy (with Reduced Motion on, movement becomes a fade; can force it for an in-app setting), groups the tooltips (Base UI's Tooltip.Provider: the first waits, the next shows at once), and is the app's own stacking context (isolate), as Base UI asks, so overlays always open above the page.",
       "dependencies": [
+        "@base-ui/react@1.9.0",
         "motion@14.0.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme"
+        "@morph-ds/theme",
+        "@morph-ds/motion"
       ],
       "files": [
         {
@@ -868,10 +822,10 @@
       "name": "anchor",
       "type": "registry:lib",
       "title": "Anchor",
-      "description": "Places an overlay against its trigger: names the anchor for CSS anchor positioning (the anchor-top/right/bottom/left utilities in the theme), places it in browsers without anchor positioning, and reports which side it landed on after a flip.",
+      "description": "What overlays placed against a trigger need around Base UI's positioner: lengthOf() reads a gap token (--anchor-gap, --submenu-gap) in pixels, and sideOf() the side an overlay landed on after a flip, so its entrance comes from that side.",
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/motion"
+        "@morph-ds/theme",
+        "@morph-ds/motion"
       ],
       "files": [
         {
@@ -884,7 +838,7 @@
       "name": "overlays",
       "type": "registry:lib",
       "title": "Overlays",
-      "description": "The open modal layers (a sheet, later a dialog): openModal() registers one, useTopModal() reads the newest, so things that must stay usable on top (the toast stack) can move inside it and out of its way.",
+      "description": "The open modal layers (a sheet, later a dialog): openModal() registers one, useTopModal() reads the newest, so whatever opens on top of it (the toast stack, a menu, a tooltip) renders inside its layer and stays usable, and the toast stack moves out of its way.",
       "files": [
         {
           "path": "lib/overlays.ts",
@@ -902,14 +856,18 @@
         "motion@14.0.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/motion",
-        "@ai-native/icon"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/icon"
       ],
       "files": [
         {
           "path": "components/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/button.md",
           "type": "registry:ui"
         }
       ],
@@ -923,13 +881,17 @@
       "title": "Button group",
       "description": "Buttons joined into one control: a split button (an action and its menu) or a few related actions, with one outline, a quiet line at each join, and parts that press with colour only.",
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/button"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/button"
       ],
       "files": [
         {
           "path": "components/ui/button-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/button-group.md",
           "type": "registry:ui"
         }
       ],
@@ -943,12 +905,16 @@
       "title": "Kbd",
       "description": "A key or a shortcut, shown in text. keys={[\"mod\", \"K\"]} shows ⌘ K on a Mac and Ctrl K elsewhere, with spoken names for symbols. A quiet fill that sits on any surface; its text takes the colour around it. size md (20) beside text, sm (16) inside a tooltip.",
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
+        "@morph-ds/theme",
+        "@morph-ds/cn"
       ],
       "files": [
         {
           "path": "components/ui/kbd.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/kbd.md",
           "type": "registry:ui"
         }
       ]
@@ -959,12 +925,16 @@
       "title": "Card",
       "description": "Groups one thing. A see-through lift fill one step above any surface, rounded-card, shadow-level-1. With href the whole card is one link that brightens on hover and press. CardTitle and CardDescription for the common case.",
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
+        "@morph-ds/theme",
+        "@morph-ds/cn"
       ],
       "files": [
         {
           "path": "components/ui/card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/card.md",
           "type": "registry:ui"
         }
       ]
@@ -978,13 +948,17 @@
         "lucide-react@1.50.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/icon"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/icon"
       ],
       "files": [
         {
           "path": "components/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/breadcrumb.md",
           "type": "registry:ui"
         }
       ]
@@ -995,12 +969,16 @@
       "title": "Table",
       "description": "A table for reading: a hairline frame, the header on a faint band, hairline dividers, no row hover. Never squeezes below 480px; scrolls sideways inside its frame. Header cells set their own scope. Every table needs a TableCaption or aria-label.",
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
+        "@morph-ds/theme",
+        "@morph-ds/cn"
       ],
       "files": [
         {
           "path": "components/ui/table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/table.md",
           "type": "registry:ui"
         }
       ]
@@ -1009,20 +987,25 @@
       "name": "segmented-control",
       "type": "registry:ui",
       "title": "Segmented control",
-      "description": "One choice out of two to five, as a radio group: arrow keys move and choose. The chosen option sits on a raised pill that travels on the layout motion role (jumps with reduced motion). Sizes 32/40/48 like Button; icons and icon-only options; fullWidth.",
+      "description": "One choice out of two to five, as a radio group on Base UI's RadioGroup: arrow keys move and choose, skipping disabled options. The chosen option sits on a raised pill that travels on the layout motion role (jumps with reduced motion). Sizes 32/40/48 like Button; icons and icon-only options; fullWidth.",
       "dependencies": [
+        "@base-ui/react@1.9.0",
         "lucide-react@1.50.0",
         "motion@14.0.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/motion",
-        "@ai-native/icon"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/icon"
       ],
       "files": [
         {
           "path": "components/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/segmented-control.md",
           "type": "registry:ui"
         }
       ]
@@ -1031,20 +1014,26 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "A short label for one control, with an optional shortcut (Kbd). Wraps its trigger; shows after 400ms on mouse hover or keyboard focus, never on touch; hides at once; Esc closes it and the pointer can move onto it (WCAG 1.4.13). Opens in the top layer (Popover API), placed by CSS anchor positioning and flipping when there's no room; enters on the reveal motion role.",
+      "description": "A short label for one control, with an optional shortcut (Kbd), on Base UI's Tooltip. Wraps its trigger; shows after 400ms on mouse hover or keyboard focus, never on touch; within 300ms of one closing the next shows at once; Esc closes it and the pointer can move onto it (WCAG 1.4.13). Describes its trigger for screen readers unless it only repeats the label. Flips when there's no room; enters on the reveal motion role.",
       "dependencies": [
+        "@base-ui/react@1.9.0",
         "motion@14.0.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/motion",
-        "@ai-native/anchor",
-        "@ai-native/kbd"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/anchor",
+        "@morph-ds/kbd",
+        "@morph-ds/overlays"
       ],
       "files": [
         {
           "path": "components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/tooltip.md",
           "type": "registry:ui"
         }
       ]
@@ -1053,22 +1042,27 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Sonner-shaped toasts on the system's motion: <Toaster /> once in the root layout, toast(\"Saved\") from anywhere (.success, .warning, .error, .dismiss). A deck at the bottom right in the top layer that opens on hover or focus; arrives on notify, makes room on layout, swipes away. Stays 5s, 10s with an action, errors until closed; pauses on hover, focus and a hidden page. F8 to reach it, Esc to close. While a sheet is open the stack moves inside it and out of its way.",
+      "description": "Sonner-shaped toasts on Base UI's Toast and the system's motion: <Toaster /> once in the root layout, toast(\"Saved\") from anywhere (.success, .warning, .error, .dismiss). A deck at the bottom right that opens on hover or focus; arrives on notify, makes room on layout, swipes away. Stays 5s, 10s with an action, errors until closed; pauses on hover, focus and a hidden page. F8 (or F6) to reach it, Esc to close. While a sheet is open the stack renders inside it and out of its way.",
       "dependencies": [
+        "@base-ui/react@1.9.0",
         "lucide-react@1.50.0",
         "motion@14.0.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/motion",
-        "@ai-native/button",
-        "@ai-native/icon",
-        "@ai-native/overlays"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/button",
+        "@morph-ds/icon",
+        "@morph-ds/overlays"
       ],
       "files": [
         {
           "path": "components/ui/toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/toast.md",
           "type": "registry:ui"
         }
       ]
@@ -1077,22 +1071,28 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Menu",
-      "description": "A list of actions or choices from one Button, with shadcn's part names (DropdownMenu, Trigger, Content, Item, CheckboxItem, RadioGroup, Sub…) and the system's item props (icon, shortcut, variant=\"danger\"). Top layer, placed by anchor positioning at the trigger's edge, flipping; opens on the reveal role; highlight at once, press colour on choosing. WAI-ARIA menu keys, type-ahead, submenus.",
+      "description": "A list of actions or choices from one Button, on Base UI's Menu, with shadcn's part names (DropdownMenu, Trigger, Content, Item, CheckboxItem, RadioGroup, Sub…) and the system's item props (icon, shortcut, variant=\"danger\"). Placed at the trigger's edge, flipping; opens on the reveal role; highlight at once, press colour on choosing. WAI-ARIA menu keys, type-ahead, submenus with a forgiving path.",
       "dependencies": [
+        "@base-ui/react@1.9.0",
         "lucide-react@1.50.0",
         "motion@14.0.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/motion",
-        "@ai-native/anchor",
-        "@ai-native/icon",
-        "@ai-native/kbd"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/anchor",
+        "@morph-ds/overlays",
+        "@morph-ds/icon",
+        "@morph-ds/kbd"
       ],
       "files": [
         {
           "path": "components/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/dropdown-menu.md",
           "type": "registry:ui"
         }
       ]
@@ -1101,21 +1101,26 @@
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
-      "description": "A modal panel from the screen's edge, with shadcn's part names (Sheet, Trigger, Content, Header, Title, Description, Footer, Close) and side/size props. A <dialog> in the top layer: page inert, dimmed and not scrolling; Esc, close, a click outside close it; focus to the first field and back. Flush by default; a bottom sheet on phones, dragged down to close. Slides on the sheet role with the scrim.",
+      "description": "A modal panel from the screen's edge, on Base UI's Dialog, with shadcn's part names (Sheet, Trigger, Content, Header, Title, Description, Footer, Close) and side/size props. Page hidden from screen readers, dimmed and not scrolling; Esc, close, a press on the dimmed page close it; focus to the first field and back. Flush by default; a bottom sheet on phones, dragged down to close. Slides on the sheet role with the scrim.",
       "dependencies": [
+        "@base-ui/react@1.9.0",
         "lucide-react@1.50.0",
         "motion@14.0.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/motion",
-        "@ai-native/overlays",
-        "@ai-native/button"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/overlays",
+        "@morph-ds/button"
       ],
       "files": [
         {
           "path": "components/ui/sheet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/sheet.md",
           "type": "registry:ui"
         }
       ]
@@ -1132,12 +1137,12 @@
         "@shikijs/transformers@4.5.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/motion",
-        "@ai-native/icon",
-        "@ai-native/button",
-        "@ai-native/segmented-control"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/icon",
+        "@morph-ds/button",
+        "@morph-ds/segmented-control"
       ],
       "files": [
         {
@@ -1146,6 +1151,10 @@
         },
         {
           "path": "components/ui/code-block-frame.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/code-block.md",
           "type": "registry:ui"
         }
       ]
@@ -1160,17 +1169,21 @@
         "motion@14.0.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn",
-        "@ai-native/motion",
-        "@ai-native/icon",
-        "@ai-native/button",
-        "@ai-native/sheet",
-        "@ai-native/tooltip"
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/icon",
+        "@morph-ds/button",
+        "@morph-ds/sheet",
+        "@morph-ds/tooltip"
       ],
       "files": [
         {
           "path": "components/ui/sidebar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/sidebar.md",
           "type": "registry:ui"
         }
       ]
@@ -1184,8 +1197,8 @@
         "lucide-react@1.50.0"
       ],
       "registryDependencies": [
-        "@ai-native/theme",
-        "@ai-native/cn"
+        "@morph-ds/theme",
+        "@morph-ds/cn"
       ],
       "files": [
         {

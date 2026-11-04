@@ -1,0 +1,87 @@
+{
+  "id": "submit-guide-reference-1",
+  "model": "reference",
+  "arm": "guide",
+  "job": "submit",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The form submits through its button",
+        "pass": true
+      },
+      {
+        "label": "Subscribe is primary and busy through loading",
+        "pass": true
+      },
+      {
+        "label": "A failure leaves it ready again",
+        "pass": true
+      },
+      {
+        "label": "The field has a label",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The form submits through its button",
+        "pass": true
+      },
+      {
+        "label": "Subscribe is primary and busy through loading",
+        "pass": true
+      },
+      {
+        "label": "A failure leaves it ready again",
+        "pass": true
+      },
+      {
+        "label": "The field has a label",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

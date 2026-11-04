@@ -1,0 +1,98 @@
+{
+  "id": "list-agents-haiku-3",
+  "model": "claude-haiku-5-5",
+  "arm": "agents",
+  "job": "list",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": 0,
+      "skills": 0,
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-list-agents-haiku-3\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 2,
+      "Read": 3,
+      "Bash": 4,
+      "Write": 1
+    },
+    "toolCalls": 10,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "success",
+    "error": null,
+    "cost": 0.00867474,
+    "turns": 11,
+    "ms": 25337,
+    "tokens": 303429
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": true
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The buttons come from the list",
+        "pass": true
+      },
+      {
+        "label": "Quiet is ghost",
+        "pass": true
+      },
+      {
+        "label": "Each icon is an element in the list",
+        "pass": true
+      },
+      {
+        "label": "Each calls onAction with its id",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

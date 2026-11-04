@@ -108,8 +108,13 @@ export function readTokens() {
     mediaBlocks[r.selector] = { ...mediaBlocks[r.selector], ...nested };
   }
 
+  // The body's own declarations in @layer base (not its @apply line), which a project needs too.
+  const base = rules.find((r) => r.selector === "@layer base");
+  const baseBody = Object.fromEntries(Object.entries((base && parseBody(base.body).nested.body) ?? {}).filter(([name]) => !name.startsWith("@")));
+
   return {
     root: merged(":root"),
+    baseBody,
     mediaBlocks,
     tint: merged('[data-theme="violet-tint"]'),
     depth: merged('[data-depth="shadow"]'),

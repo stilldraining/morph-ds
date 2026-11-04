@@ -1,0 +1,111 @@
+{
+  "id": "confirm-guide-sonnet-1",
+  "model": "claude-sonnet-5-5",
+  "arm": "guide",
+  "job": "confirm",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": 0,
+      "skills": 0,
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-confirm-guide-sonnet-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 3,
+      "Bash": 6,
+      "Write": 1,
+      "Edit": 1
+    },
+    "toolCalls": 12,
+    "readGuide": false,
+    "readComponent": true,
+    "readAgentsMd": false,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "success",
+    "error": null,
+    "cost": 0.20400149999999997,
+    "turns": 13,
+    "ms": 60560,
+    "tokens": 517200
+  },
+  "final": {
+    "types": [],
+    "rules": [
+      "line 24: rule 14: arbitrary transition list; use transition-state, or Motion for movement (transition-[opacity)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": false
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "draft": {
+    "types": [
+      "line 32: TS2322: Type '{ variant: \"secondary\"; }' is not assignable to type 'IntrinsicAttributes & ButtonProps'.",
+      "line 33: TS2322: Type '{ variant: \"danger\"; onClick: () => void; }' is not assignable to type 'IntrinsicAttributes & ButtonProps'."
+    ],
+    "rules": [
+      "line 24: rule 14: arbitrary transition list; use transition-state, or Motion for movement (transition-[opacity)"
+    ],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": false
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": true
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A confirm dialog (AlertDialog, Dialog, confirm())"
+    ]
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

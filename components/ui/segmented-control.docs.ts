@@ -23,7 +23,7 @@ export const segmentedControlDocs: ComponentDocs = {
   },
   keyboard: [
     { keys: ["Tab"], does: "Moves into the group, onto the chosen option, and out again." },
-    { keys: ["←", "→"], does: "Moves to the previous or next option and chooses it, wrapping round." },
+    { keys: ["←", "→"], does: "Moves to the previous or next option and chooses it, wrapping round and skipping disabled ones." },
     { keys: ["↑", "↓"], does: "The same as left and right." },
   ],
   accessibility: [

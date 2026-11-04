@@ -1,0 +1,97 @@
+{
+  "id": "submit-none-sonnet-4",
+  "model": "claude-sonnet-5-5",
+  "arm": "none",
+  "job": "submit",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": 0,
+      "skills": 0,
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-submit-none-sonnet-4\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 4,
+      "Write": 1
+    },
+    "toolCalls": 6,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "outcome": "success",
+    "error": null,
+    "cost": 0.1335655,
+    "turns": 7,
+    "ms": 16909,
+    "tokens": 146980
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The form submits through its button",
+        "pass": true
+      },
+      {
+        "label": "Subscribe is primary and busy through loading",
+        "pass": true
+      },
+      {
+        "label": "A failure leaves it ready again",
+        "pass": true
+      },
+      {
+        "label": "The field has a label",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "The form submits through its button",
+        "pass": true
+      },
+      {
+        "label": "Subscribe is primary and busy through loading",
+        "pass": true
+      },
+      {
+        "label": "A failure leaves it ready again",
+        "pass": true
+      },
+      {
+        "label": "The field has a label",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

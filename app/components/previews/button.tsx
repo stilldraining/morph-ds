@@ -42,13 +42,15 @@ function render(s: PreviewState) {
   const variant = s.variant as Variant;
   const { text, Glyph } = content[variant];
   const only = s.icon === "only";
+  // Only a secondary or ghost button can be a toggle (the type says so too), and only the
+  // Selected state shows one.
+  const look = canSelect(variant) && s.state === "selected" ? { variant: variant as "secondary" | "ghost", pressed: true } : { variant };
   const props = {
-    variant,
+    ...look,
     size: s.size as "sm" | "md" | "lg",
     icon: s.icon === "before" || only ? <Glyph /> : undefined,
     loading: s.state === "loading",
     disabled: s.state === "disabled",
-    pressed: s.state === "selected" || undefined,
     "data-force": held[s.state],
     ...(s.icon === "after" ? { iconEnd: <ChevronDown /> } : {}),
   };

@@ -18,6 +18,6 @@
     "hooks": "@/hooks"
   },
   "registries": {
-    "@ai-native": "http://localhost:3000/r/{name}.json"
+    "@morph-ds": "http://localhost:3000/r/{name}.json"
   }
 }
