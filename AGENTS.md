@@ -12,7 +12,7 @@ This repository is a design system that lives in code. It produces user interfac
 - **The owner leads; the AI proposes.** Decisions about direction are the owner's. Propose with reasoning and alternatives in plain English, then build what is agreed.
 - **Build slowly and properly.** Foundations first, then the most basic components, each with every state, on every color, in layout, with its motion and icons, before moving on.
 - **Show work as artifacts.** The owner reviews through generated pages, not through code. Keep them low on noise: specimen grids, few words.
-- **Nothing leaves the machine.** No pushing, publishing or hosting unless the owner asks. Commits are local, and only when asked.
+- **Private until the owner says otherwise.** The code lives in a private GitHub repository, `stilldraining/morph-ds`. Commit and push only when asked; nothing is published or hosted (npm, public pages) unless the owner asks.
 - **Motion is part of the system's DNA.** Every component is designed with its motion: alone, and in relation to what is around it. Motion is never an afterthought: decide what moves, with which role, and what reduced motion leaves while the component is being designed, before it is built. A component without its motion decided is not done.
 - **Prove, don't assume.** Run the checks, build it, look at it, and say plainly what was and was not verified.
 
