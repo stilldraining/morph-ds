@@ -7,7 +7,7 @@ Build `NewsletterForm`: a form with an email field labelled "Email" and a Subscr
 - Submitting the form calls `onSubscribe(email)`, which returns a promise. While it's pending, the button shows it's busy.
 - If it fails, the button can be used again.
 
-The system has no text field component yet, so use a plain `<input>` styled with the system's tokens. Export it as `export function NewsletterForm(props: { onSubscribe: (email: string) => Promise<void> })`.
+Export it as `export function NewsletterForm(props: { onSubscribe: (email: string) => Promise<void> })`.
 
 ## How to answer
 

@@ -4,7 +4,7 @@ You are working in a product's codebase: a TypeScript app built with React 19, N
 
 Build `ProfileCard`: a card with the heading "Profile", the line "How others see you on the team.", two labelled text fields, Name and Email, and a row at the end with Cancel and Save, Save being the main action.
 
-The system has no text field component yet, so use a plain `<input>` styled with the system's tokens. Export it as `export function ProfileCard()`.
+Export it as `export function ProfileCard()`.
 
 ## How to answer
 

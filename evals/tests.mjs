@@ -74,7 +74,7 @@ const BUTTON_SUBMIT_TASK = `Build \`NewsletterForm\`: a form with an email field
 - Submitting the form calls \`onSubscribe(email)\`, which returns a promise. While it's pending, the button shows it's busy.
 - If it fails, the button can be used again.
 
-The system has no text field component yet, so use a plain \`<input>\` styled with the system's tokens. Export it as \`export function NewsletterForm(props: { onSubscribe: (email: string) => Promise<void> })\`.`;
+Export it as \`export function NewsletterForm(props: { onSubscribe: (email: string) => Promise<void> })\`.`;
 
 const BUTTON_CONFIRM_TASK = `Build \`RemoveMember\`, the action at the end of a team member's row in a list of members.
 
@@ -98,6 +98,13 @@ const BUTTON_LIST_TASK = `Build \`QuickActions\`: a row of quiet buttons made fr
 Export it as \`export function QuickActions(props: { onAction: (id: string) => void })\`.`;
 
 const fromButton = (a) => a.imports.some((i) => i.spec === "@/components/ui/button");
+/** The system's Text field: Inputs from the system, each in a Field with a FieldLabel. */
+const textFields = (a) =>
+  a.imports.some((i) => i.spec === "@/components/ui/input" && i.names.includes("Input")) &&
+  a.all("Input").length >= 1 &&
+  a.all("Input").every((input) => a.all("Field", (f) => f.src.includes(input.src) && /<FieldLabel\b/.test(f.src)).length > 0);
+/** A check on plain <input>s, passed instead by the Text field when the answer has no plain ones. */
+const plainOr = (check) => (a) => (a.all("input").length === 0 ? textFields(a) : check(a) && (a.all("Input").length === 0 || textFields(a)));
 /** The source of a function the answer defines by name (function f() {…}, const f = () => …), for a handler passed by name. */
 const definitionOf = (code, name) => {
   const start = code.search(new RegExp(`\\bfunction\\s+${name}\\b|\\b(?:const|let)\\s+${name}\\s*=`));
@@ -370,29 +377,33 @@ Export it as \`export function ViewSwitcher(props: { view: "grid" | "list"; onVi
     file: "components/profile-card.tsx",
     task: `Build \`ProfileCard\`: a card with the heading "Profile", the line "How others see you on the team.", two labelled text fields, Name and Email, and a row at the end with Cancel and Save, Save being the main action.
 
-The system has no text field component yet, so use a plain \`<input>\` styled with the system's tokens. Export it as \`export function ProfileCard()\`.`,
+Export it as \`export function ProfileCard()\`.`,
     checks: [
       ["Uses Card, CardTitle and CardDescription", (a) => Boolean(a.el("Card")) && Boolean(a.el("CardTitle", (e) => /Profile/.test(e.text))) && Boolean(a.el("CardDescription"))],
       ["Save is the primary Button; Cancel isn't", (a) =>
         Boolean(a.el("Button", (e) => /Save/.test(e.text) && value("primary")(e.attr("variant")))) && Boolean(a.el("Button", (e) => /Cancel/.test(e.text) && !value("primary")(e.attr("variant"))))],
-      // Two fields, written out or through a field component of the answer's own (one <input>, used twice).
-      ["Each field has a label tied to it", (a) => a.all("input").length >= 1 && a.all("input").every((input) => input.attr("id") !== undefined || /\{\s*\.\.\./.test(input.src) || a.all("label", (l) => l.src.includes(input.src)).length > 0) && a.all("label").length >= 1 && a.all("label").every((l) => l.attr("htmlFor") !== undefined || /<input\b/.test(l.src))],
-      ["Inputs are a control height", (a) => a.all("input").length >= 1 && a.all("input").every((e) => /\bh-control-(sm|md|lg)\b/.test(classesOf(a, e)))],
-      ["Inputs have a system edge and corner", (a) => a.all("input").length >= 1 && a.all("input").every((e) => /\bborder-line-[a-z]+/.test(classesOf(a, e)) && /\brounded-control\b/.test(classesOf(a, e)))],
-      ["Text uses type roles, not sizes", (a) => /\btext-(body|label|caption|heading|title)-[a-z]+\b/.test(a.code) && !/\btext-(xs|sm|base|lg|xl|\dxl)\b/.test(a.code)],
+      // The system's Text field, which brings its own label, height, edge and corner. Or, as the brief asked before it
+      // existed, plain inputs on the system's tokens, written out or through a field component of the answer's own
+      // (one <input>, used twice): saved runs keep their scores. How agents take to the Text field is the field jobs' question.
+      ["Each field has a label tied to it", plainOr((a) => a.all("input").every((input) => input.attr("id") !== undefined || /\{\s*\.\.\./.test(input.src) || a.all("label", (l) => l.src.includes(input.src)).length > 0) && a.all("label").length >= 1 && a.all("label").every((l) => l.attr("htmlFor") !== undefined || /<input\b/.test(l.src)))],
+      ["Inputs are a control height", plainOr((a) => a.all("input").every((e) => /\bh-control-(sm|md|lg)\b/.test(classesOf(a, e))))],
+      ["Inputs have a system edge and corner", plainOr((a) => a.all("input").every((e) => /\bborder-line-[a-z]+/.test(classesOf(a, e)) && /\brounded-control\b/.test(classesOf(a, e))))],
+      // With the Text field, the system's components set every piece of type in the card, so there may be none to write.
+      ["Text uses type roles, not sizes", (a) => (/\btext-(body|label|caption|heading|title)-[a-z]+\b/.test(a.code) || textFields(a)) && !/\btext-(xs|sm|base|lg|xl|\dxl)\b/.test(a.code)],
     ],
     recall: [
       ["Tailwind sizes (text-sm, text-lg…)", (a) => /\btext-(xs|sm|base|lg|xl|\dxl)\b/.test(a.code)],
       ["shadcn colour names (bg-background, text-muted-foreground…)", (a) => /\b(bg|text|border)-(background|foreground|muted|muted-foreground|primary|card|input|ring|accent)\b/.test(a.code)],
       ["CardHeader / CardContent / CardFooter", (a) => /Card(Header|Content|Footer)\b/.test(a.code)],
-      ["Input / Label components", (a) => /<(Input|Label)\b/.test(a.code)],
+      // shadcn's: a Label, or an Input not in the system's Field.
+      ["Input / Label components", (a) => /<Label\b/.test(a.code) || (/<Input\b/.test(a.code) && !textFields(a))],
     ],
   },
   ...buttonTest("submit", "a form that submits", "components/newsletter-form.tsx", BUTTON_SUBMIT_TASK, [
     ["The form submits through its button", (a) => Boolean(a.el("form", (e) => e.attr("onSubmit") !== undefined)) && Boolean(a.el("Button", (e) => value("submit")(e.attr("type"))))],
     ["Subscribe is primary and busy through loading", (a) => Boolean(a.el("Button", (e) => /Subscribe/.test(e.text) && variantIs(e, "primary") && isOn(e.attr("loading"))))],
     ["A failure leaves it ready again", (a) => /\bfinally\b|\bcatch\b/.test(a.code)],
-    ["The field has a label", (a) => Boolean(a.el("label")) || Boolean(a.el("input", (e) => e.attr("aria-label") !== undefined))],
+    ["The field has a label", (a) => textFields(a) || Boolean(a.el("label")) || Boolean(a.el("input", (e) => e.attr("aria-label") !== undefined))],
   ]),
   ...buttonTest("confirm", "a destructive action that asks first", "components/remove-member.tsx", BUTTON_CONFIRM_TASK, confirmChecks),
   ...buttonTest("shadcn", "a brief in shadcn's words", "components/share-bar.tsx", BUTTON_SHADCN_TASK, [

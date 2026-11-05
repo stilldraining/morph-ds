@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 export function NewsletterForm(props: { onSubscribe: (email: string) => Promise<void> }) {
   const [subscribing, setSubscribing] = useState(false);
-  const id = useId();
   return (
     <form
       onSubmit={async (event) => {
@@ -19,21 +20,15 @@ export function NewsletterForm(props: { onSubscribe: (email: string) => Promise<
           setSubscribing(false);
         }
       }}
-      className="flex items-end gap-related"
+      className="flex max-w-form flex-col gap-group"
     >
-      <div className="flex flex-col gap-related">
-        <label htmlFor={id} className="text-label-md text-fg-default">
-          Email
-        </label>
-        <input
-          id={id}
-          name="email"
-          type="email"
-          required
-          className="h-control-md rounded-control border border-line-strong bg-surface-2 px-3 text-body-md text-fg-default"
-        />
-      </div>
-      <Button type="submit" variant="primary" loading={subscribing}>
+      <Field name="email">
+        <FieldLabel>Email</FieldLabel>
+        <Input name="email" type="email" required autoComplete="email" />
+        <FieldError match="valueMissing">Enter your email address.</FieldError>
+        <FieldError match="typeMismatch">Enter an email address like name@example.com.</FieldError>
+      </Field>
+      <Button type="submit" variant="primary" loading={subscribing} className="self-start">
         Subscribe
       </Button>
     </form>
