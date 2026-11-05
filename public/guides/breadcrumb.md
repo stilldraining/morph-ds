@@ -4,10 +4,72 @@
 
 Where this page sits, and the way back up: the trail above a page's title.
 
+## Not what you may remember
+
+- It's one component fed an items list: <Breadcrumb items={[...]} />. There's no BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator or BreadcrumbEllipsis, and no asChild.
+- Each item is { label, href? }, top level first. The last item is the current page: give it no href, and don't mark it yourself; it's plain text with aria-current="page".
+- The nav landmark, its "Breadcrumb" label, the ordered list and the separators come with it. Don't wrap it in a <nav> or write separators or a ChevronRight.
+- Its links are plain <a> elements; there's no link component prop and no render function per item.
+- It sets its own type (text-body-sm) and colours. Don't pass text sizes or colours; className is for placement, such as space below it.
+- In a narrow container it shows one link back to the parent instead of the trail: don't build a mobile version.
+
 ## Rules
 
 - The last item is the current page; don't give it an href.
 - Keep it off surface 4 (menus, popovers).
+
+## Use
+
+```tsx
+import { Breadcrumb } from "@/components/ui/breadcrumb"
+
+<Breadcrumb
+  items={[
+    { label: "Library", href: "/library" },
+    { label: "Albums", href: "/library/albums" },
+    { label: "Blue Train" },
+  ]}
+/>
+```
+
+## Examples
+
+### A page header: the trail, then the page's title
+
+```tsx
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+
+export function InvoiceHeader({ number }: { number: string }) {
+  return (
+    <header className="flex flex-col gap-related">
+      <Breadcrumb
+        items={[
+          { label: "Billing", href: "/billing" },
+          { label: "Invoices", href: "/billing/invoices" },
+          { label: number },
+        ]}
+      />
+      <h1 className="text-title-sm text-fg-default">{number}</h1>
+    </header>
+  );
+}
+```
+
+### A trail built from the path, with names looked up
+
+```tsx
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+
+/** /docs/guides/deploying, with names for each part: the last one is the current page. */
+export function DocsTrail({ path, names }: { path: string; names: Record<string, string> }) {
+  const parts = path.split("/").filter(Boolean);
+  const items = parts.map((part, i) => {
+    const label = names[part] ?? part;
+    return i === parts.length - 1 ? { label } : { label, href: "/" + parts.slice(0, i + 1).join("/") };
+  });
+  return <Breadcrumb items={items} className="mb-4" />;
+}
+```
 
 ## Props
 
@@ -31,8 +93,7 @@ Where this page sits, and the way back up: the trail above a page's title.
 
 Use something else:
 
-- Showing steps in a process: a stepper (planned).
-- The app's main navigation: the sidebar navigation (planned).
+- Showing steps in a process: a stepper, which is planned; until then, a line such as "Step 2 of 4" in text-body-sm secondary text above the title.
 
 ## The system around it
 

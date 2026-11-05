@@ -9,7 +9,7 @@ export const tooltipDocs: ComponentDocs = {
     "Touch screens never see it, so it only ever repeats or adds to what is already on screen.",
   ],
   instead: [
-    { when: "Links, buttons or anything to click", use: "a popover (planned)" },
+    { when: "Links, buttons or anything to click", use: "a popover, which is planned; until then, a Menu for actions, or the text on the page" },
     { when: "Something people must read to finish a task", use: "text on the page" },
     { when: "Feedback after an action", use: "Toast" },
     { when: "Explaining why a control is disabled", use: "text beside it: a disabled control can't be focused" },
@@ -48,4 +48,52 @@ export const tooltipDocs: ComponentDocs = {
     { name: "Menu", when: "A list of actions from one control" },
   ],
   morph: ["Dark, light or brand fill", "An arrow or none", "The wait and the skip window", "Fade only, or rise"],
+  usage: "import { Pin } from \"lucide-react\"\nimport { Button } from \"@/components/ui/button\"\nimport { Tooltip } from \"@/components/ui/tooltip\"\n\n<Tooltip content=\"Pin to top\">\n  <Button variant=\"ghost\" icon={<Pin />} label=\"Pin to top\" />\n</Tooltip>",
+  notLike: [
+    "One component that wraps its trigger, with the text in content: <Tooltip content=\"…\"><Button …/></Tooltip>. There's no TooltipProvider, TooltipTrigger, TooltipContent or asChild; <MotionRoot> in the root layout already groups every tooltip.",
+    "A shortcut is the shortcut prop, keys as for Kbd (shortcut={[\"mod\", \"B\"]}): it draws a small Kbd. Don't put a Kbd in content.",
+    "The trigger is one element that takes focus, usually a Button. An icon-only Button keeps its own label; the tooltip doesn't replace it.",
+    "content is a few words of plain text. Nothing clickable inside, no arrow, no delayDuration: it shows after 400ms and never on touch, so it can't be the only place something is said.",
+    "side is \"top\" (default), \"right\", \"bottom\" or \"left\"; align is \"start\", \"center\" or \"end\". It flips by itself when there's no room.",
+  ],
+  examples: [
+    {
+      title: "A toolbar of icon-only buttons, each with its name and shortcut",
+      code: `"use client";
+
+import { Redo2, Undo2 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
+
+export function HistoryButtons({ canUndo, canRedo, onUndo, onRedo }: { canUndo: boolean; canRedo: boolean; onUndo: () => void; onRedo: () => void }) {
+  return (
+    <div className="flex gap-1">
+      <Tooltip content="Undo" shortcut={["mod", "Z"]}>
+        <Button variant="ghost" size="sm" icon={<Undo2 />} label="Undo" disabled={!canUndo} onClick={onUndo} />
+      </Tooltip>
+      <Tooltip content="Redo" shortcut={["mod", "shift", "Z"]}>
+        <Button variant="ghost" size="sm" icon={<Redo2 />} label="Redo" disabled={!canRedo} onClick={onRedo} />
+      </Tooltip>
+    </div>
+  );
+}`,
+    },
+    {
+      title: "Adding to what's on screen: the full date behind a short one",
+      code: `import { Tooltip } from "@/components/ui/tooltip";
+
+export function Posted({ at }: { at: Date }) {
+  const full = at.toLocaleString("en-GB", { dateStyle: "full", timeStyle: "short" });
+  const short = at.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return (
+    <Tooltip content={full} side="bottom" align="start">
+      <time dateTime={at.toISOString()} tabIndex={0} className="rounded-inline text-body-sm text-fg-tertiary focus-ring">
+        {short}
+      </time>
+    </Tooltip>
+  );
+}`,
+    },
+  ],
 };

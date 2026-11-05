@@ -1,0 +1,116 @@
+{
+  "id": "table-guide-opus-1",
+  "model": "claude-opus-5-5",
+  "arm": "guide",
+  "job": "table",
+  "process": {
+    "model": "claude-opus-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-table-guide-opus-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 3,
+      "Write": 1
+    },
+    "toolCalls": 4,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.17052079999999997,
+    "turns": 5,
+    "ms": 20491,
+    "tokens": 198897
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": true
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": true
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": true
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": true
+      },
+      {
+        "label": "No raw table elements",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": true
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": true
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": true
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": true
+      },
+      {
+        "label": "No raw table elements",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

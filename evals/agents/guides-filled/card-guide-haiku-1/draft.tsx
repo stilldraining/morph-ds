@@ -1,0 +1,39 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+
+export function ProfileCard() {
+  return (
+    <Card>
+      <CardTitle as="h2">Profile</CardTitle>
+      <CardDescription>How others see you on the team.</CardDescription>
+      <form
+        className="mt-2 flex flex-col gap-group"
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <Field name="name">
+          <FieldLabel>Name</FieldLabel>
+          <Input required autoComplete="name" />
+          <FieldError match="valueMissing">Enter your name.</FieldError>
+        </Field>
+        <Field name="email">
+          <FieldLabel>Email</FieldLabel>
+          <Input type="email" required autoComplete="email" />
+          <FieldError match="valueMissing">Enter your email address.</FieldError>
+          <FieldError match="typeMismatch">Enter an email address like name@example.com.</FieldError>
+        </Field>
+        <div className="flex justify-end gap-related">
+          <Button variant="ghost">Cancel</Button>
+          <Button type="submit" variant="primary">
+            Save
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}

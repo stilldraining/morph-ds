@@ -4,11 +4,123 @@
 
 Rows of facts to read across: props, keys, measurements, comparisons.
 
+## Not what you may remember
+
+- Every Table is named (rule 19): a TableCaption, with hidden to give it to screen readers only, or an aria-label on Table.
+- There's no TableFooter. Rows have no hover and aren't clickable: rows people click, select or sort are a data table (planned).
+- TableHead sets its own scope (col in the header, row at the start of a body row). Don't add scope or role attributes.
+- Its frame, header band, dividers, type and cell padding come with it. Don't add borders, bg-muted, text sizes or padding to its parts; className is for widths and alignment (text-right for numbers).
+- It never squeezes below 480px: a narrower space scrolls it sideways inside its frame. Don't wrap it in your own overflow container.
+- It's for reading data, never for layout.
+
 ## Rules
 
 - Every Table has a TableCaption or an aria-label. The rule check enforces it (rule 19).
 - Don't use a table for layout.
 - Code values in cells go in a Code lozenge; long descriptions in secondary text.
+
+## Use
+
+```tsx
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+
+<Table>
+  <TableCaption hidden>Team members</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Name</TableHead>
+      <TableHead>Role</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell>Grace Hopper</TableCell>
+      <TableCell>Admin</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
+
+## Examples
+
+### Rows from data, numbers aligned to the end
+
+```tsx
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+type Deploy = { id: string; branch: string; took: string; when: string };
+
+export function DeployTable({ deploys }: { deploys: Deploy[] }) {
+  return (
+    <Table>
+      <TableCaption hidden>Deploys this week</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Branch</TableHead>
+          <TableHead>When</TableHead>
+          <TableHead className="text-right">Took</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {deploys.map((d) => (
+          <TableRow key={d.id}>
+            <TableHead>{d.branch}</TableHead>
+            <TableCell>{d.when}</TableCell>
+            <TableCell className="text-right">{d.took}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+```
+
+### A visible caption, and an action in each row's last cell
+
+```tsx
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+type Key = { id: string; name: string; created: string };
+
+export function ApiKeys({ keys, onRevoke }: { keys: Key[]; onRevoke: (id: string) => void }) {
+  return (
+    <Table>
+      <TableCaption>Keys that can reach the API</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Created</TableHead>
+          <TableHead className="text-right">Revoke</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {keys.map((k) => (
+          <TableRow key={k.id}>
+            <TableCell>{k.name}</TableCell>
+            <TableCell>{k.created}</TableCell>
+            <TableCell className="text-right">
+              <Button variant="ghost" size="xs" onClick={() => onRevoke(k.id)}>
+                Revoke {k.name}
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+```
+
+## Props
+
+### TableCaption
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `hidden` | `boolean` | `false` | Read by screen readers only, when a heading above already names the table. |
 
 ## Built in; don't rebuild
 
@@ -25,7 +137,7 @@ Rows of facts to read across: props, keys, measurements, comparisons.
 Use something else:
 
 - Laying out a page: the layout roles and regions, never a table.
-- Rows people click, select, sort or page through: a data table (planned).
+- Rows people click, select, sort or page through: a data table, which is planned; until then, a Table with its controls (a SegmentedControl or a Menu to sort and filter) above it and a row's actions in its last cell.
 - A few labelled values: a list.
 
 ## The system around it

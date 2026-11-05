@@ -51,4 +51,47 @@ export const codeBlockDocs: ComponentDocs = {
     { name: "Card", when: "The same see-through lift ground" },
   ],
   morph: ["Syntax palette: restrained or full colour", "Peek height", "Line numbers by default", "Header or no header"],
+  usage: `import { Code, CodeBlock } from "@/components/ui/code-block"
+
+<div className="flex flex-col gap-related">
+  <CodeBlock code={source} lang="ts" title="lib/format.ts" />
+  <p>Call <Code>formatBytes()</Code> with a number of bytes.</p>
+</div>`,
+  notLike: [
+    "CodeBlock is an async server component that colours code with Shiki on the server. Don't add a highlighter, a theme, a copy button or <pre><code> of your own; never pass a Shiki theme.",
+    "Pass the code as the code prop, a string, not as children. lang is a Shiki language (\"tsx\" by default); title is the file name in the header.",
+    "Install commands are commands={{ pnpm, npm, yarn, bun }}, one string each: the header switches between them. Don't build tabs for them.",
+    "Code inside a sentence or a table cell is <Code>, a lozenge, not a CodeBlock and not a bare <code>. A key on the keyboard is Kbd.",
+    "Under Next's cacheComponents, render it inside a \"use cache\" scope: Shiki reads the clock, which a prerender refuses outside a cache.",
+  ],
+  examples: [
+    {
+      title: "A file with the changed lines marked",
+      code: `import { CodeBlock } from "@/components/ui/code-block";
+
+const source = \`export function total(items: { price: number; qty: number }[]) {
+  return items.reduce((sum, i) => sum + i.price * i.qty, 0); // [!code --]
+  return items.reduce((sum, i) => sum + Math.round(i.price * 100) * i.qty, 0) / 100; // [!code ++]
+}\`;
+
+export async function RoundingFix() {
+  return <CodeBlock code={source} lang="ts" title="lib/cart.ts" />;
+}`,
+    },
+    {
+      title: "Install steps: the command for every package manager, then code in a sentence",
+      code: `import { Code, CodeBlock } from "@/components/ui/code-block";
+
+export async function InstallSteps() {
+  return (
+    <div className="flex max-w-reading flex-col gap-related">
+      <CodeBlock commands={{ pnpm: "pnpm add zod", npm: "npm install zod", yarn: "yarn add zod", bun: "bun add zod" }} />
+      <p className="text-body-md text-fg-secondary">
+        Then import <Code>z</Code> from <Code>zod</Code> where you check input.
+      </p>
+    </div>
+  );
+}`,
+    },
+  ],
 };

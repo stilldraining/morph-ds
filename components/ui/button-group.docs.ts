@@ -37,4 +37,61 @@ export const buttonGroupDocs: ComponentDocs = {
     { name: "Segmented control", when: "Choosing one of a few options" },
   ],
   morph: ["Joined, or a small gap between parts", "The join line's strength"],
+  usage: "import { Button } from \"@/components/ui/button\"\nimport { ButtonGroup } from \"@/components/ui/button-group\"\n\n<ButtonGroup label=\"Text alignment\">\n  <Button size=\"sm\">Left</Button>\n  <Button size=\"sm\">Centre</Button>\n  <Button size=\"sm\">Right</Button>\n</ButtonGroup>",
+  notLike: [
+    "label is required: it names the group for screen readers (role=\"group\"). Each icon-only Button inside still has its own label.",
+    "Its children are the system's Buttons, all the same variant and size: secondary, primary or danger. Not ghost: a ghost button has no edge to join, so put ghost buttons side by side in a flex row with gap-related instead.",
+    "The joins, inner corners and focus ring come with it. Don't remove its corners or edges, pull its parts together with negative margins, or add a ButtonGroupSeparator; there's no ButtonGroupText and no orientation.",
+    "A split button is a Button and a DropdownMenu whose trigger is an icon-only Button with ChevronDown, side by side in one ButtonGroup.",
+    "For choosing one option of a few, use a SegmentedControl, not a group of toggle Buttons.",
+  ],
+  examples: [
+    {
+      title: "A split button: the main action, and a menu of the others",
+      code: `"use client";
+
+import { ChevronDown, Send } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+
+export function PublishButton({ onPublish, onSchedule, onDraft }: { onPublish: () => void; onSchedule: () => void; onDraft: () => void }) {
+  return (
+    <ButtonGroup label="Publish">
+      <Button variant="primary" icon={<Send />} onClick={onPublish}>
+        Publish now
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger>
+          <Button variant="primary" icon={<ChevronDown />} label="More ways to publish" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={onSchedule}>Schedule for later</DropdownMenuItem>
+          <DropdownMenuItem onSelect={onDraft}>Keep as a draft</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </ButtonGroup>
+  );
+}`,
+    },
+    {
+      title: "Paging: icon-only buttons, each with its own label",
+      code: `"use client";
+
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
+
+export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
+  return (
+    <ButtonGroup label="Pages">
+      <Button size="sm" icon={<ChevronLeft />} directional label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)} />
+      <Button size="sm" icon={<ChevronRight />} directional label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)} />
+    </ButtonGroup>
+  );
+}`,
+    },
+  ],
 };

@@ -8,8 +8,8 @@ export const breadcrumbDocs: ComponentDocs = {
     "Pass the trail as items, top level first; the last item is the current page.",
   ],
   instead: [
-    { when: "Showing steps in a process", use: "a stepper (planned)" },
-    { when: "The app's main navigation", use: "the sidebar navigation (planned)" },
+    { when: "Showing steps in a process", use: "a stepper, which is planned; until then, a line such as \"Step 2 of 4\" in text-body-sm secondary text above the title" },
+    { when: "The app's main navigation", use: "Sidebar" },
   ],
   motion: {
     feeling: "Quiet. Links brighten under the pointer; nothing moves.",
@@ -33,4 +33,48 @@ export const breadcrumbDocs: ComponentDocs = {
     { name: "Menu", when: "Will hold the folded middle of a long trail" },
   ],
   morph: ["Separator: slash, chevron or dot", "The current page's brightness"],
+  usage: "import { Breadcrumb } from \"@/components/ui/breadcrumb\"\n\n<Breadcrumb\n  items={[\n    { label: \"Library\", href: \"/library\" },\n    { label: \"Albums\", href: \"/library/albums\" },\n    { label: \"Blue Train\" },\n  ]}\n/>",
+  notLike: [
+    "It's one component fed an items list: <Breadcrumb items={[...]} />. There's no BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator or BreadcrumbEllipsis, and no asChild.",
+    "Each item is { label, href? }, top level first. The last item is the current page: give it no href, and don't mark it yourself; it's plain text with aria-current=\"page\".",
+    "The nav landmark, its \"Breadcrumb\" label, the ordered list and the separators come with it. Don't wrap it in a <nav> or write separators or a ChevronRight.",
+    "Its links are plain <a> elements; there's no link component prop and no render function per item.",
+    "It sets its own type (text-body-sm) and colours. Don't pass text sizes or colours; className is for placement, such as space below it.",
+    "In a narrow container it shows one link back to the parent instead of the trail: don't build a mobile version.",
+  ],
+  examples: [
+    {
+      title: "A page header: the trail, then the page's title",
+      code: `import { Breadcrumb } from "@/components/ui/breadcrumb";
+
+export function InvoiceHeader({ number }: { number: string }) {
+  return (
+    <header className="flex flex-col gap-related">
+      <Breadcrumb
+        items={[
+          { label: "Billing", href: "/billing" },
+          { label: "Invoices", href: "/billing/invoices" },
+          { label: number },
+        ]}
+      />
+      <h1 className="text-title-sm text-fg-default">{number}</h1>
+    </header>
+  );
+}`,
+    },
+    {
+      title: "A trail built from the path, with names looked up",
+      code: `import { Breadcrumb } from "@/components/ui/breadcrumb";
+
+/** /docs/guides/deploying, with names for each part: the last one is the current page. */
+export function DocsTrail({ path, names }: { path: string; names: Record<string, string> }) {
+  const parts = path.split("/").filter(Boolean);
+  const items = parts.map((part, i) => {
+    const label = names[part] ?? part;
+    return i === parts.length - 1 ? { label } : { label, href: "/" + parts.slice(0, i + 1).join("/") };
+  });
+  return <Breadcrumb items={items} className="mb-4" />;
+}`,
+    },
+  ],
 };

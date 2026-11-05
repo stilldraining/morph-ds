@@ -4,12 +4,98 @@
 
 A short message that arrives on its own, says what just happened, and leaves.
 
+## Not what you may remember
+
+- Sonner's shape: toast(title, options), toast.success, toast.warning, toast.error and toast.dismiss(id). There's no useToast hook, no toast({ title, variant }) object and no variant="destructive".
+- <Toaster /> goes once in the root layout, inside <MotionRoot>. Don't render it per page, and don't import Sonner.
+- Options are description (a string) and action: { label, onClick }, at most one action. There's no duration, position, icon, cancel or promise option: how long it stays and where it sits come with it.
+- toast() returns the toast's id, a string, for toast.dismiss(id).
+- Not for form errors (a FieldError, in a Field) or anything that needs a decision. Its action must be possible somewhere else too.
+
 ## Rules
 
 - One <Toaster /> per app, in the root layout inside <MotionRoot>.
 - A title of a few words; a description of one sentence at most.
 - At most one action, and it must also be possible somewhere else.
 - Errors that block a task belong by the thing that failed, not only in a toast.
+
+## Use
+
+```tsx
+import { toast } from "@/components/ui/toast"
+
+toast("Link copied")
+toast.error("Couldn't send", { description: "You're offline." })
+```
+
+## Examples
+
+### After a request: success, or an error with a way to try again
+
+```tsx
+"use client";
+
+import { Send } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+
+export function SendInvite({ email, send }: { email: string; send: (email: string) => Promise<void> }) {
+  const [sending, setSending] = useState(false);
+  const run = async () => {
+    setSending(true);
+    try {
+      await send(email);
+      toast.success("Invite sent", { description: email });
+    } catch {
+      toast.error("The invite didn't go", { description: "Check the address and your connection.", action: { label: "Send again", onClick: run } });
+    } finally {
+      setSending(false);
+    }
+  };
+  return (
+    <Button icon={<Send />} loading={sending} onClick={run}>
+      Send invite
+    </Button>
+  );
+}
+```
+
+### Muting a thread, with a way back, and closing the toast once it's taken
+
+```tsx
+"use client";
+
+import { BellOff } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+
+export function MuteThread({ subject, mute, unmute }: { subject: string; mute: () => Promise<void>; unmute: () => Promise<void> }) {
+  return (
+    <Button
+      variant="ghost"
+      icon={<BellOff />}
+      onClick={async () => {
+        await mute();
+        const id = toast("Thread muted", {
+          description: subject,
+          action: {
+            label: "Unmute",
+            onClick: async () => {
+              toast.dismiss(id);
+              await unmute();
+            },
+          },
+        });
+      }}
+    >
+      Mute
+    </Button>
+  );
+}
+```
 
 ## Built in; don't rebuild
 
@@ -29,9 +115,9 @@ A short message that arrives on its own, says what just happened, and leaves.
 
 Use something else:
 
-- A problem with what someone typed: a message by the field (planned).
-- Anything that needs a decision: a dialog (planned).
-- Something that stays true for a while: a banner (planned).
+- A problem with what someone typed: FieldError, in a Field.
+- Anything that needs a decision: a dialog, which is planned; until then, ask in place where the action is (as the Button guide shows).
+- Something that stays true for a while: a banner, which is planned; until then, a Card at the top of the content.
 
 ## The system around it
 

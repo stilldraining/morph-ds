@@ -8,8 +8,8 @@ export const segmentedControlDocs: ComponentDocs = {
     "label names the group; options is the list; value and onValueChange hold the choice.",
   ],
   instead: [
-    { when: "More than five options, or long labels", use: "a select (planned)" },
-    { when: "Turning one thing on or off", use: "a switch (planned)" },
+    { when: "More than five options, or long labels", use: "a select, which is planned; until then, a Menu of radio items whose trigger shows the current choice" },
+    { when: "Turning one thing on or off", use: "a Switch, which is planned; until then, a ghost toggle Button named for the setting" },
     { when: "Doing something", use: "Button" },
   ],
   motion: {
@@ -41,4 +41,66 @@ export const segmentedControlDocs: ComponentDocs = {
     { name: "Menu", when: "A choice among many" },
   ],
   morph: ["Raised pill, underline or brand fill", "Track or none", "Slide or jump", "Bounce on the slide"],
+  usage: "import { SegmentedControl } from \"@/components/ui/segmented-control\"\n\n<SegmentedControl\n  label=\"Period\"\n  value={period}\n  onValueChange={setPeriod}\n  options={[\n    { value: \"day\", label: \"Day\" },\n    { value: \"week\", label: \"Week\" },\n    { value: \"month\", label: \"Month\" },\n  ]}\n/>",
+  notLike: [
+    "One component fed an options list, not ToggleGroup and ToggleGroupItem, and not Tabs: <SegmentedControl options={[{ value, label }]} />.",
+    "label is required: it names the group for screen readers. Every option has a label too, even an icon-only one (iconOnly: true), which reads it out.",
+    "It's controlled: value and onValueChange, with the option values' own type. There's no type=\"single\" or \"multiple\": it's always one choice.",
+    "An option's icon is an element (icon: <LayoutGrid />). A short label can carry spokenLabel: { value: \"sm\", label: \"S\", spokenLabel: \"Small\" }.",
+    "size is sm (32, the default), md or lg, matching Buttons of the same size. Its track, pill and motion come with it: don't style the chosen option.",
+    "It's for a choice that takes effect at once, like a view or a filter. For switching between panels of content, it changes what you render; there's no TabsContent.",
+  ],
+  examples: [
+    {
+      title: "A chart's period, with the parent holding the choice",
+      code: `"use client";
+
+import { SegmentedControl } from "@/components/ui/segmented-control";
+
+export type Range = "7d" | "30d" | "90d";
+
+export function RangePicker({ range, onRangeChange }: { range: Range; onRangeChange: (range: Range) => void }) {
+  return (
+    <SegmentedControl
+      label="Range"
+      value={range}
+      onValueChange={onRangeChange}
+      options={[
+        { value: "7d", label: "7 days" },
+        { value: "30d", label: "30 days" },
+        { value: "90d", label: "90 days" },
+      ]}
+    />
+  );
+}`,
+    },
+    {
+      title: "A toolbar's alignment: plain, icon-only, beside its buttons",
+      code: `"use client";
+
+import { useState } from "react";
+import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
+
+import { SegmentedControl } from "@/components/ui/segmented-control";
+
+type Align = "left" | "center" | "right";
+
+export function AlignTool() {
+  const [align, setAlign] = useState<Align>("left");
+  return (
+    <SegmentedControl
+      plain
+      label="Text alignment"
+      value={align}
+      onValueChange={setAlign}
+      options={[
+        { value: "left", label: "Align left", icon: <AlignLeft />, iconOnly: true },
+        { value: "center", label: "Align centre", icon: <AlignCenter />, iconOnly: true },
+        { value: "right", label: "Align right", icon: <AlignRight />, iconOnly: true },
+      ]}
+    />
+  );
+}`,
+    },
+  ],
 };

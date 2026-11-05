@@ -4,17 +4,94 @@
 
 A container that groups one thing: a related item, a setting, a summary. Give it an href and the whole card is a link.
 
+## Not what you may remember
+
+- Three parts only: Card, CardTitle and CardDescription. There's no CardHeader, CardContent, CardFooter or CardAction: put content and buttons straight inside Card, grouping them with flex and a gap role (gap-related, gap-group) on a div.
+- CardTitle is a div unless you give it as="h2" to "h6": pick the level that fits the page's outline.
+- Its fill is the see-through bg-lift, so it's one step lighter on any surface. Don't give it bg-card, bg-surface-*, a border colour or a shadow of your own; className is for layout (gap, width, placement).
+- href makes the whole card one link. A link card holds no buttons or other links (rule 18); a card with actions is a plain Card with Buttons inside.
+- Padding and corners come with it (p-4, rounded-card). Don't override them per card.
+
 ## Rules
 
 - A link card holds no other links or buttons. The rule check enforces it (rule 18).
 - Don't restyle its fill: it's see-through so it works on every surface.
 - Descriptions use secondary text or brighter.
 
+## Use
+
+```tsx
+import { Card, CardDescription, CardTitle } from "@/components/ui/card"
+
+<Card>
+  <CardTitle as="h3">Storage</CardTitle>
+  <CardDescription>18 GB of 50 GB used.</CardDescription>
+</Card>
+```
+
+## Examples
+
+### A setting's card, with its action at the end
+
+```tsx
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+
+export function TwoStepCard({ on, onSetUp }: { on: boolean; onSetUp: () => void }) {
+  return (
+    <Card className="flex-row items-center justify-between gap-group">
+      <div className="flex flex-col gap-1">
+        <CardTitle as="h3">Two-step sign-in</CardTitle>
+        <CardDescription>{on ? "On: a code from your phone is asked for at sign-in." : "Off: anyone with your password can sign in."}</CardDescription>
+      </div>
+      {!on && <Button onClick={onSetUp}>Set up</Button>}
+    </Card>
+  );
+}
+```
+
+### A grid of link cards
+
+```tsx
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+
+const guides = [
+  { href: "/learn/routing", title: "Routing", line: "Pages, layouts and links." },
+  { href: "/learn/data", title: "Fetching data", line: "On the server, cached." },
+  { href: "/learn/forms", title: "Forms", line: "Actions, checks and errors." },
+];
+
+export function GuideCards() {
+  return (
+    <div className="@container">
+      <div className="grid gap-group @md:grid-cols-3">
+        {guides.map((g) => (
+          <Card key={g.href} href={g.href}>
+            <CardTitle as="h3">{g.title}</CardTitle>
+            <CardDescription>{g.line}</CardDescription>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
 ## Props
+
+### Card
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `href` | `string` |  | Makes the whole card one link. Put no other links or buttons inside it: one link can't contain another (rule 18). A card with actions is a plain card. |
+
+### CardTitle
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `as` | `"h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "div"` |  | The heading level that fits the page's outline. A plain div by default. |
 
 ## Built in; don't rebuild
 
@@ -33,7 +110,7 @@ Use something else:
 
 - Laying out a page's large regions: the panel role (rounded-panel).
 - Many rows of the same thing: a table or a list.
-- Choosing one option out of several: a choice card (planned).
+- Choosing one option out of several: a choice card, which is planned; until then, a SegmentedControl for two to five short options, or a Menu of radio items for more.
 - A card with buttons or links of its own: a plain Card, not a link card.
 
 ## The system around it

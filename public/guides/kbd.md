@@ -4,18 +4,80 @@
 
 A key on the keyboard, shown in text: shortcuts in tooltips, menus, search fields and docs.
 
+## Not what you may remember
+
+- A shortcut is one Kbd with keys, not several Kbds joined by "+": <Kbd keys={["mod", "shift", "P"]} />. There's no KbdGroup.
+- Write "mod" for the command key: it shows ⌘ on a Mac and Ctrl elsewhere. Don't detect the platform or write ⌘ yourself; shift, alt, ctrl, enter, esc, tab, space, backspace and the arrows are named keys too.
+- A single key as it reads can be children: <Kbd>Esc</Kbd>. Pass keys or children, not both.
+- It takes the colour of the text around it, like an icon: put it in secondary or brighter text, and don't colour it. size="sm" is for a 16px line, as in a tooltip; Tooltip's shortcut prop draws one for you.
+- Leave platform out in product UI: it's for docs and tests.
+- It shows a key; it doesn't bind one. Not for code (that's Code from the code block) and not clickable.
+
 ## Rules
 
 - Never put a Kbd in tertiary or disabled text. The rule check enforces it (rule 17).
 - Write shortcuts with keys and named keys ("mod", "shift"), so each computer shows its own.
 - Don't restyle it: no colour, size or corner classes.
 
+## Use
+
+```tsx
+import { Kbd } from "@/components/ui/kbd"
+
+<p className="text-body-sm text-fg-secondary">
+  Save with <Kbd keys={["mod", "S"]} />, close with <Kbd>Esc</Kbd>.
+</p>
+```
+
+## Examples
+
+### A hint under a search box
+
+```tsx
+import { Kbd } from "@/components/ui/kbd";
+
+export function SearchHint() {
+  return (
+    <p className="flex items-center gap-1.5 text-body-sm text-fg-secondary">
+      Press <Kbd keys={["mod", "K"]} /> to search from anywhere, <Kbd>Esc</Kbd> to close.
+    </p>
+  );
+}
+```
+
+### A list of shortcuts
+
+```tsx
+import { Kbd } from "@/components/ui/kbd";
+
+const shortcuts = [
+  { does: "New note", keys: ["mod", "N"] },
+  { does: "Find in note", keys: ["mod", "F"] },
+  { does: "Next note", keys: ["alt", "down"] },
+];
+
+export function ShortcutList() {
+  return (
+    <dl className="flex max-w-form flex-col gap-related">
+      {shortcuts.map((s) => (
+        <div key={s.does} className="flex items-center justify-between text-body-sm text-fg-secondary">
+          <dt>{s.does}</dt>
+          <dd>
+            <Kbd keys={s.keys} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+```
+
 ## Props
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `size` | `"sm" \| "md"` | `"md"` | md (the default) beside text; sm inside a tight 16px line, as in a tooltip. |
-| `platform` | `"other" \| "mac"` |  | Only for docs and tests, to show one computer's keys. Leave it out in product UI. |
+| `platform` | `"mac" \| "other"` |  | Only for docs and tests, to show one computer's keys. Leave it out in product UI. |
 | `keys` | `readonly (KeyName \| (string & {}))[]` |  | One key or a shortcut, shown side by side. Named keys show what this computer calls them: "mod" is ⌘ on a Mac and Ctrl elsewhere. Anything else shows as written. |
 
 ## Built in; don't rebuild

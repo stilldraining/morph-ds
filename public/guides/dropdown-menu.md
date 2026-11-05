@@ -4,6 +4,16 @@
 
 A list of actions or choices that opens from one Button.
 
+## Not what you may remember
+
+- DropdownMenuTrigger wraps one of the system's Buttons, like Tooltip: <DropdownMenuTrigger><Button …/></DropdownMenuTrigger>. There's no asChild, and the trigger isn't a button itself.
+- Items run their action through onSelect, not onClick, and the menu closes after. An icon is the icon prop, an element (icon={<Pencil />}), not a child.
+- A destructive item is variant="danger", not "destructive". A shortcut is the shortcut prop, keys as for Kbd (shortcut={["mod", "E"]}); there's no DropdownMenuShortcut, and it's only shown: make the keys work yourself.
+- There's no inset prop and no DropdownMenuPortal: every label starts at the same edge, and a tick or radio shows at the row's end.
+- Ticks and radios are controlled: DropdownMenuCheckboxItem takes checked and onCheckedChange; DropdownMenuRadioGroup takes value and onValueChange, and each DropdownMenuRadioItem a value. They leave the menu open.
+- A disabled item says why in its description: <DropdownMenuItem disabled description="Only owners can archive">.
+- For going to a page, an item takes href; for a value in a form, a select (planned).
+
 ## Rules
 
 - One Button inside DropdownMenuTrigger.
@@ -11,13 +21,199 @@ A list of actions or choices that opens from one Button.
 - Use variant="danger" for destructive items, with a confirmation elsewhere when it can't be undone.
 - A shortcut shown in a menu must also work outside it; the menu only shows it.
 
+## Use
+
+```tsx
+import { Ellipsis } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+
+<DropdownMenu>
+  <DropdownMenuTrigger>
+    <Button variant="ghost" icon={<Ellipsis />} label="Comment actions" />
+  </DropdownMenuTrigger>
+  <DropdownMenuContent align="end">
+    <DropdownMenuItem onSelect={reply}>Reply</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## Examples
+
+### A row's actions: icons, a shortcut, a submenu and a danger item
+
+```tsx
+"use client";
+
+import { Copy, Ellipsis, FolderInput, Pencil, Trash2 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+type Folder = { id: string; name: string };
+
+export function NoteActions(props: { folders: Folder[]; canDelete: boolean; onRename: () => void; onCopy: () => void; onMove: (folder: string) => void; onDelete: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        <Button variant="ghost" size="sm" icon={<Ellipsis />} label="Note actions" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem icon={<Pencil />} shortcut={["F2"]} onSelect={props.onRename}>
+          Rename
+        </DropdownMenuItem>
+        <DropdownMenuItem icon={<Copy />} onSelect={props.onCopy}>
+          Make a copy
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger icon={<FolderInput />}>Move to</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {props.folders.map((f) => (
+              <DropdownMenuItem key={f.id} onSelect={() => props.onMove(f.id)}>
+                {f.name}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="danger" icon={<Trash2 />} disabled={!props.canDelete} description={props.canDelete ? undefined : "Only the note's owner can delete it"} onSelect={props.onDelete}>
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+```
+
+### Choices kept in state: ticks and one of a few
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const densities = { comfortable: "Comfortable", compact: "Compact" } as const;
+type Density = keyof typeof densities;
+
+export function ListDisplay() {
+  const [density, setDensity] = useState<Density>("comfortable");
+  const [previews, setPreviews] = useState(true);
+  const [unreadFirst, setUnreadFirst] = useState(false);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        <Button size="sm" iconEnd={<ChevronDown />}>
+          {densities[density]}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuRadioGroup value={density} onValueChange={setDensity}>
+          <DropdownMenuLabel>Density</DropdownMenuLabel>
+          {(Object.keys(densities) as Density[]).map((d) => (
+            <DropdownMenuRadioItem key={d} value={d}>
+              {densities[d]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Show</DropdownMenuLabel>
+          <DropdownMenuCheckboxItem checked={previews} onCheckedChange={setPreviews}>
+            Message previews
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem checked={unreadFirst} onCheckedChange={setUnreadFirst}>
+            Unread first
+          </DropdownMenuCheckboxItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+```
+
 ## Props
+
+### Menu
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Controlled open state. Leave out to let the menu manage itself. |
 | `defaultOpen` | `boolean` | `false` | Open when it first appears, while the menu manages itself. |
 | `onOpenChange` | `(open: boolean) => void` |  | Called with the new state when the menu opens or closes. |
+
+### DropdownMenuContent
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `side` | `"top" \| "bottom"` | `"bottom"` | The side it opens on; it flips when there's no room. |
+| `align` | `"start" \| "end"` | `"start"` | Which edge of the trigger it lines up with. |
+
+### DropdownMenuItem
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `icon` | `IconElement` |  | A Lucide icon before the label. Example: `<Download />`. |
+| `shortcut` | `Keys` |  | The same action's keyboard shortcut, as for Kbd: ["mod", "E"]. It's shown; binding the keys is up to you. |
+| `variant` | `"default" \| "danger"` | `"default"` | "danger" for actions that destroy something. |
+| `disabled` | `boolean` | `false` | Shown and reachable, but can't be chosen. |
+| `description` | `React.ReactNode` |  | A grey line under the label: what it does, or why it's disabled. |
+| `onSelect` | `() => void` |  | Runs when it's chosen; the menu then closes. |
+| `href` | `string` |  | Makes it a link to this address, for an item that goes somewhere rather than does something. |
+| `target` | `React.HTMLAttributeAnchorTarget` |  | Where a link opens: "_blank" for a new tab. |
+
+### DropdownMenuCheckboxItem
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `checked` | `boolean` | required | Whether it's ticked: the menu shows your state; it doesn't keep its own. |
+| `onCheckedChange` | `(checked: boolean) => void` | required | Runs with the new state when it's chosen. |
+| `disabled` | `boolean` | `false` | Shown and reachable, but can't be changed. |
+| `description` | `React.ReactNode` |  | A grey line under the label: what it does, or why it's disabled. |
+
+### DropdownMenuRadioGroup
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `V` | required | The chosen option's value: the menu shows your state; it doesn't keep its own. |
+| `onValueChange` | `(value: V) => void` | required | Runs with an option's value when it's chosen. |
+
+### DropdownMenuRadioItem
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | `string` | required | What onValueChange gets when this option is chosen. |
+| `disabled` | `boolean` | `false` | Shown and reachable, but can't be chosen. |
+| `description` | `React.ReactNode` |  | A grey line under the label: what it does, or why it's disabled. |
+
+### DropdownMenuSubTrigger
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `icon` | `IconElement` |  | A Lucide icon before the label. Example: `<Download />`. |
+| `disabled` | `boolean` | `false` | Shown and reachable, but the submenu can't be opened. |
 
 ## Built in; don't rebuild
 
@@ -37,7 +233,7 @@ A list of actions or choices that opens from one Button.
 Use something else:
 
 - Navigation the page shows all the time: links.
-- Choosing a value in a form: a select (planned).
+- Choosing a value in a form: a select, which is planned; until then, a Menu of radio items whose trigger shows the current choice.
 - One or two actions: Buttons, shown directly.
 - Two to five view options seen at once: Segmented control.
 

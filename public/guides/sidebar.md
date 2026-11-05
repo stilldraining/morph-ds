@@ -4,6 +4,15 @@
 
 The app's main navigation: its places in groups, the current one marked, folding to a rail of icons.
 
+## Not what you may remember
+
+- shadcn's part names, but no asChild: SidebarMenuButton takes href (else it's a button with onClick), and the app's link component is passed once, <SidebarProvider link={Link}>. Without it, links are plain <a> and reload the page.
+- An icon is the icon prop, an element (icon={<Inbox />}), not a child. With collapsible="icon" (the default), every top-level item needs one for the rail.
+- A count is badge, the rail's tooltip is tooltip (the label when it's text), the current page is isActive. There's no SidebarMenuBadge, SidebarMenuAction, SidebarRail, SidebarSeparator or SidebarMenuSkeleton.
+- Collapsing is built in: SidebarTrigger, Ctrl B (⌘ B on a Mac), the remembered sidebar_state cookie, the rail on tablets and a bottom sheet on phones. Pass the cookie's value as defaultOpen; don't build a mobile menu.
+- The page's content goes in SidebarInset, which scrolls on its own raised panel. Don't wrap the app in your own flex layout around them.
+- Sub-pages are SidebarMenuSub with SidebarMenuSubItem and SidebarMenuSubButton (href, isActive), inside the place's SidebarMenuItem; they open by themselves while one is current. No Collapsible.
+
 ## Rules
 
 - Every top-level item in an icon sidebar has an icon: the rail shows nothing else.
@@ -11,12 +20,194 @@ The app's main navigation: its places in groups, the current one marked, folding
 - Mark exactly one page isActive: the one being shown.
 - Pass the app's link component to SidebarProvider; plain links reload the page, and the marker can't travel.
 
+## Use
+
+```tsx
+import Link from "next/link"
+import { Inbox } from "lucide-react"
+import { Sidebar, SidebarContent, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider } from "@/components/ui/sidebar"
+
+<SidebarProvider link={Link}>
+  <Sidebar>
+    <SidebarContent>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton href="/inbox" icon={<Inbox />} isActive>Inbox</SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarContent>
+  </Sidebar>
+  <SidebarInset>{children}</SidebarInset>
+</SidebarProvider>
+```
+
+## Examples
+
+### An app's layout: groups, a place with pages, the remembered state
+
+```tsx
+import Link from "next/link";
+import { cookies } from "next/headers";
+import type { ReactNode } from "react";
+import { BarChart3, FileText, Settings, Users } from "lucide-react";
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+
+export async function AppShell({ path, children }: { path: string; children: ReactNode }) {
+  const open = (await cookies()).get("sidebar_state")?.value !== "false";
+  return (
+    <SidebarProvider link={Link} defaultOpen={open}>
+      <Sidebar label="Main">
+        <SidebarHeader>
+          <span className="text-heading-sm text-fg-default">Ledger</span>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Books</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton href="/reports" icon={<BarChart3 />} isActive={path === "/reports"}>
+                  Reports
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton href="/bills" icon={<FileText />} badge={4} isActive={path === "/bills"}>
+                  Bills
+                </SidebarMenuButton>
+                <SidebarMenuSub>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton href="/bills/due" isActive={path === "/bills/due"}>
+                      Due
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                  <SidebarMenuSubItem>
+                    <SidebarMenuSubButton href="/bills/paid" isActive={path === "/bills/paid"}>
+                      Paid
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                </SidebarMenuSub>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>Team</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton href="/people" icon={<Users />} isActive={path === "/people"}>
+                  People
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton href="/settings" icon={<Settings />} isActive={path === "/settings"}>
+                Settings
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-header items-center gap-related px-3">
+          <SidebarTrigger />
+        </header>
+        {children}
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+```
+
+### The current path from the router, in a client component
+
+```tsx
+"use client";
+
+import { usePathname } from "next/navigation";
+import { Home, Search } from "lucide-react";
+
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+
+const places = [
+  { href: "/", label: "Home", icon: <Home /> },
+  { href: "/search", label: "Search", icon: <Search /> },
+];
+
+export function MainPlaces() {
+  const path = usePathname();
+  return (
+    <SidebarMenu>
+      {places.map((p) => (
+        <SidebarMenuItem key={p.href}>
+          <SidebarMenuButton href={p.href} icon={p.icon} isActive={path === p.href}>
+            {p.label}
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+}
+```
+
 ## Props
+
+### Sidebar
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `collapsible` | `"icon" \| "none" \| "offcanvas"` | `"icon"` | "icon" folds to the 64px rail (every top-level item needs an icon); "offcanvas" hides it; "none" never collapses. |
+| `collapsible` | `"icon" \| "offcanvas" \| "none"` | `"icon"` | "icon" folds to the 64px rail (every top-level item needs an icon); "offcanvas" hides it; "none" never collapses. |
 | `label` | `string` | `"Main"` | Names the navigation for screen readers. |
+
+### SidebarProvider
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `defaultOpen` | `boolean` | `true` | Expanded on laptops when nothing is remembered. Pass the sidebar_state cookie's value here to render the remembered width at once. |
+| `open` | `boolean` |  | Controlled expanded state, on laptops. |
+| `onOpenChange` | `(open: boolean) => void` |  | Runs with the new state when it's expanded or collapsed: the trigger, Ctrl B, or the rail. |
+| `link` | `React.ElementType` | `"a"` | The app's link component, so pages change without a reload and the marker can travel: Next's Link. Plain <a> by default. |
+
+### SidebarMenuItem
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `defaultOpen` | `boolean` | `false` | Its pages start open. They also open by themselves while one of them is current. |
+
+### SidebarMenuButton
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `href` | `string` |  | Where it goes. Without href it's a button (onClick). |
+| `icon` | `IconElement` |  | A Lucide icon element, <Inbox />. Every top-level item needs one for the rail. Example: `<Download />`. |
+| `isActive` | `boolean` | `false` | The current page: the marker sits on it and links say aria-current="page". |
+| `badge` | `React.ReactNode` |  | A count at the end, in tertiary text. |
+| `tooltip` | `string` |  | The name shown in the rail's tooltip; the label when it's text. |
+| `onClick` | `(event: React.MouseEvent) => void` |  | Runs when it's pressed: for a button; with href, a link goes there too. |
+
+### SidebarSections
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `sections` | `readonly { id: string; label: string }[]` | required | The page's sections, by the id of their element. |
 
 ## Built in; don't rebuild
 
@@ -39,7 +230,7 @@ The app's main navigation: its places in groups, the current one marked, folding
 Use something else:
 
 - Switching views within a page: Segmented control (later Tabs).
-- Phones with up to five places: a bottom tab bar (planned).
+- Phones with up to five places: a bottom tab bar, which is planned; until then, the Sidebar, which becomes a bottom sheet on phones.
 
 ## The system around it
 

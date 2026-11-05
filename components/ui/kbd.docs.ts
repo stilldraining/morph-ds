@@ -35,4 +35,56 @@ export const kbdDocs: ComponentDocs = {
     { name: "Code block", when: "Commands and code, not single keys" },
   ],
   morph: ["Keycap, flat or outline", "Fill strength", "Keys side by side, or joined with a plus"],
+  usage: `import { Kbd } from "@/components/ui/kbd"
+
+<p className="text-body-sm text-fg-secondary">
+  Save with <Kbd keys={["mod", "S"]} />, close with <Kbd>Esc</Kbd>.
+</p>`,
+  notLike: [
+    "A shortcut is one Kbd with keys, not several Kbds joined by \"+\": <Kbd keys={[\"mod\", \"shift\", \"P\"]} />. There's no KbdGroup.",
+    "Write \"mod\" for the command key: it shows ⌘ on a Mac and Ctrl elsewhere. Don't detect the platform or write ⌘ yourself; shift, alt, ctrl, enter, esc, tab, space, backspace and the arrows are named keys too.",
+    "A single key as it reads can be children: <Kbd>Esc</Kbd>. Pass keys or children, not both.",
+    "It takes the colour of the text around it, like an icon: put it in secondary or brighter text, and don't colour it. size=\"sm\" is for a 16px line, as in a tooltip; Tooltip's shortcut prop draws one for you.",
+    "Leave platform out in product UI: it's for docs and tests.",
+    "It shows a key; it doesn't bind one. Not for code (that's Code from the code block) and not clickable.",
+  ],
+  examples: [
+    {
+      title: "A hint under a search box",
+      code: `import { Kbd } from "@/components/ui/kbd";
+
+export function SearchHint() {
+  return (
+    <p className="flex items-center gap-1.5 text-body-sm text-fg-secondary">
+      Press <Kbd keys={["mod", "K"]} /> to search from anywhere, <Kbd>Esc</Kbd> to close.
+    </p>
+  );
+}`,
+    },
+    {
+      title: "A list of shortcuts",
+      code: `import { Kbd } from "@/components/ui/kbd";
+
+const shortcuts = [
+  { does: "New note", keys: ["mod", "N"] },
+  { does: "Find in note", keys: ["mod", "F"] },
+  { does: "Next note", keys: ["alt", "down"] },
+];
+
+export function ShortcutList() {
+  return (
+    <dl className="flex max-w-form flex-col gap-related">
+      {shortcuts.map((s) => (
+        <div key={s.does} className="flex items-center justify-between text-body-sm text-fg-secondary">
+          <dt>{s.does}</dt>
+          <dd>
+            <Kbd keys={s.keys} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}`,
+    },
+  ],
 };

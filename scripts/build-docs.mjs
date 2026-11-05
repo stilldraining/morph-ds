@@ -42,11 +42,32 @@ const checker = program.getTypeChecker();
 // Props everyone knows, or that the system asks you not to use: left out of the table.
 const hidden = new Set(["className", "children"]);
 
+/**
+ * Choices in the order the code writes them ("top" | "right" | "bottom" | "left"), following a
+ * named type to its declaration: the checker's own order depends on which file it read first.
+ */
+function declaredOrder(node, values) {
+  const written = [];
+  const walk = (n) => {
+    if (!n) return;
+    if (ts.isLiteralTypeNode(n) && ts.isStringLiteral(n.literal)) written.push(n.literal.text);
+    else if (ts.isUnionTypeNode(n) || ts.isParenthesizedTypeNode(n)) ts.forEachChild(n, walk);
+    else if (ts.isTypeReferenceNode(n)) {
+      let named = checker.getSymbolAtLocation(n.typeName);
+      if (named && named.flags & ts.SymbolFlags.Alias) named = checker.getAliasedSymbol(named);
+      for (const d of named?.declarations ?? []) if (ts.isTypeAliasDeclaration(d)) walk(d.type);
+    }
+  };
+  walk(node);
+  const known = written.filter((v, i) => values.includes(v) && written.indexOf(v) === i);
+  return [...known, ...values.filter((v) => !known.includes(v))];
+}
+
 /** A prop's type as people read it: a union of choices written out, anything else as declared. */
 function typeText(symbol, decl) {
   const type = checker.getTypeOfSymbolAtLocation(symbol, decl);
   const parts = (type.isUnion() ? type.types : [type]).filter((t) => !(t.flags & ts.TypeFlags.Undefined));
-  if (parts.length && parts.every((t) => t.isStringLiteral())) return parts.map((t) => `"${t.value}"`).join(" | ");
+  if (parts.length && parts.every((t) => t.isStringLiteral())) return declaredOrder(decl.type, parts.map((t) => t.value)).map((v) => `"${v}"`).join(" | ");
   if (parts.length && parts.every((t) => t.flags & ts.TypeFlags.BooleanLiteral)) return "boolean";
   return decl.type ? decl.type.getText() : checker.typeToString(type);
 }
@@ -85,11 +106,10 @@ function defaultsOf(sourceFile, name) {
   return found;
 }
 
-function apiOf(stem) {
+function apiOf(stem, name = pascal(stem)) {
   const file = join(ui, `${stem}.tsx`);
   const sf = program.getSourceFile(file);
   if (!sf) return null;
-  const name = pascal(stem);
   const alias = sf.statements.find((s) => ts.isTypeAliasDeclaration(s) && s.name.text === `${name}Props`);
   if (!alias) return null;
   const defaults = defaultsOf(sf, name);
@@ -210,14 +230,32 @@ function contrastOf(pairs) {
   });
 }
 
+/**
+ * A component's other parts with props of their own (FieldError's match, SheetContent's side), in
+ * the order the file exports them: each exported function with an exported <Part>Props type.
+ */
+function partsOf(stem) {
+  const sf = program.getSourceFile(join(ui, `${stem}.tsx`));
+  if (!sf) return [];
+  const exported = (s) => s.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+  const types = new Set(sf.statements.filter((s) => ts.isTypeAliasDeclaration(s) && exported(s)).map((s) => s.name.text));
+  return sf.statements
+    .filter((s) => ts.isFunctionDeclaration(s) && exported(s) && s.name && s.name.text !== pascal(stem) && types.has(`${s.name.text}Props`))
+    .map((s) => ({ name: s.name.text, api: apiOf(stem, s.name.text) }))
+    .filter((p) => p.api?.length);
+}
+
 const data = {};
 for (const stem of stems) {
-  data[stem] = { api: apiOf(stem), install: installOf(stem), contrast: contrastOf(docsOf[stem]?.contrast) };
+  const parts = partsOf(stem);
+  data[stem] = { api: apiOf(stem), ...(parts.length ? { parts } : {}), install: installOf(stem), contrast: contrastOf(docsOf[stem]?.contrast) };
 }
 const json = JSON.stringify(data, null, 2) + "\n";
 
 // Every prop the page lists says what it does: a blank cell in the API table is a gap.
-const undocumented = stems.flatMap((stem) => (data[stem].api ?? []).filter((row) => !row.does).map((row) => `${stem}: ${row.name}`));
+const undocumented = stems.flatMap((stem) =>
+  [{ name: pascal(stem), api: data[stem].api }, ...(data[stem].parts ?? [])].flatMap((p) => (p.api ?? []).filter((row) => !row.does).map((row) => `${stem}: ${p.name} ${row.name}`)),
+);
 if (undocumented.length) {
   console.error(`These props have no description. Add a /** comment */ above each in its component:\n  ${undocumented.join("\n  ")}`);
   process.exit(1);

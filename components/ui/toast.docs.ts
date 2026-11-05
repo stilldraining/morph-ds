@@ -10,9 +10,9 @@ export const toastDocs: ComponentDocs = {
     "Never the only place the information lives: it leaves by itself.",
   ],
   instead: [
-    { when: "A problem with what someone typed", use: "a message by the field (planned)" },
-    { when: "Anything that needs a decision", use: "a dialog (planned)" },
-    { when: "Something that stays true for a while", use: "a banner (planned)" },
+    { when: "A problem with what someone typed", use: "FieldError, in a Field" },
+    { when: "Anything that needs a decision", use: "a dialog, which is planned; until then, ask in place where the action is (as the Button guide shows)" },
+    { when: "Something that stays true for a while", use: "a banner, which is planned; until then, a Card at the top of the content" },
     { when: "Naming a control", use: "Tooltip" },
   ],
   motion: {
@@ -54,4 +54,77 @@ export const toastDocs: ComponentDocs = {
     { name: "Sheet", when: "Takes the toasts inside itself while it is open" },
   ],
   morph: ["Deck, list or one at a time", "Neutral or tinted by kind", "Corner", "How far the stack steps back", "Bounce on arrival"],
+  usage: "import { toast } from \"@/components/ui/toast\"\n\ntoast(\"Link copied\")\ntoast.error(\"Couldn't send\", { description: \"You're offline.\" })",
+  notLike: [
+    "Sonner's shape: toast(title, options), toast.success, toast.warning, toast.error and toast.dismiss(id). There's no useToast hook, no toast({ title, variant }) object and no variant=\"destructive\".",
+    "<Toaster /> goes once in the root layout, inside <MotionRoot>. Don't render it per page, and don't import Sonner.",
+    "Options are description (a string) and action: { label, onClick }, at most one action. There's no duration, position, icon, cancel or promise option: how long it stays and where it sits come with it.",
+    "toast() returns the toast's id, a string, for toast.dismiss(id).",
+    "Not for form errors (a FieldError, in a Field) or anything that needs a decision. Its action must be possible somewhere else too.",
+  ],
+  examples: [
+    {
+      title: "After a request: success, or an error with a way to try again",
+      code: `"use client";
+
+import { Send } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+
+export function SendInvite({ email, send }: { email: string; send: (email: string) => Promise<void> }) {
+  const [sending, setSending] = useState(false);
+  const run = async () => {
+    setSending(true);
+    try {
+      await send(email);
+      toast.success("Invite sent", { description: email });
+    } catch {
+      toast.error("The invite didn't go", { description: "Check the address and your connection.", action: { label: "Send again", onClick: run } });
+    } finally {
+      setSending(false);
+    }
+  };
+  return (
+    <Button icon={<Send />} loading={sending} onClick={run}>
+      Send invite
+    </Button>
+  );
+}`,
+    },
+    {
+      title: "Muting a thread, with a way back, and closing the toast once it's taken",
+      code: `"use client";
+
+import { BellOff } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+
+export function MuteThread({ subject, mute, unmute }: { subject: string; mute: () => Promise<void>; unmute: () => Promise<void> }) {
+  return (
+    <Button
+      variant="ghost"
+      icon={<BellOff />}
+      onClick={async () => {
+        await mute();
+        const id = toast("Thread muted", {
+          description: subject,
+          action: {
+            label: "Unmute",
+            onClick: async () => {
+              toast.dismiss(id);
+              await unmute();
+            },
+          },
+        });
+      }}
+    >
+      Mute
+    </Button>
+  );
+}`,
+    },
+  ],
 };

@@ -4,12 +4,65 @@
 
 Code people read and copy, coloured with the system's syntax tokens.
 
+## Not what you may remember
+
+- CodeBlock is an async server component that colours code with Shiki on the server. Don't add a highlighter, a theme, a copy button or <pre><code> of your own; never pass a Shiki theme.
+- Pass the code as the code prop, a string, not as children. lang is a Shiki language ("tsx" by default); title is the file name in the header.
+- Install commands are commands={{ pnpm, npm, yarn, bun }}, one string each: the header switches between them. Don't build tabs for them.
+- Code inside a sentence or a table cell is <Code>, a lozenge, not a CodeBlock and not a bare <code>. A key on the keyboard is Kbd.
+- Under Next's cacheComponents, render it inside a "use cache" scope: Shiki reads the clock, which a prerender refuses outside a cache.
+
 ## Rules
 
 - Give a file's code its file name as title; leave it out for a snippet, and the language shows.
 - Highlight only the lines the text around it talks about.
 - Install commands use commands, so the reader's package manager is remembered across the page.
 - Colours come from the --code-* tokens; never pass a Shiki theme.
+
+## Use
+
+```tsx
+import { Code, CodeBlock } from "@/components/ui/code-block"
+
+<div className="flex flex-col gap-related">
+  <CodeBlock code={source} lang="ts" title="lib/format.ts" />
+  <p>Call <Code>formatBytes()</Code> with a number of bytes.</p>
+</div>
+```
+
+## Examples
+
+### A file with the changed lines marked
+
+```tsx
+import { CodeBlock } from "@/components/ui/code-block";
+
+const source = `export function total(items: { price: number; qty: number }[]) {
+  return items.reduce((sum, i) => sum + i.price * i.qty, 0); // [!code --]
+  return items.reduce((sum, i) => sum + Math.round(i.price * 100) * i.qty, 0) / 100; // [!code ++]
+}`;
+
+export async function RoundingFix() {
+  return <CodeBlock code={source} lang="ts" title="lib/cart.ts" />;
+}
+```
+
+### Install steps: the command for every package manager, then code in a sentence
+
+```tsx
+import { Code, CodeBlock } from "@/components/ui/code-block";
+
+export async function InstallSteps() {
+  return (
+    <div className="flex max-w-reading flex-col gap-related">
+      <CodeBlock commands={{ pnpm: "pnpm add zod", npm: "npm install zod", yarn: "yarn add zod", bun: "bun add zod" }} />
+      <p className="text-body-md text-fg-secondary">
+        Then import <Code>z</Code> from <Code>zod</Code> where you check input.
+      </p>
+    </div>
+  );
+}
+```
 
 ## Props
 

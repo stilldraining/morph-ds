@@ -70,6 +70,7 @@ export type SidebarProviderProps = {
   defaultOpen?: boolean;
   /** Controlled expanded state, on laptops. */
   open?: boolean;
+  /** Runs with the new state when it's expanded or collapsed: the trigger, Ctrl B, or the rail. */
   onOpenChange?: (open: boolean) => void;
   /** The app's link component, so pages change without a reload and the marker can travel: Next's Link. Plain <a> by default. */
   link?: React.ElementType;
@@ -377,6 +378,7 @@ export type SidebarMenuButtonProps = {
   badge?: React.ReactNode;
   /** The name shown in the rail's tooltip; the label when it's text. */
   tooltip?: string;
+  /** Runs when it's pressed: for a button; with href, a link goes there too. */
   onClick?: (event: React.MouseEvent) => void;
   className?: string;
 };

@@ -4,11 +4,75 @@
 
 A short label for a control, shown on hover or keyboard focus: what it does, and its shortcut.
 
+## Not what you may remember
+
+- One component that wraps its trigger, with the text in content: <Tooltip content="…"><Button …/></Tooltip>. There's no TooltipProvider, TooltipTrigger, TooltipContent or asChild; <MotionRoot> in the root layout already groups every tooltip.
+- A shortcut is the shortcut prop, keys as for Kbd (shortcut={["mod", "B"]}): it draws a small Kbd. Don't put a Kbd in content.
+- The trigger is one element that takes focus, usually a Button. An icon-only Button keeps its own label; the tooltip doesn't replace it.
+- content is a few words of plain text. Nothing clickable inside, no arrow, no delayDuration: it shows after 400ms and never on touch, so it can't be the only place something is said.
+- side is "top" (default), "right", "bottom" or "left"; align is "start", "center" or "end". It flips by itself when there's no room.
+
 ## Rules
 
 - Text only: nothing clickable inside, and never anything people need on touch.
 - One trigger that takes focus. A disabled control can't show one.
 - A few words: it wraps at 240px, and a second line is the limit.
+
+## Use
+
+```tsx
+import { Pin } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Tooltip } from "@/components/ui/tooltip"
+
+<Tooltip content="Pin to top">
+  <Button variant="ghost" icon={<Pin />} label="Pin to top" />
+</Tooltip>
+```
+
+## Examples
+
+### A toolbar of icon-only buttons, each with its name and shortcut
+
+```tsx
+"use client";
+
+import { Redo2, Undo2 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
+
+export function HistoryButtons({ canUndo, canRedo, onUndo, onRedo }: { canUndo: boolean; canRedo: boolean; onUndo: () => void; onRedo: () => void }) {
+  return (
+    <div className="flex gap-1">
+      <Tooltip content="Undo" shortcut={["mod", "Z"]}>
+        <Button variant="ghost" size="sm" icon={<Undo2 />} label="Undo" disabled={!canUndo} onClick={onUndo} />
+      </Tooltip>
+      <Tooltip content="Redo" shortcut={["mod", "shift", "Z"]}>
+        <Button variant="ghost" size="sm" icon={<Redo2 />} label="Redo" disabled={!canRedo} onClick={onRedo} />
+      </Tooltip>
+    </div>
+  );
+}
+```
+
+### Adding to what's on screen: the full date behind a short one
+
+```tsx
+import { Tooltip } from "@/components/ui/tooltip";
+
+export function Posted({ at }: { at: Date }) {
+  const full = at.toLocaleString("en-GB", { dateStyle: "full", timeStyle: "short" });
+  const short = at.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return (
+    <Tooltip content={full} side="bottom" align="start">
+      <time dateTime={at.toISOString()} tabIndex={0} className="rounded-inline text-body-sm text-fg-tertiary focus-ring">
+        {short}
+      </time>
+    </Tooltip>
+  );
+}
+```
 
 ## Props
 
@@ -16,7 +80,7 @@ A short label for a control, shown on hover or keyboard focus: what it does, and
 | --- | --- | --- | --- |
 | `content` | `string` | required | A few words of plain text: what the control does, or its full name. |
 | `shortcut` | `readonly (KeyName \| (string & {}))[]` |  | A keyboard shortcut for the same action, shown after the text: ["mod", "C"]. |
-| `side` | `"left" \| "right" \| "top" \| "bottom"` | `"top"` | The side it opens on; it flips to the opposite side when there is no room. |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | The side it opens on; it flips to the opposite side when there is no room. |
 | `align` | `"center" \| "start" \| "end"` | `"center"` | Above or below, which end it lines up with: centred (default), or along the trigger's start or end edge, for a wide trigger whose text starts at its edge. |
 | `disabled` | `boolean` | `false` | Never shows, while the trigger's own label is in view (a sidebar item outside the rail). Kept mounted, so the trigger isn't rebuilt when it turns on. |
 
@@ -37,7 +101,7 @@ A short label for a control, shown on hover or keyboard focus: what it does, and
 
 Use something else:
 
-- Links, buttons or anything to click: a popover (planned).
+- Links, buttons or anything to click: a popover, which is planned; until then, a Menu for actions, or the text on the page.
 - Something people must read to finish a task: text on the page.
 - Feedback after an action: Toast.
 - Explaining why a control is disabled: text beside it: a disabled control can't be focused.

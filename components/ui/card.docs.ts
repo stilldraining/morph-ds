@@ -10,7 +10,7 @@ export const cardDocs: ComponentDocs = {
   instead: [
     { when: "Laying out a page's large regions", use: "the panel role (rounded-panel)" },
     { when: "Many rows of the same thing", use: "a table or a list" },
-    { when: "Choosing one option out of several", use: "a choice card (planned)" },
+    { when: "Choosing one option out of several", use: "a choice card, which is planned; until then, a SegmentedControl for two to five short options, or a Menu of radio items for more" },
     { when: "A card with buttons or links of its own", use: "a plain Card, not a link card" },
   ],
   motion: {
@@ -38,4 +38,58 @@ export const cardDocs: ComponentDocs = {
     { name: "Table", when: "Many rows of the same thing" },
   ],
   morph: ["Fill, fill and edge, or edge only", "Fill strength", "Shadow or none", "Padding"],
+  usage: "import { Card, CardDescription, CardTitle } from \"@/components/ui/card\"\n\n<Card>\n  <CardTitle as=\"h3\">Storage</CardTitle>\n  <CardDescription>18 GB of 50 GB used.</CardDescription>\n</Card>",
+  notLike: [
+    "Three parts only: Card, CardTitle and CardDescription. There's no CardHeader, CardContent, CardFooter or CardAction: put content and buttons straight inside Card, grouping them with flex and a gap role (gap-related, gap-group) on a div.",
+    "CardTitle is a div unless you give it as=\"h2\" to \"h6\": pick the level that fits the page's outline.",
+    "Its fill is the see-through bg-lift, so it's one step lighter on any surface. Don't give it bg-card, bg-surface-*, a border colour or a shadow of your own; className is for layout (gap, width, placement).",
+    "href makes the whole card one link. A link card holds no buttons or other links (rule 18); a card with actions is a plain Card with Buttons inside.",
+    "Padding and corners come with it (p-4, rounded-card). Don't override them per card.",
+  ],
+  examples: [
+    {
+      title: "A setting's card, with its action at the end",
+      code: `"use client";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+
+export function TwoStepCard({ on, onSetUp }: { on: boolean; onSetUp: () => void }) {
+  return (
+    <Card className="flex-row items-center justify-between gap-group">
+      <div className="flex flex-col gap-1">
+        <CardTitle as="h3">Two-step sign-in</CardTitle>
+        <CardDescription>{on ? "On: a code from your phone is asked for at sign-in." : "Off: anyone with your password can sign in."}</CardDescription>
+      </div>
+      {!on && <Button onClick={onSetUp}>Set up</Button>}
+    </Card>
+  );
+}`,
+    },
+    {
+      title: "A grid of link cards",
+      code: `import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+
+const guides = [
+  { href: "/learn/routing", title: "Routing", line: "Pages, layouts and links." },
+  { href: "/learn/data", title: "Fetching data", line: "On the server, cached." },
+  { href: "/learn/forms", title: "Forms", line: "Actions, checks and errors." },
+];
+
+export function GuideCards() {
+  return (
+    <div className="@container">
+      <div className="grid gap-group @md:grid-cols-3">
+        {guides.map((g) => (
+          <Card key={g.href} href={g.href}>
+            <CardTitle as="h3">{g.title}</CardTitle>
+            <CardDescription>{g.line}</CardDescription>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}`,
+    },
+  ],
 };

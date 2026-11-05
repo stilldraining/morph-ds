@@ -9,7 +9,7 @@ export const tableDocs: ComponentDocs = {
   ],
   instead: [
     { when: "Laying out a page", use: "the layout roles and regions, never a table" },
-    { when: "Rows people click, select, sort or page through", use: "a data table (planned)" },
+    { when: "Rows people click, select, sort or page through", use: "a data table, which is planned; until then, a Table with its controls (a SegmentedControl or a Menu to sort and filter) above it and a row's actions in its last cell" },
     { when: "A few labelled values", use: "a list" },
   ],
   motion: {
@@ -35,4 +35,82 @@ export const tableDocs: ComponentDocs = {
     { name: "Kbd", when: "Keys inside a keyboard table" },
   ],
   morph: ["Framed, open or filled", "Header band or a line", "Dividers or stripes", "Cell padding (density)"],
+  usage: "import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from \"@/components/ui/table\"\n\n<Table>\n  <TableCaption hidden>Team members</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Name</TableHead>\n      <TableHead>Role</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow>\n      <TableCell>Grace Hopper</TableCell>\n      <TableCell>Admin</TableCell>\n    </TableRow>\n  </TableBody>\n</Table>",
+  notLike: [
+    "Every Table is named (rule 19): a TableCaption, with hidden to give it to screen readers only, or an aria-label on Table.",
+    "There's no TableFooter. Rows have no hover and aren't clickable: rows people click, select or sort are a data table (planned).",
+    "TableHead sets its own scope (col in the header, row at the start of a body row). Don't add scope or role attributes.",
+    "Its frame, header band, dividers, type and cell padding come with it. Don't add borders, bg-muted, text sizes or padding to its parts; className is for widths and alignment (text-right for numbers).",
+    "It never squeezes below 480px: a narrower space scrolls it sideways inside its frame. Don't wrap it in your own overflow container.",
+    "It's for reading data, never for layout.",
+  ],
+  examples: [
+    {
+      title: "Rows from data, numbers aligned to the end",
+      code: `import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+type Deploy = { id: string; branch: string; took: string; when: string };
+
+export function DeployTable({ deploys }: { deploys: Deploy[] }) {
+  return (
+    <Table>
+      <TableCaption hidden>Deploys this week</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Branch</TableHead>
+          <TableHead>When</TableHead>
+          <TableHead className="text-right">Took</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {deploys.map((d) => (
+          <TableRow key={d.id}>
+            <TableHead>{d.branch}</TableHead>
+            <TableCell>{d.when}</TableCell>
+            <TableCell className="text-right">{d.took}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}`,
+    },
+    {
+      title: "A visible caption, and an action in each row's last cell",
+      code: `"use client";
+
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+type Key = { id: string; name: string; created: string };
+
+export function ApiKeys({ keys, onRevoke }: { keys: Key[]; onRevoke: (id: string) => void }) {
+  return (
+    <Table>
+      <TableCaption>Keys that can reach the API</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Created</TableHead>
+          <TableHead className="text-right">Revoke</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {keys.map((k) => (
+          <TableRow key={k.id}>
+            <TableCell>{k.name}</TableCell>
+            <TableCell>{k.created}</TableCell>
+            <TableCell className="text-right">
+              <Button variant="ghost" size="xs" onClick={() => onRevoke(k.id)}>
+                Revoke {k.name}
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}`,
+    },
+  ],
 };

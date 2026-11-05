@@ -1,0 +1,115 @@
+{
+  "id": "segmented-guide+shadcn-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "guide+shadcn",
+  "job": "segmented",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-segmented-guide-shadcn-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Bash": 3,
+      "Write": 1
+    },
+    "toolCalls": 5,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.0066554100000000005,
+    "turns": 6,
+    "ms": 22077,
+    "tokens": 252243
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports SegmentedControl from the system",
+        "pass": true
+      },
+      {
+        "label": "The group has a label",
+        "pass": true
+      },
+      {
+        "label": "Value and change come from the parent",
+        "pass": true
+      },
+      {
+        "label": "Both options are icon-only with labels",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports SegmentedControl from the system",
+        "pass": true
+      },
+      {
+        "label": "The group has a label",
+        "pass": true
+      },
+      {
+        "label": "Value and change come from the parent",
+        "pass": true
+      },
+      {
+        "label": "Both options are icon-only with labels",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

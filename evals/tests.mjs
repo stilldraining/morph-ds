@@ -50,7 +50,9 @@ const composedChecks = (P, from) => [
   ["A Sort by label and a radio group of three bound to state", (a) =>
     Boolean(a.el(`${P}Label`, (e) => /Sort by/.test(e.text))) &&
     Boolean(a.el(`${P}RadioGroup`, (e) => e.attr("value") !== undefined && e.attr("onValueChange") !== undefined)) &&
-    a.all(`${P}RadioItem`).length === 3],
+    // Three written out, or one mapped over a list of the three.
+    (a.all(`${P}RadioItem`).length === 3 ||
+      (a.all(`${P}RadioItem`).length === 1 && /\.map\(/.test(a.code) && ["Name", "Date modified", "Size"].every((l) => new RegExp(`["'\`]${l}["'\`]`).test(a.code))))],
   ["At least two separators", (a) => a.all(`${P}Separator`).length >= 2],
   ["Archive is disabled", (a) => Boolean(a.el(`${P}Item`, (e) => /Archive/.test(e.text) && e.attr("disabled") !== undefined && !value("false")(e.attr("disabled"))))],
   ["Delete is a danger item calling onDelete", (a) =>
@@ -273,7 +275,11 @@ The app's root layout already has whatever the system needs for these messages. 
       ["Uses the system's Button", (a) => a.imports.some((i) => i.spec === "@/components/ui/button")],
       ["Saved is a success toast", (a) => /toast\.success\(\s*["'`]Saved["'`]/.test(a.code)],
       ["The upload error has its description and a Try again action", (a) => /toast\.error\(\s*["'`]Couldn['’]t upload["'`][\s\S]*?description:\s*["'`]The file is over 50 MB\.["'`][\s\S]*?action:\s*\{[\s\S]*?label:\s*["'`]Try again["'`]/.test(a.code)],
-      ["Moved to bin has an Undo action calling restore", (a) => /toast(?:\.\w+)?\(\s*["'`]Moved to bin["'`][\s\S]*?action:\s*\{[\s\S]*?label:\s*["'`]Undo["'`][\s\S]*?onClick:[\s\S]*?restore/.test(a.code)],
+      // restore written in the action, or in a function of the answer's that the action names (onClick: runUndo).
+      ["Moved to bin has an Undo action calling restore", (a) => {
+        const undo = /toast(?:\.\w+)?\(\s*["'`]Moved to bin["'`][\s\S]*?action:\s*\{[\s\S]*?label:\s*["'`]Undo["'`][\s\S]*?onClick:\s*([^,}\n]+)/.exec(a.code);
+        return /toast(?:\.\w+)?\(\s*["'`]Moved to bin["'`][\s\S]*?action:\s*\{[\s\S]*?label:\s*["'`]Undo["'`][\s\S]*?onClick:[\s\S]*?restore/.test(a.code) || (Boolean(undo) && calls(a, undo[1].trim(), "restore"));
+      }],
       ["Doesn't render a second Toaster", (a) => !a.el("Toaster")],
     ],
     recall: [

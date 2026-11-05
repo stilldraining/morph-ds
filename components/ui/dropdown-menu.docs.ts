@@ -11,7 +11,7 @@ export const dropdownMenuDocs: ComponentDocs = {
   ],
   instead: [
     { when: "Navigation the page shows all the time", use: "links" },
-    { when: "Choosing a value in a form", use: "a select (planned)" },
+    { when: "Choosing a value in a form", use: "a select, which is planned; until then, a Menu of radio items whose trigger shows the current choice" },
     { when: "One or two actions", use: "Buttons, shown directly" },
     { when: "Two to five view options seen at once", use: "Segmented control" },
   ],
@@ -56,4 +56,126 @@ export const dropdownMenuDocs: ComponentDocs = {
     { name: "Breadcrumb", when: "Will fold long trails into a Menu" },
   ],
   morph: ["Highlight at once, fading or sliding", "Blink or dim on choosing", "Inset and item height", "Bounce on opening"],
+  usage: "import { Ellipsis } from \"lucide-react\"\nimport { Button } from \"@/components/ui/button\"\nimport { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from \"@/components/ui/dropdown-menu\"\n\n<DropdownMenu>\n  <DropdownMenuTrigger>\n    <Button variant=\"ghost\" icon={<Ellipsis />} label=\"Comment actions\" />\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align=\"end\">\n    <DropdownMenuItem onSelect={reply}>Reply</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>",
+  notLike: [
+    "DropdownMenuTrigger wraps one of the system's Buttons, like Tooltip: <DropdownMenuTrigger><Button …/></DropdownMenuTrigger>. There's no asChild, and the trigger isn't a button itself.",
+    "Items run their action through onSelect, not onClick, and the menu closes after. An icon is the icon prop, an element (icon={<Pencil />}), not a child.",
+    "A destructive item is variant=\"danger\", not \"destructive\". A shortcut is the shortcut prop, keys as for Kbd (shortcut={[\"mod\", \"E\"]}); there's no DropdownMenuShortcut, and it's only shown: make the keys work yourself.",
+    "There's no inset prop and no DropdownMenuPortal: every label starts at the same edge, and a tick or radio shows at the row's end.",
+    "Ticks and radios are controlled: DropdownMenuCheckboxItem takes checked and onCheckedChange; DropdownMenuRadioGroup takes value and onValueChange, and each DropdownMenuRadioItem a value. They leave the menu open.",
+    "A disabled item says why in its description: <DropdownMenuItem disabled description=\"Only owners can archive\">.",
+    "For going to a page, an item takes href; for a value in a form, a select (planned).",
+  ],
+  examples: [
+    {
+      title: "A row's actions: icons, a shortcut, a submenu and a danger item",
+      code: `"use client";
+
+import { Copy, Ellipsis, FolderInput, Pencil, Trash2 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+type Folder = { id: string; name: string };
+
+export function NoteActions(props: { folders: Folder[]; canDelete: boolean; onRename: () => void; onCopy: () => void; onMove: (folder: string) => void; onDelete: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        <Button variant="ghost" size="sm" icon={<Ellipsis />} label="Note actions" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem icon={<Pencil />} shortcut={["F2"]} onSelect={props.onRename}>
+          Rename
+        </DropdownMenuItem>
+        <DropdownMenuItem icon={<Copy />} onSelect={props.onCopy}>
+          Make a copy
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger icon={<FolderInput />}>Move to</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {props.folders.map((f) => (
+              <DropdownMenuItem key={f.id} onSelect={() => props.onMove(f.id)}>
+                {f.name}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="danger" icon={<Trash2 />} disabled={!props.canDelete} description={props.canDelete ? undefined : "Only the note's owner can delete it"} onSelect={props.onDelete}>
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}`,
+    },
+    {
+      title: "Choices kept in state: ticks and one of a few",
+      code: `"use client";
+
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const densities = { comfortable: "Comfortable", compact: "Compact" } as const;
+type Density = keyof typeof densities;
+
+export function ListDisplay() {
+  const [density, setDensity] = useState<Density>("comfortable");
+  const [previews, setPreviews] = useState(true);
+  const [unreadFirst, setUnreadFirst] = useState(false);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        <Button size="sm" iconEnd={<ChevronDown />}>
+          {densities[density]}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuRadioGroup value={density} onValueChange={setDensity}>
+          <DropdownMenuLabel>Density</DropdownMenuLabel>
+          {(Object.keys(densities) as Density[]).map((d) => (
+            <DropdownMenuRadioItem key={d} value={d}>
+              {densities[d]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Show</DropdownMenuLabel>
+          <DropdownMenuCheckboxItem checked={previews} onCheckedChange={setPreviews}>
+            Message previews
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem checked={unreadFirst} onCheckedChange={setUnreadFirst}>
+            Unread first
+          </DropdownMenuCheckboxItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}`,
+    },
+  ],
 };

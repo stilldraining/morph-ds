@@ -235,6 +235,21 @@
         "does": "Makes the whole card one link. Put no other links or buttons inside it: one link can't contain another (rule 18). A card with actions is a plain card."
       }
     ],
+    "parts": [
+      {
+        "name": "CardTitle",
+        "api": [
+          {
+            "name": "as",
+            "type": "\"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"div\"",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "The heading level that fits the page's outline. A plain div by default."
+          }
+        ]
+      }
+    ],
     "install": {
       "item": "card",
       "packages": [
@@ -368,6 +383,206 @@
         "does": "Called with the new state when the menu opens or closes."
       }
     ],
+    "parts": [
+      {
+        "name": "DropdownMenuContent",
+        "api": [
+          {
+            "name": "side",
+            "type": "\"top\" | \"bottom\"",
+            "example": null,
+            "default": "\"bottom\"",
+            "required": false,
+            "does": "The side it opens on; it flips when there's no room."
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"end\"",
+            "example": null,
+            "default": "\"start\"",
+            "required": false,
+            "does": "Which edge of the trigger it lines up with."
+          }
+        ]
+      },
+      {
+        "name": "DropdownMenuItem",
+        "api": [
+          {
+            "name": "icon",
+            "type": "IconElement",
+            "example": "<Download />",
+            "default": null,
+            "required": false,
+            "does": "A Lucide icon before the label."
+          },
+          {
+            "name": "shortcut",
+            "type": "Keys",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "The same action's keyboard shortcut, as for Kbd: [\"mod\", \"E\"]. It's shown; binding the keys is up to you."
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"danger\"",
+            "example": null,
+            "default": "\"default\"",
+            "required": false,
+            "does": "\"danger\" for actions that destroy something."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "example": null,
+            "default": "false",
+            "required": false,
+            "does": "Shown and reachable, but can't be chosen."
+          },
+          {
+            "name": "description",
+            "type": "React.ReactNode",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "A grey line under the label: what it does, or why it's disabled."
+          },
+          {
+            "name": "onSelect",
+            "type": "() => void",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "Runs when it's chosen; the menu then closes."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "Makes it a link to this address, for an item that goes somewhere rather than does something."
+          },
+          {
+            "name": "target",
+            "type": "React.HTMLAttributeAnchorTarget",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "Where a link opens: \"_blank\" for a new tab."
+          }
+        ]
+      },
+      {
+        "name": "DropdownMenuCheckboxItem",
+        "api": [
+          {
+            "name": "checked",
+            "type": "boolean",
+            "example": null,
+            "default": null,
+            "required": true,
+            "does": "Whether it's ticked: the menu shows your state; it doesn't keep its own."
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "(checked: boolean) => void",
+            "example": null,
+            "default": null,
+            "required": true,
+            "does": "Runs with the new state when it's chosen."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "example": null,
+            "default": "false",
+            "required": false,
+            "does": "Shown and reachable, but can't be changed."
+          },
+          {
+            "name": "description",
+            "type": "React.ReactNode",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "A grey line under the label: what it does, or why it's disabled."
+          }
+        ]
+      },
+      {
+        "name": "DropdownMenuRadioGroup",
+        "api": [
+          {
+            "name": "value",
+            "type": "V",
+            "example": null,
+            "default": null,
+            "required": true,
+            "does": "The chosen option's value: the menu shows your state; it doesn't keep its own."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: V) => void",
+            "example": null,
+            "default": null,
+            "required": true,
+            "does": "Runs with an option's value when it's chosen."
+          }
+        ]
+      },
+      {
+        "name": "DropdownMenuRadioItem",
+        "api": [
+          {
+            "name": "value",
+            "type": "string",
+            "example": null,
+            "default": null,
+            "required": true,
+            "does": "What onValueChange gets when this option is chosen."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "example": null,
+            "default": "false",
+            "required": false,
+            "does": "Shown and reachable, but can't be chosen."
+          },
+          {
+            "name": "description",
+            "type": "React.ReactNode",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "A grey line under the label: what it does, or why it's disabled."
+          }
+        ]
+      },
+      {
+        "name": "DropdownMenuSubTrigger",
+        "api": [
+          {
+            "name": "icon",
+            "type": "IconElement",
+            "example": "<Download />",
+            "default": null,
+            "required": false,
+            "does": "A Lucide icon before the label."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "example": null,
+            "default": "false",
+            "required": false,
+            "does": "Shown and reachable, but the submenu can't be opened."
+          }
+        ]
+      }
+    ],
     "install": {
       "item": "dropdown-menu",
       "packages": [
@@ -432,6 +647,34 @@
         "default": "false",
         "required": false,
         "does": "Disables the field and everything in it."
+      }
+    ],
+    "parts": [
+      {
+        "name": "FieldLabel",
+        "api": [
+          {
+            "name": "optional",
+            "type": "boolean",
+            "example": null,
+            "default": "false",
+            "required": false,
+            "does": "Adds \"(optional)\". Required fields are not marked."
+          }
+        ]
+      },
+      {
+        "name": "FieldError",
+        "api": [
+          {
+            "name": "match",
+            "type": "\"valueMissing\" | \"typeMismatch\" | \"patternMismatch\" | \"tooShort\" | \"tooLong\" | \"rangeUnderflow\" | \"rangeOverflow\" | \"stepMismatch\" | \"badInput\" | \"customError\"",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "The check it's for. With none, it covers any failure no other FieldError names, and the Field's own invalid."
+          }
+        ]
       }
     ],
     "install": {
@@ -599,7 +842,7 @@
       },
       {
         "name": "platform",
-        "type": "\"other\" | \"mac\"",
+        "type": "\"mac\" | \"other\"",
         "example": null,
         "default": null,
         "required": false,
@@ -742,6 +985,37 @@
         "does": "Called with the new state when the sheet opens or closes."
       }
     ],
+    "parts": [
+      {
+        "name": "SheetContent",
+        "api": [
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "example": null,
+            "default": "\"right\"",
+            "required": false,
+            "does": "The edge it comes from on wider screens. On phones it's always a bottom sheet."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "example": null,
+            "default": "\"md\"",
+            "required": false,
+            "does": "The width of a left or right sheet: sm 320 (w-inspector), md 480 (w-form), lg 640 (w-reading)."
+          },
+          {
+            "name": "showClose",
+            "type": "boolean",
+            "example": null,
+            "default": "true",
+            "required": false,
+            "does": "The close button at the top corner. Leave it on unless the footer closes the sheet."
+          }
+        ]
+      }
+    ],
     "install": {
       "item": "sheet",
       "packages": [
@@ -768,7 +1042,7 @@
     "api": [
       {
         "name": "collapsible",
-        "type": "\"icon\" | \"none\" | \"offcanvas\"",
+        "type": "\"icon\" | \"offcanvas\" | \"none\"",
         "example": null,
         "default": "\"icon\"",
         "required": false,
@@ -781,6 +1055,124 @@
         "default": "\"Main\"",
         "required": false,
         "does": "Names the navigation for screen readers."
+      }
+    ],
+    "parts": [
+      {
+        "name": "SidebarProvider",
+        "api": [
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "example": null,
+            "default": "true",
+            "required": false,
+            "does": "Expanded on laptops when nothing is remembered. Pass the sidebar_state cookie's value here to render the remembered width at once."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "Controlled expanded state, on laptops."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "Runs with the new state when it's expanded or collapsed: the trigger, Ctrl B, or the rail."
+          },
+          {
+            "name": "link",
+            "type": "React.ElementType",
+            "example": null,
+            "default": "\"a\"",
+            "required": false,
+            "does": "The app's link component, so pages change without a reload and the marker can travel: Next's Link. Plain <a> by default."
+          }
+        ]
+      },
+      {
+        "name": "SidebarMenuItem",
+        "api": [
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "example": null,
+            "default": "false",
+            "required": false,
+            "does": "Its pages start open. They also open by themselves while one of them is current."
+          }
+        ]
+      },
+      {
+        "name": "SidebarMenuButton",
+        "api": [
+          {
+            "name": "href",
+            "type": "string",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "Where it goes. Without href it's a button (onClick)."
+          },
+          {
+            "name": "icon",
+            "type": "IconElement",
+            "example": "<Download />",
+            "default": null,
+            "required": false,
+            "does": "A Lucide icon element, <Inbox />. Every top-level item needs one for the rail."
+          },
+          {
+            "name": "isActive",
+            "type": "boolean",
+            "example": null,
+            "default": "false",
+            "required": false,
+            "does": "The current page: the marker sits on it and links say aria-current=\"page\"."
+          },
+          {
+            "name": "badge",
+            "type": "React.ReactNode",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "A count at the end, in tertiary text."
+          },
+          {
+            "name": "tooltip",
+            "type": "string",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "The name shown in the rail's tooltip; the label when it's text."
+          },
+          {
+            "name": "onClick",
+            "type": "(event: React.MouseEvent) => void",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "Runs when it's pressed: for a button; with href, a link goes there too."
+          }
+        ]
+      },
+      {
+        "name": "SidebarSections",
+        "api": [
+          {
+            "name": "sections",
+            "type": "readonly { id: string; label: string }[]",
+            "example": null,
+            "default": null,
+            "required": true,
+            "does": "The page's sections, by the id of their element."
+          }
+        ]
       }
     ],
     "install": {
@@ -811,6 +1203,21 @@
   },
   "table": {
     "api": [],
+    "parts": [
+      {
+        "name": "TableCaption",
+        "api": [
+          {
+            "name": "hidden",
+            "type": "boolean",
+            "example": null,
+            "default": "false",
+            "required": false,
+            "does": "Read by screen readers only, when a heading above already names the table."
+          }
+        ]
+      }
+    ],
     "install": {
       "item": "table",
       "packages": [
@@ -869,7 +1276,7 @@
       },
       {
         "name": "side",
-        "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+        "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
         "example": null,
         "default": "\"top\"",
         "required": false,

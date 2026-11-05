@@ -116,13 +116,21 @@ function guide(stem) {
   if (d.rules.length) parts.push(`## Rules\n\n${list(d.rules.map((r) => sentence(r.rule) + (r.checkedBy ? ` The rule check enforces it (rule ${r.checkedBy}).` : "")))}`);
   if (d.usage) parts.push(`## Use\n\n${fence("tsx", d.usage)}`);
   if (d.examples?.length) parts.push(["## Examples", ...d.examples.map((e) => `### ${e.title}\n\n${fence("tsx", e.code)}`)].join("\n\n"));
-  if (g.api?.length) {
-    const rows = g.api.map((r) => {
-      const dflt = r.required ? "required" : r.default ? `\`${cell(r.default)}\`` : "";
-      const does = [r.does, r.example ? `Example: \`${cell(r.example)}\`.` : ""].filter(Boolean).join(" ");
-      return `| \`${r.name}\` | \`${cell(r.type)}\` | ${dflt} | ${cell(does)} |`;
-    });
-    parts.push(["## Props", ["| Prop | Type | Default | What it does |", "| --- | --- | --- | --- |", ...rows].join("\n"), d.apiNote ?? ""].filter(Boolean).join("\n\n"));
+  // One table per part with props of its own, the root first; a part's heading only when there are several.
+  const tables = [...(g.api?.length ? [{ name: d.name, api: g.api }] : []), ...(g.parts ?? [])];
+  if (tables.length) {
+    const table = (api) =>
+      [
+        "| Prop | Type | Default | What it does |",
+        "| --- | --- | --- | --- |",
+        ...api.map((r) => {
+          const dflt = r.required ? "required" : r.default ? `\`${cell(r.default)}\`` : "";
+          const does = [r.does, r.example ? `Example: \`${cell(r.example)}\`.` : ""].filter(Boolean).join(" ");
+          return `| \`${r.name}\` | \`${cell(r.type)}\` | ${dflt} | ${cell(does)} |`;
+        }),
+      ].join("\n");
+    const body = tables.length === 1 && tables[0].name === d.name ? [table(tables[0].api)] : tables.map((t) => `### ${t.name}\n\n${table(t.api)}`);
+    parts.push(["## Props", ...body, d.apiNote ?? ""].filter(Boolean).join("\n\n"));
   }
   const built = builtIn(d, g);
   if (built) parts.push(built);

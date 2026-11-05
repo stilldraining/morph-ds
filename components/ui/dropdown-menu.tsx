@@ -426,8 +426,11 @@ function Indicator({ on }: { on: boolean }) {
 
 export type DropdownMenuCheckboxItemProps = {
   children: React.ReactNode;
+  /** Whether it's ticked: the menu shows your state; it doesn't keep its own. */
   checked: boolean;
+  /** Runs with the new state when it's chosen. */
   onCheckedChange: (checked: boolean) => void;
+  /** Shown and reachable, but can't be changed. */
   disabled?: boolean;
   /** A grey line under the label: what it does, or why it's disabled. */
   description?: React.ReactNode;
@@ -466,7 +469,9 @@ export function DropdownMenuCheckboxItem({ children, checked, onCheckedChange, d
 
 export type DropdownMenuRadioGroupProps<V extends string> = {
   children: React.ReactNode;
+  /** The chosen option's value: the menu shows your state; it doesn't keep its own. */
   value: V;
+  /** Runs with an option's value when it's chosen. */
   onValueChange: (value: V) => void;
   className?: string;
 };
@@ -492,7 +497,9 @@ export function DropdownMenuRadioGroup<V extends string>({ children, value, onVa
 
 export type DropdownMenuRadioItemProps = {
   children: React.ReactNode;
+  /** What onValueChange gets when this option is chosen. */
   value: string;
+  /** Shown and reachable, but can't be chosen. */
   disabled?: boolean;
   /** A grey line under the label: what it does, or why it's disabled. */
   description?: React.ReactNode;
@@ -607,7 +614,9 @@ function LiveSub({ children }: { children: React.ReactNode }) {
 
 export type DropdownMenuSubTriggerProps = {
   children: React.ReactNode;
+  /** A Lucide icon before the label. */
   icon?: IconElement;
+  /** Shown and reachable, but the submenu can't be opened. */
   disabled?: boolean;
   className?: string;
 };

@@ -4,19 +4,161 @@
 
 A panel that slides in from the edge of the screen for a task that needs room.
 
+## Not what you may remember
+
+- SheetTrigger and SheetClose each wrap one of the system's Buttons: <SheetClose><Button>Cancel</Button></SheetClose>. There's no asChild.
+- Every sheet has a SheetTitle, inside SheetHeader: it names the dialog. SheetDescription is optional.
+- SheetContent takes side ("right" by default, "left", "top", "bottom"), size for left and right sheets ("sm", "md" the default, "lg") and showClose. Don't set its width, padding, background or a close button of your own.
+- The body between SheetHeader and SheetFooter scrolls by itself; header and footer stay put. Put the content straight in; don't wrap it in a ScrollArea or set heights.
+- Controlled with open and onOpenChange on Sheet. To close after saving, set open to false; SheetClose closes it from a Button.
+- On phones it's always a bottom sheet you can drag down: don't build a mobile version.
+- Its motion, scrim, focus handling and scroll lock come with it. Don't animate it or add an overlay.
+
 ## Rules
 
 - Every sheet has a SheetTitle, even when it's visually obvious.
 - Put the actions in SheetFooter, the main one last; Cancel wraps in SheetClose.
 - One sheet at a time: don't open a sheet from a sheet.
 
+## Use
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+
+<Sheet>
+  <SheetTrigger>
+    <Button>Filters</Button>
+  </SheetTrigger>
+  <SheetContent>
+    <SheetHeader>
+      <SheetTitle>Filters</SheetTitle>
+    </SheetHeader>
+    {/* the body */}
+  </SheetContent>
+</Sheet>
+```
+
+## Examples
+
+### Editing a record in a sheet: a form, saved from the footer
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+
+export function EditContact({ contact, onSave }: { contact: { name: string; phone: string }; onSave: (data: FormData) => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger>
+        <Button size="sm">Edit</Button>
+      </SheetTrigger>
+      <SheetContent size="sm">
+        <form
+          className="contents"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            setSaving(true);
+            try {
+              await onSave(new FormData(event.currentTarget));
+              setOpen(false);
+            } finally {
+              setSaving(false);
+            }
+          }}
+        >
+          <SheetHeader>
+            <SheetTitle>Edit contact</SheetTitle>
+            <SheetDescription>Changes show for everyone on the account.</SheetDescription>
+          </SheetHeader>
+          <div className="flex flex-col gap-group">
+            <Field name="name">
+              <FieldLabel>Name</FieldLabel>
+              <Input name="name" defaultValue={contact.name} required autoComplete="name" />
+              <FieldError match="valueMissing">Enter a name.</FieldError>
+            </Field>
+            <Field name="phone">
+              <FieldLabel optional>Phone</FieldLabel>
+              <Input name="phone" type="tel" defaultValue={contact.phone} autoComplete="tel" />
+            </Field>
+          </div>
+          <SheetFooter>
+            <SheetClose>
+              <Button>Cancel</Button>
+            </SheetClose>
+            <Button type="submit" variant="primary" loading={saving}>
+              Save
+            </Button>
+          </SheetFooter>
+        </form>
+      </SheetContent>
+    </Sheet>
+  );
+}
+```
+
+### Details from the left, opened from a list row
+
+```tsx
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+
+type Order = { id: string; placed: string; lines: { name: string; qty: number }[] };
+
+export function OrderDetails({ order }: { order: Order }) {
+  return (
+    <Sheet>
+      <SheetTrigger>
+        <Button variant="ghost" size="sm">
+          View order
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" size="md">
+        <SheetHeader>
+          <SheetTitle>Order {order.id}</SheetTitle>
+        </SheetHeader>
+        <p className="text-body-sm text-fg-secondary">Placed {order.placed}</p>
+        <ul className="flex flex-col gap-related text-body-md text-fg-default">
+          {order.lines.map((l) => (
+            <li key={l.name} className="flex justify-between">
+              <span>{l.name}</span>
+              <span className="text-fg-secondary">× {l.qty}</span>
+            </li>
+          ))}
+        </ul>
+      </SheetContent>
+    </Sheet>
+  );
+}
+```
+
 ## Props
+
+### Sheet
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `open` | `boolean` |  | Controlled open state. Leave out to let the sheet manage itself. |
 | `defaultOpen` | `boolean` | `false` | Open when it first appears, while the sheet manages itself. |
 | `onOpenChange` | `(open: boolean) => void` |  | Called with the new state when the sheet opens or closes. |
+
+### SheetContent
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` | The edge it comes from on wider screens. On phones it's always a bottom sheet. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | The width of a left or right sheet: sm 320 (w-inspector), md 480 (w-form), lg 640 (w-reading). |
+| `showClose` | `boolean` | `true` | The close button at the top corner. Leave it on unless the footer closes the sheet. |
 
 ## Built in; don't rebuild
 
@@ -35,9 +177,9 @@ A panel that slides in from the edge of the screen for a task that needs room.
 
 Use something else:
 
-- A quick decision or confirmation: a dialog (planned).
+- A quick decision or confirmation: a dialog, which is planned; until then, ask in place where the action is (as the Button guide shows), or a bottom Sheet for something longer.
 - Going somewhere: a page.
-- Something kept beside the work all the time: a docked panel in the app shell (planned).
+- Something kept beside the work all the time: a docked panel in the app shell, which is planned; until then, a Sheet.
 
 ## The system around it
 

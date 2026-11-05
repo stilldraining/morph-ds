@@ -395,7 +395,10 @@ function checkFile(path, { strictImports, cssImports }) {
     if (found) report(found[0], found[1], m.index, m[0]);
   }
 
-  for (const m of code.matchAll(/^\s*import\s+(type\s+)?(?:([^"']*?)\s+from\s+)?["']([^"']+)["']/gm)) {
+  // A write-up's own imports sit above its export; the imports inside its example code are product
+  // code's, checked as such where the guides build writes the examples (lib/generated/guide-examples).
+  const ownImports = where.endsWith(".docs.ts") ? code.slice(0, Math.max(0, code.search(/^export /m))) : code;
+  for (const m of ownImports.matchAll(/^\s*import\s+(type\s+)?(?:([^"']*?)\s+from\s+)?["']([^"']+)["']/gm)) {
     const [, typeOnly, clause = "", spec] = m;
     if (/\.css$/.test(spec)) {
       if (!cssImports) report(4, "CSS import; styles live in tokens and utility classes", m.index, spec);

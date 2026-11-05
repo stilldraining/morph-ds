@@ -10,9 +10,9 @@ export const sheetDocs: ComponentDocs = {
     "On phones it's always a bottom sheet, which can be dragged down to close.",
   ],
   instead: [
-    { when: "A quick decision or confirmation", use: "a dialog (planned)" },
+    { when: "A quick decision or confirmation", use: "a dialog, which is planned; until then, ask in place where the action is (as the Button guide shows), or a bottom Sheet for something longer" },
     { when: "Going somewhere", use: "a page" },
-    { when: "Something kept beside the work all the time", use: "a docked panel in the app shell (planned)" },
+    { when: "Something kept beside the work all the time", use: "a docked panel in the app shell, which is planned; until then, a Sheet" },
     { when: "A short message", use: "Toast" },
   ],
   motion: {
@@ -52,4 +52,113 @@ export const sheetDocs: ComponentDocs = {
     { name: "Button", when: "The trigger and the footer's actions" },
   ],
   morph: ["Flush or floating (inset from the edges, with round corners)", "Scrim strength", "The page behind shrinking slightly", "Bounce on arrival"],
+  usage: "import { Button } from \"@/components/ui/button\"\nimport { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from \"@/components/ui/sheet\"\n\n<Sheet>\n  <SheetTrigger>\n    <Button>Filters</Button>\n  </SheetTrigger>\n  <SheetContent>\n    <SheetHeader>\n      <SheetTitle>Filters</SheetTitle>\n    </SheetHeader>\n    {/* the body */}\n  </SheetContent>\n</Sheet>",
+  notLike: [
+    "SheetTrigger and SheetClose each wrap one of the system's Buttons: <SheetClose><Button>Cancel</Button></SheetClose>. There's no asChild.",
+    "Every sheet has a SheetTitle, inside SheetHeader: it names the dialog. SheetDescription is optional.",
+    "SheetContent takes side (\"right\" by default, \"left\", \"top\", \"bottom\"), size for left and right sheets (\"sm\", \"md\" the default, \"lg\") and showClose. Don't set its width, padding, background or a close button of your own.",
+    "The body between SheetHeader and SheetFooter scrolls by itself; header and footer stay put. Put the content straight in; don't wrap it in a ScrollArea or set heights.",
+    "Controlled with open and onOpenChange on Sheet. To close after saving, set open to false; SheetClose closes it from a Button.",
+    "On phones it's always a bottom sheet you can drag down: don't build a mobile version.",
+    "Its motion, scrim, focus handling and scroll lock come with it. Don't animate it or add an overlay.",
+  ],
+  examples: [
+    {
+      title: "Editing a record in a sheet: a form, saved from the footer",
+      code: `"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+
+export function EditContact({ contact, onSave }: { contact: { name: string; phone: string }; onSave: (data: FormData) => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger>
+        <Button size="sm">Edit</Button>
+      </SheetTrigger>
+      <SheetContent size="sm">
+        <form
+          className="contents"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            setSaving(true);
+            try {
+              await onSave(new FormData(event.currentTarget));
+              setOpen(false);
+            } finally {
+              setSaving(false);
+            }
+          }}
+        >
+          <SheetHeader>
+            <SheetTitle>Edit contact</SheetTitle>
+            <SheetDescription>Changes show for everyone on the account.</SheetDescription>
+          </SheetHeader>
+          <div className="flex flex-col gap-group">
+            <Field name="name">
+              <FieldLabel>Name</FieldLabel>
+              <Input name="name" defaultValue={contact.name} required autoComplete="name" />
+              <FieldError match="valueMissing">Enter a name.</FieldError>
+            </Field>
+            <Field name="phone">
+              <FieldLabel optional>Phone</FieldLabel>
+              <Input name="phone" type="tel" defaultValue={contact.phone} autoComplete="tel" />
+            </Field>
+          </div>
+          <SheetFooter>
+            <SheetClose>
+              <Button>Cancel</Button>
+            </SheetClose>
+            <Button type="submit" variant="primary" loading={saving}>
+              Save
+            </Button>
+          </SheetFooter>
+        </form>
+      </SheetContent>
+    </Sheet>
+  );
+}`,
+    },
+    {
+      title: "Details from the left, opened from a list row",
+      code: `"use client";
+
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+
+type Order = { id: string; placed: string; lines: { name: string; qty: number }[] };
+
+export function OrderDetails({ order }: { order: Order }) {
+  return (
+    <Sheet>
+      <SheetTrigger>
+        <Button variant="ghost" size="sm">
+          View order
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" size="md">
+        <SheetHeader>
+          <SheetTitle>Order {order.id}</SheetTitle>
+        </SheetHeader>
+        <p className="text-body-sm text-fg-secondary">Placed {order.placed}</p>
+        <ul className="flex flex-col gap-related text-body-md text-fg-default">
+          {order.lines.map((l) => (
+            <li key={l.name} className="flex justify-between">
+              <span>{l.name}</span>
+              <span className="text-fg-secondary">× {l.qty}</span>
+            </li>
+          ))}
+        </ul>
+      </SheetContent>
+    </Sheet>
+  );
+}`,
+    },
+  ],
 };

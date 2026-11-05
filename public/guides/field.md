@@ -117,6 +117,8 @@ export function UsernameForm({ save }: { save: (username: string) => Promise<"sa
 
 ## Props
 
+### Field
+
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `name` | `string` |  | The name its value is submitted under. |
@@ -124,6 +126,18 @@ export function UsernameForm({ save }: { save: (username: string) => Promise<"sa
 | `validate` | `(value: string) => string \| null \| undefined \| Promise<string \| null \| undefined>` |  | A check of your own, after the browser's: return the message when it fails, or nothing when it passes. |
 | `validationMode` | `"onBlur" \| "onChange" \| "onSubmit"` | `"onBlur"` | When it checks itself: "onBlur" (the default: on leaving the field, then live once an error shows), "onChange" or "onSubmit". |
 | `disabled` | `boolean` | `false` | Disables the field and everything in it. |
+
+### FieldLabel
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `optional` | `boolean` | `false` | Adds "(optional)". Required fields are not marked. |
+
+### FieldError
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `match` | `"valueMissing" \| "typeMismatch" \| "patternMismatch" \| "tooShort" \| "tooLong" \| "rangeUnderflow" \| "rangeOverflow" \| "stepMismatch" \| "badInput" \| "customError"` |  | The check it's for. With none, it covers any failure no other FieldError names, and the Field's own invalid. |
 
 Field passes anything else to its <div>. FieldLabel, FieldDescription and FieldError take their text as children.
 
