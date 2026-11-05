@@ -1,0 +1,84 @@
+{
+  "id": "fieldsettings-one-reference-1",
+  "model": "reference",
+  "arm": "one",
+  "job": "fieldsettings",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Website has https:// inside, before the text",
+        "pass": true
+      },
+      {
+        "label": "Parcel weight is a number with kg inside, after it",
+        "pass": true
+      },
+      {
+        "label": "Store ID is read-only and shows storeId",
+        "pass": true
+      },
+      {
+        "label": "Plan is disabled and shows Starter",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Website has https:// inside, before the text",
+        "pass": true
+      },
+      {
+        "label": "Parcel weight is a number with kg inside, after it",
+        "pass": true
+      },
+      {
+        "label": "Store ID is read-only and shows storeId",
+        "pass": true
+      },
+      {
+        "label": "Plan is disabled and shows Starter",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

@@ -1,0 +1,130 @@
+{
+  "id": "fieldedit-partsbare-sonnet-4",
+  "model": "claude-sonnet-5-5",
+  "arm": "partsbare",
+  "job": "fieldedit",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-fieldedit-partsbare-sonnet-4\\memory\\"
+      }
+    },
+    "tools": {
+      "Read": 3,
+      "Glob": 1,
+      "Edit": 2
+    },
+    "toolCalls": 6,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.0667536,
+    "turns": 7,
+    "ms": 20601,
+    "tokens": 99539
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": true
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": true
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [
+      "line 16: TS2552: Cannot find name 'Field'. Did you mean 'field'?",
+      "line 17: TS2304: Cannot find name 'FieldLabel'.",
+      "line 17: TS2304: Cannot find name 'FieldLabel'.",
+      "line 18: TS2552: Cannot find name 'Input'. Did you mean 'oninput'?",
+      "line 19: TS2552: Cannot find name 'Field'. Did you mean 'field'?",
+      "line 20: TS2552: Cannot find name 'Field'. Did you mean 'field'?",
+      "line 21: TS2304: Cannot find name 'FieldLabel'.",
+      "line 21: TS2304: Cannot find name 'FieldLabel'.",
+      "line 22: TS2304: Cannot find name 'Input'.",
+      "line 23: TS2552: Cannot find name 'Field'. Did you mean 'field'?",
+      "line 24: TS2552: Cannot find name 'Field'. Did you mean 'field'?",
+      "line 25: TS2304: Cannot find name 'FieldLabel'.",
+      "line 25: TS2304: Cannot find name 'FieldLabel'.",
+      "line 26: TS2304: Cannot find name 'Input'.",
+      "line 27: TS2552: Cannot find name 'Field'. Did you mean 'field'?"
+    ],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": false
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": true
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": true
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

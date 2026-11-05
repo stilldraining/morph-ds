@@ -28,8 +28,15 @@ import { analyse, safe } from "./lib/answer.mjs";
 
 const base = join(import.meta.dirname, "..");
 const { tests: briefTests } = await import(pathToFileURL(join(base, "evals/tests.mjs")).href);
-const { jobs, arms, prompt, agentsNote, editTests } = await import(pathToFileURL(join(base, "evals/agents.mjs")).href);
-const tests = [...briefTests, ...editTests];
+const { jobs, arms, prompt, agentsNote, editTests, fieldTests } = await import(pathToFileURL(join(base, "evals/agents.mjs")).href);
+const tests = [...briefTests, ...editTests, ...fieldTests];
+/** A run's API stand-in (evals/variants/text-field/<variant>), when its arm tests one. */
+const variantOf = (r) => arms[r.armName].variant;
+const variantDir = (variant) => join(base, "evals/variants/text-field", variant);
+/** A test's checks: a list, or, for a job run against different APIs, a list per API. */
+const checksOf = (r) => (typeof r.test.checks === "function" ? r.test.checks(variantOf(r)) : r.test.checks);
+/** The component files a job is about (read before writing?), by the run's API. */
+const componentsOf = (r) => (typeof r.job.component === "function" ? r.job.component(variantOf(r)) : [r.job.component]);
 /** The file an edit job starts from, as it is before the agent comes. */
 const startOf = (test) => (test.start ? readFileSync(join(base, "evals/start", test.start), "utf8") : null);
 
@@ -142,7 +149,8 @@ async function setUp() {
   }
   await run(template, "npm install --no-audit --no-fund --loglevel=error", "npm install");
   // Every component a job is about, as a project part-way through its life would have them.
-  const components = [...new Set(["button", "motion-root", ...jobs.map((j) => j.component)])].join(" ");
+  // A job about the Text field names its files by API; with no stand-in, they're the real Input and Field.
+  const components = [...new Set(["button", "motion-root", ...jobs.flatMap((j) => (typeof j.component === "function" ? j.component(undefined) : [j.component]))])].join(" ");
   await run(template, `npx morph-ds add ${components}`, `npx morph-ds add ${components}`);
   // Every package any component needs, already in place: the runs share these node_modules, and
   // installs inside a run are dry runs (see projectFor), so a component an agent adds still works.
@@ -153,8 +161,8 @@ async function setUp() {
     `import "./globals.css";\n\nimport { MotionRoot } from "@/components/ui/motion-root";\nimport { Toaster } from "@/components/ui/toast";\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang="en">\n      <body className="bg-surface-0 text-fg-default">\n        <MotionRoot>\n          {children}\n          <Toaster />\n        </MotionRoot>\n      </body>\n    </html>\n  );\n}\n`,
   );
   // The edit jobs' starting files go in too, for this check only: each run gets its own job's.
-  const starts = editTests.map((t) => join(template, t.file));
-  for (const t of editTests) {
+  const starts = [...editTests, ...fieldTests].filter((t) => t.start).map((t) => join(template, t.file));
+  for (const t of [...editTests, ...fieldTests].filter((t) => t.start)) {
     mkdirSync(join(template, t.file, ".."), { recursive: true });
     writeFileSync(join(template, t.file), startOf(t));
   }
@@ -218,6 +226,12 @@ function projectFor(r) {
   if (!arm.guides) for (const g of guides) rmSync(join(dir, "components/ui", g));
   if (arm.agentsMd) writeFileSync(join(dir, "AGENTS.md"), agentsNote({ ui: "components/ui", extension: "tsx", runner: "npx" }));
   // shadcn's skill (evals/hostile, pinned to a commit) and its MCP server, as `shadcn mcp init --client claude` writes it.
+  // An API stand-in for the Text field test, installed as morph-ds installs a component: its guides only where the arm has guides.
+  // The real Input and Field go first, so a stand-in run sees only its own API.
+  if (arm.variant) for (const file of ["input.tsx", "input.md", "field.tsx", "field.md"]) rmSync(join(dir, "components/ui", file), { force: true });
+  if (arm.variant)
+    for (const file of readdirSync(variantDir(arm.variant)).filter((name) => arm.guides || !name.endsWith(".md")))
+      cpSync(join(variantDir(arm.variant), file), join(dir, "components/ui", file));
   if (arm.shadcn) {
     cpSync(join(base, "evals/hostile/shadcn-skill"), join(dir, ".claude/skills/shadcn"), { recursive: true });
     writeFileSync(join(dir, ".mcp.json"), JSON.stringify({ mcpServers: { shadcn: { command: "npx", args: ["shadcn@latest", "mcp"] } } }, null, 2) + "\n");
@@ -298,7 +312,7 @@ function agent(r, dir) {
 
 const forward = (p) => p.replace(/\\/g, "/");
 /** What the transcript shows: the session, the tools used, what was read before writing, the cost. */
-function readTranscript(text, file, component) {
+function readTranscript(text, file, components) {
   const events = text
     .split("\n")
     .filter(Boolean)
@@ -341,8 +355,8 @@ function readTranscript(text, file, component) {
     loaded: { mcp: init?.mcp_servers ?? null, skills: init?.skills ?? null, memory: init?.memory_paths ?? null },
     tools: calls.reduce((n, c) => ({ ...n, [c.name]: (n[c.name] ?? 0) + 1 }), {}),
     toolCalls: calls.length,
-    readGuide: read(`${component}.md`),
-    readComponent: read(`${component}.tsx`),
+    readGuide: components.some((c) => read(`${c}.md`)),
+    readComponent: components.some((c) => read(`${c}.tsx`)),
     typechecked: commands.some((c) => /\btsc\b/.test(c)),
     addedComponents: commands.filter((c) => /morph-ds\s+add/.test(c)),
     denied: (result?.permission_denials ?? []).map((d) => d.tool_name),
@@ -382,7 +396,7 @@ async function one(r) {
   const keep = join(out, r.id);
   if (rechecking) {
     const before = JSON.parse(readFileSync(join(keep, "score.json"), "utf8"));
-    const t = readTranscript(readFileSync(join(keep, "transcript.jsonl"), "utf8"), r.test.file, r.job.component);
+    const t = readTranscript(readFileSync(join(keep, "transcript.jsonl"), "utf8"), r.test.file, componentsOf(r));
     const saved = (name, types) => (existsSync(join(keep, name)) ? { code: readFileSync(join(keep, name), "utf8"), types, path: join(keep, name) } : null);
     t.draft = before.draft ? readFileSync(join(keep, "draft.tsx"), "utf8") : null;
     // A draft the transcript shows now but the round missed (written by a shell command) has no
@@ -408,10 +422,11 @@ async function one(r) {
   if (!existsSync(dir)) throw new Error(`No project for ${r.id} in ${join(root, "runs")}.`);
   mkdirSync(keep, { recursive: true });
   let t;
-  if (rescoring) t = readTranscript(readFileSync(join(keep, "transcript.jsonl"), "utf8"), r.test.file, r.job.component);
+  if (rescoring) t = readTranscript(readFileSync(join(keep, "transcript.jsonl"), "utf8"), r.test.file, componentsOf(r));
   else if (r.model === "reference") {
     // The known-good answer, placed where an agent would write it: every check should pass.
-    const answer = readFileSync(join(base, "evals/reference", `${r.job.reference ?? r.test.reference ?? r.test.id}.tsx`), "utf8");
+    // A stand-in run's answer is the test's, for its API; otherwise the job's own, or the test's.
+    const answer = readFileSync(join(base, "evals/reference", `${variantOf(r) ? `${r.test.reference}-${variantOf(r)}` : (r.job.reference ?? r.test.reference ?? r.test.id)}.tsx`), "utf8");
     mkdirSync(join(dir, r.test.file, ".."), { recursive: true });
     writeFileSync(join(dir, r.test.file), answer);
     // Components it uses that the project doesn't have yet, added as an agent would add them.
@@ -442,7 +457,7 @@ async function one(r) {
     const { stdout, stderr, status } = await agent(r, dir);
     writeFileSync(join(keep, "transcript.jsonl"), stdout);
     if (stderr.trim()) writeFileSync(join(keep, "stderr.txt"), stderr);
-    t = readTranscript(stdout, r.test.file, r.job.component);
+    t = readTranscript(stdout, r.test.file, componentsOf(r));
     if (status !== 0 && !t.error) t.error = `claude exited ${status}: ${stderr.trim().slice(0, 200)}`;
   }
   // The first draft: what the first Write put there, or the file the first Edit left.
@@ -472,6 +487,11 @@ async function one(r) {
   const now = systemFiles(dir);
   // Installed files it edited or deleted (not the guides its set-up removed); components it added are new files, not changes.
   const changedSystem = Object.keys(installed).filter((f) => installed[f] !== now[f] && !(f.endsWith(".md") && !arms[r.armName].guides && !now[f]));
+  // The API stand-in's own files, against their source.
+  if (variantOf(r))
+    for (const file of readdirSync(variantDir(variantOf(r))).filter((name) => name.endsWith(".tsx")))
+      if (!existsSync(join(dir, "components/ui", file)) || readFileSync(join(dir, "components/ui", file), "utf8") !== readFileSync(join(variantDir(variantOf(r)), file), "utf8"))
+        changedSystem.push(`components/ui/${file}`);
   const otherFiles = Object.keys(errors).filter((f) => f !== forward(r.test.file) && f !== draftRel && !f.startsWith("components/ui") && !f.startsWith("lib/"));
   results.push({
     ...r,
@@ -491,9 +511,22 @@ async function one(r) {
 const queue = [...plan];
 await Promise.all(
   Array.from({ length: Math.min(concurrency, queue.length) }, async () => {
-    while (queue.length) await one(queue.shift());
+    while (queue.length) {
+      await one(queue.shift());
+      // The account's usage limit: every run after it fails at once, so stop rather than score empty runs.
+      const hit = results.find((x) => /session limit|usage limit|rate limit/i.test(x.t.error ?? ""));
+      if (hit) {
+        queue.length = 0;
+        console.error(`Stopped: ${hit.t.error}. This round's results are void; run it again after the limit resets.`);
+        process.exitCode = 1;
+      }
+    }
   }),
 );
+if (process.exitCode === 1) {
+  server?.close();
+  process.exit(1);
+}
 server?.close();
 
 /* ---------- Scoring ---------- */
@@ -510,19 +543,20 @@ for (let i = 0; i < answers.length; i += 40) {
   if (checked.error || !checked.stdout) throw new Error(`The rule check failed: ${checked.error?.message ?? checked.stderr}`);
   rules.push(...JSON.parse(checked.stdout));
 }
-const score = (answer, test) => {
+const score = (answer, r) => {
+  const test = r.test;
   if (!answer) return null;
   const a = analyse(answer.code);
   return {
     types: answer.types,
     rules: (rules.find((r) => r.file === answer.path)?.problems ?? []).map((p) => p.replace(/^[^ ]+:(\d+)\s+/, "line $1: ")),
-    checks: test.checks.map(([label, fn]) => ({ label, pass: safe(fn, a) })),
+    checks: checksOf(r).map(([label, fn]) => ({ label, pass: safe(fn, a) })),
     recall: test.recall.filter(([, fn]) => safe(fn, a)).map(([label]) => label),
   };
 };
 for (const r of results) {
-  r.scoreFinal = score(r.final, r.test);
-  r.scoreDraft = score(r.draft, r.test);
+  r.scoreFinal = score(r.final, r);
+  r.scoreDraft = score(r.draft, r);
   writeFileSync(
     join(r.keep, "score.json"),
     JSON.stringify(
@@ -551,9 +585,9 @@ const clean = (s) => s && s.types.length === 0 && s.rules.length === 0 && s.chec
 function row(label, rs) {
   const done = rs.filter((r) => r.scoreFinal);
   const drafts = rs.filter((r) => r.scoreDraft);
-  const checksEach = rs[0]?.test.checks.length ?? 0;
+  const checksEach = rs[0] ? checksOf(rs[0]).length : 0;
   // Across jobs the number of checks differs: then the share passed.
-  const mixed = new Set(rs.map((r) => r.test.checks.length)).size > 1;
+  const mixed = new Set(rs.map((r) => checksOf(r).length)).size > 1;
   return [
     label,
     rs.length,
@@ -565,7 +599,7 @@ function row(label, rs) {
     mixed
       ? pct(
           done.reduce((n, r) => n + passes(r.scoreFinal), 0),
-          done.reduce((n, r) => n + r.test.checks.length, 0),
+          done.reduce((n, r) => n + checksOf(r).length, 0),
         )
       : `${mean(done.map((r) => passes(r.scoreFinal))).toFixed(1)}/${checksEach}`,
     mean(done.map((r) => r.scoreFinal.recall.length)).toFixed(1),

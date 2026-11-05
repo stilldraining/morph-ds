@@ -142,6 +142,8 @@ async function runCase(file, c) {
   await send("Emulation.setTouchEmulationEnabled", { enabled: mobile, maxTouchPoints: mobile ? 5 : 0 });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }] });
   await send("Browser.grantPermissions", { origin, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
+  // The page acts as if its window has focus, so leaving a field fires blur as it does for a person.
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   pageErrors = [];
   const ready = new Promise((r) => (loaded = r));
   await send("Page.navigate", { url: `${origin}${c.path}` });

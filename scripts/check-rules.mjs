@@ -420,7 +420,11 @@ function checkFile(path, { strictImports, cssImports }) {
         .map((n) => n.split(/\s+as\s+/).pop());
       for (const name of names) {
         for (const use of code.matchAll(new RegExp(`<${name}\\b`, "g"))) {
-          if (/\b(icon|iconEnd)(=\{|:)\s*$/.test(code.slice(Math.max(0, use.index - 24), use.index))) continue;
+          // Handed over directly, or as one side of a choice: icon={open ? <ChevronUp /> : <ChevronDown />}, icon={busy && <Loader />}.
+          const before = code.slice(Math.max(0, use.index - 120), use.index);
+          const prop = String.raw`\b(icon|iconEnd)(=\{|:)`;
+          if (new RegExp(`${prop}\\s*$`).test(before) || new RegExp(`${prop}[^{}<>]*(\\?|&&|\\|\\|)\\s*\\(?\\s*$`).test(before) || new RegExp(`${prop}[^{}<>]*\\?\\s*<\\w+\\s*\\/>\\s*:\\s*\\(?\\s*$`).test(before))
+            continue;
           report(10, `render icons as <Icon icon={${name}} />, or hand them to a component as icon={<${name} />}, so size, stroke and labelling stay consistent`, use.index, `<${name}`);
         }
       }

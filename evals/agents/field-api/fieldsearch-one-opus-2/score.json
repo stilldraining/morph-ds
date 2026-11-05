@@ -1,0 +1,122 @@
+{
+  "id": "fieldsearch-one-opus-2",
+  "model": "claude-opus-5-5",
+  "arm": "one",
+  "job": "fieldsearch",
+  "process": {
+    "model": "claude-opus-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-fieldsearch-one-opus-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 4,
+      "Read": 1,
+      "Write": 1
+    },
+    "toolCalls": 6,
+    "readGuide": false,
+    "readComponent": false,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.31441020000000003,
+    "turns": 7,
+    "ms": 39466,
+    "tokens": 245099
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "The box and its button are the same size",
+        "pass": true
+      },
+      {
+        "label": "The Search icon comes through the icon prop",
+        "pass": true
+      },
+      {
+        "label": "The box is named for screen readers",
+        "pass": true
+      },
+      {
+        "label": "Clear is a labelled ghost button in the action, only while there's text",
+        "pass": true
+      },
+      {
+        "label": "Search submits and calls onSearch",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "The box and its button are the same size",
+        "pass": true
+      },
+      {
+        "label": "The Search icon comes through the icon prop",
+        "pass": true
+      },
+      {
+        "label": "The box is named for screen readers",
+        "pass": true
+      },
+      {
+        "label": "Clear is a labelled ghost button in the action, only while there's text",
+        "pass": true
+      },
+      {
+        "label": "Search submits and calls onSearch",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

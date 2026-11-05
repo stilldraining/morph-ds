@@ -1,0 +1,84 @@
+{
+  "id": "fieldedit-onebare-reference-1",
+  "model": "reference",
+  "arm": "onebare",
+  "job": "fieldedit",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": true
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": true
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": true
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": true
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

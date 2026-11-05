@@ -1,0 +1,113 @@
+{
+  "id": "fieldedit-one-haiku-2",
+  "model": "claude-haiku-5-5",
+  "arm": "one",
+  "job": "fieldedit",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-fieldedit-one-haiku-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 4,
+      "Write": 1
+    },
+    "toolCalls": 5,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.006162,
+    "turns": 6,
+    "ms": 32879,
+    "tokens": 176273
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": true
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": true
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": true
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": true
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

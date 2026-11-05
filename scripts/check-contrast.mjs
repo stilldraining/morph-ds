@@ -55,6 +55,7 @@ for (const [themeName, overrides] of [["neutral", {}], ["violet-tint", tint]]) {
   ));
   group("fg-disabled on the disabled fill", 3, [["fg-disabled", "disabled", [0]]]);
   group("line-strong on recess and surfaces 0-3 (input edge)", 3, [["line-strong", null, lower]]);
+  group("line-strong-hover on recess and surfaces 0-3 (input edge under the pointer)", 3, [["line-strong-hover", null, lower]]);
   group("line-focus on recess and surfaces 0-4 (focus ring)", 3, [["line-focus", null, all]]);
   group("intent lines on recess and surfaces 0-3", 3, intents.map((i) => [`line-${i}`, null, lower]));
 

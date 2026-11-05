@@ -41,6 +41,8 @@ Each component has a guide written for AI tools: what differs from what you may 
 - [Card](/guides/card.md): A container that groups one thing: a related item, a setting, a summary. Give it an href and the whole card is a link.
 - [Code block](/guides/code-block.md): Code people read and copy, coloured with the system's syntax tokens.
 - [Menu](/guides/dropdown-menu.md): A list of actions or choices that opens from one Button.
+- [Field](/guides/field.md): A form field's label, hint and errors, wired to its control.
+- [Input](/guides/input.md): One line of text: a name, an email address, a search.
 - [Kbd](/guides/kbd.md): A key on the keyboard, shown in text: shortcuts in tooltips, menus, search fields and docs.
 - [Segmented control](/guides/segmented-control.md): One choice out of a few, all visible at once, that takes effect immediately.
 - [Sheet](/guides/sheet.md): A panel that slides in from the edge of the screen for a task that needs room.
@@ -105,6 +107,7 @@ Two tiers. Primitives (`--neutral-*`, `--violet-*`, `--green-*`, `--yellow-*`, `
 | `line-subtle` | Edges of cards, panels and previews; dividers. A translucent hairline that reads the same on every surface. |
 | `line-default` | Control edges, such as the secondary button and segmented controls |
 | `line-strong` | Input edges. At least 3:1 on levels 0 to 3, so an input is findable by its border alone. |
+| `line-strong-hover` | Input edges under the pointer: one step brighter. |
 | `line-focus` | The violet focus outline, drawn by the `focus-ring` utility. At least 5.8:1 everywhere. |
 | `line-brand`, `line-positive`, `line-warning`, `line-danger` | Colored edges, such as an invalid input |
 | `line-disabled` | Disabled edges |
@@ -156,7 +159,7 @@ Regions that don't fit become overlays (the `sheet` motion role) instead of sque
 **Touch and safe areas**:
 
 - Every interactive control has `touch-target`: on touch screens its tap area grows to at least 44px without changing how it looks. It uses the `::after` pseudo-element. `show-touch-targets` on a container outlines every tap area inside at the touch size (a docs tool, not product UI).
-- Touch is detected by the pointer (`pointer-coarse:`), not the width. Text inputs use `pointer-coarse:text-label-lg` so iPhones don't zoom in on focus.
+- Touch is detected by the pointer (`pointer-coarse:`), not the width. Text fields use `pointer-coarse:text-body-md` (16px) so iPhones don't zoom in on focus.
 - `pt-safe` on headers and `pb-safe` on bottom bars keep content clear of the notch and the home indicator. `px-gutter` already respects the side insets.
 
 **Density**: every role and control height is one variable, so a compact density (`data-density="compact"`) can remap them all at once. It is not built yet; it arrives with the first screen that needs it.
@@ -205,8 +208,8 @@ Built for interfaces on web, mobile web, desktop and native apps. Two tiers, lik
 | `text-display-lg` / `-md` / `-sm` | 64/72, 48/56, 40/48 | 600 | Hero moments, onboarding, empty states. Steps down one size below 640px. |
 | `text-title-md` / `-sm` | 32/40, 24/32 | 600 | Page and screen titles |
 | `text-heading-md` / `-sm` | 20/28, 16/24 | 600 | Sections, cards, dialogs |
-| `text-body-lg` / `-md` / `-sm` | 20/28, 16/24, 14/20 | 400 | Reading text; `body-md` is the default |
-| `text-label-lg` / `-md` / `-sm` | 16/24, 14/20, 12/16 | 500 | Buttons, inputs, tabs, menu items, form labels |
+| `text-body-lg` / `-md` / `-sm` | 20/28, 16/24, 14/20 | 400 | Reading text, and what's typed into a field; `body-md` is the default |
+| `text-label-lg` / `-md` / `-sm` | 16/24, 14/20, 12/16 | 500 | Buttons, tabs, menu items, form labels |
 | `text-caption` | 12/16 | 400 | Timestamps, helper text, metadata |
 | `text-code-md` / `-sm` | 14/20, 12/16 | 400, mono | Code, keys, IDs |
 
@@ -258,6 +261,7 @@ Runtime: [Motion](https://motion.dev) (`motion`, pinned at 14.0.0). Import from 
 | `layout` | Size and position changes, hand-offs, neighbours | `<motion.div layout transition={motionRole.layout}>`; shared highlights use `layoutId` |
 | `notify` | Toasts and banners that arrive unasked | `{...motionRole.notify("right")}` |
 | `fade` | Opacity inside a component (a label giving way to a spinner, an icon swap) | `transition={motionRole.fade}` on the fading element |
+| `message` | A message arriving in its own space, such as a field's error | `animate={motionRole.message.space(open, reduce)}` on the space, then `{...motionRole.message.text}` on the words: the space opens, the words slide 4px from where they belong and fade in; leaving, the words go and then the space closes |
 | `loop` | Spinners, skeletons | `animate-spin` (800ms, keeps turning under reduced motion), `animate-pulse` (1600ms, stops under reduced motion) (CSS) |
 
 Presence roles (`reveal`, `overlay`, `scrim`, `sheet`, `notify`) need `<AnimatePresence>` around the conditional element so they can leave.
@@ -422,6 +426,33 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - An icon-only or single-letter option is square; words get the button's side padding.
 - `plain` drops the track, for a toolbar whose own surface holds it: options light up on hover like toolbar buttons, and it is 4px shorter.
 - An option's `spokenLabel` is read out in place of a short label: `{ value: "sm", label: "S", spokenLabel: "Small" }`.
+
+### Text field
+
+[input](/r/input.json) and [field](/r/field.json): `components/ui/input.tsx` and `components/ui/field.tsx`. `import { Input } from "@/components/ui/input"` and `import { Field, FieldLabel, FieldDescription, FieldError } from "@/components/ui/field"`.
+
+```tsx
+<Field name="email">
+  <FieldLabel>Email</FieldLabel>
+  <FieldDescription>We'll send your receipts here.</FieldDescription>
+  <Input type="email" required autoComplete="email" />
+  <FieldError match="valueMissing">Enter your email address.</FieldError>
+  <FieldError match="typeMismatch">Enter an email address like name@example.com.</FieldError>
+</Field>
+<Field name="company">
+  <FieldLabel optional>Company</FieldLabel>
+  <Input autoComplete="organization" />
+</Field>
+<Input type="search" aria-label="Search files" size="sm" icon={<Search />} action={query ? <Button variant="ghost" size="xs" icon={<X />} label="Clear search" onClick={clear} /> : undefined} />
+```
+
+- One line of text, on Base UI's Field. Every Input sits in a Field with a FieldLabel above it; on its own (a search box beside its button) it takes `aria-label`.
+- The checks are the browser's, on the Input (`required`, `type`, `minLength`, `pattern`); `validate` on the Field adds one of its own; `invalid` marks an error from outside (the server). Each FieldError names the check it's for with `match`; one with no match covers any failure no other names, and `invalid`.
+- It checks itself on leaving the field, then as it's typed in once an error shows. Submitting a form shows every error (not the browser's bubble) and focuses the first field that fails. No error state of your own.
+- Solid: `bg-surface-2` with the `line-strong` edge (3:1), `line-strong-hover` under the pointer, `line-danger` while invalid. Disabled and read-only are see-through with a `line-default` edge. Typed text is `text-body-sm` (400), 16px on touch screens so phones don't zoom; the label is `text-label-md`, the hint secondary, the error `fg-danger` with an icon, "(optional)" tertiary. Optional fields are marked, required ones aren't.
+- Focus: the `field-frame` ring sits on the edge (2px, no gap) and shows on every focus, red while the field is invalid.
+- `size`: `sm` 32, `md` 40 (default), `lg` 48, beside the Button's. Inside: `icon`, `prefix` and `suffix` text, one `action` (a ghost xs icon Button); `type="password"` brings its own show and hide.
+- Motion: colours through `state`; the ring is instant. An error arrives on the `message` role: its space opens, then the words slide 4px down from the field and fade in; leaving, the words go first. With reduced motion the space opens and closes at once and the words only fade.
 
 ### Tooltip
 

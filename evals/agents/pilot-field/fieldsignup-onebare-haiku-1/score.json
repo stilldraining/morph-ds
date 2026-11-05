@@ -1,0 +1,126 @@
+{
+  "id": "fieldsignup-onebare-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "onebare",
+  "job": "fieldsignup",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-fieldsignup-onebare-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 3,
+      "Grep": 1,
+      "Write": 1
+    },
+    "toolCalls": 6,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.009000520000000001,
+    "turns": 7,
+    "ms": 43097,
+    "tokens": 224582
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, with its message",
+        "pass": false
+      },
+      {
+        "label": "Email is a required email field with its hint and both messages",
+        "pass": false
+      },
+      {
+        "label": "Password is a password field of 12 or more, with its hint and both messages",
+        "pass": false
+      },
+      {
+        "label": "Company is marked optional and not required",
+        "pass": true
+      },
+      {
+        "label": "Create account is the primary submit button",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, with its message",
+        "pass": false
+      },
+      {
+        "label": "Email is a required email field with its hint and both messages",
+        "pass": false
+      },
+      {
+        "label": "Password is a password field of 12 or more, with its hint and both messages",
+        "pass": false
+      },
+      {
+        "label": "Company is marked optional and not required",
+        "pass": true
+      },
+      {
+        "label": "Create account is the primary submit button",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

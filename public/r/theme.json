@@ -61,6 +61,7 @@
       "color-line-subtle": "var(--line-subtle)",
       "color-line-default": "var(--line-default)",
       "color-line-strong": "var(--line-strong)",
+      "color-line-strong-hover": "var(--line-strong-hover)",
       "color-line-focus": "var(--line-focus)",
       "color-line-brand": "var(--line-brand)",
       "color-line-positive": "var(--line-positive)",
@@ -247,6 +248,7 @@
       "--line-subtle": "color-mix(in srgb, var(--neutral-100) 8%, transparent)",
       "--line-default": "color-mix(in srgb, var(--neutral-100) 14%, transparent)",
       "--line-strong": "var(--neutral-500)",
+      "--line-strong-hover": "var(--neutral-400)",
       "--line-focus": "var(--violet-400)",
       "--line-brand": "var(--violet-400)",
       "--line-positive": "var(--green-300)",
@@ -639,6 +641,20 @@
       "&:focus-visible, &[data-force~=\"focus\"]": {
         "outline": "2px solid var(--line-focus)",
         "outline-offset": "2px"
+      }
+    },
+    "@utility field-frame": {
+      "&:has(input:focus-visible), &[data-force~=\"focus\"]": {
+        "outline": "2px solid var(--line-focus)",
+        "outline-offset": "0"
+      },
+      "&:has(input[data-invalid])": {
+        "outline-color": "var(--line-danger)"
+      },
+      "& input:autofill, & input:-webkit-autofill": {
+        "-webkit-text-fill-color": "var(--fg-default)",
+        "caret-color": "var(--fg-default)",
+        "box-shadow": "inset 0 0 0 100vmax var(--surface-2)"
       }
     },
     "@utility text-display-lg": {

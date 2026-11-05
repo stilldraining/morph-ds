@@ -19,6 +19,8 @@ export const components: { name: string; slug: string; library: string }[] = [
     slug: "segmented-control",
     library: "segmented",
   },
+  { name: "Input", slug: "input", library: "field" },
+  { name: "Field", slug: "field", library: "field" },
   { name: "Tooltip", slug: "tooltip", library: "tooltip" },
   { name: "Toast", slug: "toast", library: "toast" },
   { name: "Menu", slug: "menu", library: "menu" },

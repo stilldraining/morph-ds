@@ -182,6 +182,7 @@
   --line-subtle: color-mix(in srgb, var(--neutral-100) 8%, transparent); /* edges of cards, panels and previews; dividers */
   --line-default: color-mix(in srgb, var(--neutral-100) 14%, transparent); /* control edges: secondary buttons, segmented controls */
   --line-strong: var(--neutral-500); /* input edges: 3:1 or better on levels 0 to 3 */
+  --line-strong-hover: var(--neutral-400); /* input edges under the pointer: one step brighter */
   --line-focus: var(--violet-400); /* focus outline: 3:1 or better on levels 0 to 4 */
   --line-brand: var(--violet-400);
   --line-positive: var(--green-300);
@@ -295,6 +296,7 @@
   --color-line-subtle: var(--line-subtle);
   --color-line-default: var(--line-default);
   --color-line-strong: var(--line-strong);
+  --color-line-strong-hover: var(--line-strong-hover);
   --color-line-focus: var(--line-focus);
   --color-line-brand: var(--line-brand);
   --color-line-positive: var(--line-positive);
@@ -831,6 +833,29 @@
   &[data-force~="focus"] {
     outline: 2px solid var(--line-focus);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * A text field's frame. Its focus ring is drawn on the edge and shows whenever the field
+ * has focus (a text field takes focus from the pointer too, unlike a button), and turns
+ * the danger colour while the field is invalid, so violet never touches red. Autofill
+ * keeps the field's own fill and text instead of the browser's.
+ */
+@utility field-frame {
+  &:has(input:focus-visible),
+  &[data-force~="focus"] {
+    outline: 2px solid var(--line-focus);
+    outline-offset: 0;
+  }
+  &:has(input[data-invalid]) {
+    outline-color: var(--line-danger);
+  }
+  & input:autofill,
+  & input:-webkit-autofill {
+    -webkit-text-fill-color: var(--fg-default);
+    caret-color: var(--fg-default);
+    box-shadow: inset 0 0 0 100vmax var(--surface-2);
   }
 }
 

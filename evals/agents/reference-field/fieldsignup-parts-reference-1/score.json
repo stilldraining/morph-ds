@@ -1,0 +1,92 @@
+{
+  "id": "fieldsignup-parts-reference-1",
+  "model": "reference",
+  "arm": "parts",
+  "job": "fieldsignup",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, with its message",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field with its hint and both messages",
+        "pass": true
+      },
+      {
+        "label": "Password is a password field of 12 or more, with its hint and both messages",
+        "pass": true
+      },
+      {
+        "label": "Company is marked optional and not required",
+        "pass": true
+      },
+      {
+        "label": "Create account is the primary submit button",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, with its message",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field with its hint and both messages",
+        "pass": true
+      },
+      {
+        "label": "Password is a password field of 12 or more, with its hint and both messages",
+        "pass": true
+      },
+      {
+        "label": "Company is marked optional and not required",
+        "pass": true
+      },
+      {
+        "label": "Create account is the primary submit button",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

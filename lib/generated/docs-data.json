@@ -391,6 +391,202 @@
     },
     "contrast": null
   },
+  "field": {
+    "api": [
+      {
+        "name": "name",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "The name its value is submitted under."
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Marks it invalid from outside, such as an error the server returned. A FieldError with no match then shows."
+      },
+      {
+        "name": "validate",
+        "type": "(value: string) => string | null | undefined | Promise<string | null | undefined>",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "A check of your own, after the browser's: return the message when it fails, or nothing when it passes."
+      },
+      {
+        "name": "validationMode",
+        "type": "\"onBlur\" | \"onChange\" | \"onSubmit\"",
+        "example": null,
+        "default": "\"onBlur\"",
+        "required": false,
+        "does": "When it checks itself: \"onBlur\" (the default: on leaving the field, then live once an error shows), \"onChange\" or \"onSubmit\"."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "example": null,
+        "default": "false",
+        "required": false,
+        "does": "Disables the field and everything in it."
+      }
+    ],
+    "install": {
+      "item": "field",
+      "packages": [
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
+      ],
+      "files": [
+        "components/ui/field.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/icon.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": [
+      {
+        "label": "Label",
+        "needs": 4.5,
+        "min": 12.99,
+        "max": 17.56
+      },
+      {
+        "label": "Hint",
+        "needs": 4.5,
+        "min": 6.64,
+        "max": 8.98
+      },
+      {
+        "label": "(optional)",
+        "needs": 4.5,
+        "min": 4.31,
+        "max": 5.83
+      },
+      {
+        "label": "Error",
+        "needs": 4.5,
+        "min": 6.32,
+        "max": 8.54
+      },
+      {
+        "label": "Disabled label",
+        "needs": null,
+        "min": 3.37,
+        "max": 4.56
+      }
+    ]
+  },
+  "input": {
+    "api": [
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "example": null,
+        "default": "\"md\"",
+        "required": false,
+        "does": "The control height: sm 32, md 40 (the default), lg 48, matching the Button's sizes."
+      },
+      {
+        "name": "icon",
+        "type": "IconElement",
+        "example": "<Search />",
+        "default": null,
+        "required": false,
+        "does": "An icon before the text, as an element."
+      },
+      {
+        "name": "prefix",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Text shown inside the field, before what's typed: \"https://\"."
+      },
+      {
+        "name": "suffix",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Text shown inside the field, after what's typed: \"kg\"."
+      },
+      {
+        "name": "action",
+        "type": "React.ReactElement",
+        "example": "<Button variant=\"ghost\" size=\"xs\" icon={<X />} label=\"Clear\" />",
+        "default": null,
+        "required": false,
+        "does": "One action at the end: a ghost xs icon Button, such as Clear. A password field brings its own."
+      }
+    ],
+    "install": {
+      "item": "input",
+      "packages": [
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.50.0",
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0",
+        "motion@14.0.0"
+      ],
+      "files": [
+        "components/ui/input.tsx",
+        "lib/cn.ts",
+        "components/ui/icon.tsx",
+        "components/ui/button.tsx",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/field.tsx"
+      ],
+      "theme": true
+    },
+    "contrast": [
+      {
+        "label": "Text",
+        "needs": 4.5,
+        "min": 15.29,
+        "max": 15.31
+      },
+      {
+        "label": "Placeholder, icon, prefix and suffix",
+        "needs": 4.5,
+        "min": 5.08,
+        "max": 5.08
+      },
+      {
+        "label": "Edge",
+        "needs": 3,
+        "min": 3.37,
+        "max": 4.56
+      },
+      {
+        "label": "Focus ring",
+        "needs": 3,
+        "min": 5.81,
+        "max": 7.86
+      },
+      {
+        "label": "Invalid edge and ring",
+        "needs": 3,
+        "min": 6.32,
+        "max": 8.54
+      },
+      {
+        "label": "Disabled text",
+        "needs": null,
+        "min": 3.37,
+        "max": 4.56
+      }
+    ]
+  },
   "kbd": {
     "api": [
       {

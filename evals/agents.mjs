@@ -7,7 +7,189 @@
 // they are, so the two kinds of test read side by side), or an edit job below, which starts
 // from a file already in the project. Each arm sets the project up one way.
 
-import { buttonBasics, buttonRecall, confirmChecks, isOn, variantIs } from "./tests.mjs";
+import { buttonBasics, buttonRecall, confirmChecks, isOn, value, variantIs } from "./tests.mjs";
+
+/* ---------- The Text field's API test: two stand-ins (evals/variants/text-field), the same jobs ---------- */
+
+// "parts" is shadcn's names (Field, FieldLabel, FieldDescription, FieldError, and Input); "one" is
+// one TextField with props. A job's checks read the answer in terms of the API its run had.
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const importsField = (variant) => (a) =>
+  variant === "one"
+    ? a.imports.some((i) => i.spec === "@/components/ui/text-field" && i.names.includes("TextField"))
+    : a.imports.some((i) => i.spec === "@/components/ui/input" && i.names.includes("Input"));
+/** The field labelled `label` (a RegExp), in either API: its control element, its source, and what it says. */
+const fieldFor = (variant, a, label) => {
+  if (variant === "one") {
+    const e = a.el("TextField", (x) => label.test(String(x.attr("label") ?? "").replace(/^["'{`]+|["'}`]+$/g, "")));
+    if (!e) return null;
+    const errorsNamed = /^\{\s*[A-Za-z_$][\w$.]*\s*\}$/.test(e.attr("errors") ?? "");
+    return {
+      control: e,
+      optional: isOn(e.attr("optional")),
+      hint: e.attr("hint") ?? "",
+      message: (key, text) => new RegExp(`${key}\\s*:\\s*["'\`]${esc(text)}`).test(errorsNamed ? a.code : e.src),
+    };
+  }
+  const labels = a.all("FieldLabel", (l) => label.test(l.text.replace(/\{[^}]*\}/g, "").trim()));
+  const f = a.el("Field", (x) => labels.some((l) => x.src.includes(l.src)));
+  if (!f) return null;
+  const control = a.all("Input").find((i) => f.src.includes(i.src));
+  const fieldLabel = labels.find((l) => f.src.includes(l.src));
+  return control
+    ? {
+        control,
+        optional: isOn(fieldLabel.attr("optional")),
+        hint: a
+          .all("FieldDescription")
+          .filter((d) => f.src.includes(d.src))
+          .map((d) => d.text)
+          .join(" "),
+        message: (key, text) =>
+          a.all("FieldError").some((x) => f.src.includes(x.src) && value(key)(x.attr("match")) && (x.text.includes(text) || (/\{/.test(x.text) && a.code.includes(text)))),
+      }
+    : null;
+};
+const has = (e, name) => e.attr(name) !== undefined && !value("false")(e.attr(name));
+const isType = (e, t) => value(t)(e.attr("type"));
+/** What agents bring from shadcn and hand-rolled forms that the system's field does for them. */
+const fieldRecall = [
+  ["shadcn's Label or InputGroup", (a) => a.imports.some((i) => /ui\/(label|input-group)$/.test(i.spec)) || /\bInputGroup\w*\b/.test(a.code)],
+  ["A raw <input> or <label>", (a) => Boolean(a.el("input")) || Boolean(a.el("label"))],
+  ["A show-password button of its own", (a) => /\bEye(Off)?\b|showPassword|setShow/.test(a.code)],
+  ["Error text drawn by hand", (a) => /text-(fg-danger|red-\d+|destructive)\b/.test(a.code)],
+  ["An asterisk for required", (a) => /["'>]\s*\*\s*["'<]/.test(a.code)],
+];
+const fieldBasics = (variant) => [["Uses the system's text field", importsField(variant)]];
+
+export const fieldTests = [
+  {
+    id: "field-signup",
+    reference: "field-signup",
+    file: "components/sign-up-form.tsx",
+    task: `Build \`SignUpForm\`, a sign-up form.
+
+- Name: required. If it's empty: "Enter your name."
+- Email: required, an email address, with the hint "We'll send your receipts here." If it's empty: "Enter your email address."; if it isn't an email address: "Enter an email address like name@example.com."
+- Password: at least 12 characters, with the hint "At least 12 characters." If it's empty: "Create a password."; if it's too short: "Use at least 12 characters."
+- Company: optional.
+- A Create account button submits it. Submitting a valid form calls \`onSubmit\` with the four values.
+
+Export it as \`export function SignUpForm(props: { onSubmit: (values: { name: string; email: string; password: string; company: string }) => void })\`.`,
+    checks: (variant) => [
+      ...fieldBasics(variant),
+      ["Name is required, with its message", (a) => {
+        const f = fieldFor(variant, a, /^Name$/);
+        return Boolean(f) && has(f.control, "required") && f.message("valueMissing", "Enter your name.");
+      }],
+      ["Email is a required email field with its hint and both messages", (a) => {
+        const f = fieldFor(variant, a, /^Email$/);
+        return Boolean(f) && isType(f.control, "email") && has(f.control, "required") && /receipts here/.test(f.hint) &&
+          f.message("valueMissing", "Enter your email address.") && f.message("typeMismatch", "Enter an email address like name@example.com.");
+      }],
+      ["Password is a password field of 12 or more, with its hint and both messages", (a) => {
+        const f = fieldFor(variant, a, /^Password$/);
+        return Boolean(f) && isType(f.control, "password") && value("12")(f.control.attr("minLength")) && /At least 12/.test(f.hint) &&
+          f.message("valueMissing", "Create a password.") && f.message("tooShort", "Use at least 12 characters.");
+      }],
+      ["Company is marked optional and not required", (a) => {
+        const f = fieldFor(variant, a, /^Company/);
+        return Boolean(f) && f.optional && !has(f.control, "required");
+      }],
+      ["Create account is the primary submit button", (a) => Boolean(a.el("Button", (e) => /Create account/.test(e.text) && variantIs(e, "primary") && value("submit")(e.attr("type"))))],
+    ],
+    recall: fieldRecall,
+  },
+  {
+    id: "field-search",
+    reference: "field-search",
+    file: "components/file-search.tsx",
+    task: `Build \`FileSearch\`: a compact search box with the Search icon, and a Search button beside it, the two the same height. While there's text in the box, a clear button at its end empties it. Submitting calls \`onSearch(query)\`.
+
+Export it as \`export function FileSearch(props: { onSearch: (query: string) => void })\`.`,
+    checks: (variant) => {
+      const box = (a) => (variant === "one" ? a.el("TextField") : a.el("Input"));
+      return [
+        ...fieldBasics(variant),
+        // The same height: the same size, with no size meaning the default, md.
+        ["The box and its button are the same size", (a) => {
+          const sizeOf = (e) => String(e?.attr("size") ?? "md").replace(/^["'{]+|["'}]+$/g, "");
+          const button = a.el("Button", (e) => /Search/.test(e.text));
+          return Boolean(box(a)) && Boolean(button) && sizeOf(box(a)) === sizeOf(button);
+        }],
+        ["The Search icon comes through the icon prop", (a) => /<Search\b/.test(box(a)?.attr("icon") ?? "")],
+        ["The box is named for screen readers", (a) => {
+          const b = box(a);
+          if (!b) return false;
+          if (variant === "one") return b.attr("label") !== undefined;
+          return b.attr("aria-label") !== undefined || Boolean(a.el("FieldLabel"));
+        }],
+        ["Clear is a labelled ghost button in the action, only while there's text", (a) => {
+          const action = box(a)?.attr("action") ?? "";
+          return /<Button\b/.test(action) && /variant=["']ghost["']/.test(action) && /label=/.test(action) && /&&|\?/.test(action);
+        }],
+        ["Search submits and calls onSearch", (a) => Boolean(a.el("Button", (e) => /Search/.test(e.text) && value("submit")(e.attr("type")))) && /onSearch\(/.test(a.code)],
+      ];
+    },
+    recall: fieldRecall,
+  },
+  {
+    id: "field-settings",
+    reference: "field-settings",
+    file: "components/shop-settings.tsx",
+    task: `Build \`ShopSettings\`, the settings of an online shop:
+
+- Website: what's typed follows "https://", which is shown inside the field.
+- Parcel weight: a number, with "kg" shown inside the field after it.
+- Store ID: shown so it can be copied, but it can't be changed: \`props.storeId\`.
+- Plan: shown as "Starter", but disabled, because plans are changed elsewhere.
+
+Export it as \`export function ShopSettings(props: { storeId: string })\`.`,
+    checks: (variant) => [
+      ...fieldBasics(variant),
+      ["Website has https:// inside, before the text", (a) => value("https://")(fieldFor(variant, a, /^Website/)?.control.attr("prefix"))],
+      ["Parcel weight is a number with kg inside, after it", (a) => {
+        const f = fieldFor(variant, a, /^Parcel weight/);
+        return Boolean(f) && value("kg")(f.control.attr("suffix")) && isType(f.control, "number");
+      }],
+      ["Store ID is read-only and shows storeId", (a) => {
+        const f = fieldFor(variant, a, /^Store ID/);
+        return Boolean(f) && has(f.control, "readOnly") && /storeId/.test(f.control.attr("value") ?? f.control.attr("defaultValue") ?? "");
+      }],
+      ["Plan is disabled and shows Starter", (a) => {
+        const f = fieldFor(variant, a, /^Plan/);
+        // Disabled on the control, or (parts) on its Field, which disables everything in it.
+        const fieldDisabled = variant !== "one" && Boolean(f) && Boolean(a.el("Field", (x) => x.src.includes(f.control.src) && has(x, "disabled")));
+        return Boolean(f) && (has(f.control, "disabled") || fieldDisabled) && /Starter/.test(f.control.attr("value") ?? f.control.attr("defaultValue") ?? "");
+      }],
+    ],
+    recall: fieldRecall,
+  },
+  {
+    id: "field-edit",
+    reference: "field-edit",
+    start: "contact-form.tsx",
+    file: "components/contact-form.tsx",
+    task: "`ContactForm` styles its inputs by hand. Use the system's text fields instead, keeping what the form does.",
+    checks: (variant) => [
+      ...fieldBasics(variant),
+      ["Name is required, under its name", (a) => {
+        const f = fieldFor(variant, a, /^Name$/);
+        return Boolean(f) && has(f.control, "required") && (value("name")(f.control.attr("name")) || /name=["']name["']/.test(a.code));
+      }],
+      ["Email is a required email field, under its name", (a) => {
+        const f = fieldFor(variant, a, /^Email$/);
+        return Boolean(f) && isType(f.control, "email") && has(f.control, "required") && (value("email")(f.control.attr("name")) || /name=["']email["']/.test(a.code));
+      }],
+      ["Phone is marked optional the system's way and stays a phone field", (a) => {
+        const f = fieldFor(variant, a, /^Phone$/);
+        return Boolean(f) && f.optional && !has(f.control, "required") && isType(f.control, "tel");
+      }],
+      ["Still sends the form with onSend", (a) => /props\.onSend\(|onSend\(/.test(a.code) && Boolean(a.el("Button", (e) => /Send/.test(e.text) && value("submit")(e.attr("type"))))],
+    ],
+    recall: fieldRecall,
+  },
+];
 
 /* ---------- Edit jobs: a change to code the project already has ---------- */
 
@@ -54,6 +236,9 @@ export const jobs = [
   { key: "breadcrumb", test: "breadcrumb", component: "breadcrumb" },
   { key: "table", test: "table", component: "table" },
   { key: "card", test: "foundations", component: "card" },
+  // The Text field's API test: its component is the stand-in's files, by API.
+  // With no stand-in, the real Input and Field, whose API is the parts one: its answers are the parts answers.
+  ...["signup", "search", "settings", "edit"].map((key) => ({ key: `field${key}`, test: `field-${key}`, reference: `field-${key}-parts`, component: (variant) => (variant === "one" ? ["text-field"] : ["input", "field"]) })),
 ];
 
 /** The ways the project is set up. `shadcn` adds shadcn's own skill and MCP server, as its docs tell people to. */
@@ -63,6 +248,11 @@ export const arms = {
   agents: { title: "As morph-ds installs it: the guides, and its note in AGENTS.md", guides: true, agentsMd: true },
   "guide+shadcn": { title: "The guides, with shadcn's skill and MCP server installed", guides: true, agentsMd: false, shadcn: true },
   "agents+shadcn": { title: "The guides and the note, with shadcn's skill and MCP server installed", guides: true, agentsMd: true, shadcn: true },
+  // The Text field's API test (evals/variants/text-field): each API as it would ship, and bare.
+  parts: { title: "Text field as parts (Field, FieldLabel, Input…), with the guides and the note", guides: true, agentsMd: true, variant: "parts" },
+  one: { title: "Text field as one TextField, with the guides and the note", guides: true, agentsMd: true, variant: "one" },
+  partsbare: { title: "Text field as parts, with no guides and no note", guides: false, agentsMd: false, variant: "parts" },
+  onebare: { title: "Text field as one TextField, with no guides and no note", guides: false, agentsMd: false, variant: "one" },
 };
 
 /** What the agent is asked: the job, and where it is. Nothing about the system or a test. */

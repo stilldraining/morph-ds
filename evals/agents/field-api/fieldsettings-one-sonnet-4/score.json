@@ -1,0 +1,116 @@
+{
+  "id": "fieldsettings-one-sonnet-4",
+  "model": "claude-sonnet-5-5",
+  "arm": "one",
+  "job": "fieldsettings",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-fieldsettings-one-sonnet-4\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 3,
+      "Write": 1,
+      "Grep": 1,
+      "Edit": 2
+    },
+    "toolCalls": 8,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.11979600000000001,
+    "turns": 9,
+    "ms": 26845,
+    "tokens": 216702
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Website has https:// inside, before the text",
+        "pass": true
+      },
+      {
+        "label": "Parcel weight is a number with kg inside, after it",
+        "pass": true
+      },
+      {
+        "label": "Store ID is read-only and shows storeId",
+        "pass": true
+      },
+      {
+        "label": "Plan is disabled and shows Starter",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Website has https:// inside, before the text",
+        "pass": true
+      },
+      {
+        "label": "Parcel weight is a number with kg inside, after it",
+        "pass": true
+      },
+      {
+        "label": "Store ID is read-only and shows storeId",
+        "pass": true
+      },
+      {
+        "label": "Plan is disabled and shows Starter",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

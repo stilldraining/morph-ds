@@ -63,6 +63,8 @@ function exampleOf(symbol, decl) {
   let named = checker.getSymbolAtLocation(decl.type.typeName);
   if (named && named.flags & ts.SymbolFlags.Alias) named = checker.getAliasedSymbol(named);
   for (const d of named?.declarations ?? []) {
+    // Only the system's own types: a library's example (React's ReactElement has one) is about that library.
+    if (d.getSourceFile().fileName.includes("node_modules")) continue;
     const tag = ts.getJSDocTags(d).find((t) => t.tagName.text === "example");
     const text = tag && ts.getTextOfJSDocComment(tag.comment);
     if (text) return text.trim();

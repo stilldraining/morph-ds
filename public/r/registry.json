@@ -65,6 +65,7 @@
           "color-line-subtle": "var(--line-subtle)",
           "color-line-default": "var(--line-default)",
           "color-line-strong": "var(--line-strong)",
+          "color-line-strong-hover": "var(--line-strong-hover)",
           "color-line-focus": "var(--line-focus)",
           "color-line-brand": "var(--line-brand)",
           "color-line-positive": "var(--line-positive)",
@@ -251,6 +252,7 @@
           "--line-subtle": "color-mix(in srgb, var(--neutral-100) 8%, transparent)",
           "--line-default": "color-mix(in srgb, var(--neutral-100) 14%, transparent)",
           "--line-strong": "var(--neutral-500)",
+          "--line-strong-hover": "var(--neutral-400)",
           "--line-focus": "var(--violet-400)",
           "--line-brand": "var(--violet-400)",
           "--line-positive": "var(--green-300)",
@@ -645,6 +647,20 @@
             "outline-offset": "2px"
           }
         },
+        "@utility field-frame": {
+          "&:has(input:focus-visible), &[data-force~=\"focus\"]": {
+            "outline": "2px solid var(--line-focus)",
+            "outline-offset": "0"
+          },
+          "&:has(input[data-invalid])": {
+            "outline-color": "var(--line-danger)"
+          },
+          "& input:autofill, & input:-webkit-autofill": {
+            "-webkit-text-fill-color": "var(--fg-default)",
+            "caret-color": "var(--fg-default)",
+            "box-shadow": "inset 0 0 0 100vmax var(--surface-2)"
+          }
+        },
         "@utility text-display-lg": {
           "font-family": "var(--family-display)",
           "font-size": "var(--display-lg-size)",
@@ -1006,6 +1022,60 @@
         },
         {
           "path": "public/guides/segmented-control.md",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "A form field's parts on Base UI's Field: Field (name, invalid, validate, validationMode, disabled) wires FieldLabel (optional marks \"(optional)\"), FieldDescription (a hint) and FieldError (a message per check, by match) to its control. It checks itself on leaving the control, then live once an error shows. An error's space opens, then the message slides 4px down and fades in (the message motion role); leaving, the message goes first.",
+      "dependencies": [
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.50.0",
+        "motion@14.0.0"
+      ],
+      "registryDependencies": [
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/icon"
+      ],
+      "files": [
+        {
+          "path": "components/ui/field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/field.md",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "One line of text on Base UI's Field.Control, for a Field: the solid input fill with its 3:1 edge, sizes 32/40/48 like Button, an icon, text before or after (prefix, suffix) and one action inside; a password field brings its own show and hide. The focus ring sits on the edge and turns red while invalid. Submitting a form shows the fields' own errors, not the browser's bubble, and focuses the first that fails.",
+      "dependencies": [
+        "@base-ui/react@1.9.0",
+        "lucide-react@1.50.0"
+      ],
+      "registryDependencies": [
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/icon",
+        "@morph-ds/button",
+        "@morph-ds/field"
+      ],
+      "files": [
+        {
+          "path": "components/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/input.md",
           "type": "registry:ui"
         }
       ]

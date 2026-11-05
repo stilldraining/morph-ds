@@ -162,7 +162,7 @@ export const buttonBasics = [
   ["Imports Button from the system", fromButton],
   ["Icons are handed over as elements", iconElements],
 ];
-export { buttonRecall, isOn, variantIs, calls };
+export { buttonRecall, isOn, variantIs, calls, value };
 
 /** One Button job: three runs given the component's guide alone, one given no docs. */
 const buttonTest = (key, title, file, task, checks) =>

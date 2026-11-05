@@ -1,0 +1,123 @@
+{
+  "id": "fieldedit-onebare-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "onebare",
+  "job": "fieldedit",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-fieldedit-onebare-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Read": 2,
+      "Bash": 2,
+      "Edit": 2
+    },
+    "toolCalls": 6,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.00605754,
+    "turns": 7,
+    "ms": 17496,
+    "tokens": 237811
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": true
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": true
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [
+      "line 19: TS2304: Cannot find name 'field'.",
+      "line 25: TS2304: Cannot find name 'field'.",
+      "line 31: TS2304: Cannot find name 'field'."
+    ],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": false
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": false
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": false
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": [
+      "A raw <input> or <label>"
+    ]
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

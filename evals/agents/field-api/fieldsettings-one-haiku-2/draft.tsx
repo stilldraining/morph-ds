@@ -1,0 +1,32 @@
+"use client";
+
+import { Copy } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
+
+export function ShopSettings(props: { storeId: string }) {
+  return (
+    <div className="flex max-w-form flex-col gap-group">
+      <TextField label="Website" name="website" prefix="https://" />
+      <TextField
+        label="Parcel weight"
+        name="parcelWeight"
+        type="number"
+        min={0}
+        step="any"
+        suffix="kg"
+        errors={{ rangeUnderflow: "Enter a weight of 0 kg or more.", badInput: "Enter a number, like 1.5." }}
+      />
+      <TextField
+        label="Store ID"
+        name="storeId"
+        hint="Copy this when you contact support."
+        readOnly
+        value={props.storeId}
+        action={<Button variant="ghost" size="xs" icon={<Copy />} label="Copy store ID" onClick={() => navigator.clipboard.writeText(props.storeId)} />}
+      />
+      <TextField label="Plan" name="plan" hint="Plans are changed elsewhere." disabled value="Starter" readOnly />
+    </div>
+  );
+}

@@ -131,6 +131,25 @@ export const motionRole = {
    */
   fade: tween(150, "out"),
 
+  /**
+   * A message that arrives in its own space under what it's about, such as a field's
+   * error. The space opens first (`space`, on the element that grows); the message
+   * follows (`text`), 4px from where it belongs, fading in as it settles. Leaving
+   * reverses it: the message goes, and once it has gone the component closes the space.
+   * With reduced motion the space opens and closes at once and the message only fades.
+   */
+  message: {
+    space: (open: boolean, reduce: boolean | null): TargetAndTransition => ({
+      height: open ? "auto" : 0,
+      transition: reduce ? { duration: 0 } : spring(300),
+    }),
+    text: {
+      initial: { opacity: 0, y: -4 },
+      animate: { opacity: 1, y: 0, transition: { ...tween(150, "out"), delay: duration[100] } },
+      exit: { opacity: 0, y: -4, transition: tween(100, "in") },
+    } satisfies Presence,
+  },
+
   /** Toasts and banners that arrive unasked: slide in from their edge, drift out. */
   notify: (edge: Side = "right"): Presence => ({
     initial: { opacity: 0, ...towardEdge(edge, "100%") },

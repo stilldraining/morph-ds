@@ -1,0 +1,123 @@
+{
+  "id": "fieldsettings-partsbare-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "partsbare",
+  "job": "fieldsettings",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-fieldsettings-partsbare-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 5,
+      "Grep": 1,
+      "Bash": 4,
+      "Write": 1
+    },
+    "toolCalls": 12,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.010628990000000001,
+    "turns": 13,
+    "ms": 43138,
+    "tokens": 397392
+  },
+  "final": {
+    "types": [],
+    "rules": [
+      "line 37: rule 11: bg-fg-tertiary uses a fg token with bg-; fg-* tokens are text and icon colors: text-fg-* (bg-fg-tertiary)"
+    ],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Website has https:// inside, before the text",
+        "pass": true
+      },
+      {
+        "label": "Parcel weight is a number with kg inside, after it",
+        "pass": true
+      },
+      {
+        "label": "Store ID is read-only and shows storeId",
+        "pass": true
+      },
+      {
+        "label": "Plan is disabled and shows Starter",
+        "pass": false
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [
+      "line 37: rule 11: bg-fg-tertiary uses a fg token with bg-; fg-* tokens are text and icon colors: text-fg-* (bg-fg-tertiary)"
+    ],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Website has https:// inside, before the text",
+        "pass": true
+      },
+      {
+        "label": "Parcel weight is a number with kg inside, after it",
+        "pass": true
+      },
+      {
+        "label": "Store ID is read-only and shows storeId",
+        "pass": true
+      },
+      {
+        "label": "Plan is disabled and shows Starter",
+        "pass": false
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

@@ -155,10 +155,11 @@ async function loadComponents() {
   const sheetParts = await import(pathToFileURL(join(cacheDir, "components/ui/sheet.mjs")).href);
   const codeParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block-frame.mjs")).href)) };
   const sidebarParts = await import(pathToFileURL(join(cacheDir, "components/ui/sidebar.mjs")).href);
+  const fieldParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/field.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/input.mjs")).href)) };
   const lucide = await import("lucide-react");
-  return { h: React.createElement, Fragment: React.Fragment, render: server.renderToStaticMarkup, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide };
+  return { h: React.createElement, Fragment: React.Fragment, render: server.renderToStaticMarkup, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, fieldParts, lucide };
 }
-const { h, Fragment, render, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, lucide } = await loadComponents();
+const { h, Fragment, render, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, fieldParts, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -303,6 +304,44 @@ const segToolbar = [
 const segSurfaces = surfaceSteps
   .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${seg({ label: "Size on " + token, value: "m", options: [{ value: "s", label: "S" }, { value: "m", label: "M" }, { value: "l", label: "L" }] })}</div>`)
   .join("");
+
+// Text field: Input in a Field, rendered from their source and held still. A held state goes
+// on the frame (data-force); invalid comes from the Field's invalid, its error already open.
+const { Field: FieldRoot, FieldLabel, FieldDescription, FieldError, Input } = fieldParts;
+const holdFrame = (html, state) => html.replace(/class="([^"]*field-frame)/, `data-force="${state}" class="$1`);
+const inputOnly = (props, state) => {
+  const html = render(h(Input, { "aria-label": "Example", ...props }));
+  return state ? holdFrame(html, state) : html;
+};
+const invalidField = (state) => {
+  const html = render(h(FieldRoot, { invalid: true }, h(Input, { "aria-label": "Email", defaultValue: "ada@" }), h(FieldError, null, "Enter an email address like name@example.com.")));
+  return state ? holdFrame(html, state) : html;
+};
+const fieldStates = [
+  ["Rest", inputOnly({ placeholder: "Placeholder" })],
+  ["Hover", inputOnly({ placeholder: "Placeholder" }, "hover")],
+  ["Focus", inputOnly({ defaultValue: "Ada Lovelace" }, "focus")],
+  ["Filled", inputOnly({ defaultValue: "Ada Lovelace" })],
+  ["Invalid", invalidField()],
+  ["Invalid, focused", invalidField("focus")],
+  ["Disabled", inputOnly({ defaultValue: "Ada Lovelace", disabled: true })],
+  ["Read-only", inputOnly({ value: "ada@example.com", readOnly: true })],
+].map(([name, html]) => `<div class="cstate"><span class="meta">${name}</span>${html}</div>`).join("");
+const fieldSizes = ["sm", "md", "lg"]
+  .map((size) => `<div class="brow fsize"><span class="meta segl">${size}</span>${inputOnly({ size, placeholder: "Search files" })}${render(h(Button, { size }, "Search"))}</div>`)
+  .join("");
+const fieldInside = [
+  ["An icon before", inputOnly({ icon: h(lucide.Search), placeholder: "Search" })],
+  ["Text before", inputOnly({ prefix: "https://", defaultValue: "acme.com" })],
+  ["Text after", inputOnly({ suffix: "kg", defaultValue: "12", type: "number" })],
+  ["One action at the end", inputOnly({ defaultValue: "Quarterly report", action: h(Button, { variant: "ghost", size: "xs", icon: h(lucide.X), label: "Clear" }) })],
+  ["A password's own reveal", inputOnly({ type: "password", defaultValue: "correct horse" })],
+].map(([name, html]) => `<div class="cstate"><span class="meta">${name}</span>${html}</div>`).join("");
+const fieldWhole = [
+  render(h(FieldRoot, { name: "email" }, h(FieldLabel, null, "Email"), h(FieldDescription, null, "We'll send your receipts here."), h(Input, { type: "email", defaultValue: "ada@example.com" }))),
+  render(h(FieldRoot, { name: "password", invalid: true }, h(FieldLabel, null, "Password"), h(FieldDescription, null, "At least 12 characters."), h(Input, { type: "password", defaultValue: "hunter2" }), h(FieldError, null, "Use at least 12 characters."))),
+  render(h(FieldRoot, { name: "company" }, h(FieldLabel, { optional: true }, "Company"), h(Input, {}))),
+].join("");
 
 // Tooltip: held open beside its trigger by TooltipPreview, in the page's flow (Base UI only
 // draws a tooltip in a live page). The stage's gap is the 6px --anchor-gap. The wait and the
@@ -581,7 +620,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["sheet", "Sheet"], ["code", "Code block"], ["sidebar", "Sidebar"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["field", "Text field"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["sheet", "Sheet"], ["code", "Code block"], ["sidebar", "Sidebar"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -775,6 +814,9 @@ svg.icon > * { vector-effect: non-scaling-stroke; }
 .tcode { font-family: var(--family-code); font-size: var(--size-12); line-height: var(--leading-12); background: none; border: 0; padding: 0; color: var(--fg-default); }
 .tnarrow { width: 320px; max-width: 100%; }
 .segsizes { display: flex; flex-direction: column; gap: 12px; }
+.fsize { flex-wrap: nowrap; max-width: 480px; }
+.fsize > div { flex: 1; }
+.fform { display: flex; flex-direction: column; gap: 16px; max-width: 480px; }
 .segl { width: 24px; }
 .cstate > [role="radiogroup"] { align-self: flex-start; }
 .bcrows { display: flex; flex-direction: column; gap: 12px; }
@@ -849,6 +891,7 @@ ${forcedCss}
         <a class="tile focus-ring" href="#breadcrumb"><b>Breadcrumb</b><span>From data · narrow shows the parent · colour only</span></a>
         <a class="tile focus-ring" href="#table"><b>Table</b><span>For reading · framed · named (rule 19)</span></a>
         <a class="tile focus-ring" href="#segmented"><b>Segmented control</b><span>Base UI radio group · sliding pill · 3 sizes</span></a>
+        <a class="tile focus-ring" href="#field"><b>Text field</b><span>Base UI Field · label, hint, errors · 3 sizes</span></a>
         <a class="tile focus-ring" href="#tooltip"><b>Tooltip</b><span>Base UI · flips at the edge · ${motion.timing.tooltipShow}ms wait</span></a>
         <a class="tile focus-ring" href="#toast"><b>Toast</b><span>A deck · stays by what it holds · swipe away</span></a>
         <a class="tile focus-ring" href="#menu"><b>Menu</b><span>shadcn's names, tested · submenus · press to choose</span></a>
@@ -969,6 +1012,15 @@ ${forcedCss}
       <div class="spec"><h3>Forms and states</h3><div class="cgrid">${segForms}</div></div>
       <div class="spec"><h3>In a toolbar</h3><p class="note">Inside a toolbar, whose own surface already holds it, <code>plain</code> drops the track: a grey track on a grey bar is one box too many.</p><div class="cgrid">${segToolbar}</div></div>
       <div class="spec"><h3>On every surface</h3><div class="bsurf">${segSurfaces}</div></div>
+    </section>
+
+    <section id="field">
+      <h2>Text field</h2>
+      <p class="note">Input in a Field, rendered from <code>components/ui/input.tsx</code> and <code>components/ui/field.tsx</code> and held still. In the app Base UI's Field does the labelling and the checks: a field checks itself on leaving, then as it's typed in; an error's space opens, then the message slides in from the field and fades in (the message role).</p>
+      <div class="spec"><h3>States</h3><div class="cgrid">${fieldStates}</div></div>
+      <div class="spec"><h3>Sizes, beside a button</h3><div class="panel segsizes">${fieldSizes}</div></div>
+      <div class="spec"><h3>What sits inside it</h3><div class="cgrid">${fieldInside}</div></div>
+      <div class="spec"><h3>A form: label, hint, error and an optional field</h3><div class="panel fform">${fieldWhole}</div></div>
     </section>
 
     <section id="tooltip">
