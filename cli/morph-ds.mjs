@@ -3,6 +3,7 @@
 //
 //   npx morph-ds add button sheet     the components, with everything they need
 //   npx morph-ds list                 what can be added
+//   npx morph-ds check                the project's own code, against the system's rules
 //
 // It reads the system's registry, from the project's components.json
 // ("registries": { "@morph-ds": ".../r/{name}.json" }) or --registry. Files land in the
@@ -17,13 +18,18 @@
 // the project's main stylesheet, so the system's tokens stay in one file instead of being
 // merged into the project's own CSS. Setting a project up, it offers a note in AGENTS.md that
 // sends AI coding tools to the guides (agents-md.mjs), and keeps that note up to date after.
+// The check reads the project's own code with the rules in rules.mjs, the same engine the system
+// checks itself with, as product code: the system's installed files are left out.
 // Only Node's own modules: nothing to install before it runs.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { createInterface } from "node:readline/promises";
+import { pathToFileURL } from "node:url";
 
 import { agentsBlock, hasAgentsBlock, withAgentsBlock } from "./agents-md.mjs";
+import { checkSource, durationsIn, rootLayoutProblem, systemLibFiles } from "./rules.mjs";
 
 /** Ends a run. It sets the exit code and lets Node finish, rather than cutting it off with process.exit, which can crash on Windows while a request is still closing. */
 class Stop extends Error {}
@@ -36,6 +42,8 @@ const help = `morph-ds ${version}: adds the morph-ds design system's components 
 
   npx morph-ds add <component...>   add components, with the theme and everything they need
   npx morph-ds list                 list what can be added
+  npx morph-ds check [path...]      check the project's own code against the system's rules
+                                    (default: all of it; fails when anything breaks one)
 
 Files go to the folders components.json's aliases name (ui, lib), else @/components/ui and @/lib.
 A JavaScript project gets them as .jsx and .js files.
@@ -80,6 +88,8 @@ async function main() {
 
   cwd = resolve(options["--cwd"] ?? process.cwd());
   if (!existsSync(cwd)) fail(`There's no folder at ${cwd}.`);
+  // The check reads the project only: no registry.
+  if (command === "check") await check(names);
 
   /* ---------- Where the registry is ---------- */
   const entry = readJson(join(cwd, "components.json"))?.registries?.[namespace];
@@ -144,18 +154,7 @@ async function main() {
   if (!same(packageRoot(libDir), packageRoot(uiDir))) fail(`The ui alias "${aliases.ui}" and the lib alias "${aliases.lib}" point into different packages; the components need both in one.`);
 
   /* ---------- Its stylesheet, and its package manager ---------- */
-  const stylesheet = [
-    project.components?.tailwind?.css,
-    "app/globals.css",
-    "src/app/globals.css",
-    "styles/globals.css",
-    "src/styles/globals.css",
-    "src/index.css",
-    "app/global.css",
-  ]
-    .filter(Boolean)
-    .map((p) => join(project.dir, p))
-    .find((p) => existsSync(p) && /@import\s+["']tailwindcss["']/.test(readFileSync(p, "utf8")));
+  const stylesheet = stylesheetOf(project);
   if (!stylesheet)
     fail(
       `The system needs Tailwind CSS v4. No stylesheet here imports it ('@import "tailwindcss";'); add one, or name it in components.json's "tailwind.css".`,
@@ -336,7 +335,101 @@ async function main() {
   );
 }
 
+/* ---------- The check: the project's own code against the system's rules ---------- */
+
+/**
+ * Checks every code file in the project (or the paths given) as product code, by the rules in
+ * rules.mjs, against the theme installed here. The system's own files (the ui folder, and its
+ * helpers in lib) are left out: they're checked where they're made. Ends the run: problems, one
+ * per line with the rule and its fix, and a failing exit code; or a pass.
+ */
+async function check(paths) {
+  const project = projectAt(cwd);
+  const aliases = aliasesOf(project);
+  // The ui folder, as add finds it: by the project's paths, or in the workspace package the alias names, by that package's own settings.
+  let uiDir = folderOf(project, aliases.ui);
+  const home = uiDir ? null : workspacePackage(project, aliases.ui);
+  if (home) {
+    const uiPackage = isFile(join(home, "components.json")) && ["tsconfig.json", "jsconfig.json"].some((f) => isFile(join(home, f))) ? projectAt(home) : null;
+    uiDir = (uiPackage && folderOf(uiPackage, aliasesOf(uiPackage).ui)) ?? home;
+  }
+  const libDir = folderOf(project, aliases.lib);
+  const stylesheet = stylesheetOf(project);
+  const themeFile = stylesheet && join(dirname(stylesheet), "morph-ds.css");
+  if (!themeFile || !isFile(themeFile)) fail(`There's no morph-ds theme here to check against (morph-ds.css, beside the stylesheet that imports Tailwind). Add the system first: npx morph-ds add button`);
+  const durations = durationsIn(readFileSync(themeFile, "utf8"));
+  // Rule 21 holds product code to the components the project has: those in its ui folder.
+  const components = new Set(
+    uiDir && existsSync(uiDir)
+      ? readdirSync(uiDir)
+          .filter((f) => /\.[jt]sx$/.test(f))
+          .map((f) => f.replace(/\.[jt]sx$/, ""))
+      : [],
+  );
+  const pkg = readJson(join(project.dir, "package.json")) ?? {};
+  const next = Boolean(pkg.dependencies?.next ?? pkg.devDependencies?.next);
+  // Rules 17 to 19 read the JSX tree with TypeScript's parser: the project's own, if it has one.
+  let ts = null;
+  try {
+    ts = (await import(pathToFileURL(createRequire(join(project.dir, "package.json")).resolve("typescript")).href)).default;
+  } catch {}
+
+  const within = (dir, path) => {
+    const rel = relative(dir, path);
+    return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  };
+  const systemFile = (path) =>
+    (uiDir && within(uiDir, path)) || (libDir && same(dirname(path), libDir) && systemLibFiles.includes(basename(path).replace(/\.[jt]sx?$/, "")));
+  const ignored = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage", ".turbo", ".vercel", ".output"]);
+  const files = [];
+  const walk = (path) => {
+    if (statSync(path).isDirectory()) {
+      if (ignored.has(basename(path)) || (uiDir && same(path, uiDir))) return;
+      for (const name of readdirSync(path).sort()) walk(join(path, name));
+    } else if (/\.[jt]sx?$/.test(path) && !path.endsWith(".d.ts") && !systemFile(path)) files.push(path);
+  };
+  for (const given of paths.length ? paths : ["."]) {
+    const path = resolve(cwd, given);
+    if (!existsSync(path)) fail(`There's nothing at ${given}.`);
+    walk(path);
+  }
+
+  const problems = [];
+  const failing = new Set();
+  for (const file of files) {
+    for (const p of checkSource(readFileSync(file, "utf8"), { file, durations, next, ts, components }).sort((a, b) => a.line - b.line)) {
+      problems.push(`${show(file)}:${p.line}  rule ${p.rule}: ${p.message} (${p.snippet})`);
+      failing.add(file);
+    }
+    // Rule 14: a Next.js app's root layout wraps the app in <MotionRoot>.
+    const rel = relative(project.dir, file).replaceAll("\\", "/");
+    const layoutProblem = next && /^(src\/)?app\/layout\.[jt]sx?$/.test(rel) && rootLayoutProblem(readFileSync(file, "utf8"));
+    if (layoutProblem) {
+      problems.push(`${show(file)}  ${layoutProblem}`);
+      failing.add(file);
+    }
+  }
+
+  const s = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const unparsed = ts ? "" : "\nRules 17 to 19 read the JSX with TypeScript, which this project doesn't have, so they weren't checked.";
+  if (problems.length) {
+    fail(
+      `${s(problems.length, "problem")} in ${s(failing.size, "file")}, of ${s(files.length, "file")} checked against the design rules:\n  ${problems.join("\n  ")}\n\n` +
+        `Each names its rule and the fix. The system's own components and helpers aren't checked here.${unparsed}`,
+    );
+  }
+  exit(`Checked ${s(files.length, "file")} against the design rules: no problems.${unparsed}`);
+}
+
 /* ---------- Reading a project ---------- */
+
+/** The stylesheet that imports Tailwind: components.json's, else where frameworks keep it. */
+function stylesheetOf(project) {
+  return [project.components?.tailwind?.css, "app/globals.css", "src/app/globals.css", "styles/globals.css", "src/styles/globals.css", "src/index.css", "app/global.css"]
+    .filter(Boolean)
+    .map((p) => join(project.dir, p))
+    .find((p) => existsSync(p) && /@import\s+["']tailwindcss["']/.test(readFileSync(p, "utf8")));
+}
 
 /** A project's settings: its components.json, its language, and the paths its imports resolve by (tsconfig's, or jsconfig's in a JavaScript project). */
 function projectAt(dir) {

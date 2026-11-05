@@ -358,6 +358,7 @@ function readTranscript(text, file, components) {
     readGuide: components.some((c) => read(`${c}.md`)),
     readComponent: components.some((c) => read(`${c}.tsx`)),
     typechecked: commands.some((c) => /\btsc\b/.test(c)),
+    ranCheck: commands.some((c) => /morph-ds\s+check/.test(c)),
     addedComponents: commands.filter((c) => /morph-ds\s+add/.test(c)),
     denied: (result?.permission_denials ?? []).map((d) => d.tool_name),
     // What shadcn's set-up got used for: its skill, its MCP tools, its CLI.
@@ -415,6 +416,8 @@ async function one(r) {
       draft: before.draft ? saved("draft.tsx", before.draft.types) : null,
       otherTypeErrors: before.otherTypeErrors,
       changedSystem: before.changedSystem,
+      // A round from before rule 21 recorded none: its answers are scored as they were.
+      components: before.components ?? [],
     });
     return;
   }
@@ -442,6 +445,7 @@ async function one(r) {
       readGuide: null,
       readComponent: null,
       typechecked: null,
+      ranCheck: null,
       addedComponents: [],
       denied: [],
       shadcn: { skill: false, mcp: [], cli: [] },
@@ -502,6 +506,11 @@ async function one(r) {
     draft: t.draft === null ? null : { code: t.draft, types: errors[draftRel] ?? [], path: join(keep, "draft.tsx") },
     otherTypeErrors: otherFiles.flatMap((f) => errors[f].map((e) => `${f} ${e}`)),
     changedSystem,
+    // The components the project had when the agent finished (rule 21 holds the answer to them).
+    components: readdirSync(join(dir, "components/ui"))
+      .filter((f) => f.endsWith(".tsx"))
+      .map((f) => f.replace(/\.tsx$/, ""))
+      .sort(),
   });
   console.log(
     `  ${r.id.padEnd(28)} ${t.error ? `error: ${t.error}` : `${final === null ? "no file" : "written"}, ${t.toolCalls} tool calls`} (${seconds(from)})`,
@@ -530,18 +539,22 @@ if (process.exitCode === 1) {
 server?.close();
 
 /* ---------- Scoring ---------- */
-const answers = results.flatMap((r) => [r.final, r.draft].filter(Boolean));
-// The rule check, a batch of files at a time: Windows caps a command line at 32,767 characters.
+// The rule check, a batch of files at a time (Windows caps a command line at 32,767 characters),
+// and one set of runs at a time by the components their projects had, which rule 21 reads.
 const rules = [];
-for (let i = 0; i < answers.length; i += 40) {
-  const batch = answers.slice(i, i + 40).map((a) => a.path);
-  const checked = spawnSync(process.execPath, [join(base, "scripts/check-rules.mjs"), "--files", ...batch], {
-    cwd: base,
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (checked.error || !checked.stdout) throw new Error(`The rule check failed: ${checked.error?.message ?? checked.stderr}`);
-  rules.push(...JSON.parse(checked.stdout));
+const bySet = Map.groupBy(results, (r) => r.components.join(","));
+for (const [components, runs] of bySet) {
+  const answers = runs.flatMap((r) => [r.final, r.draft].filter(Boolean));
+  for (let i = 0; i < answers.length; i += 40) {
+    const batch = answers.slice(i, i + 40).map((a) => a.path);
+    const checked = spawnSync(process.execPath, [join(base, "scripts/check-rules.mjs"), "--components", components, "--files", ...batch], {
+      cwd: base,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    if (checked.error || !checked.stdout) throw new Error(`The rule check failed: ${checked.error?.message ?? checked.stderr}`);
+    rules.push(...JSON.parse(checked.stdout));
+  }
 }
 const score = (answer, r) => {
   const test = r.test;
@@ -570,6 +583,7 @@ for (const r of results) {
         draft: r.scoreDraft,
         otherTypeErrors: r.otherTypeErrors,
         changedSystem: r.changedSystem,
+        components: r.components,
       },
       null,
       2,
@@ -606,6 +620,7 @@ function row(label, rs) {
     r0(rs, (r) => r.t.readGuide),
     r0(rs, (r) => r.t.readComponent),
     r0(rs, (r) => r.t.typechecked),
+    r0(rs, (r) => r.t.ranCheck),
     r0(rs, (r) => (arms[r.armName].shadcn ? r.t.shadcn.skill || r.t.shadcn.mcp.length > 0 || r.t.shadcn.cli.length > 0 : null)),
     rs.some((r) => r.t.cost) ? `$${mean(rs.map((r) => r.t.cost ?? 0)).toFixed(2)}` : "–",
     rs.some((r) => r.t.ms) ? `${Math.round(mean(rs.map((r) => r.t.ms ?? 0)) / 1000)}s` : "–",
@@ -616,8 +631,8 @@ function r0(rs, f) {
   return known.length ? pct(known.filter(f).length, known.length) : "–";
 }
 const header = [
-  "| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Used shadcn's tools | Cost | Time |",
-  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+  "| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |",
+  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
 ];
 const lines = [
   `# Agent tests: ${round}`,

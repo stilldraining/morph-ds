@@ -62,7 +62,7 @@ const systemDigest = [
     `Space between things: \`gap-related\` (${space("related")}: a label and its control, buttons side by side), \`gap-group\` (${space("group")}: items in a set), \`gap-section\` (sections of a page). Page edges: \`px-gutter\`. Widths: \`max-w-reading\`, \`max-w-form\`.`,
     `Surfaces and edges: ${surfaces.length ? "`bg-surface-recess`, `bg-surface-0` to `-4`" : ""}, \`bg-lift\` for a see-through card; ${lines.map((l) => `\`border-${l}\``).join(", ")}; corners ${radii.map((r) => `\`rounded-${r}\``).join(", ")}.`,
   ]),
-  "The full reference for the system is its llms.txt.",
+  "Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. The full reference for the system is its llms.txt.",
 ].join("\n\n");
 
 function related(stem, d) {

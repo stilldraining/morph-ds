@@ -1,0 +1,111 @@
+{
+  "id": "segmented-guide-haiku-2",
+  "model": "claude-haiku-5-5",
+  "arm": "guide",
+  "job": "segmented",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-segmented-guide-haiku-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 2,
+      "Read": 5,
+      "Write": 1,
+      "Bash": 2
+    },
+    "toolCalls": 10,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "ranCheck": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.0089653,
+    "turns": 11,
+    "ms": 26172,
+    "tokens": 284020
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports SegmentedControl from the system",
+        "pass": true
+      },
+      {
+        "label": "The group has a label",
+        "pass": true
+      },
+      {
+        "label": "Value and change come from the parent",
+        "pass": true
+      },
+      {
+        "label": "Both options are icon-only with labels",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports SegmentedControl from the system",
+        "pass": true
+      },
+      {
+        "label": "The group has a label",
+        "pass": true
+      },
+      {
+        "label": "Value and change come from the parent",
+        "pass": true
+      },
+      {
+        "label": "Both options are icon-only with labels",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

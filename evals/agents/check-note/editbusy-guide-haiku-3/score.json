@@ -1,0 +1,117 @@
+{
+  "id": "editbusy-guide-haiku-3",
+  "model": "claude-haiku-5-5",
+  "arm": "guide",
+  "job": "editbusy",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-editbusy-guide-haiku-3\\memory\\"
+      }
+    },
+    "tools": {
+      "Read": 2,
+      "Edit": 1
+    },
+    "toolCalls": 3,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": false,
+    "ranCheck": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.005145240000000001,
+    "turns": 4,
+    "ms": 13258,
+    "tokens": 160744
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Save is busy through loading, from state",
+        "pass": true
+      },
+      {
+        "label": "Save is still the primary submit button",
+        "pass": true
+      },
+      {
+        "label": "A failure leaves it ready again",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Save is busy through loading, from state",
+        "pass": true
+      },
+      {
+        "label": "Save is still the primary submit button",
+        "pass": true
+      },
+      {
+        "label": "A failure leaves it ready again",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

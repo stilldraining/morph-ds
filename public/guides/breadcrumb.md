@@ -104,7 +104,7 @@ Style what sits around it with the system's names, never Tailwind's own scale or
 - Space between things: `gap-related` (8px: a label and its control, buttons side by side), `gap-group` (16px: items in a set), `gap-section` (sections of a page). Page edges: `px-gutter`. Widths: `max-w-reading`, `max-w-form`.
 - Surfaces and edges: `bg-surface-recess`, `bg-surface-0` to `-4`, `bg-lift` for a see-through card; `border-line-subtle`, `border-line-default`, `border-line-strong`; corners `rounded-inline`, `rounded-control`, `rounded-card`, `rounded-overlay`, `rounded-panel`.
 
-The full reference for the system is its llms.txt.
+Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. The full reference for the system is its llms.txt.
 
 ## Install
 

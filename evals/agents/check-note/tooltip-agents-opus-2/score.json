@@ -1,0 +1,118 @@
+{
+  "id": "tooltip-agents-opus-2",
+  "model": "claude-opus-5-5",
+  "arm": "agents",
+  "job": "tooltip",
+  "process": {
+    "model": "claude-opus-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-tooltip-agents-opus-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 1,
+      "Write": 1,
+      "PowerShell": 1
+    },
+    "toolCalls": 3,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": true,
+    "ranCheck": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.1807742,
+    "turns": 4,
+    "ms": 18949,
+    "tokens": 127351
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Tooltip from the system",
+        "pass": true
+      },
+      {
+        "label": "Three tooltips, each wrapping a Button",
+        "pass": true
+      },
+      {
+        "label": "Each tooltip has a mod shortcut",
+        "pass": true
+      },
+      {
+        "label": "Each button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "Icons come through the Button's icon prop",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Tooltip from the system",
+        "pass": true
+      },
+      {
+        "label": "Three tooltips, each wrapping a Button",
+        "pass": true
+      },
+      {
+        "label": "Each tooltip has a mod shortcut",
+        "pass": true
+      },
+      {
+        "label": "Each button is icon-only with a label",
+        "pass": true
+      },
+      {
+        "label": "Icons come through the Button's icon prop",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

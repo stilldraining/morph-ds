@@ -5,6 +5,8 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 
@@ -24,7 +26,10 @@ export default function SheetBench() {
             <SheetTitle>Edit profile</SheetTitle>
             <SheetDescription>How others see you on the team.</SheetDescription>
           </SheetHeader>
-          <input id="name" aria-label="Name" defaultValue="Ada" className="h-control-md rounded-control border border-line-strong bg-lift px-3 text-body-md" />
+          <Field name="name">
+            <FieldLabel>Name</FieldLabel>
+            <Input id="name" name="name" defaultValue="Ada" />
+          </Field>
           <DropdownMenu>
             <DropdownMenuTrigger>
               <Button label="Sheet menu" icon={<Ellipsis />} variant="ghost" />

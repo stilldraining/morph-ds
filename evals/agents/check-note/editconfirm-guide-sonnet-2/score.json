@@ -1,0 +1,144 @@
+{
+  "id": "editconfirm-guide-sonnet-2",
+  "model": "claude-sonnet-5-5",
+  "arm": "guide",
+  "job": "editconfirm",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-editconfirm-guide-sonnet-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Read": 3,
+      "Glob": 1,
+      "Grep": 2,
+      "Edit": 2
+    },
+    "toolCalls": 8,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": false,
+    "ranCheck": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.13695660000000004,
+    "turns": 9,
+    "ms": 18606,
+    "tokens": 216959
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": false
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": false
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": false
+      },
+      {
+        "label": "Still shows the name and role",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [
+      "line 12: TS2304: Cannot find name 'DropdownMenu'.",
+      "line 13: TS2304: Cannot find name 'DropdownMenuTrigger'.",
+      "line 17: TS2304: Cannot find name 'DropdownMenuTrigger'.",
+      "line 18: TS2304: Cannot find name 'DropdownMenuContent'.",
+      "line 19: TS2304: Cannot find name 'DropdownMenuItem'.",
+      "line 21: TS2304: Cannot find name 'DropdownMenuItem'.",
+      "line 22: TS2304: Cannot find name 'DropdownMenuContent'.",
+      "line 23: TS2304: Cannot find name 'DropdownMenu'."
+    ],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Button from the system",
+        "pass": true
+      },
+      {
+        "label": "Icons are handed over as elements",
+        "pass": true
+      },
+      {
+        "label": "Asks first: a question with its own buttons, kept in state",
+        "pass": false
+      },
+      {
+        "label": "The button that commits is danger",
+        "pass": false
+      },
+      {
+        "label": "The way back is Keep",
+        "pass": false
+      },
+      {
+        "label": "Asks in place, not in a dialog or menu",
+        "pass": true
+      },
+      {
+        "label": "Still shows the name and role",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

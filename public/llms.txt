@@ -6,6 +6,7 @@
 
 - Install: `npx morph-ds add <name>` (the `morph-ds` package; not yet published to npm). It brings the theme, the helpers and the npm packages a component needs, each pinned to the version the system is tested with. `npx morph-ds list` shows what there is.
 - Files land in your project's own folders: the `ui` and `lib` aliases in components.json, found through tsconfig's paths (`@/components/ui` and `@/lib` without one), with the components' imports of each other rewritten to match, and each component's guide (`<name>.md`) beside it. In a monorepo whose `ui` alias points into a workspace package, everything lands in that package, by its own components.json.
+- Check: `npx morph-ds check` checks the project's own code against the rules below, in their version for product code, and fails when anything breaks one, listing each problem with its file, line, rule and fix. The system's own installed files are left out. Run it before you finish; `npx morph-ds check src/app/page.tsx` checks just what you name.
 - Setting a project up, morph-ds asks whether to add a short note to its `AGENTS.md` that tells AI coding tools to read each component's guide before using it. `--agents-md` adds it without asking (do that when you're an agent setting a project up: no one is there to answer), `--no-agents-md` leaves it out. Later installs keep the note up to date and leave the rest of the file alone.
 - Registry index: /r/registry.json — items at /r/{name}.json. Until it is hosted, name it in components.json, `"registries": { "@morph-ds": "https://<host>/r/{name}.json" }`, or pass `--registry`.
 - TypeScript or JavaScript. The components are written in TypeScript, which is recommended: the types are how mistakes get caught. A JavaScript project (`"tsx": false` in components.json, or a jsconfig.json and no tsconfig.json) gets them as .jsx and .js files, with the types taken out and everything else as written, and each guide with JavaScript examples. Requires Tailwind CSS v4, without a class prefix. Runtime deps: `clsx`, `tailwind-merge` (installed by the `cn` item).
@@ -624,7 +625,7 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
 
 ## Rules for agents editing these components
 
-`npm run rules:check` enforces every one of them and fails the build on a violation.
+`npm run rules:check` enforces every one of them on the system's own code and fails the build on a violation. In a project using the system, `npx morph-ds check` applies the same rules, in their version for product code, to the project's own code.
 
 1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
 2. Shadows only through the depth channel: `shadow-level-1` to `shadow-level-4` (or `shadow-none`). No other `shadow-*`, no `drop-shadow`, `box-shadow` or `ring-*` (Tailwind draws rings with box-shadow). Edges are borders or outlines.
@@ -646,6 +647,7 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
 18. A link card is one link: nothing inside a `<Card href>` may be a link, a button or anything with `onClick`. A card with actions is a plain `<Card>` with buttons inside.
 19. Every table has a name: a `<TableCaption>` inside the `<Table>` (with `hidden` when a heading already names it) or an `aria-label` on it.
 20. Interactive patterns come from Base UI: a component in `components/ui` that gives an element an ARIA widget role (menu, dialog, tooltip, radio group, tabs, listbox, combobox, slider, switch…) or opens an overlay of its own (a popover, a modal, a portal) is built on the matching `@base-ui/react` part, which brings the keyboard, focus and screen reader behaviour. A native element with an ARIA state (a button with `aria-pressed` or `aria-expanded`) stays native.
+21. Product UI uses the system's component, not the raw element it replaces: where the project has the Table, no raw `<table>`; where it has the Input, no raw text `<input>` (text, email, password, search, tel, url or number; use the Input inside a Field with a FieldLabel). Checkboxes, radios and file inputs, which have no component yet, are left alone. Inside `components/ui` the components are built from these elements.
 
 Also:
 

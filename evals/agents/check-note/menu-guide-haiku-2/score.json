@@ -1,0 +1,169 @@
+{
+  "id": "menu-guide-haiku-2",
+  "model": "claude-haiku-5-5",
+  "arm": "guide",
+  "job": "menu",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-menu-guide-haiku-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 2,
+      "Read": 5,
+      "Bash": 5,
+      "Write": 1,
+      "Edit": 2
+    },
+    "toolCalls": 15,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": true,
+    "ranCheck": false,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.020166790000000004,
+    "turns": 16,
+    "ms": 65518,
+    "tokens": 623446
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [
+      "line 48: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu",
+      "line 51: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu",
+      "line 54: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu",
+      "line 58: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu",
+      "line 60: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu",
+      "line 63: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu",
+      "line 84: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu",
+      "line 87: TS2739: Type 'ForwardRefExoticComponent<Omit<LucideProps, \"ref\"> & RefAttributes<SVGSVGElement>>' is missing the following properties from type 'ReactElement<Lu"
+    ],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

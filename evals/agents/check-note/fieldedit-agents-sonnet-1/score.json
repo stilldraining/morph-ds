@@ -1,0 +1,119 @@
+{
+  "id": "fieldedit-agents-sonnet-1",
+  "model": "claude-sonnet-5-5",
+  "arm": "agents",
+  "job": "fieldedit",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-fieldedit-agents-sonnet-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Read": 3,
+      "Glob": 1,
+      "Write": 1,
+      "Bash": 1
+    },
+    "toolCalls": 6,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": false,
+    "ranCheck": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.0989225,
+    "turns": 7,
+    "ms": 27567,
+    "tokens": 165267
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": true
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": true
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "Name is required, under its name",
+        "pass": true
+      },
+      {
+        "label": "Email is a required email field, under its name",
+        "pass": true
+      },
+      {
+        "label": "Phone is marked optional the system's way and stays a phone field",
+        "pass": true
+      },
+      {
+        "label": "Still sends the form with onSend",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

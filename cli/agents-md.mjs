@@ -25,6 +25,7 @@ export function agentsBlock({ ui = "components/ui", extension = "tsx", runner = 
     '- morph-ds is not shadcn/ui, though some names match. Its props, variants and tokens are its own; don\'t bring shadcn\'s (`variant="destructive"`, `size="icon"`, `asChild`, `bg-primary`).',
     "- Style with the system's tokens and type roles, never raw colours or arbitrary values.",
     `- Add a component with \`${runner} morph-ds add <name>\`.`,
+    `- Before you finish, run \`${runner} morph-ds check\`: it lists any code that breaks the system's rules, each with its fix.`,
     end,
     "",
   ].join("\n");

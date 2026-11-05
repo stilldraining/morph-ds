@@ -1,0 +1,119 @@
+{
+  "id": "breadcrumb-agents-sonnet-3",
+  "model": "claude-sonnet-5-5",
+  "arm": "agents",
+  "job": "breadcrumb",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-breadcrumb-agents-sonnet-3\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 2,
+      "Write": 1,
+      "Bash": 1
+    },
+    "toolCalls": 5,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": false,
+    "ranCheck": true,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.0720953,
+    "turns": 6,
+    "ms": 11707,
+    "tokens": 154749
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Breadcrumb from the system",
+        "pass": true
+      },
+      {
+        "label": "One Breadcrumb with an items list",
+        "pass": true
+      },
+      {
+        "label": "Home, Projects and Atlas link to their pages",
+        "pass": true
+      },
+      {
+        "label": "Settings, the current page, has no link",
+        "pass": true
+      },
+      {
+        "label": "The heading is an h1",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports Breadcrumb from the system",
+        "pass": true
+      },
+      {
+        "label": "One Breadcrumb with an items list",
+        "pass": true
+      },
+      {
+        "label": "Home, Projects and Atlas link to their pages",
+        "pass": true
+      },
+      {
+        "label": "Settings, the current page, has no link",
+        "pass": true
+      },
+      {
+        "label": "The heading is an h1",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": []
+}

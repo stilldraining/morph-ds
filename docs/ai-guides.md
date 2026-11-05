@@ -16,7 +16,7 @@ A person can open it too, from the component page's View as Markdown.
 | --- | --- |
 | Copy prompt | A short instruction to install and use it, then the guide, pasted into a chat: often all the agent has. "Copy as Markdown" in its menu copies the guide alone. |
 | MCP | The guide, fetched by name. Planned: it comes with the hosted registry. |
-| `AGENTS.md` | A note morph-ds adds when it sets a project up (asked first): the project uses morph-ds, and each component's guide sits beside it, to read before using it. AI coding tools read `AGENTS.md` when they start; Claude Code does so by itself (checked). It's what gets the guide read: in the agent tests, 60 right in 60 with it, 54 with the guides alone. |
+| `AGENTS.md` | A note morph-ds adds when it sets a project up (asked first): the project uses morph-ds, each component's guide sits beside it, to read before using it, and `npx morph-ds check` checks the code before finishing. AI coding tools read `AGENTS.md` when they start; Claude Code does so by itself (checked). It's what gets the guide read: in the agent tests, 60 right in 60 with it, 54 with the guides alone. |
 | Registry install | The guide, on disk beside the component: `components/ui/button.md`, or wherever the project keeps its components, its imports written through the project's aliases; in a JavaScript project, its examples are JavaScript. |
 | `llms.txt` | Every guide's name and address (its "Component guides" list, generated), with the system-wide reference. |
 

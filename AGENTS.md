@@ -5,7 +5,7 @@ This repository is a design system that lives in code. It produces user interfac
 ## Read first
 
 - [`docs/how-it-works.md`](docs/how-it-works.md): how the system is built and why, in depth.
-- [`public/llms.txt`](public/llms.txt): the token reference, the roles and the twenty rules.
+- [`public/llms.txt`](public/llms.txt): the token reference, the roles and the twenty-one rules.
 
 ## Working agreements
 
@@ -37,7 +37,7 @@ npm run behaviour:test     # every component's behaviour in a real browser, on i
 npm run library:build      # regenerate the library page (public/library.html)
 ```
 
-When morph-ds (`cli/`), its JavaScript converter (`scripts/lib/javascript.mjs`) or `registry:test` change, also run `npm run registry:faults` (about ten minutes). It breaks them 29 ways, one at a time, and proves the checks still catch every fault, each for the right reason.
+When morph-ds (`cli/`), its JavaScript converter (`scripts/lib/javascript.mjs`) or `registry:test` change, also run `npm run registry:faults` (about ten minutes). It breaks them 35 ways, one at a time, and proves the checks still catch every fault, each for the right reason.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

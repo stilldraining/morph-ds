@@ -8,7 +8,8 @@
   },
   "files": [
     "morph-ds.mjs",
-    "agents-md.mjs"
+    "agents-md.mjs",
+    "rules.mjs"
   ],
   "engines": {
     "node": ">=20"

@@ -34,6 +34,7 @@ import { namespace, shadcnVersion } from "../lib/install.ts";
 import { isTokenClass, resolves, token } from "./lib/classes.mjs";
 import { javascriptCopy } from "./lib/javascript.mjs";
 import { agentsBlock, start as noteStart, withAgentsBlock } from "../cli/agents-md.mjs";
+import { systemLibFiles } from "../cli/rules.mjs";
 
 const base = join(import.meta.dirname, "..");
 const arg = (name) => process.argv[process.argv.indexOf(name) + 1];
@@ -488,6 +489,52 @@ const results = await Promise.all(
   setups.map(async (setup) => [setup, await prove(setup).catch((error) => ({ failures: [`proving it crashed: ${error.stack ?? error}`], shipped: 0, classes: 0 }))]),
 );
 
+/* ---------- morph-ds check, in every project morph-ds set up ---------- */
+// Fresh, it passes: the system's own files (the ui folder, its helpers in lib) aren't the project's
+// code, so only the project's own files are checked. Then a file of product code that breaks five
+// rules fails it, each problem named by its rule and line; rule 19 reads the JSX with the project's
+// TypeScript, so a project without TypeScript is told it wasn't checked. Rule 21 holds it to the
+// components the project has: a raw text input, where Input is installed, but not a checkbox.
+const planted = `import { Table, TableBody } from "@/components/ui/table";
+
+export function Planted() {
+  return (
+    <div className="bg-zinc-900 text-sm p-7">
+      <Table>
+        <TableBody />
+      </Table>
+      <input type="email" aria-label="Email" />
+      <input type="checkbox" aria-label="Remember me" />
+    </div>
+  );
+}
+`;
+const checks = await Promise.all(
+  setups
+    .filter((setup) => !setup.add)
+    .map(async (setup) => {
+      const where = join(setup.dir, setup.runIn ?? "");
+      const own = setup.runIn ? 1 : 0; // the monorepo's app has its own page.tsx
+      const failures = [];
+      const fresh = await attempt(where, ["check"]);
+      if (fresh.status !== 0 || !fresh.output.includes(`Checked ${own} file${own === 1 ? "" : "s"} against the design rules: no problems.`)) failures.push(`fresh, it doesn't pass with only the project's own ${own} file(s) checked:\n${fresh.output}`);
+      const file = `planted.${setup.expect.javascript ? "jsx" : "tsx"}`;
+      writeFileSync(join(where, file), planted);
+      const caught = await attempt(where, ["check"]);
+      const parsed = !setup.expect.javascript;
+      const want = [`${file}:5  rule 3`, `${file}:5  rule 12`, `${file}:5  rule 7`, ...(parsed ? [`${file}:6  rule 19`] : []), `${file}:9  rule 21`];
+      if (caught.status !== 1 || want.some((w) => !caught.output.includes(w)) || caught.output.includes(`${file}:10`) || !caught.output.includes(`${want.length} problems in 1 file`))
+        failures.push(`it doesn't catch the planted file's ${want.length} problems, and only those:\n${caught.output}`);
+      if (parsed === caught.output.includes("weren't checked")) failures.push(`it ${parsed ? "says" : "doesn't say"} that rules 17 to 19 weren't checked:\n${caught.output}`);
+      // A path checks just what it names.
+      const one = await attempt(where, ["check", file]);
+      if (one.status !== 1 || !one.output.includes("of 1 file checked")) failures.push(`check ${file} doesn't check just that file:\n${one.output}`);
+      rmSync(join(where, file));
+      return [setup, failures];
+    }),
+);
+const checkFailures = checks.filter(([, f]) => f.length);
+
 /* ---------- morph-ds's edges: wrong input and projects it can't serve fail clearly; the project's own files are respected ---------- */
 /** Runs morph-ds and returns how it ended, without failing the test (node itself, so no shell and no quoting). */
 async function attempt(where, args, env = {}) {
@@ -620,6 +667,23 @@ const edgeCases = [
     writeFileSync(appTsconfig, was);
     return r.status === 0 && r.output.includes("to ../../packages/ui,") && existsSync(join(monorepo, "packages/ui/src/components/button.tsx")) && !existsSync(join(monorepo, "apps/web/components"));
   }],
+  // The check.
+  ["the check in a project with no morph-ds theme fails with what to do", async () => {
+    const dir = project("registry-test-check-bare", plain("registry-test-check-bare", false));
+    const r = await attempt(dir, ["check"]);
+    return r.status === 1 && r.output.includes("no morph-ds theme") && r.output.includes("morph-ds add");
+  }],
+  ["the check holds a project only to the components it has: with just the Button, a raw table and input pass", async () => {
+    const dir = project("registry-test-check-few", plain("registry-test-check-few", false));
+    const added = await attempt(dir, ["add", "button", "--registry", registryUrl, "--skip-install", "--no-agents-md"]);
+    writeFileSync(join(dir, "app/raw.tsx"), 'export function Raw() {\n  return (\n    <table>\n      <tbody />\n    </table>\n  );\n}\nexport const Search = () => <input aria-label="Search" />;\n');
+    const r = await attempt(dir, ["check"]);
+    return added.status === 0 && r.status === 0 && r.output.includes("no problems");
+  }],
+  ["the check leaves out exactly the lib files the registry installs", async () => {
+    const installed = registry.items.flatMap((i) => (i.files ?? []).filter((f) => f.type === "registry:lib").map((f) => basename(f.path).replace(/\.[jt]sx?$/, "")));
+    return JSON.stringify([...new Set(installed)].sort()) === JSON.stringify([...systemLibFiles].sort());
+  }],
   // The note in AGENTS.md. MORPH_DS_ANSWER answers the question as a person would at the terminal.
   ["setting up with no one to ask writes no note, and says how to add it", async () => {
     const dir = project("registry-test-note-unasked", plain("registry-test-note-unasked", false));
@@ -671,13 +735,15 @@ for (const [label, holds] of edgeCases) {
 const failed = results.filter(([, r]) => r.failures.length);
 for (const [setup, r] of failed) console.error(`\nThe install with ${setup.label} doesn't work:\n  ${r.failures.join("\n  ")}`);
 if (edgeFailures.length) console.error(`\nmorph-ds gets these wrong:\n  ${edgeFailures.join("\n  ")}`);
-if (failed.length || edgeFailures.length) finish(1);
+for (const [setup, f] of checkFailures) console.error(`\nmorph-ds check, with ${setup.label}:\n  ${f.join("\n  ")}`);
+if (failed.length || edgeFailures.length || checkFailures.length) finish(1);
 for (const [setup, r] of results) {
   const works = setup.expect.javascript ? "it's plain JavaScript that links and runs, the Button renders" : "it type-checks";
   console.log(
     `\n${setup.label}: all ${r.shipped} files land in its own folders, its packages in ${setup.expect.packageJson}, ${works}, and all ${r.classes} token-class uses build from the installed theme.`,
   );
 }
+console.log(`\nmorph-ds check, in all ${checks.length} projects morph-ds set up: passes fresh, with the system's own files left out, and catches a planted file's problems by rule and line.`);
 console.log(`\nmorph-ds gets all ${edgeCases.length} of its edges right: wrong input and projects it can't serve fail clearly, nothing lands outside the project, and the project's stylesheet keeps its form.`);
 console.log(`${seconds(started)} in all.`);
 if (version !== shadcnVersion) console.log(`To move to it, set shadcnVersion in lib/install.ts and shadcn in package.json to ${version}.`);
