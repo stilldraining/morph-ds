@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const dropdownMenuDocs: ComponentDocs = {
   name: "Menu",
   summary: "A list of actions or choices that opens from one Button.",
+  aliases: ["dropdown menu", "dropdown", "action menu", "overflow menu", "more menu", "kebab menu"],
+  jobs: ["offer more actions from one button", "choose one of several options from a button", "hold a row's actions in a list or table"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Actions on one thing (Edit, Share, Delete), or a few settings for a view (ticks, a sort order).",
     "Parts follow shadcn's names: DropdownMenu, DropdownMenuTrigger around one Button, DropdownMenuContent, then items, labels, separators, ticks, radios and submenus.",
@@ -11,7 +14,7 @@ export const dropdownMenuDocs: ComponentDocs = {
   ],
   instead: [
     { when: "Navigation the page shows all the time", use: "links" },
-    { when: "Choosing a value in a form", use: "a select, which is planned; until then, a Menu of radio items whose trigger shows the current choice" },
+    { when: "Choosing a value in a form", use: "Select" },
     { when: "One or two actions", use: "Buttons, shown directly" },
     { when: "Two to five view options seen at once", use: "Segmented control" },
   ],

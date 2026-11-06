@@ -1,3 +1,4 @@
+// morph-ds breadcrumb a7d1a323. Its guide is breadcrumb.md, beside this file: read it before using or changing this component.
 import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 

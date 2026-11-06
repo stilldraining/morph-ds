@@ -28,8 +28,10 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 
-import { agentsBlock, hasAgentsBlock, withAgentsBlock } from "./agents-md.mjs";
-import { checkSource, durationsIn, rootLayoutProblem, systemLibFiles } from "./rules.mjs";
+import { agentsBlock, claudeFiles, hasAgentsBlock, withAgentsBlock, withAgentsImport } from "./agents-md.mjs";
+import { guideSections } from "./guide-sections.mjs";
+import { checkSource, durationsIn, guideOf, rootLayoutProblem, systemLibFiles } from "./rules.mjs";
+import { fingerprintOf, guideStamp, headerStamp, installedFingerprint, withFingerprint } from "./stamp.mjs";
 
 /** Ends a run. It sets the exit code and lets Node finish, rather than cutting it off with process.exit, which can crash on Windows while a request is still closing. */
 class Stop extends Error {}
@@ -54,7 +56,8 @@ Options
   --overwrite        replace files that are already there
   --skip-install     write the files, but don't install their npm packages
   --agents-md        add the note in AGENTS.md that sends AI coding tools to the guides, without asking
-  --no-agents-md     don't add it (setting a project up, morph-ds asks)`;
+  --no-agents-md     don't add it (setting a project up, morph-ds asks)
+  --json             check: the result as JSON, each problem with its rule, fix and the guide section that explains it`;
 
 /** The project: --cwd, or here. */
 let cwd = process.cwd();
@@ -62,7 +65,7 @@ let cwd = process.cwd();
 async function main() {
   /* ---------- Arguments: a command, names, and only the options above ---------- */
   const valued = ["--registry", "--cwd"];
-  const switches = ["--overwrite", "--skip-install", "--agents-md", "--no-agents-md", "--help", "--version"];
+  const switches = ["--overwrite", "--skip-install", "--agents-md", "--no-agents-md", "--json", "--help", "--version"];
   const options = {};
   const words = [];
   const argv = process.argv.slice(2);
@@ -89,7 +92,8 @@ async function main() {
   cwd = resolve(options["--cwd"] ?? process.cwd());
   if (!existsSync(cwd)) fail(`There's no folder at ${cwd}.`);
   // The check reads the project only: no registry.
-  if (command === "check") await check(names);
+  if (command === "check") await check(names, Boolean(options["--json"]));
+  if (options["--json"]) fail("--json is for morph-ds check.");
 
   /* ---------- Where the registry is ---------- */
   const entry = readJson(join(cwd, "components.json"))?.registries?.[namespace];
@@ -246,7 +250,8 @@ async function main() {
   else if (settingUp) {
     // MORPH_DS_ANSWER answers for a script; with no one to ask (an AI agent running this), the output says how to add it.
     const interactive = process.stdin.isTTY && process.stdout.isTTY;
-    const question = `AI coding tools read AGENTS.md when they start. Add a short note there telling them to read each component's guide first? (Y/n) `;
+    const claudeToo = claudeFiles.find((c) => isFile(join(cwd, c.path)));
+    const question = `AI coding tools read AGENTS.md when they start. Add a short note there telling them to read each component's guide first${claudeToo ? `, and import it from ${claudeToo.path} so Claude Code reads it too` : ""}? (Y/n) `;
     const answer = process.env.MORPH_DS_ANSWER ?? (interactive ? await ask(question) : null);
     if (answer === null) noteHint = `\nAI coding tools read AGENTS.md. For them to read each component's guide first, add morph-ds's note there: ${runner} morph-ds add ${names.join(" ")} --agents-md`;
     else addNote = !/^n/i.test(answer.trim());
@@ -260,7 +265,8 @@ async function main() {
       continue;
     }
     mkdirSync(dirname(to), { recursive: true });
-    writeFileSync(to, rewrite(file.content));
+    // A component's comment at the top records the code as written here, so the check can see later edits.
+    writeFileSync(to, withFingerprint(rewrite(file.content)));
     written.push(show(to));
   }
 
@@ -286,6 +292,16 @@ async function main() {
     if (next !== agentsText) {
       writeFileSync(agentsFile, next);
       written.push(`${show(agentsFile)}, ${hasAgentsBlock(agentsText) ? "its morph-ds note updated" : "a note sending AI coding tools to each component's guide"}`);
+    }
+    // A project with a CLAUDE.md: Claude Code reads that instead of AGENTS.md, so it imports AGENTS.md, or the note is never seen.
+    const claude = claudeFiles.map((c) => ({ ...c, file: join(cwd, c.path) })).find((c) => isFile(c.file));
+    if (claude) {
+      const text = readFileSync(claude.file, "utf8");
+      const imported = withAgentsImport(text, claude.line);
+      if (imported !== text) {
+        writeFileSync(claude.file, imported);
+        written.push(`${show(claude.file)}, now importing AGENTS.md, so Claude Code reads the note`);
+      }
     }
   }
 
@@ -343,7 +359,14 @@ async function main() {
  * helpers in lib) are left out: they're checked where they're made. Ends the run: problems, one
  * per line with the rule and its fix, and a failing exit code; or a pass.
  */
-async function check(paths) {
+async function check(paths, json = false) {
+  // With --json, what can't be checked is JSON too, so a tool reading the output always can.
+  const bail = (text) => {
+    if (!json) fail(text);
+    console.log(JSON.stringify({ ok: false, error: text }, null, 2));
+    process.exitCode = 1;
+    throw new Stop();
+  };
   const project = projectAt(cwd);
   const aliases = aliasesOf(project);
   // The ui folder, as add finds it: by the project's paths, or in the workspace package the alias names, by that package's own settings.
@@ -356,7 +379,7 @@ async function check(paths) {
   const libDir = folderOf(project, aliases.lib);
   const stylesheet = stylesheetOf(project);
   const themeFile = stylesheet && join(dirname(stylesheet), "morph-ds.css");
-  if (!themeFile || !isFile(themeFile)) fail(`There's no morph-ds theme here to check against (morph-ds.css, beside the stylesheet that imports Tailwind). Add the system first: npx morph-ds add button`);
+  if (!themeFile || !isFile(themeFile)) bail(`There's no morph-ds theme here to check against (morph-ds.css, beside the stylesheet that imports Tailwind). Add the system first: npx morph-ds add button`);
   const durations = durationsIn(readFileSync(themeFile, "utf8"));
   // Rule 21 holds product code to the components the project has: those in its ui folder.
   const components = new Set(
@@ -390,35 +413,86 @@ async function check(paths) {
   };
   for (const given of paths.length ? paths : ["."]) {
     const path = resolve(cwd, given);
-    if (!existsSync(path)) fail(`There's nothing at ${given}.`);
+    if (!existsSync(path)) bail(`There's nothing at ${given}.`);
     walk(path);
   }
+
+  // Each problem points to the guide section that explains it, in this project's own ui folder: the
+  // component's guide, or, for the system's own names, any guide's "The system around it".
+  const guides = uiDir && existsSync(uiDir) ? readdirSync(uiDir).filter((f) => f.endsWith(".md")).sort() : [];
+  const anyGuide = guides.includes("button.md") ? "button.md" : guides[0];
+  const linkFor = (problem) => {
+    const link = guideOf(problem);
+    const file = link && (link.guide ? `${link.guide}.md` : anyGuide);
+    if (!file || !guides.includes(file)) return null;
+    return { file: show(join(uiDir, file)), section: link.section, heading: guideSections.find((g) => g.id === link.section).title };
+  };
 
   const problems = [];
   const failing = new Set();
   for (const file of files) {
     for (const p of checkSource(readFileSync(file, "utf8"), { file, durations, next, ts, components }).sort((a, b) => a.line - b.line)) {
-      problems.push(`${show(file)}:${p.line}  rule ${p.rule}: ${p.message} (${p.snippet})`);
+      problems.push({ file: show(file), line: p.line, rule: p.rule, message: p.message, snippet: p.snippet, guide: linkFor(p) });
       failing.add(file);
     }
     // Rule 14: a Next.js app's root layout wraps the app in <MotionRoot>.
     const rel = relative(project.dir, file).replaceAll("\\", "/");
     const layoutProblem = next && /^(src\/)?app\/layout\.[jt]sx?$/.test(rel) && rootLayoutProblem(readFileSync(file, "utf8"));
     if (layoutProblem) {
-      problems.push(`${show(file)}  ${layoutProblem}`);
+      problems.push({ file: show(file), line: null, rule: 14, message: layoutProblem.replace(/^rule 14: /, ""), snippet: "", guide: null });
       failing.add(file);
     }
   }
 
+  // Each installed component and its guide carry the same stamp; a difference means one was replaced without the other.
+  // A component whose code no longer matches the fingerprint morph-ds add recorded has been edited here since.
+  const mismatched = [];
+  const edited = [];
+  if (uiDir && existsSync(uiDir)) {
+    for (const name of readdirSync(uiDir).filter((f) => /\.[jt]sx$/.test(f)).sort()) {
+      const text = readFileSync(join(uiDir, name), "utf8");
+      const stamp = headerStamp(text);
+      if (!stamp) continue;
+      const component = name.replace(/\.[jt]sx$/, "");
+      const recorded = installedFingerprint(text);
+      if (recorded && recorded !== fingerprintOf(text)) edited.push({ file: show(join(uiDir, name)), component });
+      const guide = join(uiDir, `${component}.md`);
+      const guided = isFile(guide) ? guideStamp(readFileSync(guide, "utf8")) : null;
+      if (guided !== stamp) mismatched.push({ file: show(join(uiDir, name)), component, stamp, guideStamp: guided, guide: isFile(guide) ? show(guide) : null });
+    }
+  }
+
+  if (json) {
+    console.log(JSON.stringify({ ok: problems.length === 0, checked: files.length, typescript: Boolean(ts), problems, mismatched, edited }, null, 2));
+    process.exitCode = problems.length ? 1 : 0;
+    throw new Stop();
+  }
+
   const s = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-  const unparsed = ts ? "" : "\nRules 17 to 19 read the JSX with TypeScript, which this project doesn't have, so they weren't checked.";
+  const line = (p) =>
+    `${p.file}${p.line ? `:${p.line}` : ""}  rule ${p.rule}: ${p.message}${p.snippet ? ` (${p.snippet})` : ""}${p.guide ? `. See "${p.guide.heading}" in ${p.guide.file}.` : ""}`;
+  const notes =
+    (ts ? "" : "\nRules 17 to 19 read the JSX with TypeScript, which this project doesn't have, so they weren't checked.") +
+    (mismatched.length
+      ? `\n\nA component and its guide don't match:\n  ${mismatched
+          .map(
+            (m) =>
+              `${m.file} is version ${m.stamp}, but ${m.guide ? `its guide is for ${m.guideStamp ?? "no version"}` : `there's no guide beside it (${m.component}.md)`}. Add it again to bring the two together: npx morph-ds add ${m.component} --overwrite (which also replaces changes made to the component here).`,
+          )
+          .join("\n  ")}`
+      : "") +
+    (edited.length
+      ? `\n\nChanged since it was added:\n  ${edited
+          .map((e) => `${e.file} has been changed here since morph-ds added it. Where it and its guide (${e.component}.md) disagree, the code is what runs; adding it again with --overwrite would replace those changes.`)
+          .join("\n  ")}`
+      : "");
   if (problems.length) {
     fail(
-      `${s(problems.length, "problem")} in ${s(failing.size, "file")}, of ${s(files.length, "file")} checked against the design rules:\n  ${problems.join("\n  ")}\n\n` +
-        `Each names its rule and the fix. The system's own components and helpers aren't checked here.${unparsed}`,
+      `${s(problems.length, "problem")} in ${s(failing.size, "file")}, of ${s(files.length, "file")} checked against the design rules:\n  ${problems.map(line).join("\n  ")}\n\n` +
+        `Each names its rule and the fix. The system's own components and helpers aren't checked here.${notes}`,
     );
   }
-  exit(`Checked ${s(files.length, "file")} against the design rules: no problems.${unparsed}`);
+  exit(`Checked ${s(files.length, "file")} against the design rules: no problems.${notes}`);
 }
 
 /* ---------- Reading a project ---------- */

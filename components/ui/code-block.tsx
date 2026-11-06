@@ -1,3 +1,4 @@
+// morph-ds code-block 71ea2477. Its guide is code-block.md, beside this file: read it before using or changing this component.
 import { transformerMetaHighlight, transformerNotationDiff } from "@shikijs/transformers";
 import { createCssVariablesTheme, createHighlighter, type BundledLanguage, type Highlighter } from "shiki";
 

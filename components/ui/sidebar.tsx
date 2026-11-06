@@ -1,3 +1,4 @@
+// morph-ds sidebar 2fa09d9e. Its guide is sidebar.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";

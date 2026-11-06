@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const buttonDocs: ComponentDocs = {
   name: "Button",
   summary: "Starts an action. Secondary by default; one primary per view.",
+  aliases: ["CTA", "icon button", "toggle", "toggle button", "submit button", "link button", "action"],
+  jobs: ["start an action", "submit a form", "confirm or cancel", "turn a setting on or off as a toggle", "go to a page from something that looks like a button"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Anything that does something: save, send, delete, open a dialog. Navigation that should look like a button takes href.",
     "variant: secondary (default), primary for the one main action in a view, ghost for quiet and repeated actions, danger for what destroys.",
@@ -12,7 +15,7 @@ export const buttonDocs: ComponentDocs = {
   ],
   instead: [
     { when: "Going somewhere from inside a sentence", use: "a plain link (next/link), not a Button" },
-    { when: "A setting that's on or off", use: "a Switch, which is planned; until then, a ghost toggle Button named for the setting" },
+    { when: "A setting that's on or off", use: "Switch" },
     { when: "One choice from a few", use: "Segmented control" },
     { when: "A list of actions behind one button", use: "Menu" },
   ],
@@ -241,7 +244,7 @@ export function DeleteProject({ onDelete }: { onDelete: () => void }) {
           { value: "hover", label: "Hover", explain: "The fill steps up one." },
           { value: "pressed", label: "Pressed", explain: "The fill steps up again and it shrinks to 97%." },
           { value: "focus", label: "Focus", explain: "A 2px ring, shown when it's reached from the keyboard." },
-          { value: "selected", label: "Selected", explain: "A toggle that's on takes the violet tint. Secondary and ghost only." },
+          { value: "selected", label: "Selected", explain: "A toggle that's on takes the brand tint. Secondary and ghost only." },
           { value: "loading", label: "Loading", explain: "The spinner waits 150ms, then stays at least 400ms, so quick actions never flash. Clicks are ignored meanwhile." },
           { value: "disabled", label: "Disabled", explain: "No hover, no press. It wins over every other state." },
         ],

@@ -1,3 +1,4 @@
+// morph-ds button-group a6f886bd. Its guide is button-group.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";

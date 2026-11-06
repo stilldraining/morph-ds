@@ -6,8 +6,8 @@
   "process": {
     "model": "claude-sonnet-5-5",
     "loaded": {
-      "mcp": 0,
-      "skills": 0,
+      "mcp": [],
+      "skills": [],
       "memory": {
         "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-shadcn-agents-sonnet-1\\memory\\"
       }
@@ -22,10 +22,16 @@
     "readGuide": true,
     "readComponent": true,
     "typechecked": false,
+    "ranCheck": false,
     "addedComponents": [
       "npx morph-ds add tooltip 2>&1 | tail -5; ls components/ui"
     ],
     "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
     "outcome": "success",
     "error": null,
     "cost": 0.1119212,
@@ -96,5 +102,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

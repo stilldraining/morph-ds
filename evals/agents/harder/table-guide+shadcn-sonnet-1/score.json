@@ -42,9 +42,10 @@
       "Bash": 3
     },
     "toolCalls": 3,
-    "readGuide": false,
-    "readComponent": false,
+    "readGuide": true,
+    "readComponent": true,
     "typechecked": false,
+    "ranCheck": false,
     "addedComponents": [],
     "denied": [],
     "shadcn": {
@@ -114,5 +115,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

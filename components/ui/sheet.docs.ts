@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const sheetDocs: ComponentDocs = {
   name: "Sheet",
   summary: "A panel that slides in from the edge of the screen for a task that needs room.",
+  aliases: ["drawer", "side panel", "slide-over", "off-canvas", "bottom sheet"],
+  jobs: ["edit a record without leaving the page", "show filters or settings", "show an item's full details"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Editing something, its full details, filters or settings: a task that belongs to this page but needs room.",
     "Parts follow shadcn's names: Sheet, SheetTrigger around one Button, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose.",
@@ -10,9 +13,9 @@ export const sheetDocs: ComponentDocs = {
     "On phones it's always a bottom sheet, which can be dragged down to close.",
   ],
   instead: [
-    { when: "A quick decision or confirmation", use: "a dialog, which is planned; until then, ask in place where the action is (as the Button guide shows), or a bottom Sheet for something longer" },
+    { when: "A quick decision or confirmation", use: "Alert dialog", until: "ask in place where the action is (as the Button guide shows), or a bottom Sheet for something longer" },
     { when: "Going somewhere", use: "a page" },
-    { when: "Something kept beside the work all the time", use: "a docked panel in the app shell, which is planned; until then, a Sheet" },
+    { when: "Something kept beside the work all the time", use: "Docked panel" },
     { when: "A short message", use: "Toast" },
   ],
   motion: {

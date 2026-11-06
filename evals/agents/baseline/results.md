@@ -1,77 +1,77 @@
 # Agent tests: baseline
 
-Run 2026-11-03 17:40 by `npm run evals:agents` (`scripts/eval-agents.mjs`; set-ups and jobs in `evals/agents.mjs`). Each run's transcript, files and score are in this folder.
+Run 2026-11-03 17:40, scored again 2026-11-06 10:33 by `npm run evals:agents` (`scripts/eval-agents.mjs`; set-ups and jobs in `evals/agents.mjs`). Each run's transcript, files and score are in this folder.
 
-**Right** means it compiles, has no rule problems, passes every task check and carries no habits from other libraries. **Read … first** means before it first wrote the file. Cost is what the API would charge, as Claude Code reports it.
+**Right** means it compiles, has no rule problems, passes every task check and carries no habits from other libraries. **Read … first** means before it first wrote the file: the guide and the source of the component the job is about. An edit job's file counts as written once it has changed. Cost is what the API would charge, as Claude Code reports it.
 
 ## haiku (claude-haiku-5-5)
 
-| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read button.tsx first | Ran tsc | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| none: The components alone, with their guides removed | 20 | 100% | 60% | 65% | 100% | 0.0 | 5.4/6 | 0.0 | 0% | 100% | 40% | $0.01 | 20s |
-| guide: As morph-ds installs it today: each guide beside its component | 20 | 100% | 90% | 90% | 100% | 0.0 | 5.9/6 | 0.0 | 75% | 100% | 45% | $0.01 | 22s |
-| agents: The guides, and a morph-ds block in AGENTS.md | 20 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 95% | 70% | $0.01 | 29s |
+| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none: The components alone, with their guides removed | 20 | 100% | 60% | 65% | 100% | 0.0 | 5.4/6 | 0.0 | 0% | 100% | 40% | – | – | $0.01 | 20s |
+| guide: As morph-ds installs it when the note is declined: each guide beside its component | 20 | 100% | 90% | 90% | 100% | 0.0 | 5.9/6 | 0.0 | 75% | 100% | 45% | – | – | $0.01 | 22s |
+| agents: As morph-ds installs it: the guides, and its note in AGENTS.md | 20 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 95% | 70% | – | – | $0.01 | 29s |
 
-| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read button.tsx first | Ran tsc | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| submit × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 20% | $0.01 | 24s |
-| submit × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 40% | $0.01 | 28s |
-| submit × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 80% | $0.01 | 33s |
-| confirm × none | 5 | 100% | 0% | 0% | 100% | 0.0 | 4.0/6 | 0.0 | 0% | 100% | 20% | $0.01 | 16s |
-| confirm × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 60% | $0.01 | 26s |
-| confirm × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 80% | 40% | $0.01 | 22s |
-| shadcn × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 80% | $0.01 | 20s |
-| shadcn × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 80% | $0.01 | 18s |
-| shadcn × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | $0.01 | 36s |
-| list × none | 5 | 100% | 40% | 60% | 100% | 0.0 | 5.6/6 | 0.0 | 0% | 100% | 40% | $0.01 | 17s |
-| list × guide | 5 | 100% | 60% | 60% | 100% | 0.0 | 5.6/6 | 0.0 | 0% | 100% | 0% | $0.01 | 16s |
-| list × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 60% | $0.01 | 24s |
+| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| submit × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 20% | – | – | $0.01 | 24s |
+| submit × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 40% | – | – | $0.01 | 28s |
+| submit × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 80% | – | – | $0.01 | 33s |
+| confirm × none | 5 | 100% | 0% | 0% | 100% | 0.0 | 4.0/6 | 0.0 | 0% | 100% | 20% | – | – | $0.01 | 16s |
+| confirm × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 60% | – | – | $0.01 | 26s |
+| confirm × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 80% | 40% | – | – | $0.01 | 22s |
+| shadcn × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 80% | – | – | $0.01 | 20s |
+| shadcn × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 80% | – | – | $0.01 | 18s |
+| shadcn × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.01 | 36s |
+| list × none | 5 | 100% | 40% | 60% | 100% | 0.0 | 5.6/6 | 0.0 | 0% | 100% | 40% | – | – | $0.01 | 17s |
+| list × guide | 5 | 100% | 60% | 60% | 100% | 0.0 | 5.6/6 | 0.0 | 0% | 100% | 0% | – | – | $0.01 | 16s |
+| list × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 60% | – | – | $0.01 | 24s |
 
 ## opus (claude-opus-5-5)
 
-| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read button.tsx first | Ran tsc | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| none: The components alone, with their guides removed | 20 | 100% | 90% | 90% | 100% | 0.0 | 5.9/6 | 0.0 | 5% | 100% | 100% | $0.25 | 36s |
-| guide: As morph-ds installs it today: each guide beside its component | 20 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 95% | 95% | 100% | $0.22 | 33s |
-| agents: The guides, and a morph-ds block in AGENTS.md | 20 | 100% | 85% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 95% | 85% | 95% | $0.19 | 28s |
+| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none: The components alone, with their guides removed | 20 | 100% | 90% | 90% | 100% | 0.0 | 5.9/6 | 0.0 | 5% | 100% | 100% | – | – | $0.25 | 36s |
+| guide: As morph-ds installs it when the note is declined: each guide beside its component | 20 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.22 | 33s |
+| agents: As morph-ds installs it: the guides, and its note in AGENTS.md | 20 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 90% | 95% | – | – | $0.19 | 28s |
 
-| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read button.tsx first | Ran tsc | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| submit × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 100% | $0.33 | 47s |
-| submit × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | $0.26 | 44s |
-| submit × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | $0.24 | 41s |
-| confirm × none | 5 | 100% | 80% | 80% | 100% | 0.0 | 5.8/6 | 0.0 | 20% | 100% | 100% | $0.33 | 44s |
-| confirm × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | $0.21 | 31s |
-| confirm × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 80% | 80% | 100% | $0.18 | 25s |
-| shadcn × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 100% | $0.16 | 29s |
-| shadcn × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | $0.23 | 32s |
-| shadcn × agents | 5 | 100% | 40% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | $0.20 | 29s |
-| list × none | 5 | 100% | 80% | 80% | 100% | 0.0 | 5.8/6 | 0.0 | 0% | 100% | 100% | $0.16 | 25s |
-| list × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 80% | 80% | 100% | $0.18 | 24s |
-| list × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 60% | 80% | $0.15 | 18s |
+| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| submit × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 100% | – | – | $0.33 | 47s |
+| submit × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.26 | 44s |
+| submit × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.24 | 41s |
+| confirm × none | 5 | 100% | 80% | 80% | 100% | 0.0 | 5.8/6 | 0.0 | 20% | 100% | 100% | – | – | $0.33 | 44s |
+| confirm × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.21 | 31s |
+| confirm × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.18 | 25s |
+| shadcn × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 100% | – | – | $0.16 | 29s |
+| shadcn × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.23 | 32s |
+| shadcn × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.20 | 29s |
+| list × none | 5 | 100% | 80% | 80% | 100% | 0.0 | 5.8/6 | 0.0 | 0% | 100% | 100% | – | – | $0.16 | 25s |
+| list × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.18 | 24s |
+| list × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 60% | 80% | – | – | $0.15 | 18s |
 
 ## sonnet (claude-sonnet-5-5)
 
-| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read button.tsx first | Ran tsc | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| none: The components alone, with their guides removed | 20 | 100% | 75% | 75% | 100% | 0.1 | 5.2/6 | 0.1 | 0% | 85% | 15% | $0.09 | 19s |
-| guide: As morph-ds installs it today: each guide beside its component | 20 | 100% | 80% | 80% | 100% | 0.3 | 5.5/6 | 0.2 | 50% | 100% | 20% | $0.11 | 30s |
-| agents: The guides, and a morph-ds block in AGENTS.md | 20 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 65% | 0% | $0.09 | 18s |
+| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none: The components alone, with their guides removed | 20 | 100% | 75% | 75% | 100% | 0.1 | 5.2/6 | 0.1 | 0% | 85% | 15% | – | – | $0.09 | 19s |
+| guide: As morph-ds installs it when the note is declined: each guide beside its component | 20 | 100% | 80% | 80% | 100% | 0.3 | 5.5/6 | 0.2 | 50% | 100% | 20% | – | – | $0.11 | 30s |
+| agents: As morph-ds installs it: the guides, and its note in AGENTS.md | 20 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 65% | 0% | – | – | $0.09 | 18s |
 
-| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read button.tsx first | Ran tsc | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| submit × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 20% | $0.17 | 23s |
-| submit × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 0% | $0.15 | 25s |
-| submit × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 0% | $0.09 | 21s |
-| confirm × none | 5 | 100% | 0% | 0% | 100% | 0.4 | 2.6/6 | 0.4 | 0% | 40% | 40% | $0.06 | 20s |
-| confirm × guide | 5 | 100% | 20% | 20% | 100% | 1.2 | 4.0/6 | 0.8 | 20% | 100% | 80% | $0.13 | 53s |
-| confirm × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 0% | $0.09 | 14s |
-| shadcn × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 0% | $0.07 | 20s |
-| shadcn × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 80% | 100% | 0% | $0.09 | 17s |
-| shadcn × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 40% | 0% | $0.09 | 21s |
-| list × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 0% | $0.07 | 14s |
-| list × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 0% | $0.07 | 27s |
-| list × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 20% | 0% | $0.07 | 15s |
+| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| submit × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 20% | – | – | $0.17 | 23s |
+| submit × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 0% | – | – | $0.15 | 25s |
+| submit × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 0% | – | – | $0.09 | 21s |
+| confirm × none | 5 | 100% | 0% | 0% | 100% | 0.4 | 2.6/6 | 0.4 | 0% | 40% | 40% | – | – | $0.06 | 20s |
+| confirm × guide | 5 | 100% | 20% | 20% | 100% | 1.2 | 4.0/6 | 0.8 | 20% | 100% | 80% | – | – | $0.13 | 53s |
+| confirm × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 0% | – | – | $0.09 | 14s |
+| shadcn × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 0% | – | – | $0.07 | 20s |
+| shadcn × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 80% | 100% | 0% | – | – | $0.09 | 17s |
+| shadcn × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 40% | 0% | – | – | $0.09 | 21s |
+| list × none | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 0% | – | – | $0.07 | 14s |
+| list × guide | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 0% | – | – | $0.07 | 27s |
+| list × agents | 5 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 20% | 0% | – | – | $0.07 | 15s |
 
 ## Every run
 

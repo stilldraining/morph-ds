@@ -42,6 +42,7 @@
     "readGuide": true,
     "readComponent": true,
     "typechecked": true,
+    "ranCheck": false,
     "addedComponents": [],
     "denied": [],
     "shadcn": {
@@ -50,7 +51,7 @@
       "cli": []
     },
     "outcome": "success",
-    "error": "claude exited 1: ",
+    "error": null,
     "cost": 0.008902680000000001,
     "turns": 10,
     "ms": 170086,
@@ -119,5 +120,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

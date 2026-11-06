@@ -47,8 +47,8 @@ const reference = has("--reference");
 const round = arg("--round", reference ? "reference" : `round-${new Date().toISOString().slice(0, 10)}`);
 const models = reference ? ["reference"] : list("--models", "haiku");
 const runsEach = Number(arg("--runs", reference ? "1" : "1"));
-const armNames = list("--arms", Object.keys(arms).join(","));
-const jobKeys = list("--jobs", jobs.map((j) => j.key).join(","));
+let armNames = list("--arms", Object.keys(arms).join(","));
+let jobKeys = list("--jobs", jobs.map((j) => j.key).join(","));
 const concurrency = Number(arg("--concurrency", "4"));
 const minutes = Number(arg("--minutes", "10"));
 // auto: a classifier approves what's safe and refuses the rest, as many people run agents; dontAsk: only the list below.
@@ -206,6 +206,9 @@ if (rescoring) {
     const job = jobs.find((j) => j.key === key);
     if (job && arms[armName] && jobKeys.includes(key) && armNames.includes(armName)) plan.push(planned(model, job, armName, Number(n)));
   }
+  // The report lists the round's own set-ups and jobs, in their usual order, unless others were asked for.
+  if (!has("--arms")) armNames = armNames.filter((a) => plan.some((r) => r.armName === a));
+  if (!has("--jobs")) jobKeys = jobKeys.filter((k) => plan.some((r) => r.job.key === k));
 } else
   for (const model of models)
     for (const job of jobs.filter((j) => jobKeys.includes(j.key)))
@@ -337,16 +340,37 @@ function readTranscript(text, file, components) {
   const firstChange = firstWrite < 0 ? null : (shellWrite(calls[firstWrite]) ?? calls[firstWrite]);
   const before = firstWrite < 0 ? calls : calls.slice(0, firstWrite);
   // Read with the Read tool, or printed by a shell command (cat, sed, head, Get-Content…) that names
-  // it, or a wildcard that takes it in (cat components/ui/*.tsx).
+  // it, or a wildcard that takes it in (cat components/ui/*.tsx). A shell that moved into the ui
+  // folder first (cd components/ui; cat field.md) names it bare: the folder it's in is followed
+  // through each part of a command, and from one command to the next, as the shell keeps it.
   const shell = (c) => c.name === "Bash" || c.name === "PowerShell";
   const prints = /\b(cat|sed|head|tail|less|more|awk|type|Get-Content|gc)\b/;
+  const uiFolder = /components\/ui\/?$/;
   const read = (name) => {
     const ext = name.split(".").pop();
-    const path = new RegExp(`components/ui/(${name.replace(".", "\\.")}\\b|\\*(\\.${ext})?(?![\\w.]))`);
+    const file = `(${name.replace(".", "\\.")}\\b|\\*(\\.${ext})?(?![\\w.]))`;
+    const path = new RegExp(`components/ui/${file}`);
+    const bare = new RegExp(`(^|[\\s"'=(]|\\./)${file}`);
+    let inUi = false;
     return before.some((c) => {
       if (c.name === "Read") return path.test(forward(String(c.input?.file_path ?? "")));
+      if (!shell(c)) return false;
       const command = forward(String(c.input?.command ?? ""));
-      return shell(c) && prints.test(command) && path.test(command);
+      // Named with its folder anywhere in the command (ls components/ui/*.md | xargs cat), as before.
+      const named = prints.test(command) && path.test(command);
+      // Every part runs, so the folder is followed even past a part that already counts.
+      const bareRead = command
+        .split(/;|&&|\|\||\n|\|/)
+        .map((part) => {
+          const cd = part.trim().match(/^(?:cd|Set-Location|pushd|sl)\s+(?:-Path\s+)?["']?([^"']+?)["']?\s*$/);
+          if (cd) {
+            inUi = uiFolder.test(cd[1]);
+            return false;
+          }
+          return inUi && prints.test(part) && bare.test(part);
+        })
+        .some(Boolean);
+      return named || bareRead;
     });
   };
   const commands = calls.filter(shell).map((c) => String(c.input?.command ?? ""));
@@ -592,6 +616,11 @@ for (const r of results) {
 }
 
 /* ---------- The report ---------- */
+// A round from before morph-ds check existed, scored again: no run could run it, so it isn't a 0%.
+const checkExisted = !rescoring || results.some((r) => r.t.ranCheck);
+// Scored again: the round keeps the date it ran, and says when it was scored again.
+const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+const ranAt = (rescoring && existsSync(join(out, "results.md")) && readFileSync(join(out, "results.md"), "utf8").match(/^Run (\d{4}-\d\d-\d\d \d\d:\d\d)/m)?.[1]) || null;
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : NaN);
 const pct = (n, d) => (d ? `${Math.round((100 * n) / d)}%` : "–");
 const passes = (s) => s.checks.filter((c) => c.pass).length;
@@ -620,7 +649,7 @@ function row(label, rs) {
     r0(rs, (r) => r.t.readGuide),
     r0(rs, (r) => r.t.readComponent),
     r0(rs, (r) => r.t.typechecked),
-    r0(rs, (r) => r.t.ranCheck),
+    checkExisted ? r0(rs, (r) => r.t.ranCheck) : "–",
     r0(rs, (r) => (arms[r.armName].shadcn ? r.t.shadcn.skill || r.t.shadcn.mcp.length > 0 || r.t.shadcn.cli.length > 0 : null)),
     rs.some((r) => r.t.cost) ? `$${mean(rs.map((r) => r.t.cost ?? 0)).toFixed(2)}` : "–",
     rs.some((r) => r.t.ms) ? `${Math.round(mean(rs.map((r) => r.t.ms ?? 0)) / 1000)}s` : "–",
@@ -637,7 +666,7 @@ const header = [
 const lines = [
   `# Agent tests: ${round}`,
   "",
-  `Run ${new Date().toISOString().slice(0, 16).replace("T", " ")} by \`npm run evals:agents\` (\`scripts/eval-agents.mjs\`; set-ups and jobs in \`evals/agents.mjs\`). Each run's transcript, files and score are in this folder.`,
+  `Run ${ranAt ?? now}${ranAt ? `, scored again ${now}` : ""} by \`npm run evals:agents\` (\`scripts/eval-agents.mjs\`; set-ups and jobs in \`evals/agents.mjs\`). Each run's transcript, files and score are in this folder.`,
   "",
   "**Right** means it compiles, has no rule problems, passes every task check and carries no habits from other libraries. **Read … first** means before it first wrote the file: the guide and the source of the component the job is about. An edit job's file counts as written once it has changed. Cost is what the API would charge, as Claude Code reports it.",
   "",

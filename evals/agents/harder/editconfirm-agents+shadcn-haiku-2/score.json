@@ -48,6 +48,7 @@
     "readGuide": true,
     "readComponent": false,
     "typechecked": true,
+    "ranCheck": false,
     "addedComponents": [
       "cd \"C:/Users/Jack/AppData/Local/Temp/morph-ds-agent-eval/runs/editconfirm-agents+shadcn-haiku-2\" && ls && npx morph-ds add dialog --help 2>&1 | head -40"
     ],
@@ -135,5 +136,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

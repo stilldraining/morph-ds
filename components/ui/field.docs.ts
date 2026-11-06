@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const fieldDocs: ComponentDocs = {
   name: "Field",
   summary: "A form field's label, hint and errors, wired to its control.",
+  aliases: ["form", "form field", "label", "form item", "validation", "error message", "helper text"],
+  jobs: ["label a form control", "give a control a hint", "check a field and show what's wrong"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Every control in a form sits in a Field: a FieldLabel above, an optional FieldDescription (a hint), the control, and a FieldError for each check that can fail.",
     "The checks are the browser's, on the control: required, type, minLength, pattern. A check of your own goes in validate, returning the message; an error from outside (the server) sets invalid.",
@@ -20,7 +23,7 @@ export const fieldDocs: ComponentDocs = {
       { part: "error message", trigger: "an error arrives or goes", change: "slides 4px down from the field as it fades in; fades and lifts as it goes", role: "message" },
     ],
     reduced: "The space opens and closes at once; the message only fades, and the space waits for it before closing.",
-    donts: ["Don't shake the field or flash it: the message and the red edge say it.", "Don't reveal the message by clipping it: it moves in whole."],
+    donts: ["Don't shake the field or flash it: the message and the edge in the danger colour say it.", "Don't reveal the message by clipping it: it moves in whole."],
   },
   keyboard: [
     { keys: ["Tab"], does: "Moves to the field's control; the label, hint and error are read out with it." },
@@ -36,7 +39,7 @@ export const fieldDocs: ComponentDocs = {
     { rule: "Every control in a form sits in a Field with a FieldLabel." },
     { rule: 'An error says how to fix it: "Enter an email address like name@example.com.", not "Invalid email".' },
     { rule: "Mark optional fields, not required ones: no asterisks." },
-    { rule: "Let the field check itself: no error state of your own, and no red text drawn by hand." },
+    { rule: "Let the field check itself: no error state of your own, and no error text styled by hand." },
   ],
   related: [
     { name: "Input", when: "The control for one line of text" },
@@ -48,7 +51,7 @@ export const fieldDocs: ComponentDocs = {
   contrast: [
     { label: "Label", fg: "fg-default", needs: 4.5 },
     { label: "Hint", fg: "fg-secondary", needs: 4.5 },
-    { label: "(optional)", fg: "fg-tertiary", needs: 4.5 },
+    { label: "(optional)", fg: "fg-secondary", needs: 4.5 },
     { label: "Error", fg: "fg-danger", needs: 4.5 },
     { label: "Disabled label", fg: "fg-disabled", needs: null },
   ],

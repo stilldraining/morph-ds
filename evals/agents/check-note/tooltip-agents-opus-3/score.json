@@ -42,7 +42,7 @@
     },
     "toolCalls": 5,
     "readGuide": true,
-    "readComponent": false,
+    "readComponent": true,
     "typechecked": true,
     "ranCheck": true,
     "addedComponents": [],
@@ -114,5 +114,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

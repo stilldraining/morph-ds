@@ -22,6 +22,8 @@ const targets = [
   { dir: "components/ui", strict: true, cssImports: false },
   { dir: "components/demo", strict: false, cssImports: false },
   { dir: "app", strict: false, cssImports: true }, // the root layout imports globals.css
+  // The recipes: whole screens, as product code.
+  { dir: "recipes", strict: false, cssImports: false },
   // The AI guides' examples, as product code: a guide must not show code that breaks the rules.
   { dir: "lib/generated/guide-examples", strict: false, cssImports: false },
 ];

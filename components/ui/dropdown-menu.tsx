@@ -1,3 +1,4 @@
+// morph-ds dropdown-menu fd7cd53b. Its guide is dropdown-menu.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -239,7 +240,7 @@ export function DropdownMenuContent({ children, side = "bottom", align = "start"
 /* ---------- Items ---------- */
 
 /**
- * An item's label, and the grey line under it: what it does, or why it can't be chosen.
+ * An item's label, and the line in secondary text under it: what it does, or why it can't be chosen.
  * The line is the item's description to screen readers, not part of its name, and stays
  * readable when the item is disabled.
  */
@@ -327,7 +328,7 @@ export type DropdownMenuItemProps = {
   variant?: "default" | "danger";
   /** Shown and reachable, but can't be chosen. */
   disabled?: boolean;
-  /** A grey line under the label: what it does, or why it's disabled. */
+  /** A line in secondary text under the label: what it does, or why it's disabled. */
   description?: React.ReactNode;
   /** Runs when it's chosen; the menu then closes. */
   onSelect?: () => void;
@@ -432,7 +433,7 @@ export type DropdownMenuCheckboxItemProps = {
   onCheckedChange: (checked: boolean) => void;
   /** Shown and reachable, but can't be changed. */
   disabled?: boolean;
-  /** A grey line under the label: what it does, or why it's disabled. */
+  /** A line in secondary text under the label: what it does, or why it's disabled. */
   description?: React.ReactNode;
   className?: string;
 };
@@ -501,7 +502,7 @@ export type DropdownMenuRadioItemProps = {
   value: string;
   /** Shown and reachable, but can't be chosen. */
   disabled?: boolean;
-  /** A grey line under the label: what it does, or why it's disabled. */
+  /** A line in secondary text under the label: what it does, or why it's disabled. */
   description?: React.ReactNode;
   className?: string;
 };

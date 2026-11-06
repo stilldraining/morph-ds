@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const cardDocs: ComponentDocs = {
   name: "Card",
   summary: "A container that groups one thing: a related item, a setting, a summary. Give it an href and the whole card is a link.",
+  aliases: ["tile", "panel", "box", "container"],
+  jobs: ["group one item's details", "show a summary or a setting", "make a whole tile a link"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Grouping one thing, and a grid of things of the same kind.",
     "A whole card that goes somewhere: <Card href=\"...\">, with a CardTitle that names the link.",
@@ -10,7 +13,7 @@ export const cardDocs: ComponentDocs = {
   instead: [
     { when: "Laying out a page's large regions", use: "the panel role (rounded-panel)" },
     { when: "Many rows of the same thing", use: "a table or a list" },
-    { when: "Choosing one option out of several", use: "a choice card, which is planned; until then, a SegmentedControl for two to five short options, or a Menu of radio items for more" },
+    { when: "Choosing one option out of several", use: "Choice card" },
     { when: "A card with buttons or links of its own", use: "a plain Card, not a link card" },
   ],
   motion: {

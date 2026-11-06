@@ -6,8 +6,8 @@
   "process": {
     "model": "claude-sonnet-5-5",
     "loaded": {
-      "mcp": 0,
-      "skills": 0,
+      "mcp": [],
+      "skills": [],
       "memory": {
         "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-confirm-guide-sonnet-2\\memory\\"
       }
@@ -22,10 +22,16 @@
     "readGuide": true,
     "readComponent": true,
     "typechecked": true,
+    "ranCheck": false,
     "addedComponents": [
       "cd C:/Users/Jack/AppData/Local/Temp/morph-ds-agent-eval/runs/confirm-guide-sonnet-2; npx morph-ds add sheet --skip-install 2>&1 | tail -8; ls components/ui; cat components/ui/sheet.tsx 2>/dev/null | head -150"
     ],
     "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
     "outcome": "success",
     "error": null,
     "cost": 0.1932748,
@@ -103,5 +109,6 @@
     ]
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

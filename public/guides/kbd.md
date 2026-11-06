@@ -4,6 +4,10 @@
 
 A key on the keyboard, shown in text: shortcuts in tooltips, menus, search fields and docs.
 
+Also called: keyboard key, keyboard shortcut, shortcut, hotkey, keycap. Use it to: show a keyboard shortcut.
+
+Version 0.1.0, stamp `2be603d0`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+
 ## Not what you may remember
 
 - A shortcut is one Kbd with keys, not several Kbds joined by "+": <Kbd keys={["mod", "shift", "P"]} />. There's no KbdGroup.
@@ -106,7 +110,7 @@ Style what sits around it with the system's names, never Tailwind's own scale or
 - Space between things: `gap-related` (8px: a label and its control, buttons side by side), `gap-group` (16px: items in a set), `gap-section` (sections of a page). Page edges: `px-gutter`. Widths: `max-w-reading`, `max-w-form`.
 - Surfaces and edges: `bg-surface-recess`, `bg-surface-0` to `-4`, `bg-lift` for a see-through card; `border-line-subtle`, `border-line-default`, `border-line-strong`; corners `rounded-inline`, `rounded-control`, `rounded-card`, `rounded-overlay`, `rounded-panel`.
 
-Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. The full reference for the system is its llms.txt.
+Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. Every token is defined in `morph-ds.css`, beside the project's own stylesheet.
 
 ## Install
 
@@ -115,3 +119,7 @@ npx morph-ds add kbd
 ```
 
 It brings the theme and `lib/cn.ts`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/kbd.tsx` and those files, and the theme's tokens into `app/globals.css`.
+
+## Changes
+
+- 0.1.0 (2026-11-06): First version, before the first release.

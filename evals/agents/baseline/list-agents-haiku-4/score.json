@@ -6,8 +6,8 @@
   "process": {
     "model": "claude-haiku-5-5",
     "loaded": {
-      "mcp": 0,
-      "skills": 0,
+      "mcp": [],
+      "skills": [],
       "memory": {
         "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-list-agents-haiku-4\\memory\\"
       }
@@ -22,8 +22,14 @@
     "readGuide": true,
     "readComponent": true,
     "typechecked": false,
+    "ranCheck": false,
     "addedComponents": [],
     "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
     "outcome": "success",
     "error": null,
     "cost": 0.0069128,
@@ -94,5 +100,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

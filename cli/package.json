@@ -9,7 +9,9 @@
   "files": [
     "morph-ds.mjs",
     "agents-md.mjs",
-    "rules.mjs"
+    "rules.mjs",
+    "stamp.mjs",
+    "guide-sections.mjs"
   ],
   "engines": {
     "node": ">=20"

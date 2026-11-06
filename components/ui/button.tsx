@@ -1,3 +1,4 @@
+// morph-ds button a2a05e01. Its guide is button.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -122,7 +123,7 @@ type CommonProps = {
 type Toggle =
   | { pressed?: undefined; onPressedChange?: undefined }
   | {
-      /** Makes it a toggle (secondary and ghost only). On, it takes the violet tint. */
+      /** Makes it a toggle (secondary and ghost only). On, it takes the brand tint. */
       pressed: boolean;
       /** Called with the new value when a toggle is pressed. */
       onPressedChange?: (pressed: boolean) => void;

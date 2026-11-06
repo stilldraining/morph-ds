@@ -3,6 +3,8 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 export function ProfileForm(props: { name: string; onSave: (name: string) => Promise<void> }) {
   const [name, setName] = useState(props.name);
@@ -20,14 +22,10 @@ export function ProfileForm(props: { name: string; onSave: (name: string) => Pro
         }
       }}
     >
-      <label className="flex flex-col gap-1 text-label-md text-fg-secondary">
-        Name
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          className="h-control-md rounded-control border border-line-default bg-surface-1 px-3 text-body-md text-fg-default"
-        />
-      </label>
+      <Field name="name">
+        <FieldLabel>Name</FieldLabel>
+        <Input name="name" value={name} onChange={(event) => setName(event.target.value)} />
+      </Field>
       <Button type="submit" variant="primary" loading={saving}>
         Save
       </Button>

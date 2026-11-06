@@ -4,6 +4,10 @@
 
 Code people read and copy, coloured with the system's syntax tokens.
 
+Also called: code snippet, pre, syntax highlighting, terminal command, copy code. Use it to: show code people read and copy; show an install command.
+
+Version 0.1.0, stamp `71ea2477`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+
 ## Not what you may remember
 
 - CodeBlock is an async server component that colours code with Shiki on the server. Don't add a highlighter, a theme, a copy button or <pre><code> of your own; never pass a Shiki theme.
@@ -106,7 +110,7 @@ Style what sits around it with the system's names, never Tailwind's own scale or
 - Space between things: `gap-related` (8px: a label and its control, buttons side by side), `gap-group` (16px: items in a set), `gap-section` (sections of a page). Page edges: `px-gutter`. Widths: `max-w-reading`, `max-w-form`.
 - Surfaces and edges: `bg-surface-recess`, `bg-surface-0` to `-4`, `bg-lift` for a see-through card; `border-line-subtle`, `border-line-default`, `border-line-strong`; corners `rounded-inline`, `rounded-control`, `rounded-card`, `rounded-overlay`, `rounded-panel`.
 
-Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. The full reference for the system is its llms.txt.
+Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. Every token is defined in `morph-ds.css`, beside the project's own stylesheet.
 
 ## Install
 
@@ -115,3 +119,7 @@ npx morph-ds add code-block
 ```
 
 It brings the theme and `components/ui/code-block-frame.tsx`, `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `components/ui/icon.tsx`, `components/ui/button.tsx`, `components/ui/segmented-control.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `lucide-react@1.50.0`, `motion@14.0.0`, `shiki@4.5.0`, `@shikijs/transformers@4.5.0`, `clsx@2.1.1`, `tailwind-merge@3.7.0`, `@base-ui/react@1.9.0`, then copy `components/ui/code-block.tsx` and those files, and the theme's tokens into `app/globals.css`.
+
+## Changes
+
+- 0.1.0 (2026-11-06): First version, before the first release.

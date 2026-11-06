@@ -3,12 +3,15 @@ import type { ComponentDocs } from "@/lib/docs";
 export const breadcrumbDocs: ComponentDocs = {
   name: "Breadcrumb",
   summary: "Where this page sits, and the way back up: the trail above a page's title.",
+  aliases: ["breadcrumbs", "trail", "path", "crumbs"],
+  jobs: ["show where a page sits in the app", "go back up to a parent page"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Above a page's title when the page sits inside a hierarchy: components, settings sections, folders.",
     "Pass the trail as items, top level first; the last item is the current page.",
   ],
   instead: [
-    { when: "Showing steps in a process", use: "a stepper, which is planned; until then, a line such as \"Step 2 of 4\" in text-body-sm secondary text above the title" },
+    { when: "Showing steps in a process", use: "Stepper" },
     { when: "The app's main navigation", use: "Sidebar" },
   ],
   motion: {

@@ -42,8 +42,8 @@
       "PowerShell": 1
     },
     "toolCalls": 5,
-    "readGuide": false,
-    "readComponent": false,
+    "readGuide": true,
+    "readComponent": true,
     "typechecked": false,
     "ranCheck": true,
     "addedComponents": [],
@@ -115,5 +115,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

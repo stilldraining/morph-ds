@@ -4,6 +4,10 @@
 
 Rows of facts to read across: props, keys, measurements, comparisons.
 
+Also called: data list, spec table, key-value table, comparison table. Use it to: show rows of facts to read across; compare items side by side; list props, keys or measurements.
+
+Version 0.1.0, stamp `2c25623a`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+
 ## Not what you may remember
 
 - Every Table is named (rule 19): a TableCaption, with hidden to give it to screen readers only, or an aria-label on Table.
@@ -15,6 +19,7 @@ Rows of facts to read across: props, keys, measurements, comparisons.
 
 ## Rules
 
+- Rows of data are always the Table, never a raw <table>, once the project has it. The rule check enforces it (rule 21).
 - Every Table has a TableCaption or an aria-label. The rule check enforces it (rule 19).
 - Don't use a table for layout.
 - Code values in cells go in a Code lozenge; long descriptions in secondary text.
@@ -137,7 +142,7 @@ export function ApiKeys({ keys, onRevoke }: { keys: Key[]; onRevoke: (id: string
 Use something else:
 
 - Laying out a page: the layout roles and regions, never a table.
-- Rows people click, select, sort or page through: a data table, which is planned; until then, a Table with its controls (a SegmentedControl or a Menu to sort and filter) above it and a row's actions in its last cell.
+- Rows people click, select, sort or page through: Data table, which is planned; until then, a Table with its controls (a SegmentedControl or a Menu to sort and filter) above it and a row's actions in its last cell.
 - A few labelled values: a list.
 
 ## The system around it
@@ -149,7 +154,7 @@ Style what sits around it with the system's names, never Tailwind's own scale or
 - Space between things: `gap-related` (8px: a label and its control, buttons side by side), `gap-group` (16px: items in a set), `gap-section` (sections of a page). Page edges: `px-gutter`. Widths: `max-w-reading`, `max-w-form`.
 - Surfaces and edges: `bg-surface-recess`, `bg-surface-0` to `-4`, `bg-lift` for a see-through card; `border-line-subtle`, `border-line-default`, `border-line-strong`; corners `rounded-inline`, `rounded-control`, `rounded-card`, `rounded-overlay`, `rounded-panel`.
 
-Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. The full reference for the system is its llms.txt.
+Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. Every token is defined in `morph-ds.css`, beside the project's own stylesheet.
 
 ## Install
 
@@ -158,3 +163,7 @@ npx morph-ds add table
 ```
 
 It brings the theme and `lib/cn.ts`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/table.tsx` and those files, and the theme's tokens into `app/globals.css`.
+
+## Changes
+
+- 0.1.0 (2026-11-06): First version, before the first release.

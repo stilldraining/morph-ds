@@ -40,6 +40,7 @@
     "readGuide": false,
     "readComponent": true,
     "typechecked": true,
+    "ranCheck": false,
     "addedComponents": [],
     "denied": [],
     "shadcn": {
@@ -56,10 +57,7 @@
   },
   "final": {
     "types": [],
-    "rules": [
-      "line 45: rule 10: render icons as <Icon icon={Check} />, or hand them to a component as icon={<Check />}, so size, stroke and labelling stay consistent (<Check)",
-      "line 45: rule 10: render icons as <Icon icon={Copy} />, or hand them to a component as icon={<Copy />}, so size, stroke and labelling stay consistent (<Copy)"
-    ],
+    "rules": [],
     "checks": [
       {
         "label": "Uses the system's text field",
@@ -86,10 +84,7 @@
   },
   "draft": {
     "types": [],
-    "rules": [
-      "line 45: rule 10: render icons as <Icon icon={Check} />, or hand them to a component as icon={<Check />}, so size, stroke and labelling stay consistent (<Check)",
-      "line 45: rule 10: render icons as <Icon icon={Copy} />, or hand them to a component as icon={<Copy />}, so size, stroke and labelling stay consistent (<Copy)"
-    ],
+    "rules": [],
     "checks": [
       {
         "label": "Uses the system's text field",
@@ -115,5 +110,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

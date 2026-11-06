@@ -39,8 +39,8 @@
       "Bash": 3
     },
     "toolCalls": 3,
-    "readGuide": false,
-    "readComponent": false,
+    "readGuide": true,
+    "readComponent": true,
     "typechecked": true,
     "ranCheck": true,
     "addedComponents": [],
@@ -104,5 +104,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

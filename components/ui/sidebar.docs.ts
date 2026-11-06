@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const sidebarDocs: ComponentDocs = {
   name: "Sidebar",
   summary: "The app's main navigation: its places in groups, the current one marked, folding to a rail of icons.",
+  aliases: ["navigation", "nav", "side nav", "navigation rail", "app navigation", "left nav"],
+  jobs: ["move between the app's main places", "show where you are in the app"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "An app's main navigation: its places, in groups, with up to one level of pages under a place.",
     "Parts follow shadcn's names: SidebarProvider around the app, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, SidebarFooter, SidebarInset for the content and SidebarTrigger in its header.",
@@ -15,7 +18,7 @@ export const sidebarDocs: ComponentDocs = {
     { when: "Actions", use: "Menu" },
     { when: "Switching views within a page", use: "Segmented control (later Tabs)" },
     { when: "A trail back up the hierarchy", use: "Breadcrumb" },
-    { when: "Phones with up to five places", use: "a bottom tab bar, which is planned; until then, the Sidebar, which becomes a bottom sheet on phones" },
+    { when: "Phones with up to five places", use: "Bottom tab bar" },
   ],
   motion: {
     feeling: "Used all day, so it moves little and never makes you wait; the current page's fill travels so you see where you went.",

@@ -1,3 +1,4 @@
+// morph-ds toast 2816a633. Its guide is toast.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";

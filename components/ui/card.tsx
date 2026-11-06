@@ -1,3 +1,4 @@
+// morph-ds card b2600c05. Its guide is card.md, beside this file: read it before using or changing this component.
 import * as React from "react";
 
 import { cn } from "@/lib/cn";

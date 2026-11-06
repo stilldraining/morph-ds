@@ -4,6 +4,10 @@
 
 Starts an action. Secondary by default; one primary per view.
 
+Also called: CTA, icon button, toggle, toggle button, submit button, link button, action. Use it to: start an action; submit a form; confirm or cancel; turn a setting on or off as a toggle; go to a page from something that looks like a button.
+
+Version 0.1.0, stamp `a2a05e01`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+
 ## Not what you may remember
 
 - Variants are primary, secondary (the default), ghost and danger. There's no default, outline, destructive or link variant.
@@ -177,7 +181,7 @@ export function DeleteProject({ onDelete }: { onDelete: () => void }) {
 | `directional` | `boolean` | `false` | Flip the icons in right-to-left languages, for arrows and chevrons. |
 | `loading` | `boolean` | `false` | Busy: keeps its width, shows a spinner, ignores clicks. |
 | `fullWidth` | `boolean` | `false` | Fill the width of the container, for stacked actions on small screens. |
-| `pressed` | `boolean` |  | Makes it a toggle (secondary and ghost only). On, it takes the violet tint. |
+| `pressed` | `boolean` |  | Makes it a toggle (secondary and ghost only). On, it takes the brand tint. |
 | `onPressedChange` | `(pressed: boolean) => void` |  | Called with the new value when a toggle is pressed. |
 | `label` | `string` |  | The name read out, for an icon-only button. Required when there's no text. |
 | `href` | `string` |  | Renders a link that looks like a button, so navigation stays a real link. |
@@ -206,7 +210,7 @@ Anything not listed passes to the <button>, or to the <a> when there's an href.
 Use something else:
 
 - Going somewhere from inside a sentence: a plain link (next/link), not a Button.
-- A setting that's on or off: a Switch, which is planned; until then, a ghost toggle Button named for the setting.
+- A setting that's on or off: Switch, which is planned; until then, a ghost toggle Button named for the setting.
 
 ## The system around it
 
@@ -217,7 +221,7 @@ Style what sits around it with the system's names, never Tailwind's own scale or
 - Space between things: `gap-related` (8px: a label and its control, buttons side by side), `gap-group` (16px: items in a set), `gap-section` (sections of a page). Page edges: `px-gutter`. Widths: `max-w-reading`, `max-w-form`.
 - Surfaces and edges: `bg-surface-recess`, `bg-surface-0` to `-4`, `bg-lift` for a see-through card; `border-line-subtle`, `border-line-default`, `border-line-strong`; corners `rounded-inline`, `rounded-control`, `rounded-card`, `rounded-overlay`, `rounded-panel`.
 
-Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. The full reference for the system is its llms.txt.
+Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. Every token is defined in `morph-ds.css`, beside the project's own stylesheet.
 
 ## Install
 
@@ -226,3 +230,7 @@ npx morph-ds add button
 ```
 
 It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `components/ui/icon.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `lucide-react@1.50.0`, `motion@14.0.0`, `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/button.tsx` and those files, and the theme's tokens into `app/globals.css`.
+
+## Changes
+
+- 0.1.0 (2026-11-06): First version, before the first release.

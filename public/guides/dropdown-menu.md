@@ -4,6 +4,10 @@
 
 A list of actions or choices that opens from one Button.
 
+Also called: dropdown menu, dropdown, action menu, overflow menu, more menu, kebab menu. Use it to: offer more actions from one button; choose one of several options from a button; hold a row's actions in a list or table.
+
+Version 0.1.0, stamp `fd7cd53b`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+
 ## Not what you may remember
 
 - DropdownMenuTrigger wraps one of the system's Buttons, like Tooltip: <DropdownMenuTrigger><Button …/></DropdownMenuTrigger>. There's no asChild, and the trigger isn't a button itself.
@@ -179,7 +183,7 @@ export function ListDisplay() {
 | `shortcut` | `Keys` |  | The same action's keyboard shortcut, as for Kbd: ["mod", "E"]. It's shown; binding the keys is up to you. |
 | `variant` | `"default" \| "danger"` | `"default"` | "danger" for actions that destroy something. |
 | `disabled` | `boolean` | `false` | Shown and reachable, but can't be chosen. |
-| `description` | `React.ReactNode` |  | A grey line under the label: what it does, or why it's disabled. |
+| `description` | `React.ReactNode` |  | A line in secondary text under the label: what it does, or why it's disabled. |
 | `onSelect` | `() => void` |  | Runs when it's chosen; the menu then closes. |
 | `href` | `string` |  | Makes it a link to this address, for an item that goes somewhere rather than does something. |
 | `target` | `React.HTMLAttributeAnchorTarget` |  | Where a link opens: "_blank" for a new tab. |
@@ -191,7 +195,7 @@ export function ListDisplay() {
 | `checked` | `boolean` | required | Whether it's ticked: the menu shows your state; it doesn't keep its own. |
 | `onCheckedChange` | `(checked: boolean) => void` | required | Runs with the new state when it's chosen. |
 | `disabled` | `boolean` | `false` | Shown and reachable, but can't be changed. |
-| `description` | `React.ReactNode` |  | A grey line under the label: what it does, or why it's disabled. |
+| `description` | `React.ReactNode` |  | A line in secondary text under the label: what it does, or why it's disabled. |
 
 ### DropdownMenuRadioGroup
 
@@ -206,7 +210,7 @@ export function ListDisplay() {
 | --- | --- | --- | --- |
 | `value` | `string` | required | What onValueChange gets when this option is chosen. |
 | `disabled` | `boolean` | `false` | Shown and reachable, but can't be chosen. |
-| `description` | `React.ReactNode` |  | A grey line under the label: what it does, or why it's disabled. |
+| `description` | `React.ReactNode` |  | A line in secondary text under the label: what it does, or why it's disabled. |
 
 ### DropdownMenuSubTrigger
 
@@ -233,7 +237,7 @@ export function ListDisplay() {
 Use something else:
 
 - Navigation the page shows all the time: links.
-- Choosing a value in a form: a select, which is planned; until then, a Menu of radio items whose trigger shows the current choice.
+- Choosing a value in a form: Select, which is planned; until then, a Menu of radio items whose trigger shows the current choice.
 - One or two actions: Buttons, shown directly.
 - Two to five view options seen at once: Segmented control.
 
@@ -246,7 +250,7 @@ Style what sits around it with the system's names, never Tailwind's own scale or
 - Space between things: `gap-related` (8px: a label and its control, buttons side by side), `gap-group` (16px: items in a set), `gap-section` (sections of a page). Page edges: `px-gutter`. Widths: `max-w-reading`, `max-w-form`.
 - Surfaces and edges: `bg-surface-recess`, `bg-surface-0` to `-4`, `bg-lift` for a see-through card; `border-line-subtle`, `border-line-default`, `border-line-strong`; corners `rounded-inline`, `rounded-control`, `rounded-card`, `rounded-overlay`, `rounded-panel`.
 
-Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. The full reference for the system is its llms.txt.
+Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. Every token is defined in `morph-ds.css`, beside the project's own stylesheet.
 
 ## Install
 
@@ -255,3 +259,7 @@ npx morph-ds add dropdown-menu
 ```
 
 It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `lib/anchor.ts`, `lib/overlays.ts`, `components/ui/icon.tsx`, `components/ui/kbd.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `@base-ui/react@1.9.0`, `lucide-react@1.50.0`, `motion@14.0.0`, `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/dropdown-menu.tsx` and those files, and the theme's tokens into `app/globals.css`.
+
+## Changes
+
+- 0.1.0 (2026-11-06): First version, before the first release.

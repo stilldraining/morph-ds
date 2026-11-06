@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const toastDocs: ComponentDocs = {
   name: "Toast",
   summary: "A short message that arrives on its own, says what just happened, and leaves.",
+  aliases: ["snackbar", "notification", "flash message", "sonner"],
+  jobs: ["say an action worked", "offer Undo after an action", "report something that went wrong in the background"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     'Confirming something the person just did ("Saved"), or a background event worth knowing ("Upload finished").',
     "Put <Toaster /> once in the root layout, then call toast() from anywhere: toast(\"Saved\"), toast.success, toast.warning, toast.error.",
@@ -11,8 +14,8 @@ export const toastDocs: ComponentDocs = {
   ],
   instead: [
     { when: "A problem with what someone typed", use: "FieldError, in a Field" },
-    { when: "Anything that needs a decision", use: "a dialog, which is planned; until then, ask in place where the action is (as the Button guide shows)" },
-    { when: "Something that stays true for a while", use: "a banner, which is planned; until then, a Card at the top of the content" },
+    { when: "Anything that needs a decision", use: "Dialog", until: "ask in place where the action is (as the Button guide shows)" },
+    { when: "Something that stays true for a while", use: "Alert" },
     { when: "Naming a control", use: "Tooltip" },
   ],
   motion: {
@@ -54,6 +57,8 @@ export const toastDocs: ComponentDocs = {
     { name: "Sheet", when: "Takes the toasts inside itself while it is open" },
   ],
   morph: ["Deck, list or one at a time", "Neutral or tinted by kind", "Corner", "How far the stack steps back", "Bounce on arrival"],
+  apiNote:
+    "It's called, not placed: `toast(title, options?)`, or `toast.success`, `toast.warning` and `toast.error` with the same arguments, each returning the toast's id; `toast.dismiss(id?)` closes one, or every toast without an id. Options: `description` (a second line, in secondary text) and `action` (`{ label, onClick }`: one quick action such as Undo, safe to miss and possible somewhere else too). Plain toasts stay 5s, with an action 10s; an error stays until it's closed. `<Toaster />` goes once in the root layout; its one prop, `label`, names the region for screen readers (\"Notifications\" by default).",
   usage: "import { toast } from \"@/components/ui/toast\"\n\ntoast(\"Link copied\")\ntoast.error(\"Couldn't send\", { description: \"You're offline.\" })",
   notLike: [
     "Sonner's shape: toast(title, options), toast.success, toast.warning, toast.error and toast.dismiss(id). There's no useToast hook, no toast({ title, variant }) object and no variant=\"destructive\".",

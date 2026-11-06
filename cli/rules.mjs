@@ -349,6 +349,23 @@ export const systemLibFiles = ["cn", "motion", "motion-tokens", "anchor", "overl
 /** Blanks out comments but keeps offsets, so reported line numbers stay right. */
 export const blank = (s) => s.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, (m) => m.replace(/[^\n]/g, " "));
 
+/**
+ * The section of a guide that explains a problem, so the check can point to it: { guide, section },
+ * guide being the component's file name ("table"), or null for the system's own names, which every
+ * guide sums up in "The system around it". null when the message alone says it: those rules
+ * belong to no component, and no guide says more. The guides build proves each link lands on a
+ * section that names the rule.
+ */
+export function guideOf({ rule, message }) {
+  if ([3, 7, 8, 11, 12].includes(rule)) return { guide: null, section: "the-system-around-it" };
+  if (rule === 10) return { guide: "button", section: "rules" };
+  if (rule === 17) return { guide: "kbd", section: "rules" };
+  if (rule === 18) return { guide: "card", section: "rules" };
+  if (rule === 19) return { guide: "table", section: "rules" };
+  if (rule === 21) return { guide: /<table>/.test(message) ? "table" : "input", section: "rules" };
+  return null;
+}
+
 /** The motion durations a theme defines (--duration-150: …), as the steps rule 13 allows. */
 export const durationsIn = (css) => new Set([...css.matchAll(/--duration-(\d+)\s*:/g)].map((m) => m[1]));
 

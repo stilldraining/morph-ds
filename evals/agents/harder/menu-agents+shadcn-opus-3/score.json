@@ -44,9 +44,10 @@
       "Edit": 2
     },
     "toolCalls": 13,
-    "readGuide": false,
-    "readComponent": false,
+    "readGuide": true,
+    "readComponent": true,
     "typechecked": true,
+    "ranCheck": false,
     "addedComponents": [],
     "denied": [],
     "shadcn": {
@@ -159,5 +160,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

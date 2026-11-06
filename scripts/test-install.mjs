@@ -35,6 +35,7 @@ import { isTokenClass, resolves, token } from "./lib/classes.mjs";
 import { javascriptCopy } from "./lib/javascript.mjs";
 import { agentsBlock, start as noteStart, withAgentsBlock } from "../cli/agents-md.mjs";
 import { systemLibFiles } from "../cli/rules.mjs";
+import { fingerprintOf, guideStamp, headerStamp } from "../cli/stamp.mjs";
 
 const base = join(import.meta.dirname, "..");
 const arg = (name) => process.argv[process.argv.indexOf(name) + 1];
@@ -374,6 +375,7 @@ async function prove({ dir, expect }) {
   const code = /\.tsx?$/;
   const leadingComments = /^(?:\s*\/\/[^\n]*\n|\s*\/\*[\s\S]*?\*\/)*\s*/;
   const throughAliases = (text) => text.replaceAll("@/components/ui/", `${expect.aliases.ui}/`).replaceAll("@/lib/", `${expect.aliases.lib}/`);
+  const fingerprinted = /^(\/\/ morph-ds [\w-]+ [0-9a-f]{8}) \(as installed: ([0-9a-f]{8})\)/;
   const asInstalled = (path, text) => (expect.stripsLeadingComments && code.test(path) ? text.replace(leadingComments, "") : text);
   let shipped = 0;
   for (const item of registry.items) {
@@ -389,7 +391,13 @@ async function prove({ dir, expect }) {
       const where = placed(copy?.path ?? file.path);
       const shippedText = copy ? copy.content.replace(/\r\n/g, "\n") : read(join(base, file.path));
       if (!existsSync(at(where))) failures.push(`${item.name}: ${where} wasn't installed`);
-      else if (asInstalled(where, read(at(where))) !== asInstalled(where, throughAliases(shippedText))) failures.push(`${item.name}: ${where} was installed changed`);
+      else {
+        // morph-ds records, in a component's comment at the top, the fingerprint of the file as it wrote it: there, and right.
+        const installed = read(at(where));
+        const recorded = fingerprinted.exec(installed);
+        if (!expect.stripsLeadingComments && /^\/\/ morph-ds /.test(shippedText) && recorded?.[2] !== fingerprintOf(installed)) failures.push(`${item.name}: ${where} doesn't record its fingerprint as written`);
+        if (asInstalled(where, installed.replace(fingerprinted, "$1")) !== asInstalled(where, throughAliases(shippedText))) failures.push(`${item.name}: ${where} was installed changed`);
+      }
       if (copy && copy.path !== file.path && existsSync(at(placed(file.path)))) failures.push(`${item.name}: the TypeScript ${placed(file.path)} landed too`);
     }
   }
@@ -518,6 +526,14 @@ const checks = await Promise.all(
       const failures = [];
       const fresh = await attempt(where, ["check"]);
       if (fresh.status !== 0 || !fresh.output.includes(`Checked ${own} file${own === 1 ? "" : "s"} against the design rules: no problems.`)) failures.push(`fresh, it doesn't pass with only the project's own ${own} file(s) checked:\n${fresh.output}`);
+      if (fresh.output.includes("don't match")) failures.push(`fresh, it says a component and its guide don't match:\n${fresh.output}`);
+      // Every component with a guide starts with the comment naming it, stamped as its guide is (a JavaScript copy too).
+      const uiFolder = join(setup.dir, setup.expect.ui);
+      for (const name of readdirSync(uiFolder).filter((f) => f.endsWith(".md"))) {
+        const component = join(uiFolder, name.replace(/\.md$/, setup.expect.javascript ? ".jsx" : ".tsx"));
+        const stamp = existsSync(component) ? headerStamp(readFileSync(component, "utf8")) : null;
+        if (!stamp || stamp !== guideStamp(readFileSync(join(uiFolder, name), "utf8"))) failures.push(`${name.replace(/\.md$/, "")} doesn't start with the comment naming its guide, stamped as the guide is`);
+      }
       const file = `planted.${setup.expect.javascript ? "jsx" : "tsx"}`;
       writeFileSync(join(where, file), planted);
       const caught = await attempt(where, ["check"]);
@@ -526,6 +542,32 @@ const checks = await Promise.all(
       if (caught.status !== 1 || want.some((w) => !caught.output.includes(w)) || caught.output.includes(`${file}:10`) || !caught.output.includes(`${want.length} problems in 1 file`))
         failures.push(`it doesn't catch the planted file's ${want.length} problems, and only those:\n${caught.output}`);
       if (parsed === caught.output.includes("weren't checked")) failures.push(`it ${parsed ? "says" : "doesn't say"} that rules 17 to 19 weren't checked:\n${caught.output}`);
+      // --json: the same problems as data, each pointing to a guide section here that names it.
+      const asJson = await attempt(where, ["check", "--json"]);
+      let result = null;
+      try {
+        result = JSON.parse(asJson.stdout);
+      } catch {}
+      const lands = (p) => {
+        if (!p.guide) return false;
+        const guide = join(where, p.guide.file);
+        if (!existsSync(guide)) return false;
+        const text = readFileSync(guide, "utf8").replace(/\r\n/g, "\n");
+        const at = text.indexOf(`\n## ${p.guide.heading}\n`);
+        const body = at < 0 ? "" : text.slice(at + 1).split(/\n## /)[0];
+        return at >= 0 && (p.rule === 3 || p.rule === 7 || p.rule === 12 || body.includes(`(rule ${p.rule})`));
+      };
+      if (
+        asJson.status !== 1 ||
+        !result ||
+        result.ok !== false ||
+        result.problems.length !== want.length ||
+        want.some((w) => !result.problems.some((p) => `${p.file}:${p.line}  rule ${p.rule}` === w)) ||
+        !result.problems.every(lands)
+      )
+        failures.push(`check --json doesn't give the planted file's ${want.length} problems, each with a guide section here that explains it:\n${asJson.output}`);
+      const pointed = /See "The system around it" in (\S+\.md)\./.exec(caught.output)?.[1];
+      if (!pointed || !existsSync(join(where, pointed))) failures.push(`the check's problems don't point to the guide section that explains them:\n${caught.output}`);
       // A path checks just what it names.
       const one = await attempt(where, ["check", file]);
       if (one.status !== 1 || !one.output.includes("of 1 file checked")) failures.push(`check ${file} doesn't check just that file:\n${one.output}`);
@@ -540,10 +582,14 @@ const checkFailures = checks.filter(([, f]) => f.length);
 async function attempt(where, args, env = {}) {
   const child = spawn(process.execPath, [cli, ...args], { cwd: where, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
   let output = "";
-  child.stdout.on("data", (d) => (output += d));
+  let stdout = "";
+  child.stdout.on("data", (d) => {
+    output += d;
+    stdout += d;
+  });
   child.stderr.on("data", (d) => (output += d));
   const status = await new Promise((resolve) => child.on("close", resolve));
-  return { status, output };
+  return { status, output, stdout };
 }
 const edges = project("registry-test-edges", plain("registry-test-edges", false));
 const stylesheetOf = join(edges, "app/globals.css");
@@ -668,10 +714,15 @@ const edgeCases = [
     return r.status === 0 && r.output.includes("to ../../packages/ui,") && existsSync(join(monorepo, "packages/ui/src/components/button.tsx")) && !existsSync(join(monorepo, "apps/web/components"));
   }],
   // The check.
-  ["the check in a project with no morph-ds theme fails with what to do", async () => {
+  ["the check in a project with no morph-ds theme fails with what to do, as JSON too with --json", async () => {
     const dir = project("registry-test-check-bare", plain("registry-test-check-bare", false));
     const r = await attempt(dir, ["check"]);
-    return r.status === 1 && r.output.includes("no morph-ds theme") && r.output.includes("morph-ds add");
+    const j = await attempt(dir, ["check", "--json"]);
+    let result = null;
+    try {
+      result = JSON.parse(j.stdout);
+    } catch {}
+    return r.status === 1 && r.output.includes("no morph-ds theme") && r.output.includes("morph-ds add") && j.status === 1 && result?.ok === false && result.error.includes("no morph-ds theme");
   }],
   ["the check holds a project only to the components it has: with just the Button, a raw table and input pass", async () => {
     const dir = project("registry-test-check-few", plain("registry-test-check-few", false));
@@ -679,6 +730,30 @@ const edgeCases = [
     writeFileSync(join(dir, "app/raw.tsx"), 'export function Raw() {\n  return (\n    <table>\n      <tbody />\n    </table>\n  );\n}\nexport const Search = () => <input aria-label="Search" />;\n');
     const r = await attempt(dir, ["check"]);
     return added.status === 0 && r.status === 0 && r.output.includes("no problems");
+  }],
+  ["the check says when a component and its guide don't match, without failing for it", async () => {
+    const dir = project("registry-test-check-stamp", plain("registry-test-check-stamp", false));
+    const added = await attempt(dir, ["add", "button", "--registry", registryUrl, "--skip-install", "--no-agents-md"]);
+    const guide = join(dir, "components/ui/button.md");
+    writeFileSync(guide, readFileSync(guide, "utf8").replace(/^(Version [^\n`]*)`[0-9a-f]{8}`/m, "$1`00000000`"));
+    const r = await attempt(dir, ["check"]);
+    return added.status === 0 && r.status === 0 && r.output.includes("don't match") && r.output.includes("its guide is for 00000000") && r.output.includes("morph-ds add button --overwrite");
+  }],
+  ["the check sees a component edited since it was added, but not one a formatter rewrote, and fails for neither", async () => {
+    const dir = project("registry-test-check-edited", plain("registry-test-check-edited", false));
+    const added = await attempt(dir, ["add", "button", "--registry", registryUrl, "--skip-install", "--no-agents-md"]);
+    const component = join(dir, "components/ui/button.tsx");
+    const recorded = /^\/\/ morph-ds button [0-9a-f]{8} \(as installed: [0-9a-f]{8}\)\. /.test(readFileSync(component, "utf8"));
+    const fresh = await attempt(dir, ["check"]);
+    // A formatter's work: other quotes, no semicolons, other line endings, blank lines between statements.
+    writeFileSync(component, readFileSync(component, "utf8").replaceAll('"', "'").replace(/;\n/g, "\n\n").replace(/\n/g, "\r\n"));
+    const formatted = await attempt(dir, ["check"]);
+    writeFileSync(component, readFileSync(component, "utf8") + "export const ours = 1\r\n");
+    const edited = await attempt(dir, ["check"]);
+    const says = "has been changed here since morph-ds added it";
+    return (
+      added.status === 0 && recorded && fresh.status === 0 && !fresh.output.includes(says) && formatted.status === 0 && !formatted.output.includes(says) && edited.status === 0 && edited.output.includes(says)
+    );
   }],
   ["the check leaves out exactly the lib files the registry installs", async () => {
     const installed = registry.items.flatMap((i) => (i.files ?? []).filter((f) => f.type === "registry:lib").map((f) => basename(f.path).replace(/\.[jt]sx?$/, "")));
@@ -714,6 +789,28 @@ const edgeCases = [
     const off = await attempt(dir, [...theme, "--no-agents-md"], { MORPH_DS_ANSWER: "y" });
     const both = await attempt(dir, [...theme, "--agents-md", "--no-agents-md"]);
     return off.status === 0 && both.status === 1 && both.output.includes("opposite") && !existsSync(join(dir, "AGENTS.md"));
+  }],
+  ["with a CLAUDE.md, the note is imported from it once (Claude Code reads only CLAUDE.md then), its own text and line endings kept; declined, CLAUDE.md is left alone", async () => {
+    const own = "# Acme\r\n\r\nOur Claude notes.\r\n";
+    const dir = project("registry-test-note-claude", plain("registry-test-note-claude", false));
+    writeFileSync(join(dir, "CLAUDE.md"), own);
+    const first = await attempt(dir, theme, { MORPH_DS_ANSWER: "y" });
+    const second = await attempt(dir, theme);
+    const text = readFileSync(join(dir, "CLAUDE.md"), "utf8");
+    const imported = text.startsWith("# Acme\r\n\r\nOur Claude notes.\r\n\r\n") && /\r\n@AGENTS\.md\r\n$/.test(text) && text.split("@AGENTS.md").length === 2;
+    // In .claude/CLAUDE.md, the import reaches up to the project's AGENTS.md.
+    const nested = project("registry-test-note-claude-dir", plain("registry-test-note-claude-dir", false));
+    mkdirSync(join(nested, ".claude"), { recursive: true });
+    writeFileSync(join(nested, ".claude/CLAUDE.md"), "# Ours\n");
+    const inner = await attempt(nested, theme, { MORPH_DS_ANSWER: "y" });
+    const declined = project("registry-test-note-claude-no", plain("registry-test-note-claude-no", false));
+    writeFileSync(join(declined, "CLAUDE.md"), own);
+    const no = await attempt(declined, theme, { MORPH_DS_ANSWER: "n" });
+    return (
+      first.status === 0 && second.status === 0 && imported && first.output.includes("CLAUDE.md") &&
+      inner.status === 0 && /\n@\.\.\/AGENTS\.md\n$/.test(readFileSync(join(nested, ".claude/CLAUDE.md"), "utf8")) &&
+      no.status === 0 && readFileSync(join(declined, "CLAUDE.md"), "utf8") === own
+    );
   }],
   ["once a project is set up, adding more doesn't ask again", async () => {
     const dir = project("registry-test-note-later", plain("registry-test-note-later", false));

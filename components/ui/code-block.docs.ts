@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const codeBlockDocs: ComponentDocs = {
   name: "Code block",
   summary: "Code people read and copy, coloured with the system's syntax tokens.",
+  aliases: ["code snippet", "pre", "syntax highlighting", "terminal command", "copy code"],
+  jobs: ["show code people read and copy", "show an install command"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Code to read or copy: a usage example, a file, a change, a command.",
     "One component: <CodeBlock code lang title highlight lineNumbers peek />, or <CodeBlock commands={{ pnpm, npm, yarn, bun }} /> for an install command. A piece of code in a sentence or a table cell is <Code>, a lozenge; tone brand for types and values, secondary for a default.",

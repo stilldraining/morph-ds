@@ -1,3 +1,4 @@
+// morph-ds input 10cfa14e. Its guide is input.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";

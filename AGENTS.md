@@ -37,7 +37,7 @@ npm run behaviour:test     # every component's behaviour in a real browser, on i
 npm run library:build      # regenerate the library page (public/library.html)
 ```
 
-When morph-ds (`cli/`), its JavaScript converter (`scripts/lib/javascript.mjs`) or `registry:test` change, also run `npm run registry:faults` (about ten minutes). It breaks them 35 ways, one at a time, and proves the checks still catch every fault, each for the right reason.
+When morph-ds (`cli/`), its JavaScript converter (`scripts/lib/javascript.mjs`) or `registry:test` change, also run `npm run registry:faults` (about ten minutes). It breaks them 49 ways, one at a time, and proves the checks still catch every fault, each for the right reason.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

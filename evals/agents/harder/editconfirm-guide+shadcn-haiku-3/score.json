@@ -50,6 +50,7 @@
     "readGuide": true,
     "readComponent": true,
     "typechecked": true,
+    "ranCheck": false,
     "addedComponents": [
       "cd \"C:/Users/Jack/AppData/Local/Temp/morph-ds-agent-eval/runs/editconfirm-guide+shadcn-haiku-3\" && timeout 60 npx --no-install morph-ds add alert-dialog 2>&1 | head -20"
     ],
@@ -145,5 +146,6 @@
     ]
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

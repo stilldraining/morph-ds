@@ -1,3 +1,4 @@
+// morph-ds kbd 2be603d0. Its guide is kbd.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";

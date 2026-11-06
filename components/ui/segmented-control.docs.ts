@@ -3,13 +3,16 @@ import type { ComponentDocs } from "@/lib/docs";
 export const segmentedControlDocs: ComponentDocs = {
   name: "Segmented control",
   summary: "One choice out of a few, all visible at once, that takes effect immediately.",
+  aliases: ["segmented button", "toggle group", "button toggle", "view switcher"],
+  jobs: ["switch between a few views", "choose one of two to five options that take effect at once"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Two to five short options seen together: a view, a format, a size, a package manager.",
     "label names the group; options is the list; value and onValueChange hold the choice.",
   ],
   instead: [
-    { when: "More than five options, or long labels", use: "a select, which is planned; until then, a Menu of radio items whose trigger shows the current choice" },
-    { when: "Turning one thing on or off", use: "a Switch, which is planned; until then, a ghost toggle Button named for the setting" },
+    { when: "More than five options, or long labels", use: "Select" },
+    { when: "Turning one thing on or off", use: "Switch" },
     { when: "Doing something", use: "Button" },
   ],
   motion: {

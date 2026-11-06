@@ -31,6 +31,29 @@ export function agentsBlock({ ui = "components/ui", extension = "tsx", runner = 
   ].join("\n");
 }
 
+/**
+ * Claude Code reads AGENTS.md only when the project has no CLAUDE.md: with one, it reads the
+ * CLAUDE.md alone, and the note is never seen unless CLAUDE.md imports it (code.claude.com/docs/en/memory,
+ * "When Claude Code reads AGENTS.md"). Where to put that import: the project's CLAUDE.md, or
+ * .claude/CLAUDE.md, whichever is there; none means Claude Code reads AGENTS.md by itself.
+ */
+export const claudeFiles = [
+  { path: "CLAUDE.md", line: "@AGENTS.md" },
+  { path: ".claude/CLAUDE.md", line: "@../AGENTS.md" },
+];
+
+/** Whether a CLAUDE.md's text already imports AGENTS.md (an @ line naming it, however it's spelled). */
+export function importsAgents(text) {
+  return /^@\S*AGENTS\.md[^\S\n]*\r?$/m.test(text ?? "");
+}
+
+/** CLAUDE.md with the import of AGENTS.md added after its own text, which is never touched; in its own line endings. */
+export function withAgentsImport(text, line) {
+  if (importsAgents(text)) return text;
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  return `${text.replace(/\s+$/, "")}${eol}${eol}<!-- morph-ds: Claude Code reads AGENTS.md through this import, since this project has a CLAUDE.md -->${eol}${line}${eol}`;
+}
+
 /** Whether a file's text already holds the note. */
 export function hasAgentsBlock(text) {
   return block.test(text ?? "");

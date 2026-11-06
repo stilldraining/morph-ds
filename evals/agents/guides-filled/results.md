@@ -1,128 +1,128 @@
 # Agent tests: guides-filled
 
-Run 2026-11-05 17:45 by `npm run evals:agents` (`scripts/eval-agents.mjs`; set-ups and jobs in `evals/agents.mjs`). Each run's transcript, files and score are in this folder.
+Run 2026-11-05 17:45, scored again 2026-11-06 10:33 by `npm run evals:agents` (`scripts/eval-agents.mjs`; set-ups and jobs in `evals/agents.mjs`). Each run's transcript, files and score are in this folder.
 
 **Right** means it compiles, has no rule problems, passes every task check and carries no habits from other libraries. **Read … first** means before it first wrote the file: the guide and the source of the component the job is about. An edit job's file counts as written once it has changed. Cost is what the API would charge, as Claude Code reports it.
 
 ## haiku (claude-haiku-5-5)
 
-| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Used shadcn's tools | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| guide: As morph-ds installs it when the note is declined: each guide beside its component | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 81% | 100% | 57% | – | $0.01 | 26s |
-| agents: As morph-ds installs it: the guides, and its note in AGENTS.md | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 86% | 81% | 86% | – | $0.01 | 31s |
-| guide+shadcn: The guides, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 76% | 90% | 67% | 0% | $0.01 | 26s |
-| agents+shadcn: The guides and the note, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 100% | 95% | 90% | 0% | $0.01 | 33s |
+| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| guide: As morph-ds installs it when the note is declined: each guide beside its component | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 81% | 100% | 57% | – | – | $0.01 | 26s |
+| agents: As morph-ds installs it: the guides, and its note in AGENTS.md | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 100% | 95% | 86% | – | – | $0.01 | 31s |
+| guide+shadcn: The guides, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 81% | 100% | 67% | – | 0% | $0.01 | 26s |
+| agents+shadcn: The guides and the note, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 100% | 95% | 90% | – | 0% | $0.01 | 33s |
 
-| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Used shadcn's tools | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| menu × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 67% | – | $0.02 | 47s |
-| menu × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 67% | 67% | 100% | – | $0.02 | 65s |
-| menu × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | 0% | $0.02 | 48s |
-| menu × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | 0% | $0.02 | 79s |
-| tooltip × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 67% | – | $0.01 | 27s |
-| tooltip × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | $0.01 | 31s |
-| tooltip × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 67% | 67% | 100% | 0% | $0.01 | 24s |
-| tooltip × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | 0% | $0.01 | 33s |
-| toast × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 67% | 100% | 67% | – | $0.01 | 27s |
-| toast × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | $0.01 | 37s |
-| toast × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 33% | 0% | $0.01 | 28s |
-| toast × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | 0% | $0.01 | 31s |
-| segmented × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 100% | – | $0.01 | 25s |
-| segmented × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 33% | 33% | 100% | – | $0.01 | 24s |
-| segmented × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 33% | 100% | 100% | 0% | $0.01 | 22s |
-| segmented × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 100% | 0% | $0.01 | 27s |
-| breadcrumb × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 67% | 100% | 33% | – | $0.01 | 16s |
-| breadcrumb × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | – | $0.01 | 13s |
-| breadcrumb × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 33% | 0% | $0.01 | 15s |
-| breadcrumb × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 33% | 0% | $0.01 | 18s |
-| table × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 33% | 100% | 33% | – | $0.01 | 17s |
-| table × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | $0.01 | 21s |
-| table × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 33% | 100% | 33% | 0% | $0.01 | 17s |
-| table × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | 0% | $0.01 | 20s |
-| card × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 33% | – | $0.01 | 27s |
-| card × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 67% | 100% | – | $0.01 | 28s |
-| card × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 67% | 67% | 0% | $0.01 | 31s |
-| card × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 67% | 100% | 0% | $0.01 | 27s |
+| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| menu × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 67% | – | – | $0.02 | 47s |
+| menu × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | – | – | $0.02 | 65s |
+| menu × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | – | 0% | $0.02 | 48s |
+| menu × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | – | 0% | $0.02 | 79s |
+| tooltip × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 67% | – | – | $0.01 | 27s |
+| tooltip × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | – | $0.01 | 31s |
+| tooltip × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | 0% | $0.01 | 24s |
+| tooltip × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | 0% | $0.01 | 33s |
+| toast × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 67% | 100% | 67% | – | – | $0.01 | 27s |
+| toast × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.01 | 37s |
+| toast × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 33% | – | 0% | $0.01 | 28s |
+| toast × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | 0% | $0.01 | 31s |
+| segmented × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 100% | – | – | $0.01 | 25s |
+| segmented × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 100% | – | – | $0.01 | 24s |
+| segmented × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 33% | 100% | 100% | – | 0% | $0.01 | 22s |
+| segmented × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 100% | – | 0% | $0.01 | 27s |
+| breadcrumb × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 67% | 100% | 33% | – | – | $0.01 | 16s |
+| breadcrumb × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | – | – | $0.01 | 13s |
+| breadcrumb × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 33% | – | 0% | $0.01 | 15s |
+| breadcrumb × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 33% | – | 0% | $0.01 | 18s |
+| table × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 33% | 100% | 33% | – | – | $0.01 | 17s |
+| table × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | – | $0.01 | 21s |
+| table × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 33% | 100% | 33% | – | 0% | $0.01 | 17s |
+| table × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | 0% | $0.01 | 20s |
+| card × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 33% | – | – | $0.01 | 27s |
+| card × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 67% | 100% | – | – | $0.01 | 28s |
+| card × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 67% | – | 0% | $0.01 | 31s |
+| card × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 67% | 100% | – | 0% | $0.01 | 27s |
 
 ## opus (claude-opus-5-5)
 
-| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Used shadcn's tools | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| guide: As morph-ds installs it when the note is declined: each guide beside its component | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 52% | 71% | 90% | – | $0.23 | 33s |
-| agents: As morph-ds installs it: the guides, and its note in AGENTS.md | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 67% | 33% | 62% | – | $0.24 | 28s |
-| guide+shadcn: The guides, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 52% | 62% | 81% | 0% | $0.25 | 30s |
-| agents+shadcn: The guides and the note, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 67% | 48% | 67% | 0% | $0.23 | 28s |
+| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| guide: As morph-ds installs it when the note is declined: each guide beside its component | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 100% | 100% | 90% | – | – | $0.23 | 33s |
+| agents: As morph-ds installs it: the guides, and its note in AGENTS.md | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 100% | 62% | 62% | – | – | $0.24 | 28s |
+| guide+shadcn: The guides, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 100% | 95% | 81% | – | 0% | $0.25 | 30s |
+| agents+shadcn: The guides and the note, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 95% | 71% | 67% | – | 0% | $0.23 | 28s |
 
-| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Used shadcn's tools | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| menu × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 0% | 100% | 100% | – | $0.36 | 59s |
-| menu × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 0% | 67% | 100% | – | $0.42 | 56s |
-| menu × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 0% | 100% | 100% | 0% | $0.43 | 66s |
-| menu × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 0% | 67% | 100% | 0% | $0.43 | 59s |
-| tooltip × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 33% | 33% | 100% | – | $0.21 | 31s |
-| tooltip × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 67% | 0% | 100% | – | $0.24 | 23s |
-| tooltip × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 67% | 67% | 100% | 0% | $0.23 | 27s |
-| tooltip × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 33% | 100% | 0% | $0.20 | 21s |
-| toast × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | $0.27 | 45s |
-| toast × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | $0.24 | 39s |
-| toast × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 67% | 100% | 0% | $0.25 | 30s |
-| toast × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | 0% | $0.26 | 31s |
-| segmented × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 33% | 33% | 100% | – | $0.21 | 20s |
-| segmented × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 0% | 0% | 33% | – | $0.19 | 17s |
-| segmented × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 0% | 0% | 67% | 0% | $0.20 | 20s |
-| segmented × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 0% | 0% | 67% | 0% | $0.20 | 26s |
-| breadcrumb × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 33% | – | $0.15 | 17s |
-| breadcrumb × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 0% | 0% | – | $0.12 | 14s |
-| breadcrumb × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 33% | 0% | $0.15 | 17s |
-| breadcrumb × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 33% | 0% | 0% | $0.13 | 14s |
-| table × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | $0.17 | 20s |
-| table × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 0% | 0% | – | $0.13 | 16s |
-| table × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 67% | 0% | $0.17 | 23s |
-| table × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 33% | 0% | 0% | $0.14 | 14s |
-| card × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 33% | 100% | – | $0.27 | 41s |
-| card × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 67% | 100% | – | $0.32 | 27s |
-| card × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 0% | 100% | 0% | $0.34 | 31s |
-| card × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 67% | 67% | 100% | 0% | $0.29 | 32s |
+| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| menu × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | – | – | $0.36 | 59s |
+| menu × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | – | – | $0.42 | 56s |
+| menu × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | – | 0% | $0.43 | 66s |
+| menu × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | – | 0% | $0.43 | 59s |
+| tooltip × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | – | $0.21 | 31s |
+| tooltip × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 33% | 100% | – | – | $0.24 | 23s |
+| tooltip × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | 0% | $0.23 | 27s |
+| tooltip × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 33% | 100% | – | 0% | $0.20 | 21s |
+| toast × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.27 | 45s |
+| toast × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.24 | 39s |
+| toast × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 67% | 100% | – | 0% | $0.25 | 30s |
+| toast × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | 0% | $0.26 | 31s |
+| segmented × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 100% | – | – | $0.21 | 20s |
+| segmented × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 33% | – | – | $0.19 | 17s |
+| segmented × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 67% | – | 0% | $0.20 | 20s |
+| segmented × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 67% | – | 0% | $0.20 | 26s |
+| breadcrumb × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 33% | – | – | $0.15 | 17s |
+| breadcrumb × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 0% | 0% | – | – | $0.12 | 14s |
+| breadcrumb × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 33% | – | 0% | $0.15 | 17s |
+| breadcrumb × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 33% | 0% | – | 0% | $0.13 | 14s |
+| table × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 100% | – | – | $0.17 | 20s |
+| table × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 0% | 0% | – | – | $0.13 | 16s |
+| table × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 67% | – | 0% | $0.17 | 23s |
+| table × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 33% | 0% | – | 0% | $0.14 | 14s |
+| card × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.27 | 41s |
+| card × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | – | $0.32 | 27s |
+| card × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 100% | – | 0% | $0.34 | 31s |
+| card × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 67% | 100% | 100% | – | 0% | $0.29 | 32s |
 
 ## sonnet (claude-sonnet-5-5)
 
-| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Used shadcn's tools | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| guide: As morph-ds installs it when the note is declined: each guide beside its component | 21 | 100% | 95% | 95% | 100% | 0.0 | 96% | 0.0 | 29% | 81% | 29% | – | $0.10 | 20s |
-| agents: As morph-ds installs it: the guides, and its note in AGENTS.md | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 95% | 38% | 0% | – | $0.10 | 20s |
-| guide+shadcn: The guides, with shadcn's skill and MCP server installed | 21 | 100% | 95% | 95% | 95% | 0.0 | 100% | 0.0 | 62% | 90% | 10% | 24% | $0.12 | 21s |
-| agents+shadcn: The guides and the note, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 100% | 38% | 0% | 0% | $0.11 | 19s |
+| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| guide: As morph-ds installs it when the note is declined: each guide beside its component | 21 | 100% | 95% | 95% | 100% | 0.0 | 96% | 0.0 | 38% | 90% | 29% | – | – | $0.10 | 20s |
+| agents: As morph-ds installs it: the guides, and its note in AGENTS.md | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 100% | 38% | 0% | – | – | $0.10 | 20s |
+| guide+shadcn: The guides, with shadcn's skill and MCP server installed | 21 | 100% | 95% | 95% | 95% | 0.0 | 100% | 0.0 | 71% | 100% | 10% | – | 24% | $0.12 | 21s |
+| agents+shadcn: The guides and the note, with shadcn's skill and MCP server installed | 21 | 100% | 100% | 100% | 100% | 0.0 | 100% | 0.0 | 100% | 38% | 0% | – | 0% | $0.11 | 19s |
 
-| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Used shadcn's tools | Cost | Time |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| menu × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 33% | 33% | 100% | – | $0.15 | 28s |
-| menu × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 0% | 0% | – | $0.15 | 31s |
-| menu × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 33% | 100% | 67% | 67% | $0.20 | 25s |
-| menu × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 67% | 0% | 0% | $0.18 | 37s |
-| tooltip × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 33% | 67% | 33% | – | $0.12 | 18s |
-| tooltip × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 0% | 0% | – | $0.11 | 27s |
-| tooltip × guide+shadcn | 3 | 100% | 67% | 67% | 67% | 0.0 | 5.0/5 | 0.0 | 67% | 100% | 0% | 100% | $0.17 | 28s |
-| tooltip × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 0% | 0% | 0% | $0.12 | 16s |
-| toast × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 67% | – | $0.11 | 22s |
-| toast × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 0% | 0% | – | $0.10 | 20s |
-| toast × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 0% | 0% | $0.12 | 23s |
-| toast × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 0% | 0% | 0% | $0.11 | 20s |
-| segmented × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 33% | 100% | 0% | – | $0.07 | 16s |
-| segmented × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 67% | 0% | – | $0.08 | 12s |
-| segmented × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 0% | 0% | $0.08 | 17s |
-| segmented × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 0% | 0% | 0% | $0.08 | 16s |
-| breadcrumb × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 0% | 100% | 0% | – | $0.06 | 14s |
-| breadcrumb × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | – | $0.07 | 14s |
-| breadcrumb × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 67% | 67% | 0% | 0% | $0.08 | 21s |
-| breadcrumb × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | 0% | $0.07 | 15s |
-| table × guide | 3 | 100% | 67% | 67% | 100% | 0.0 | 3.3/5 | 0.0 | 0% | 67% | 0% | – | $0.06 | 19s |
-| table × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | – | $0.08 | 12s |
-| table × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 67% | 100% | 0% | 0% | $0.07 | 14s |
-| table × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | 0% | $0.08 | 13s |
-| card × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 0% | – | $0.12 | 20s |
-| card × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 67% | 0% | 0% | – | $0.11 | 25s |
-| card × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 67% | 0% | 0% | $0.11 | 19s |
-| card × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 0% | 0% | 0% | $0.13 | 17s |
+| Job × set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| menu × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 100% | 100% | – | – | $0.15 | 28s |
+| menu × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 0% | 0% | – | – | $0.15 | 31s |
+| menu × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 33% | 100% | 67% | – | 67% | $0.20 | 25s |
+| menu × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 10.0/10 | 0.0 | 100% | 67% | 0% | – | 0% | $0.18 | 37s |
+| tooltip × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 33% | 67% | 33% | – | – | $0.12 | 18s |
+| tooltip × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 0% | 0% | – | – | $0.11 | 27s |
+| tooltip × guide+shadcn | 3 | 100% | 67% | 67% | 67% | 0.0 | 5.0/5 | 0.0 | 67% | 100% | 0% | – | 100% | $0.17 | 28s |
+| tooltip × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 0% | 0% | – | 0% | $0.12 | 16s |
+| toast × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 67% | – | – | $0.11 | 22s |
+| toast × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 0% | 0% | – | – | $0.10 | 20s |
+| toast × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 100% | 0% | – | 0% | $0.12 | 23s |
+| toast × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 0% | 0% | – | 0% | $0.11 | 20s |
+| segmented × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 33% | 100% | 0% | – | – | $0.07 | 16s |
+| segmented × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 67% | 0% | – | – | $0.08 | 12s |
+| segmented × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 100% | 0% | – | 0% | $0.08 | 17s |
+| segmented × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 4.0/4 | 0.0 | 100% | 0% | 0% | – | 0% | $0.08 | 16s |
+| breadcrumb × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 0% | 100% | 0% | – | – | $0.06 | 14s |
+| breadcrumb × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | – | – | $0.07 | 14s |
+| breadcrumb × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | – | 0% | $0.08 | 21s |
+| breadcrumb × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | – | 0% | $0.07 | 15s |
+| table × guide | 3 | 100% | 67% | 67% | 100% | 0.0 | 3.3/5 | 0.0 | 0% | 67% | 0% | – | – | $0.06 | 19s |
+| table × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | – | – | $0.08 | 12s |
+| table × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 67% | 100% | 0% | – | 0% | $0.07 | 14s |
+| table × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 5.0/5 | 0.0 | 100% | 100% | 0% | – | 0% | $0.08 | 13s |
+| card × guide | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 0% | 100% | 0% | – | – | $0.12 | 20s |
+| card × agents | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 0% | 0% | – | – | $0.11 | 25s |
+| card × guide+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 33% | 100% | 0% | – | 0% | $0.11 | 19s |
+| card × agents+shadcn | 3 | 100% | 100% | 100% | 100% | 0.0 | 6.0/6 | 0.0 | 100% | 0% | 0% | – | 0% | $0.13 | 17s |
 
 ## Every run
 

@@ -1,3 +1,4 @@
+// morph-ds field 412813e4. Its guide is field.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -115,7 +116,7 @@ export function FieldLabel({ optional = false, className, children, ...props }: 
   return (
     <BaseField.Label className={cn("text-label-md text-fg-default data-disabled:text-fg-disabled", className)} {...props}>
       {children}
-      {optional && <span className="text-body-sm text-fg-tertiary"> (optional)</span>}
+      {optional && <span className="text-body-sm text-fg-secondary"> (optional)</span>}
     </BaseField.Label>
   );
 }

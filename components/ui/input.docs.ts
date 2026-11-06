@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const inputDocs: ComponentDocs = {
   name: "Input",
   summary: "One line of text: a name, an email address, a search.",
+  aliases: ["text field", "text input", "textbox", "search box", "email field", "password field"],
+  jobs: ["take one line of text", "search", "enter an email address or a password"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Inside a Field, with a FieldLabel. Where the purpose shows otherwise (a search box beside its button), on its own with aria-label.",
     "size: sm 32, md 40 (default), lg 48, the Button's heights, so a field and a button in one row line up.",
@@ -11,14 +14,14 @@ export const inputDocs: ComponentDocs = {
   ],
   instead: [
     { when: "One choice out of a few", use: "Segmented control" },
-    { when: "Several lines of text", use: "a textarea, which is planned; until then, a plain <textarea> in a Field, styled like the Input" },
-    { when: "One choice out of many", use: "a select, which is planned; until then, a Menu of radio items" },
+    { when: "Several lines of text", use: "Textarea" },
+    { when: "One choice out of many", use: "Select" },
   ],
   motion: {
     feeling: "Still. Only its colours answer: the edge brightens under the pointer and the ring appears with focus.",
     moves: [
       { part: "edge and fill", trigger: "hover, invalid, disabled", change: "the edge and fill change colour", role: "transition-state" },
-      { part: "focus ring", trigger: "focus", change: "appears on the edge at once, red while the field is invalid", role: "none: focus is instant" },
+      { part: "focus ring", trigger: "focus", change: "appears on the edge at once, in the danger colour while the field is invalid", role: "none: focus is instant" },
     ],
     reduced: "Nothing changes: it only changes colour.",
     donts: ["Don't animate the ring or the field's size.", "No floating label: the label stays above."],
@@ -34,6 +37,7 @@ export const inputDocs: ComponentDocs = {
     "Focus shows on every focus, from the pointer too: the ring sits on the edge.",
   ],
   rules: [
+    { rule: "A line of text is always the Input, never a raw text <input>, once the project has it.", checkedBy: 21 },
     { rule: "Every Input has a FieldLabel, or aria-label when it stands alone." },
     { rule: "className is for placement only (width, flex); never colour, size, padding, corners or type. Choose a size." },
     { rule: "Hand icons over as elements, icon={<Search />}, never as bare icons.", checkedBy: 10 },
@@ -57,7 +61,7 @@ export const inputDocs: ComponentDocs = {
     'Icons, text and actions go inside through props: icon={<Search />}, prefix="https://", suffix="kg", action={<Button variant="ghost" size="xs" … />}. There\'s no InputGroup.',
     'type="password" brings its own show and hide button. Don\'t add one.',
     "Sizes are sm, md (the default) and lg, matching the Button's. size is not the HTML attribute.",
-    "Don't style its focus, border or error yourself: the frame does it, and turns red while the field is invalid.",
+    "Don't style its focus, border or error yourself: the frame does it, and takes the danger colour while the field is invalid.",
   ],
   examples: [
     {

@@ -6,8 +6,8 @@
   "process": {
     "model": "claude-haiku-5-5",
     "loaded": {
-      "mcp": 0,
-      "skills": 0,
+      "mcp": [],
+      "skills": [],
       "memory": {
         "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-shadcn-agents-haiku-4\\memory\\"
       }
@@ -22,10 +22,16 @@
     "readGuide": true,
     "readComponent": true,
     "typechecked": true,
+    "ranCheck": false,
     "addedComponents": [
       "cd \"C:/Users/Jack/AppData/Local/Temp/morph-ds-agent-eval/runs/shadcn-agents-haiku-4\" && timeout 120 npx morph-ds add tooltip 2>&1 | tail -30; echo \"exit=$?\"; ls components/ui lib app 2>/dev/null"
     ],
     "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
     "outcome": "success",
     "error": null,
     "cost": 0.014215300000000002,
@@ -96,5 +102,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

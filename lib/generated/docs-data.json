@@ -90,7 +90,7 @@
         "example": null,
         "default": null,
         "required": false,
-        "does": "Makes it a toggle (secondary and ghost only). On, it takes the violet tint."
+        "does": "Makes it a toggle (secondary and ghost only). On, it takes the brand tint."
       },
       {
         "name": "onPressedChange",
@@ -446,7 +446,7 @@
             "example": null,
             "default": null,
             "required": false,
-            "does": "A grey line under the label: what it does, or why it's disabled."
+            "does": "A line in secondary text under the label: what it does, or why it's disabled."
           },
           {
             "name": "onSelect",
@@ -507,7 +507,7 @@
             "example": null,
             "default": null,
             "required": false,
-            "does": "A grey line under the label: what it does, or why it's disabled."
+            "does": "A line in secondary text under the label: what it does, or why it's disabled."
           }
         ]
       },
@@ -557,7 +557,7 @@
             "example": null,
             "default": null,
             "required": false,
-            "does": "A grey line under the label: what it does, or why it's disabled."
+            "does": "A line in secondary text under the label: what it does, or why it's disabled."
           }
         ]
       },
@@ -711,8 +711,8 @@
       {
         "label": "(optional)",
         "needs": 4.5,
-        "min": 4.31,
-        "max": 5.83
+        "min": 6.64,
+        "max": 8.98
       },
       {
         "label": "Error",

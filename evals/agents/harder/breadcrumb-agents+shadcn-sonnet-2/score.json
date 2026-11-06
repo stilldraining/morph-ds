@@ -47,6 +47,7 @@
     "readGuide": true,
     "readComponent": true,
     "typechecked": false,
+    "ranCheck": false,
     "addedComponents": [],
     "denied": [],
     "shadcn": {
@@ -116,5 +117,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

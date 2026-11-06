@@ -3,13 +3,16 @@ import type { ComponentDocs } from "@/lib/docs";
 export const tooltipDocs: ComponentDocs = {
   name: "Tooltip",
   summary: "A short label for a control, shown on hover or keyboard focus: what it does, and its shortcut.",
+  aliases: ["hint", "hover text", "title text", "info tip"],
+  jobs: ["name an icon-only button", "show a control's shortcut"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Naming an icon-only control, and showing its keyboard shortcut.",
     "A few words of plain text. Wrap the one trigger: <Tooltip content=\"Copy\" shortcut={[\"mod\", \"C\"]}><Button ... /></Tooltip>.",
     "Touch screens never see it, so it only ever repeats or adds to what is already on screen.",
   ],
   instead: [
-    { when: "Links, buttons or anything to click", use: "a popover, which is planned; until then, a Menu for actions, or the text on the page" },
+    { when: "Links, buttons or anything to click", use: "Popover", until: "a Menu for actions, or the text on the page" },
     { when: "Something people must read to finish a task", use: "text on the page" },
     { when: "Feedback after an action", use: "Toast" },
     { when: "Explaining why a control is disabled", use: "text beside it: a disabled control can't be focused" },

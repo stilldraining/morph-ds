@@ -6,8 +6,8 @@
   "process": {
     "model": "claude-sonnet-5-5",
     "loaded": {
-      "mcp": 0,
-      "skills": 0,
+      "mcp": [],
+      "skills": [],
       "memory": {
         "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-confirm-none-sonnet-4\\memory\\"
       }
@@ -23,8 +23,14 @@
     "readGuide": false,
     "readComponent": true,
     "typechecked": true,
+    "ranCheck": false,
     "addedComponents": [],
     "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
     "outcome": "success",
     "error": null,
     "cost": 0.11450289999999999,
@@ -101,5 +107,6 @@
     ]
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

@@ -40,7 +40,7 @@
       "Write": 1
     },
     "toolCalls": 8,
-    "readGuide": false,
+    "readGuide": true,
     "readComponent": true,
     "typechecked": true,
     "ranCheck": true,
@@ -121,5 +121,6 @@
     "recall": []
   },
   "otherTypeErrors": [],
-  "changedSystem": []
+  "changedSystem": [],
+  "components": []
 }

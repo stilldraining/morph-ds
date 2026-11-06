@@ -3,13 +3,16 @@ import type { ComponentDocs } from "@/lib/docs";
 export const tableDocs: ComponentDocs = {
   name: "Table",
   summary: "Rows of facts to read across: props, keys, measurements, comparisons.",
+  aliases: ["data list", "spec table", "key-value table", "comparison table"],
+  jobs: ["show rows of facts to read across", "compare items side by side", "list props, keys or measurements"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Facts that line up in columns, read rather than acted on.",
     "Built like HTML: Table, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell.",
   ],
   instead: [
     { when: "Laying out a page", use: "the layout roles and regions, never a table" },
-    { when: "Rows people click, select, sort or page through", use: "a data table, which is planned; until then, a Table with its controls (a SegmentedControl or a Menu to sort and filter) above it and a row's actions in its last cell" },
+    { when: "Rows people click, select, sort or page through", use: "Data table" },
     { when: "A few labelled values", use: "a list" },
   ],
   motion: {
@@ -26,6 +29,7 @@ export const tableDocs: ComponentDocs = {
     "A wide table scrolls sideways inside its frame, never the page.",
   ],
   rules: [
+    { rule: "Rows of data are always the Table, never a raw <table>, once the project has it.", checkedBy: 21 },
     { rule: "Every Table has a TableCaption or an aria-label.", checkedBy: 19 },
     { rule: "Don't use a table for layout." },
     { rule: "Code values in cells go in a Code lozenge; long descriptions in secondary text." },

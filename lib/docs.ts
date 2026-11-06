@@ -30,15 +30,73 @@ export type ContrastPair = {
   needs: number | null;
 };
 
+/**
+ * What to use instead, and when. `use` is a component (by its name), a planned component (by its
+ * name in lib/planned.ts), or something that isn't a component at all ("a page"). A planned one
+ * says what to use until it exists: its own `until`, or this entry's when the advice differs here.
+ */
+export type Instead = { when: string; use: string; until?: string };
+
+/** One version of a component, newest first: what changed, in words an agent updating a project can act on. */
+export type Change = { version: string; date: string; note: string };
+
+/**
+ * A component the system will have but doesn't yet, recorded so an agent asking for it learns it's
+ * coming and what to use until then (lib/planned.ts). It joins the catalogue like a real one.
+ */
+export type PlannedComponent = {
+  name: string;
+  summary: string;
+  aliases: string[];
+  jobs: string[];
+  /** What to use until it exists, naming today's components. */
+  until: string;
+};
+
+/**
+ * A recipe: a whole screen built from the system's components, the way the system means them to
+ * be put together (`recipes/<id>.recipe.ts`, beside its code, `recipes/<id>.tsx`). The code is a
+ * real file, so the type check, the lint and the rule check run on it as product code; the guides
+ * build writes its guide (public/recipes/<id>.md), its page (app/recipes/<id>) and its entry in
+ * the catalogue. Which components it uses is read from its imports, never written down.
+ */
+export type RecipeDocs = {
+  /** "Settings page". */
+  name: string;
+  summary: string;
+  /** Other names for this screen: "preferences", "account page". */
+  aliases: string[];
+  /** The jobs it does: "let people change their account and preferences". */
+  jobs: string[];
+  /** The component the file exports, which its page renders. */
+  exports: string;
+  /** What to keep when adapting it: the decisions that make it right, each with its reason. */
+  keep: string[];
+  /**
+   * Planned components it stands in for, by name (lib/planned.ts): "Switch". Once one is built,
+   * the guides build fails until the recipe uses it.
+   */
+  standsInFor?: string[];
+};
+
 export type ComponentDocs = {
   /** As it reads in the sidebar and the page title: "Kbd". */
   name: string;
   /** The one line under the title. */
   summary: string;
+  /**
+   * Other names people and other libraries use for it (Sheet: "drawer", "side panel"). Searched by
+   * the catalogue, the MCP and an agent grepping the ui folder, so one asking for a drawer finds the Sheet.
+   */
+  aliases: string[];
+  /** The jobs it does, in the words of someone building a screen: "edit a record without leaving the page". */
+  jobs: string[];
+  /** Its versions, newest first; the first is the version it's at. */
+  changes: Change[];
   /** When it's the right component. Written out in the AI Markdown. */
   use: string[];
   /** When something else is, and what. Written out in the AI Markdown. */
-  instead: { when: string; use: string }[];
+  instead: Instead[];
   /** Decided while the component is designed, never after (AGENTS.md). */
   motion: {
     /** One line, in a person's words. */
@@ -75,6 +133,12 @@ export type ComponentDocs = {
   contrast?: ContrastPair[];
   /** Choices that could differ between styles, kept for morph. */
   morph: string[];
+  /**
+   * What's true of its look in today's style only, which a morph style could make false: "a toggle
+   * that's on takes the brand tint". Kept out of the rules, notLike and use, which hold in every style,
+   * so morph can swap these lines without touching the rest. Name colours by role, never by hue.
+   */
+  looks?: string[];
   /** The component page's preview: what the dock changes, where it starts, and what each tool shows. */
   preview?: {
     controls: PreviewControl[];

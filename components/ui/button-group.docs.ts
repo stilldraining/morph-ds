@@ -3,6 +3,9 @@ import type { ComponentDocs } from "@/lib/docs";
 export const buttonGroupDocs: ComponentDocs = {
   name: "Button group",
   summary: "Buttons that belong together, joined into one control: a split button, or a few related actions.",
+  aliases: ["split button", "action group", "button bar", "toolbar"],
+  jobs: ["join a main action to a menu of related ones", "keep a few related actions together"],
+  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "A split button: the main action and a menu of its other forms, such as Copy prompt and its arrow.",
     "Two to four related actions on one thing: Archive, Snooze, Report.",

@@ -1,3 +1,4 @@
+// morph-ds table 2c25623a. Its guide is table.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
