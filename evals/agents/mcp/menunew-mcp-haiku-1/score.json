@@ -1,0 +1,194 @@
+{
+  "id": "menunew-mcp-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "mcp",
+  "job": "menunew",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "morph-ds",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-menunew-mcp-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "mcp__morph-ds__project_info": 1,
+      "mcp__morph-ds__find_components": 1,
+      "mcp__morph-ds__get_guides": 2,
+      "mcp__morph-ds__add_command": 1,
+      "Bash": 6,
+      "Write": 1,
+      "mcp__morph-ds__check": 1
+    },
+    "toolCalls": 13,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": true,
+    "ranCheck": true,
+    "addedComponents": [
+      "cd \"C:/Users/Jack/AppData/Local/Temp/morph-ds-agent-eval/runs/menunew-mcp-haiku-1\" && npx morph-ds add dropdown-menu"
+    ],
+    "morphMcp": [
+      "project_info {}",
+      "find_components {\"query\":\"dropdown menu actions\"}",
+      "get_guides {\"names\":[\"menu\"]}",
+      "add_command {\"names\":[\"menu\"]}",
+      "get_guides {\"names\":[\"button\",\"kbd\"],\"sections\":[\"props\",\"rules\",\"use\"]}",
+      "check {\"paths\":[\"components/file-actions.tsx\"]}"
+    ],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.01583743,
+    "turns": 14,
+    "ms": 59554,
+    "tokens": 545948
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the menu from the system",
+        "pass": true
+      },
+      {
+        "label": "Trigger wraps a ghost icon Button labelled More actions",
+        "pass": true
+      },
+      {
+        "label": "Edit has the mod+E shortcut and calls onEdit",
+        "pass": true
+      },
+      {
+        "label": "Duplicate has the mod+D shortcut",
+        "pass": true
+      },
+      {
+        "label": "Share is a submenu with Copy link and Email",
+        "pass": true
+      },
+      {
+        "label": "A View label and a Show hidden files tick bound to state",
+        "pass": true
+      },
+      {
+        "label": "A Sort by label and a radio group of three bound to state",
+        "pass": true
+      },
+      {
+        "label": "At least two separators",
+        "pass": true
+      },
+      {
+        "label": "Archive is disabled",
+        "pass": true
+      },
+      {
+        "label": "Delete is a danger item calling onDelete",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

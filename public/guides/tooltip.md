@@ -21,6 +21,7 @@ Version 0.1.0, stamp `c916b98b`: the stamp is in the comment at the top of the c
 - Text only: nothing clickable inside, and never anything people need on touch.
 - One trigger that takes focus. A disabled control can't show one.
 - A few words: it wraps at 240px, and a second line is the limit.
+- className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type. The rule check enforces it (rule 22).
 
 ## Use
 
@@ -83,7 +84,7 @@ export function Posted({ at }: { at: Date }) {
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `content` | `string` | required | A few words of plain text: what the control does, or its full name. |
-| `shortcut` | `readonly (KeyName \| (string & {}))[]` |  | A keyboard shortcut for the same action, shown after the text: ["mod", "C"]. |
+| `shortcut` | `(KeyName \| (string & {}))[]` |  | A keyboard shortcut for the same action, shown after the text: ["mod", "C"]. |
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | The side it opens on; it flips to the opposite side when there is no room. |
 | `align` | `"center" \| "start" \| "end"` | `"center"` | Above or below, which end it lines up with: centred (default), or along the trigger's start or end edge, for a wide trigger whose text starts at its edge. |
 | `disabled` | `boolean` | `false` | Never shows, while the trigger's own label is in view (a sidebar item outside the rail). Kept mounted, so the trigger isn't rebuilt when it turns on. |

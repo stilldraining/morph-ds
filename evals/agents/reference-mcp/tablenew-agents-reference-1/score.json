@@ -1,0 +1,102 @@
+{
+  "id": "tablenew-agents-reference-1",
+  "model": "reference",
+  "arm": "agents",
+  "job": "tablenew",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "ranCheck": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "morphMcp": [],
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": true
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": true
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": true
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": true
+      },
+      {
+        "label": "No raw table elements",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": true
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": true
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": true
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": true
+      },
+      {
+        "label": "No raw table elements",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

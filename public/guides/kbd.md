@@ -21,7 +21,7 @@ Version 0.1.0, stamp `2be603d0`: the stamp is in the comment at the top of the c
 
 - Never put a Kbd in tertiary or disabled text. The rule check enforces it (rule 17).
 - Write shortcuts with keys and named keys ("mod", "shift"), so each computer shows its own.
-- Don't restyle it: no colour, size or corner classes.
+- className is for placement only (margin, and flex or grid placement); never colour, size or corners: it takes the colour of the text around it. The rule check enforces it (rule 22).
 
 ## Use
 
@@ -82,7 +82,7 @@ export function ShortcutList() {
 | --- | --- | --- | --- |
 | `size` | `"sm" \| "md"` | `"md"` | md (the default) beside text; sm inside a tight 16px line, as in a tooltip. |
 | `platform` | `"mac" \| "other"` |  | Only for docs and tests, to show one computer's keys. Leave it out in product UI. |
-| `keys` | `readonly (KeyName \| (string & {}))[]` |  | One key or a shortcut, shown side by side. Named keys show what this computer calls them: "mod" is ⌘ on a Mac and Ctrl elsewhere. Anything else shows as written. |
+| `keys` | `(KeyName \| (string & {}))[]` |  | One key or a shortcut, shown side by side. Named keys show what this computer calls them: "mod" is ⌘ on a Mac and Ctrl elsewhere. Anything else shows as written. |
 
 ## Built in; don't rebuild
 

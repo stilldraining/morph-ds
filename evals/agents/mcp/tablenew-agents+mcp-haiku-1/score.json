@@ -1,0 +1,154 @@
+{
+  "id": "tablenew-agents+mcp-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "agents+mcp",
+  "job": "tablenew",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "morph-ds",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-tablenew-agents-mcp-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "mcp__morph-ds__project_info": 1,
+      "mcp__morph-ds__find_components": 1,
+      "mcp__morph-ds__get_guides": 1,
+      "mcp__morph-ds__add_command": 1,
+      "Bash": 2,
+      "Read": 1,
+      "Write": 1,
+      "mcp__morph-ds__check": 1
+    },
+    "toolCalls": 9,
+    "readGuide": true,
+    "readComponent": true,
+    "typechecked": false,
+    "ranCheck": true,
+    "addedComponents": [
+      "npx morph-ds add table"
+    ],
+    "morphMcp": [
+      "project_info {}",
+      "find_components {\"query\":\"table\"}",
+      "get_guides {\"names\":[\"table\"]}",
+      "add_command {\"names\":[\"table\"]}",
+      "check {\"paths\":[\"components/recent-invoices.tsx\"]}"
+    ],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.00789664,
+    "turns": 10,
+    "ms": 25452,
+    "tokens": 368383
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": true
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": true
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": true
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": true
+      },
+      {
+        "label": "No raw table elements",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Imports the table parts from the system",
+        "pass": true
+      },
+      {
+        "label": "A visible caption, Recent invoices",
+        "pass": true
+      },
+      {
+        "label": "Four column heads in the header",
+        "pass": true
+      },
+      {
+        "label": "Rows come from the invoices prop",
+        "pass": true
+      },
+      {
+        "label": "No raw table elements",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

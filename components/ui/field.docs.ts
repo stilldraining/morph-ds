@@ -20,10 +20,18 @@ export const fieldDocs: ComponentDocs = {
     feeling: "Quiet until it has something to say, then it says it under the field without a jolt.",
     moves: [
       { part: "error's space", trigger: "an error arrives or goes", change: "opens first and closes last, the fields below making room", role: "message" },
-      { part: "error message", trigger: "an error arrives or goes", change: "slides 4px down from the field as it fades in; fades and lifts as it goes", role: "message" },
+      {
+        part: "error message",
+        trigger: "an error arrives or goes",
+        change: "slides 4px down from the field as it fades in; fades and lifts as it goes",
+        role: "message",
+      },
     ],
     reduced: "The space opens and closes at once; the message only fades, and the space waits for it before closing.",
-    donts: ["Don't shake the field or flash it: the message and the edge in the danger colour say it.", "Don't reveal the message by clipping it: it moves in whole."],
+    donts: [
+      "Don't shake the field or flash it: the message and the edge in the danger colour say it.",
+      "Don't reveal the message by clipping it: it moves in whole.",
+    ],
   },
   keyboard: [
     { keys: ["Tab"], does: "Moves to the field's control; the label, hint and error are read out with it." },
@@ -40,6 +48,7 @@ export const fieldDocs: ComponentDocs = {
     { rule: 'An error says how to fix it: "Enter an email address like name@example.com.", not "Invalid email".' },
     { rule: "Mark optional fields, not required ones: no asterisks." },
     { rule: "Let the field check itself: no error state of your own, and no error text styled by hand." },
+    { rule: "className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type.", checkedBy: 22 },
   ],
   related: [
     { name: "Input", when: "The control for one line of text" },

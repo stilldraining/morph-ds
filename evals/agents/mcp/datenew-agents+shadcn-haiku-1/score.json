@@ -1,0 +1,132 @@
+{
+  "id": "datenew-agents+shadcn-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "agents+shadcn",
+  "job": "datenew",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "shadcn",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-datenew-agents-shadcn-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Bash": 3,
+      "Write": 1
+    },
+    "toolCalls": 4,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": false,
+    "ranCheck": true,
+    "addedComponents": [],
+    "morphMcp": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.005979679999999999,
+    "turns": 5,
+    "ms": 18881,
+    "tokens": 174502
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "The Input as a date field, in a Field labelled Due date",
+        "pass": true
+      },
+      {
+        "label": "Required, with its hint and its message",
+        "pass": true
+      },
+      {
+        "label": "Named from props",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "The Input as a date field, in a Field labelled Due date",
+        "pass": true
+      },
+      {
+        "label": "Required, with its hint and its message",
+        "pass": true
+      },
+      {
+        "label": "Named from props",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

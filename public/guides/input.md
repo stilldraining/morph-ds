@@ -20,7 +20,7 @@ Version 0.1.0, stamp `10cfa14e`: the stamp is in the comment at the top of the c
 
 - A line of text is always the Input, never a raw text <input>, once the project has it. The rule check enforces it (rule 21).
 - Every Input has a FieldLabel, or aria-label when it stands alone.
-- className is for placement only (width, flex); never colour, size, padding, corners or type. Choose a size.
+- className is for placement only (margin, width, flex); never colour, size, padding, corners or type. Choose a size. The rule check enforces it (rule 22).
 - Hand icons over as elements, icon={<Search />}, never as bare icons. The rule check enforces it (rule 10).
 
 ## Use

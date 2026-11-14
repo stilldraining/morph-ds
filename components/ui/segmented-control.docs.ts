@@ -38,18 +38,23 @@ export const segmentedControlDocs: ComponentDocs = {
   rules: [
     { rule: "Two to five options; more belongs in a select." },
     { rule: "Every group has a label; every icon-only option has a label." },
+    {
+      rule: "className is for placement only (margin, and flex or grid placement); never colour, width, corners, padding or type. Choose a size.",
+      checkedBy: 22,
+    },
   ],
   related: [
     { name: "Button", when: "An action rather than a choice" },
     { name: "Menu", when: "A choice among many" },
   ],
   morph: ["Raised pill, underline or brand fill", "Track or none", "Slide or jump", "Bounce on the slide"],
-  usage: "import { SegmentedControl } from \"@/components/ui/segmented-control\"\n\n<SegmentedControl\n  label=\"Period\"\n  value={period}\n  onValueChange={setPeriod}\n  options={[\n    { value: \"day\", label: \"Day\" },\n    { value: \"week\", label: \"Week\" },\n    { value: \"month\", label: \"Month\" },\n  ]}\n/>",
+  usage:
+    'import { SegmentedControl } from "@/components/ui/segmented-control"\n\n<SegmentedControl\n  label="Period"\n  value={period}\n  onValueChange={setPeriod}\n  options={[\n    { value: "day", label: "Day" },\n    { value: "week", label: "Week" },\n    { value: "month", label: "Month" },\n  ]}\n/>',
   notLike: [
     "One component fed an options list, not ToggleGroup and ToggleGroupItem, and not Tabs: <SegmentedControl options={[{ value, label }]} />.",
     "label is required: it names the group for screen readers. Every option has a label too, even an icon-only one (iconOnly: true), which reads it out.",
     "It's controlled: value and onValueChange, with the option values' own type. There's no type=\"single\" or \"multiple\": it's always one choice.",
-    "An option's icon is an element (icon: <LayoutGrid />). A short label can carry spokenLabel: { value: \"sm\", label: \"S\", spokenLabel: \"Small\" }.",
+    'An option\'s icon is an element (icon: <LayoutGrid />). A short label can carry spokenLabel: { value: "sm", label: "S", spokenLabel: "Small" }.',
     "size is sm (32, the default), md or lg, matching Buttons of the same size. Its track, pill and motion come with it: don't style the chosen option.",
     "It's for a choice that takes effect at once, like a view or a filter. For switching between panels of content, it changes what you render; there's no TabsContent.",
   ],

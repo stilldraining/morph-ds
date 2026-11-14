@@ -28,7 +28,7 @@ export const planned: PlannedComponent[] = [
     name: "Alert dialog",
     summary: "A dialog that asks to confirm an action that can't be undone.",
     aliases: ["confirm dialog", "confirmation", "are you sure"],
-    jobs: ["confirm a destructive action"],
+    jobs: ["confirm a destructive action", "ask before deleting something"],
     until: "ask in place where the action is (the Button guide shows how)",
   },
   {

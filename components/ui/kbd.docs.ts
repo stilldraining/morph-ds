@@ -30,7 +30,10 @@ export const kbdDocs: ComponentDocs = {
   rules: [
     { rule: "Never put a Kbd in tertiary or disabled text.", checkedBy: 17 },
     { rule: 'Write shortcuts with keys and named keys ("mod", "shift"), so each computer shows its own.' },
-    { rule: "Don't restyle it: no colour, size or corner classes." },
+    {
+      rule: "className is for placement only (margin, and flex or grid placement); never colour, size or corners: it takes the colour of the text around it.",
+      checkedBy: 22,
+    },
   ],
   related: [
     { name: "Tooltip", when: "Naming a control and its shortcut" },
@@ -44,8 +47,8 @@ export const kbdDocs: ComponentDocs = {
   Save with <Kbd keys={["mod", "S"]} />, close with <Kbd>Esc</Kbd>.
 </p>`,
   notLike: [
-    "A shortcut is one Kbd with keys, not several Kbds joined by \"+\": <Kbd keys={[\"mod\", \"shift\", \"P\"]} />. There's no KbdGroup.",
-    "Write \"mod\" for the command key: it shows ⌘ on a Mac and Ctrl elsewhere. Don't detect the platform or write ⌘ yourself; shift, alt, ctrl, enter, esc, tab, space, backspace and the arrows are named keys too.",
+    'A shortcut is one Kbd with keys, not several Kbds joined by "+": <Kbd keys={["mod", "shift", "P"]} />. There\'s no KbdGroup.',
+    'Write "mod" for the command key: it shows ⌘ on a Mac and Ctrl elsewhere. Don\'t detect the platform or write ⌘ yourself; shift, alt, ctrl, enter, esc, tab, space, backspace and the arrows are named keys too.',
     "A single key as it reads can be children: <Kbd>Esc</Kbd>. Pass keys or children, not both.",
     "It takes the colour of the text around it, like an icon: put it in secondary or brighter text, and don't colour it. size=\"sm\" is for a 16px line, as in a tooltip; Tooltip's shortcut prop draws one for you.",
     "Leave platform out in product UI: it's for docs and tests.",

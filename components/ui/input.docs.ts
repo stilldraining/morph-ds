@@ -10,7 +10,7 @@ export const inputDocs: ComponentDocs = {
     "Inside a Field, with a FieldLabel. Where the purpose shows otherwise (a search box beside its button), on its own with aria-label.",
     "size: sm 32, md 40 (default), lg 48, the Button's heights, so a field and a button in one row line up.",
     'icon before the text (icon={<Search />}), prefix and suffix for text inside it ("https://", "kg"), and action for one ghost xs icon Button at the end, such as Clear.',
-    'type="password" brings its own show and hide button. disabled can\'t be used; readOnly is shown and selectable but can\'t be changed.',
+    "type=\"password\" brings its own show and hide button. disabled can't be used; readOnly is shown and selectable but can't be changed.",
   ],
   instead: [
     { when: "One choice out of a few", use: "Segmented control" },
@@ -20,8 +20,13 @@ export const inputDocs: ComponentDocs = {
   motion: {
     feeling: "Still. Only its colours answer: the edge brightens under the pointer and the ring appears with focus.",
     moves: [
-      { part: "edge and fill", trigger: "hover, invalid, disabled", change: "the edge and fill change colour", role: "transition-state" },
-      { part: "focus ring", trigger: "focus", change: "appears on the edge at once, in the danger colour while the field is invalid", role: "none: focus is instant" },
+      { part: "edge and fill", trigger: "hover, invalid, disabled", change: "the edge and fill change colour", role: "state" },
+      {
+        part: "focus ring",
+        trigger: "focus",
+        change: "appears on the edge at once, in the danger colour while the field is invalid",
+        role: "none",
+      },
     ],
     reduced: "Nothing changes: it only changes colour.",
     donts: ["Don't animate the ring or the field's size.", "No floating label: the label stays above."],
@@ -39,14 +44,15 @@ export const inputDocs: ComponentDocs = {
   rules: [
     { rule: "A line of text is always the Input, never a raw text <input>, once the project has it.", checkedBy: 21 },
     { rule: "Every Input has a FieldLabel, or aria-label when it stands alone." },
-    { rule: "className is for placement only (width, flex); never colour, size, padding, corners or type. Choose a size." },
+    { rule: "className is for placement only (margin, width, flex); never colour, size, padding, corners or type. Choose a size.", checkedBy: 22 },
     { rule: "Hand icons over as elements, icon={<Search />}, never as bare icons.", checkedBy: 10 },
   ],
   related: [
     { name: "Field", when: "Its label, hint and errors" },
     { name: "Button", when: "The form's submit, and the action inside a field" },
   ],
-  usage: 'import { Field, FieldLabel } from "@/components/ui/field"\nimport { Input } from "@/components/ui/input"\n\n<Field name="name">\n  <FieldLabel>Name</FieldLabel>\n  <Input required autoComplete="name" />\n</Field>',
+  usage:
+    'import { Field, FieldLabel } from "@/components/ui/field"\nimport { Input } from "@/components/ui/input"\n\n<Field name="name">\n  <FieldLabel>Name</FieldLabel>\n  <Input required autoComplete="name" />\n</Field>',
   apiNote: "Anything else passes to the <input>: type, required, minLength, pattern, value, onChange, autoComplete, placeholder…",
   contrast: [
     { label: "Text", fg: "fg-default", on: ["surface-2"], needs: 4.5 },

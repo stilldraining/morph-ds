@@ -24,6 +24,7 @@ Version 0.1.0, stamp `fd7cd53b`: the stamp is in the comment at the top of the c
 - At least three items; one or two actions are better shown as Buttons.
 - Use variant="danger" for destructive items, with a confirmation elsewhere when it can't be undone.
 - A shortcut shown in a menu must also work outside it; the menu only shows it.
+- className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type. The rule check enforces it (rule 22).
 
 ## Use
 
@@ -226,7 +227,7 @@ export function ListDisplay() {
 - Labels are secondary text: tertiary falls below 4.5:1 on surface 4.
 - Items are 32px with a mouse and grow to 44px on touch screens; a tap opens a submenu.
 - Keys: Enter: on the trigger, opens the menu on its first item (Space and ↓ too; ↑ opens on the last one that can be chosen). On an item, chooses it; ↑ + ↓: move between items, wrapping round. Disabled items can be reached, not chosen; Home: the first item; End, the last. A letter jumps to the next item starting with it; →: opens a submenu on its first item; ← closes it and returns to its item; Space: changes a tick or radio and leaves the menu open, so several can be set; Esc: closes this level and returns focus to what opened it. Tab closes every level and moves on.
-- Motion: grows out of its trigger: fades in from 96% and 4px toward the trigger, from the side it lands on (opening); the same, from the side it opens on (100ms of pointing, a click, or →); on at once, with no fade, so it keeps up with a fast hand (pointer or arrow keys); takes the pressed colour while held; on release the menu closes at once (pressing it); fades out; an open submenu goes with it (choosing, Esc, Tab or a click outside). With reduced motion: menus fade in and out where they rest; nothing grows or moves. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
+- Motion: grows out of its trigger: fades in from 96% and 4px toward the trigger, from the side it lands on (opening); the same, from the side it opens on (100ms of pointing, a click, or →); on at once, with no fade, so it keeps up with a fast hand (pointer or arrow keys); takes the pressed colour at once while held; on release the menu closes at once (pressing it); fades out; an open submenu goes with it (choosing, Esc, Tab or a click outside). With reduced motion: menus fade in and out where they rest; nothing grows or moves. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
 
 ## Related
 

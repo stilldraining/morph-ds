@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "registry:build": "npm run tokens:sync && shadcn build && node scripts/build-javascript.mjs",
+    "registry:build": "npm run tokens:sync && shadcn build && node scripts/build-javascript.mjs && node scripts/bundle-registry.mjs",
     "registry:test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-install.mjs",
     "registry:faults": "node scripts/test-faults.mjs",
     "morph-ds": "node cli/morph-ds.mjs",

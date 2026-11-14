@@ -8,7 +8,7 @@ export const toastDocs: ComponentDocs = {
   changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     'Confirming something the person just did ("Saved"), or a background event worth knowing ("Upload finished").',
-    "Put <Toaster /> once in the root layout, then call toast() from anywhere: toast(\"Saved\"), toast.success, toast.warning, toast.error.",
+    'Put <Toaster /> once in the root layout, then call toast() from anywhere: toast("Saved"), toast.success, toast.warning, toast.error.',
     "One quick action, such as Undo, that is safe to miss and possible somewhere else too.",
     "Never the only place the information lives: it leaves by itself.",
   ],
@@ -23,9 +23,20 @@ export const toastDocs: ComponentDocs = {
     moves: [
       { part: "toast", trigger: "arriving", change: "rises from the bottom edge into place, fading in", role: "notify" },
       { part: "toasts behind", trigger: "a newer one arrives", change: "step back as one: 12px up and 5% smaller each", role: "layout" },
+      { part: "words of toasts behind", trigger: "a newer one arrives; the stack fans out", change: "fade out, leaving the card's edge; back in when the stack opens", role: "fade" },
       { part: "stack", trigger: "hover or focus", change: "fans out into a list 8px apart, and closes again on leaving", role: "layout" },
-      { part: "toast", trigger: "time, close, Esc or its action", change: "fades as it drifts 24px back toward its edge; the rest close the gap", role: "notify" },
-      { part: "toast", trigger: "swipe on touch, or drag with a mouse", change: "follows the pointer; past 45px or flicked it carries on off the edge, otherwise springs back", role: "notify" },
+      {
+        part: "toast",
+        trigger: "time, close, Esc or its action",
+        change: "fades as it drifts 24px back toward its edge; the rest close the gap",
+        role: "notify",
+      },
+      {
+        part: "toast",
+        trigger: "swipe on touch, or drag with a mouse",
+        change: "follows the pointer; past 45px or flicked it carries on off the edge, otherwise springs back",
+        role: "notify",
+      },
     ],
     reduced: "Toasts fade in and out where they rest; the stack's moves and sizes change at once.",
     donts: [
@@ -50,6 +61,7 @@ export const toastDocs: ComponentDocs = {
     { rule: "A title of a few words; a description of one sentence at most." },
     { rule: "At most one action, and it must also be possible somewhere else." },
     { rule: "Errors that block a task belong by the thing that failed, not only in a toast." },
+    { rule: "className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type.", checkedBy: 22 },
   ],
   related: [
     { name: "Button", when: "The action and close buttons inside it" },
@@ -59,7 +71,7 @@ export const toastDocs: ComponentDocs = {
   morph: ["Deck, list or one at a time", "Neutral or tinted by kind", "Corner", "How far the stack steps back", "Bounce on arrival"],
   apiNote:
     "It's called, not placed: `toast(title, options?)`, or `toast.success`, `toast.warning` and `toast.error` with the same arguments, each returning the toast's id; `toast.dismiss(id?)` closes one, or every toast without an id. Options: `description` (a second line, in secondary text) and `action` (`{ label, onClick }`: one quick action such as Undo, safe to miss and possible somewhere else too). Plain toasts stay 5s, with an action 10s; an error stays until it's closed. `<Toaster />` goes once in the root layout; its one prop, `label`, names the region for screen readers (\"Notifications\" by default).",
-  usage: "import { toast } from \"@/components/ui/toast\"\n\ntoast(\"Link copied\")\ntoast.error(\"Couldn't send\", { description: \"You're offline.\" })",
+  usage: 'import { toast } from "@/components/ui/toast"\n\ntoast("Link copied")\ntoast.error("Couldn\'t send", { description: "You\'re offline." })',
   notLike: [
     "Sonner's shape: toast(title, options), toast.success, toast.warning, toast.error and toast.dismiss(id). There's no useToast hook, no toast({ title, variant }) object and no variant=\"destructive\".",
     "<Toaster /> goes once in the root layout, inside <MotionRoot>. Don't render it per page, and don't import Sonner.",

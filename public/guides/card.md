@@ -19,7 +19,7 @@ Version 0.1.0, stamp `b2600c05`: the stamp is in the comment at the top of the c
 ## Rules
 
 - A link card holds no other links or buttons. The rule check enforces it (rule 18).
-- Don't restyle its fill: it's see-through so it works on every surface.
+- className is for placement only (margin, width, and flex or grid placement); never its fill, edge, corners or padding: the see-through fill works on every surface. The rule check enforces it (rule 22).
 - Descriptions use secondary text or brighter.
 
 ## Use

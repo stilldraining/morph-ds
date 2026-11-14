@@ -8,7 +8,7 @@ export const tooltipDocs: ComponentDocs = {
   changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Naming an icon-only control, and showing its keyboard shortcut.",
-    "A few words of plain text. Wrap the one trigger: <Tooltip content=\"Copy\" shortcut={[\"mod\", \"C\"]}><Button ... /></Tooltip>.",
+    'A few words of plain text. Wrap the one trigger: <Tooltip content="Copy" shortcut={["mod", "C"]}><Button ... /></Tooltip>.',
     "Touch screens never see it, so it only ever repeats or adds to what is already on screen.",
   ],
   instead: [
@@ -44,6 +44,7 @@ export const tooltipDocs: ComponentDocs = {
     { rule: "Text only: nothing clickable inside, and never anything people need on touch." },
     { rule: "One trigger that takes focus. A disabled control can't show one." },
     { rule: "A few words: it wraps at 240px, and a second line is the limit." },
+    { rule: "className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type.", checkedBy: 22 },
   ],
   related: [
     { name: "Kbd", when: "The shortcut inside it" },
@@ -51,13 +52,14 @@ export const tooltipDocs: ComponentDocs = {
     { name: "Menu", when: "A list of actions from one control" },
   ],
   morph: ["Dark, light or brand fill", "An arrow or none", "The wait and the skip window", "Fade only, or rise"],
-  usage: "import { Pin } from \"lucide-react\"\nimport { Button } from \"@/components/ui/button\"\nimport { Tooltip } from \"@/components/ui/tooltip\"\n\n<Tooltip content=\"Pin to top\">\n  <Button variant=\"ghost\" icon={<Pin />} label=\"Pin to top\" />\n</Tooltip>",
+  usage:
+    'import { Pin } from "lucide-react"\nimport { Button } from "@/components/ui/button"\nimport { Tooltip } from "@/components/ui/tooltip"\n\n<Tooltip content="Pin to top">\n  <Button variant="ghost" icon={<Pin />} label="Pin to top" />\n</Tooltip>',
   notLike: [
-    "One component that wraps its trigger, with the text in content: <Tooltip content=\"…\"><Button …/></Tooltip>. There's no TooltipProvider, TooltipTrigger, TooltipContent or asChild; <MotionRoot> in the root layout already groups every tooltip.",
-    "A shortcut is the shortcut prop, keys as for Kbd (shortcut={[\"mod\", \"B\"]}): it draws a small Kbd. Don't put a Kbd in content.",
+    'One component that wraps its trigger, with the text in content: <Tooltip content="…"><Button …/></Tooltip>. There\'s no TooltipProvider, TooltipTrigger, TooltipContent or asChild; <MotionRoot> in the root layout already groups every tooltip.',
+    'A shortcut is the shortcut prop, keys as for Kbd (shortcut={["mod", "B"]}): it draws a small Kbd. Don\'t put a Kbd in content.',
     "The trigger is one element that takes focus, usually a Button. An icon-only Button keeps its own label; the tooltip doesn't replace it.",
     "content is a few words of plain text. Nothing clickable inside, no arrow, no delayDuration: it shows after 400ms and never on touch, so it can't be the only place something is said.",
-    "side is \"top\" (default), \"right\", \"bottom\" or \"left\"; align is \"start\", \"center\" or \"end\". It flips by itself when there's no room.",
+    'side is "top" (default), "right", "bottom" or "left"; align is "start", "center" or "end". It flips by itself when there\'s no room.',
   ],
   examples: [
     {

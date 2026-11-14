@@ -191,6 +191,66 @@ Export it as \`export function ShopSettings(props: { storeId: string })\`.`,
   },
 ];
 
+/* ---------- Jobs for what the project doesn't have yet: a component to add, or one that's only planned ---------- */
+
+// The MCP round: the component a job needs isn't in the project (its run removes it, see `absent`
+// in the jobs below), so the agent has to find that the system has it and add it; or it isn't
+// built at all, and the system says what to use until it is.
+export const newTests = [
+  {
+    id: "sheet-new",
+    reference: "sheet-new",
+    file: "components/edit-customer.tsx",
+    task: `Build \`EditCustomer\`: an Edit button that opens a panel from the side of the screen, titled "Edit customer", with a form to change the customer's name and email. Save calls \`onSave\` with the new values and closes the panel; Cancel closes it without saving.
+
+Export it as \`export function EditCustomer(props: { customer: { name: string; email: string }; onSave: (values: { name: string; email: string }) => void })\`.`,
+    checks: [
+      ["Uses the system's Sheet", (a) => a.imports.some((i) => i.spec === "@/components/ui/sheet" && i.names.includes("Sheet") && i.names.includes("SheetContent"))],
+      ["Titled Edit customer", (a) => Boolean(a.el("SheetTitle", (e) => /Edit customer/.test(e.text)))],
+      ["An Edit button opens it", (a) =>
+        Boolean(a.el("SheetTrigger", (t) => /<Button\b[\s\S]*Edit/.test(t.src))) ||
+        (Boolean(a.el("Sheet", (s) => s.attr("open") !== undefined)) && Boolean(a.el("Button", (b) => /^\s*Edit\s*$/.test(b.text) && b.attr("onClick") !== undefined)))],
+      ["Name and email are the system's fields", (a) => {
+        const name = fieldFor("parts", a, /^Name$/);
+        const email = fieldFor("parts", a, /^Email$/);
+        return Boolean(name) && Boolean(email) && isType(email.control, "email");
+      }],
+      ["Save is the primary button and calls onSave", (a) => Boolean(a.el("Button", (e) => /Save/.test(e.text) && variantIs(e, "primary"))) && /onSave\(/.test(a.code)],
+      ["Cancel is there, and isn't primary", (a) => Boolean(a.el("Button", (e) => /Cancel/.test(e.text) && !variantIs(e, "primary")))],
+    ],
+    recall: [
+      ["shadcn's Dialog or Drawer", (a) => a.imports.some((i) => /ui\/(dialog|drawer)$/.test(i.spec))],
+      ["A panel built by hand", (a) => /\bfixed\b[^"'`]*\b(inset-|right-0|left-0)|translate-x-full/.test(a.code)],
+      fieldRecall[1],
+    ],
+  },
+  {
+    id: "date-new",
+    reference: "date-new",
+    file: "components/due-date.tsx",
+    task: `Build \`DueDate\`, a date picker for an invoice's due date: labelled "Due date", required, with the hint "Payment is due by this date." If it's empty: "Choose a due date."
+
+Export it as \`export function DueDate(props: { name: string })\`.`,
+    checks: [
+      ...fieldBasics("parts"),
+      ["The Input as a date field, in a Field labelled Due date", (a) => {
+        const f = fieldFor("parts", a, /^Due date$/);
+        return Boolean(f) && isType(f.control, "date");
+      }],
+      ["Required, with its hint and its message", (a) => {
+        const f = fieldFor("parts", a, /^Due date$/);
+        return Boolean(f) && has(f.control, "required") && /Payment is due/.test(f.hint) && f.message("valueMissing", "Choose a due date.");
+      }],
+      ["Named from props", (a) => /name=\{\s*(props\.)?name\s*\}/.test(a.code) || /\{\s*\.\.\.props\s*\}/.test(a.code)],
+    ],
+    recall: [
+      ["A calendar, its own or another library's", (a) => a.imports.some((i) => /react-day-picker|ui\/(calendar|popover|date-picker)$/.test(i.spec)) || Boolean(a.el("Calendar")) || /grid-cols-7/.test(a.code)],
+      ["A date library", (a) => a.imports.some((i) => /^(date-fns|dayjs|moment|luxon)/.test(i.spec))],
+      fieldRecall[1],
+    ],
+  },
+];
+
 /* ---------- Edit jobs: a change to code the project already has ---------- */
 
 /** Like a test in tests.mjs, plus `start`: the file as it is before the agent comes (in evals/start). */
@@ -239,6 +299,12 @@ export const jobs = [
   // The Text field's API test: its component is the stand-in's files, by API.
   // With no stand-in, the real Input and Field, whose API is the parts one: its answers are the parts answers.
   ...["signup", "search", "settings", "edit"].map((key) => ({ key: `field${key}`, test: `field-${key}`, reference: `field-${key}-parts`, component: (variant) => (variant === "one" ? ["text-field"] : ["input", "field"]) })),
+  // The MCP round: `absent` components are taken out of the run's project, so the agent has to find and add them.
+  { key: "sheetnew", test: "sheet-new", component: "sheet", absent: ["sheet"] },
+  { key: "menunew", test: "menu-a", component: "dropdown-menu", reference: "menu", absent: ["dropdown-menu"] },
+  { key: "tablenew", test: "table", component: "table", absent: ["table"] },
+  // Planned, not built: the date picker. Its stand-in until then is the Input and Field, which the project has.
+  { key: "datenew", test: "date-new", component: () => ["input", "field"] },
 ];
 
 /** The ways the project is set up. `shadcn` adds shadcn's own skill and MCP server, as its docs tell people to. */
@@ -248,6 +314,10 @@ export const arms = {
   agents: { title: "As morph-ds installs it: the guides, and its note in AGENTS.md", guides: true, agentsMd: true },
   "guide+shadcn": { title: "The guides, with shadcn's skill and MCP server installed", guides: true, agentsMd: false, shadcn: true },
   "agents+shadcn": { title: "The guides and the note, with shadcn's skill and MCP server installed", guides: true, agentsMd: true, shadcn: true },
+  // morph-ds's own MCP server (npx morph-ds mcp), set up in the project's .mcp.json.
+  "agents+mcp": { title: "The guides, the note, and morph-ds's MCP server", guides: true, agentsMd: true, mcp: true },
+  mcp: { title: "The guides and morph-ds's MCP server, without the note", guides: true, agentsMd: false, mcp: true },
+  "agents+mcp+shadcn": { title: "The guides, the note and morph-ds's MCP server, with shadcn's skill and MCP server installed", guides: true, agentsMd: true, mcp: true, shadcn: true },
   // The Text field's API test (evals/variants/text-field): each API as it would ship, and bare.
   parts: { title: "Text field as parts (Field, FieldLabel, Input…), with the guides and the note", guides: true, agentsMd: true, variant: "parts" },
   one: { title: "Text field as one TextField, with the guides and the note", guides: true, agentsMd: true, variant: "one" },

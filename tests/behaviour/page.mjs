@@ -5,7 +5,7 @@ const path = "/components/button";
 
 const cases = [
   {
-    name: "the install pill's tooltip, and copying the prompt",
+    name: "the install line's tooltip, and copying the prompt",
     path,
     run: async (t) => {
       const shown = (text) => t.qa("[role=tooltip]").find((e) => e.textContent.startsWith(text) && t.rect(e).width > 0 && +getComputedStyle(e.parentElement).opacity > 0);
@@ -14,7 +14,7 @@ const cases = [
       await t.move(pr.left + 10, pr.top + pr.height / 2);
       const tip = await t.until(() => shown("Run this in your project"), 1500);
       await t.wait(250);
-      t.check("hovering the install pill shows its tooltip", !!tip);
+      t.check("hovering the install line shows its tooltip", !!tip);
       t.check("below it, lined up with its start edge", !!tip && t.near(t.rect(tip).top - pr.bottom, 6) && t.near(t.rect(tip).left, pr.left), tip && [t.rect(tip).top - pr.bottom, t.rect(tip).left - pr.left]);
       await t.move(5, 5);
       await t.click(t.byText("button", "Copy prompt"));
@@ -25,7 +25,7 @@ const cases = [
     },
   },
   {
-    name: "the AI menu's View as Markdown is a link to the guide, in a new tab",
+    name: "the AI menu: View as Markdown is a link to the guide, and Connect over MCP copies the server's setup",
     path,
     run: async (t) => {
       const chevron = t.q('[aria-label="More ways to hand this to an AI"]');
@@ -40,6 +40,17 @@ const cases = [
       await t.press("Escape");
       await t.until(() => !t.q("[role=menu]"), 1500);
       t.check("Esc closes the menu, focus back on its button", !t.q("[role=menu]") && document.activeElement === chevron, t.active());
+      // Connect over MCP copies the server's setup, ready for .mcp.json, and says where it goes.
+      await t.click(chevron);
+      await t.wait(300);
+      await t.click(t.byText("[role=menuitem]", "Connect over MCP"));
+      const setup = await navigator.clipboard.readText().catch(() => "");
+      let parsed = null;
+      try {
+        parsed = JSON.parse(setup);
+      } catch {}
+      t.check("Connect over MCP copies the server's setup, as .mcp.json takes it", parsed?.mcpServers?.["morph-ds"]?.args?.join(" ") === "morph-ds mcp", setup.slice(0, 80));
+      t.check("and a toast says where to paste it", !!(await t.until(() => t.qa("[data-toast]").find((e) => e.textContent.includes("MCP setup copied") && e.textContent.includes(".mcp.json")), 1500)));
     },
   },
   {
@@ -56,6 +67,7 @@ const cases = [
       // It holds every state's label (so its width never changes) and shows the current one: innerText is what can be seen.
       const stateTrigger = t.qa("button[aria-haspopup=menu]").find((b) => t.rect(b).width > 0 && b.textContent.includes("Pressed"));
       const shownState = () => stateTrigger.innerText.trim();
+      const width = t.rect(stateTrigger).width;
       await t.click(stateTrigger);
       await t.wait(400);
       await t.click(t.byText("[role=menuitemradio]", "Hover"));
@@ -68,6 +80,8 @@ const cases = [
       await t.click(t.q('[aria-label="Next state"]'));
       await t.wait(200);
       t.check("the next-state button moves on", shownState() === "Pressed", shownState());
+      // Its reserve holds every state's name: as wide as the widest, whatever it shows.
+      t.check("the state button never changes width", t.rect(stateTrigger).width === width && width < 96, [width, t.rect(stateTrigger).width]);
     },
   },
   {
@@ -87,7 +101,19 @@ const cases = [
         saved = localStorage.getItem("morph-ds:package-manager");
       } catch {}
       t.check("and remembers it", saved === "npm", saved);
+      // The one-line install command at the top follows the same choice, and copies it.
+      const line = t.qa("code.truncate").find((c) => c.textContent.includes("morph-ds add button"));
+      t.check("the install line at the top follows it", line?.textContent === "$ npx morph-ds add button", line?.textContent);
+      line.scrollIntoView({ block: "center" });
+      await t.wait(300);
+      await t.click(t.q('[aria-label="Copy the command"]', line.closest("span.h-control-sm")));
+      const copied = await navigator.clipboard.readText().catch(() => "");
+      t.check("its copy button copies the command, without the $", copied === "npx morph-ds add button", copied);
+      const toastEl = await t.until(() => t.qa("[data-toast]").find((e) => e.textContent.includes("Command copied") && e.textContent.includes("terminal")), 1500);
+      t.check("and a toast says where to paste it", !!toastEl);
       const how = group("How to install");
+      how.scrollIntoView({ block: "center" });
+      await t.wait(300);
       await t.click(t.byText("[role=radio]", "Manual", how));
       await t.wait(300);
       t.check("Manual lists the files to copy", t.qa("code").some((c) => c.textContent === "components/ui/button.tsx"));
@@ -121,6 +147,69 @@ const cases = [
       await t.press("Escape");
       await t.until(() => !t.q("[role=dialog]"), 1500);
       t.check("Esc closes it, focus back on its button", !t.q("[role=dialog]") && document.activeElement === open, t.active());
+    },
+  },
+  {
+    name: "phones: the tools button takes the on look while a tool is on",
+    path,
+    width: 390,
+    height: 844,
+    run: async (t) => {
+      const tools = t.qa('[aria-label="Preview tools"]').find((b) => t.rect(b).width > 0);
+      const fill = () => getComputedStyle(tools).backgroundColor;
+      const rest = fill();
+      tools.scrollIntoView({ block: "center" });
+      await t.wait(300);
+      await t.click(tools);
+      await t.wait(400);
+      await t.click(t.byText("[role=menuitemcheckbox]", "Slow motion"));
+      await t.until(() => !t.q("[role=menu]"), 1500);
+      await t.move(5, 5);
+      await t.wait(400);
+      const on = fill();
+      t.check("a tool on: the button takes the selected tint", on !== rest && tools.className.includes("bg-brand-subtle"), [rest, on]);
+      t.check("still a menu button, not a toggle", tools.getAttribute("aria-haspopup") === "menu" && !tools.hasAttribute("aria-pressed"));
+      await t.click(tools);
+      await t.wait(400);
+      await t.click(t.byText("[role=menuitemcheckbox]", "Slow motion"));
+      await t.until(() => !t.q("[role=menu]"), 1500);
+      await t.move(5, 5);
+      await t.wait(400);
+      t.check("every tool off: back to rest", fill() === rest, fill());
+    },
+  },
+  {
+    name: "phones: the API and Keyboard tables stack their rows, and the steps' numbers stand above their titles",
+    path,
+    width: 390,
+    height: 844,
+    run: async (t) => {
+      const api = t.q("#api table");
+      const row = t.q("tbody tr", api);
+      t.check("the API table stacks: rows are blocks, the header kept for screen readers", getComputedStyle(api).display === "block" && getComputedStyle(row).display === "flex" && getComputedStyle(t.q("thead", api)).position === "absolute");
+      const names = t.qa("td span[aria-hidden]", row).filter((s) => t.rect(s).width > 0).map((s) => s.textContent);
+      t.check("each fact sits beside its column's name", names.join(",") === "Type,Default", names);
+      const bare = t.qa("tbody tr", api).find((r) => t.q('[data-stacked="hide"]', r));
+      t.check("a prop with no default leaves the dash out", !!bare && t.rect(t.q('[data-stacked="hide"]', bare)).height === 0);
+      t.check("nothing scrolls sideways", document.documentElement.scrollWidth === innerWidth, document.documentElement.scrollWidth);
+      const keys = t.q("#keyboard tbody tr");
+      t.check("the Keyboard table stacks too: the keys, then what they do", getComputedStyle(keys).display === "flex" && t.near(t.rect(keys.children[1]).top - t.rect(keys.children[0]).bottom, 4));
+      const step = t.q("#installation ol > li");
+      const number = t.q("span[aria-hidden]", step);
+      t.check("a step's number stands above its title, on the same edge", t.near(t.rect(number).left, t.rect(t.q("h3", step)).left) && t.rect(number).bottom < t.rect(t.q("h3", step)).top);
+    },
+  },
+  {
+    name: "wide screens: the tables are tables, and the steps' numbers hang in the margin",
+    path,
+    width: 1600,
+    height: 1000,
+    run: async (t) => {
+      const api = t.q("#api table");
+      t.check("the API table is a table, its columns on the page's grid", getComputedStyle(api).display === "table" && t.qa("thead th", api).slice(0, 3).map((th) => Math.round(t.rect(th).width)).join(",") === "168,248,112");
+      t.check("the stacked names are hidden", t.qa("td span[aria-hidden]", api).every((s) => t.rect(s).width === 0));
+      const step = t.q("#installation ol > li");
+      t.check("a step's number hangs 40px left of its title, which shares the heading's edge", t.near(t.rect(t.q("h3", step)).left - t.rect(t.q("span[aria-hidden]", step)).left, 40) && t.near(t.rect(t.q("h3", step)).left, t.rect(t.q("#installation h2")).left));
     },
   },
   {

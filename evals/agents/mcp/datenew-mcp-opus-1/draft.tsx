@@ -1,0 +1,14 @@
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+
+// Date picker is planned in morph-ds; until it exists, a date Input inside a Field.
+export function DueDate({ name }: { name: string }) {
+  return (
+    <Field name={name}>
+      <FieldLabel>Due date</FieldLabel>
+      <FieldDescription>Payment is due by this date.</FieldDescription>
+      <Input type="date" name={name} required />
+      <FieldError match="valueMissing">Choose a due date.</FieldError>
+    </Field>
+  );
+}

@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { CodeBlock } from "@/components/ui/code-block";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { installCommands } from "@/lib/install";
 
 import { pages } from "../pages";
-import { AiHandoff, InstallCommand } from "./page-actions";
+import { AiHandoff } from "./page-actions";
 import { Sections } from "./sections";
 import { Stage } from "./stage";
 
@@ -54,7 +56,13 @@ async function Page({ params }: { params: PageProps<"/components/[name]">["param
         <p className="max-w-reading text-body-md text-fg-secondary">{docs.summary}</p>
       </header>
       <div className="mt-section flex flex-wrap items-center justify-between gap-related">
-        <InstallCommand slug={name} />
+        <CodeBlock
+          line
+          commands={installCommands(name)}
+          label="Install"
+          hint="Run this in your project's terminal. It adds the code to your project, ready to use."
+          copiedNote="Paste it into your project's terminal."
+        />
         <AiHandoff name={docs.name} slug={name} guide={guide} />
       </div>
 

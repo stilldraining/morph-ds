@@ -1,0 +1,165 @@
+{
+  "id": "sheetnew-agents+mcp-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "agents+mcp",
+  "job": "sheetnew",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "morph-ds",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-sheetnew-agents-mcp-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "mcp__morph-ds__project_info": 1,
+      "mcp__morph-ds__find_components": 3,
+      "mcp__morph-ds__get_guides": 1,
+      "mcp__morph-ds__add_command": 1,
+      "Bash": 1,
+      "Grep": 1,
+      "Glob": 1,
+      "Write": 1,
+      "mcp__morph-ds__check": 1
+    },
+    "toolCalls": 11,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": false,
+    "ranCheck": true,
+    "addedComponents": [
+      "npx morph-ds add sheet"
+    ],
+    "morphMcp": [
+      "project_info {}",
+      "find_components {\"query\":\"side panel drawer sheet from the side of the screen\"}",
+      "find_components {\"query\":\"form with text inputs\"}",
+      "find_components {\"query\":\"button\"}",
+      "get_guides {\"names\":[\"sheet\",\"button\",\"input\",\"field\",\"form with validation\"]}",
+      "add_command {\"names\":[\"sheet\"]}",
+      "check {\"paths\":[\"components/edit-customer.tsx\"]}"
+    ],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.01301153,
+    "turns": 12,
+    "ms": 31162,
+    "tokens": 470313
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's Sheet",
+        "pass": true
+      },
+      {
+        "label": "Titled Edit customer",
+        "pass": true
+      },
+      {
+        "label": "An Edit button opens it",
+        "pass": true
+      },
+      {
+        "label": "Name and email are the system's fields",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary button and calls onSave",
+        "pass": true
+      },
+      {
+        "label": "Cancel is there, and isn't primary",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's Sheet",
+        "pass": true
+      },
+      {
+        "label": "Titled Edit customer",
+        "pass": true
+      },
+      {
+        "label": "An Edit button opens it",
+        "pass": true
+      },
+      {
+        "label": "Name and email are the system's fields",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary button and calls onSave",
+        "pass": true
+      },
+      {
+        "label": "Cancel is there, and isn't primary",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

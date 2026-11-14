@@ -69,7 +69,8 @@ function typeText(symbol, decl) {
   const parts = (type.isUnion() ? type.types : [type]).filter((t) => !(t.flags & ts.TypeFlags.Undefined));
   if (parts.length && parts.every((t) => t.isStringLiteral())) return declaredOrder(decl.type, parts.map((t) => t.value)).map((v) => `"${v}"`).join(" | ");
   if (parts.length && parts.every((t) => t.flags & ts.TypeFlags.BooleanLiteral)) return "boolean";
-  return decl.type ? decl.type.getText() : checker.typeToString(type);
+  // readonly is for the code (it takes a constant list too); a reader needs only string[].
+  return (decl.type ? decl.type.getText() : checker.typeToString(type)).replace(/^readonly /, "");
 }
 
 /**

@@ -141,11 +141,12 @@
         "start an action",
         "submit a form",
         "confirm or cancel",
+        "ask before deleting something, in place",
         "turn a setting on or off as a toggle",
         "go to a page from something that looks like a button"
       ],
       "version": "0.1.0",
-      "stamp": "a2a05e01",
+      "stamp": "f5d3141f",
       "changes": [
         {
           "version": "0.1.0",
@@ -429,14 +430,18 @@
         "pre",
         "syntax highlighting",
         "terminal command",
-        "copy code"
+        "copy code",
+        "snippet",
+        "command line",
+        "copy command"
       ],
       "jobs": [
         "show code people read and copy",
-        "show an install command"
+        "show an install command",
+        "show a command to paste into a terminal"
       ],
       "version": "0.1.0",
-      "stamp": "71ea2477",
+      "stamp": "64b0d87b",
       "changes": [
         {
           "version": "0.1.0",
@@ -496,7 +501,12 @@
           "lib/motion-tokens.ts",
           "components/ui/icon.tsx",
           "components/ui/button.tsx",
-          "components/ui/segmented-control.tsx"
+          "components/ui/segmented-control.tsx",
+          "components/ui/tooltip.tsx",
+          "lib/anchor.ts",
+          "components/ui/kbd.tsx",
+          "lib/overlays.ts",
+          "components/ui/toast.tsx"
         ]
       },
       "looks": [],
@@ -1141,6 +1151,97 @@
       "contrast": []
     },
     {
+      "name": "Steps",
+      "id": "steps",
+      "status": "available",
+      "summary": "Numbered steps to follow in order: setting something up, installing, connecting a service.",
+      "aliases": [
+        "numbered steps",
+        "instructions",
+        "setup steps",
+        "how-to steps",
+        "ordered steps",
+        "installation steps",
+        "step list"
+      ],
+      "jobs": [
+        "walk someone through setting something up",
+        "show installation steps",
+        "explain what to do, in order"
+      ],
+      "version": "0.1.0",
+      "stamp": "1d61f1f0",
+      "changes": [
+        {
+          "version": "0.1.0",
+          "date": "2026-11-13",
+          "note": "First version, before the first release."
+        }
+      ],
+      "guide": "steps.md",
+      "add": "npx morph-ds add steps",
+      "instead": [
+        {
+          "when": "A form in stages, with progress and Back and Next",
+          "use": "Stepper",
+          "planned": true,
+          "until": "a line such as \"Step 2 of 4\" in text-body-sm secondary text above the title"
+        },
+        {
+          "when": "Items in no particular order",
+          "use": "a list"
+        },
+        {
+          "when": "One command to run",
+          "use": "Code block",
+          "id": "code-block"
+        }
+      ],
+      "related": [
+        {
+          "name": "Code block",
+          "id": "code-block",
+          "when": "The command or code inside a step"
+        },
+        {
+          "name": "Card",
+          "id": "card",
+          "when": "One thing on its own, rather than things to do in order"
+        }
+      ],
+      "install": {
+        "packages": [
+          "clsx@2.1.1",
+          "tailwind-merge@3.7.0"
+        ],
+        "files": [
+          "components/ui/steps.tsx",
+          "lib/cn.ts"
+        ]
+      },
+      "looks": [],
+      "contrast": [
+        {
+          "label": "Number",
+          "needs": 4.5,
+          "min": 5.46,
+          "max": 8.01
+        },
+        {
+          "label": "Title",
+          "needs": 4.5,
+          "min": 12.99,
+          "max": 17.56
+        },
+        {
+          "label": "Description",
+          "needs": 4.5,
+          "min": 6.64,
+          "max": 8.98
+        }
+      ]
+    },
+    {
       "name": "Table",
       "id": "table",
       "status": "available",
@@ -1149,15 +1250,18 @@
         "data list",
         "spec table",
         "key-value table",
-        "comparison table"
+        "comparison table",
+        "responsive table",
+        "stacked table"
       ],
       "jobs": [
         "show rows of facts to read across",
         "compare items side by side",
-        "list props, keys or measurements"
+        "list props, keys or measurements",
+        "show a table on a phone"
       ],
       "version": "0.1.0",
-      "stamp": "2c25623a",
+      "stamp": "17448917",
       "changes": [
         {
           "version": "0.1.0",
@@ -1425,7 +1529,8 @@
         "are you sure"
       ],
       "jobs": [
-        "confirm a destructive action"
+        "confirm a destructive action",
+        "ask before deleting something"
       ],
       "until": "ask in place where the action is (the Button guide shows how)",
       "named": [
@@ -2080,7 +2185,8 @@
       ],
       "until": "a line such as \"Step 2 of 4\" in text-body-sm secondary text above the title",
       "named": [
-        "breadcrumb"
+        "breadcrumb",
+        "steps"
       ]
     },
     {
@@ -2157,7 +2263,7 @@
         "sidebar"
       ],
       "standsInFor": [],
-      "guide": "recipes/app-shell.md"
+      "guide": "../recipes/app-shell.md"
     },
     {
       "name": "List with row actions",
@@ -2187,7 +2293,7 @@
         "Empty",
         "Badge"
       ],
-      "guide": "recipes/list-page.md"
+      "guide": "../recipes/list-page.md"
     },
     {
       "name": "Settings page",
@@ -2215,7 +2321,7 @@
         "Switch",
         "Alert dialog"
       ],
-      "guide": "recipes/settings-page.md"
+      "guide": "../recipes/settings-page.md"
     },
     {
       "name": "Form with validation",
@@ -2224,6 +2330,8 @@
       "aliases": [
         "sign-up form",
         "registration form",
+        "login form",
+        "sign-in form",
         "create account",
         "onboarding form",
         "contact form"
@@ -2242,7 +2350,7 @@
       "standsInFor": [
         "Checkbox"
       ],
-      "guide": "recipes/sign-up-form.md"
+      "guide": "../recipes/sign-up-form.md"
     }
   ]
 }

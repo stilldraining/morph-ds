@@ -23,6 +23,7 @@ Version 0.1.0, stamp `b8ae8efd`: the stamp is in the comment at the top of the c
 - Every sheet has a SheetTitle, even when it's visually obvious.
 - Put the actions in SheetFooter, the main one last; Cancel wraps in SheetClose.
 - One sheet at a time: don't open a sheet from a sheet.
+- className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type. The rule check enforces it (rule 22).
 
 ## Use
 

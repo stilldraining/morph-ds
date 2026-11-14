@@ -18,11 +18,12 @@ export const buttonGroupDocs: ComponentDocs = {
   ],
   motion: {
     feeling: "One control. Each part lights on its own; nothing pulls apart.",
-    moves: [
-      { part: "each part", trigger: "hover and press", change: "its own fill, on the state role; no shrink, so a join never opens", role: "state" },
-    ],
+    moves: [{ part: "each part", trigger: "hover and press", change: "its own fill, on the state role; no shrink, so a join never opens", role: "Button's" }],
     reduced: "Nothing moves; colours still change.",
-    donts: ["Don't shrink a joined part on press.", "Don't turn the arrow of a split button when its menu opens: it keeps its pressed fill, like every menu trigger."],
+    donts: [
+      "Don't shrink a joined part on press.",
+      "Don't turn the arrow of a split button when its menu opens: it keeps its pressed fill, like every menu trigger.",
+    ],
   },
   keyboard: [{ keys: ["Tab"], does: "Moves from part to part, as separate buttons." }],
   accessibility: [
@@ -33,6 +34,7 @@ export const buttonGroupDocs: ComponentDocs = {
   rules: [
     { rule: "Give it a label." },
     { rule: "Every part one variant and one size; no ghost groups." },
+    { rule: "className is for placement only (margin, and flex or grid placement); its parts' look comes from their variant and size.", checkedBy: 22 },
   ],
   related: [
     { name: "Button", when: "Each part" },
@@ -40,9 +42,10 @@ export const buttonGroupDocs: ComponentDocs = {
     { name: "Segmented control", when: "Choosing one of a few options" },
   ],
   morph: ["Joined, or a small gap between parts", "The join line's strength"],
-  usage: "import { Button } from \"@/components/ui/button\"\nimport { ButtonGroup } from \"@/components/ui/button-group\"\n\n<ButtonGroup label=\"Text alignment\">\n  <Button size=\"sm\">Left</Button>\n  <Button size=\"sm\">Centre</Button>\n  <Button size=\"sm\">Right</Button>\n</ButtonGroup>",
+  usage:
+    'import { Button } from "@/components/ui/button"\nimport { ButtonGroup } from "@/components/ui/button-group"\n\n<ButtonGroup label="Text alignment">\n  <Button size="sm">Left</Button>\n  <Button size="sm">Centre</Button>\n  <Button size="sm">Right</Button>\n</ButtonGroup>',
   notLike: [
-    "label is required: it names the group for screen readers (role=\"group\"). Each icon-only Button inside still has its own label.",
+    'label is required: it names the group for screen readers (role="group"). Each icon-only Button inside still has its own label.',
     "Its children are the system's Buttons, all the same variant and size: secondary, primary or danger. Not ghost: a ghost button has no edge to join, so put ghost buttons side by side in a flex row with gap-related instead.",
     "The joins, inner corners and focus ring come with it. Don't remove its corners or edges, pull its parts together with negative margins, or add a ButtonGroupSeparator; there's no ButtonGroupText and no orientation.",
     "A split button is a Button and a DropdownMenu whose trigger is an icon-only Button with ChevronDown, side by side in one ButtonGroup.",

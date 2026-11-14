@@ -1,7 +1,7 @@
 {
   "name": "morph-ds",
   "version": "0.1.0",
-  "description": "Adds the morph-ds design system's components to a project: npx morph-ds add button",
+  "description": "Adds the morph-ds design system's components to a project, checks the code against its rules, and serves it to AI tools over MCP: npx morph-ds add button",
   "type": "module",
   "bin": {
     "morph-ds": "./morph-ds.mjs"
@@ -11,7 +11,10 @@
     "agents-md.mjs",
     "rules.mjs",
     "stamp.mjs",
-    "guide-sections.mjs"
+    "guide-sections.mjs",
+    "registry.mjs",
+    "mcp.mjs",
+    "registry"
   ],
   "engines": {
     "node": ">=20"

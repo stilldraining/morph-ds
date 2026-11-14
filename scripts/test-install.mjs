@@ -499,13 +499,15 @@ const results = await Promise.all(
 
 /* ---------- morph-ds check, in every project morph-ds set up ---------- */
 // Fresh, it passes: the system's own files (the ui folder, its helpers in lib) aren't the project's
-// code, so only the project's own files are checked. Then a file of product code that breaks five
-// rules fails it, each problem named by its rule and line; rule 19 reads the JSX with the project's
-// TypeScript, so a project without TypeScript is told it wasn't checked. Rule 21 holds it to the
-// components the project has: a raw text input, where Input is installed, but not a checkbox.
-const planted = `import { Table, TableBody } from "@/components/ui/table";
+// code, so only the project's own files are checked. Then a file of product code that breaks nine
+// rules fails it, each problem named by its rule and line; rules 19, 22, 23 and 24 read the JSX
+// with the project's TypeScript, so a project without TypeScript is told they weren't checked.
+// Rule 21 holds it to the components the project has: a raw text input, where Input is
+// installed, but not a checkbox.
+const planted = `import { Button } from "@/components/ui/button";
+import { Table, TableBody } from "@/components/ui/table";
 
-export function Planted() {
+export function Planted({ router }) {
   return (
     <div className="bg-zinc-900 text-sm p-7">
       <Table>
@@ -513,6 +515,8 @@ export function Planted() {
       </Table>
       <input type="email" aria-label="Email" />
       <input type="checkbox" aria-label="Remember me" />
+      <Button variant="primary" className="h-12">Save</Button>
+      <Button variant="primary" onClick={() => router.push("/next")}>Next</Button>
     </div>
   );
 }
@@ -538,10 +542,16 @@ const checks = await Promise.all(
       writeFileSync(join(where, file), planted);
       const caught = await attempt(where, ["check"]);
       const parsed = !setup.expect.javascript;
-      const want = [`${file}:5  rule 3`, `${file}:5  rule 12`, `${file}:5  rule 7`, ...(parsed ? [`${file}:6  rule 19`] : []), `${file}:9  rule 21`];
-      if (caught.status !== 1 || want.some((w) => !caught.output.includes(w)) || caught.output.includes(`${file}:10`) || !caught.output.includes(`${want.length} problems in 1 file`))
+      const want = [
+        `${file}:6  rule 3`,
+        `${file}:6  rule 12`,
+        `${file}:6  rule 7`,
+        ...(parsed ? [`${file}:7  rule 19`, `${file}:12  rule 22`, `${file}:13  rule 23`, `${file}:13  rule 24`] : []),
+        `${file}:10  rule 21`,
+      ];
+      if (caught.status !== 1 || want.some((w) => !caught.output.includes(w)) || caught.output.includes(`${file}:11`) || !caught.output.includes(`${want.length} problems in 1 file`))
         failures.push(`it doesn't catch the planted file's ${want.length} problems, and only those:\n${caught.output}`);
-      if (parsed === caught.output.includes("weren't checked")) failures.push(`it ${parsed ? "says" : "doesn't say"} that rules 17 to 19 weren't checked:\n${caught.output}`);
+      if (parsed === caught.output.includes("weren't checked")) failures.push(`it ${parsed ? "says" : "doesn't say"} that rules 17 to 19 and 22 to 24 weren't checked:\n${caught.output}`);
       // --json: the same problems as data, each pointing to a guide section here that names it.
       const asJson = await attempt(where, ["check", "--json"]);
       let result = null;
@@ -576,6 +586,128 @@ const checks = await Promise.all(
     }),
 );
 const checkFailures = checks.filter(([, f]) => f.length);
+
+/* ---------- morph-ds mcp, in every project morph-ds set up, and before there's one ---------- */
+/**
+ * A session with morph-ds's MCP server, as a host runs it: started in the project, spoken to one
+ * JSON-RPC message per line. Every line it writes must be one of those messages; anything else on
+ * its stdout would break the host.
+ */
+function mcpSession(where, args = []) {
+  const child = spawn(process.execPath, [cli, "mcp", ...args], { cwd: where, stdio: ["pipe", "pipe", "pipe"] });
+  const waiting = new Map();
+  const stray = [];
+  let buffer = "";
+  let stderr = "";
+  child.stderr.on("data", (d) => (stderr += d));
+  child.stdout.on("data", (d) => {
+    buffer += d;
+    for (let i; (i = buffer.indexOf("\n")) >= 0; ) {
+      const line = buffer.slice(0, i);
+      buffer = buffer.slice(i + 1);
+      let message = null;
+      try {
+        message = JSON.parse(line);
+      } catch {}
+      if (message?.jsonrpc !== "2.0") stray.push(line);
+      else if (waiting.has(message.id)) waiting.get(message.id)(message);
+      else stray.push(line);
+    }
+  });
+  let next = 1;
+  const send = (line) => child.stdin.write(line + "\n");
+  const ask = (method, params) =>
+    new Promise((resolve, reject) => {
+      const id = next++;
+      const timer = setTimeout(() => reject(new Error(`no answer to ${method} in 30s; stderr: ${stderr}`)), 30000);
+      waiting.set(id, (message) => {
+        clearTimeout(timer);
+        waiting.delete(id);
+        resolve(message);
+      });
+      send(JSON.stringify({ jsonrpc: "2.0", id, method, ...(params && { params }) }));
+    });
+  /** A tool's text, and whether it came back as an error. */
+  const tool = async (name, args = {}) => {
+    const answer = await ask("tools/call", { name, arguments: args });
+    return { text: answer.result?.content?.[0]?.text ?? "", isError: Boolean(answer.result?.isError), error: answer.error };
+  };
+  const start = async (protocolVersion = "2025-06-18") => {
+    const init = await ask("initialize", { protocolVersion, capabilities: {}, clientInfo: { name: "registry-test", version: "0" } });
+    send(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }));
+    return init;
+  };
+  const close = async () => {
+    child.stdin.end();
+    const status = await new Promise((resolve) => (child.exitCode !== null ? resolve(child.exitCode) : child.on("close", resolve)));
+    return { status, stray: [...stray, ...(buffer.trim() ? [buffer] : [])], stderr };
+  };
+  return { ask, send, tool, start, close };
+}
+/** The text after the note morph-ds puts above a guide it hands over. */
+const guideText = (text) => text.replace(/^<!-- [^\n]* -->\n\n/, "");
+const lf = (text) => text.replace(/\r\n/g, "\n").trim();
+const catalogue = JSON.parse(readFileSync(join(base, "public/r/catalog.json"), "utf8"));
+
+const mcpChecks = await Promise.all(
+  setups
+    .filter((setup) => !setup.add)
+    .map(async (setup) => {
+      const where = join(setup.dir, setup.runIn ?? "");
+      const failures = [];
+      const mcp = mcpSession(where);
+      try {
+        const init = await mcp.start();
+        const listed = await mcp.ask("tools/list");
+        const names = listed.result?.tools?.map((t) => t.name).sort().join(" ");
+        if (init.result?.protocolVersion !== "2025-06-18" || !init.result?.instructions || init.result.instructions.length > 4096) failures.push(`initialize doesn't answer in the client's version with instructions under 4,096 characters:\n${JSON.stringify(init)}`);
+        if (names !== "add_command check find_components get_guides project_info") failures.push(`it doesn't list its five tools: ${names}`);
+        if (!listed.result?.tools?.every((t) => t.annotations?.readOnlyHint === true)) failures.push("a tool isn't marked read-only");
+
+        // project_info is morph-ds info --json, and sees every component added here, each as added.
+        const info = await mcp.tool("project_info");
+        const fromCli = JSON.parse((await attempt(where, ["info", "--json"])).stdout);
+        const seen = JSON.parse(info.text);
+        const uiHere = relative(where, join(setup.dir, setup.expect.ui)).replaceAll("\\", "/");
+        const guided = readdirSync(join(setup.dir, setup.expect.ui)).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, "")).sort();
+        if (JSON.stringify(seen) !== JSON.stringify(fromCli)) failures.push(`project_info isn't what morph-ds info --json says:\n${info.text}`);
+        if (seen.ui !== uiHere || seen.language !== (setup.expect.javascript ? "javascript" : "typescript") || seen.components.map((c) => c.name).sort().join() !== guided.join())
+          failures.push(`project_info doesn't see the ${guided.length} components in ${uiHere}:\n${info.text}`);
+        if (seen.components.some((c) => c.edited || c.mismatched)) failures.push(`project_info says a component was changed or doesn't match its guide, fresh:\n${info.text}`);
+
+        // A guide comes from beside the component added here: the file itself, or just the sections asked for.
+        const buttonGuide = read(join(setup.dir, setup.expect.ui, "button.md"));
+        const whole = await mcp.tool("get_guides", { names: ["button"] });
+        if (lf(guideText(whole.text)) !== lf(buttonGuide)) failures.push(`get_guides button isn't the guide beside the Button here:\n${whole.text.slice(0, 400)}`);
+        const rules = await mcp.tool("get_guides", { names: ["Button"], sections: ["rules"] });
+        if (!rules.text.includes("\n## Rules\n") || rules.text.includes("\n## Use\n") || !rules.text.includes("# Button")) failures.push(`get_guides with sections: ["rules"] doesn't give just the Rules after the opening lines:\n${rules.text}`);
+        // Another name finds the component; a recipe's guide is the one the registry serves.
+        const byAlias = await mcp.tool("get_guides", { names: ["drawer"], sections: ["use"] });
+        if (!byAlias.text.includes("# Sheet") || !byAlias.text.includes(`In morph-ds, "drawer" is the Sheet.`)) failures.push(`get_guides drawer doesn't give the Sheet's guide, saying that's what a drawer is here:\n${byAlias.text.slice(0, 300)}`);
+        const recipe = catalogue.recipes[0];
+        const recipeGuide = await mcp.tool("get_guides", { names: [recipe.name] });
+        if (lf(guideText(recipeGuide.text)) !== lf(read(join(base, "public/recipes", `${recipe.id}.md`)))) failures.push(`get_guides "${recipe.name}" isn't the recipe's guide:\n${recipeGuide.text.slice(0, 300)}`);
+
+        // check is morph-ds check --json.
+        const checked = await mcp.tool("check");
+        const checkedCli = (await attempt(where, ["check", "--json"])).stdout;
+        if (checked.isError || JSON.stringify(JSON.parse(checked.text)) !== JSON.stringify(JSON.parse(checkedCli))) failures.push(`check isn't what morph-ds check --json says:\n${checked.text}`);
+
+        // find_components and add_command know what's here, what's planned, and how this project runs morph-ds.
+        const found = await mcp.tool("find_components", { query: "drawer" });
+        if (!found.text.split("\n").find((l) => l.startsWith("- "))?.startsWith(`- **Sheet** (added here: ${uiHere}/sheet.${setup.expect.javascript ? "jsx" : "tsx"}`)) failures.push(`find_components drawer doesn't put the Sheet added here first:\n${found.text}`);
+        const command = await mcp.tool("add_command", { names: ["drawer", "dialog"] });
+        if (!command.text.includes("npx morph-ds add sheet\n") || !command.text.includes(`In morph-ds, "drawer" is the Sheet.`) || !command.text.includes("Sheet is already added") || !command.text.includes("Dialog is planned"))
+          failures.push(`add_command doesn't give the command, say the Sheet is already added and the Dialog planned:\n${command.text}`);
+      } catch (error) {
+        failures.push(`the session broke: ${error.message}`);
+      }
+      const { stray } = await mcp.close();
+      if (stray.length) failures.push(`it wrote something other than its answers on stdout:\n${stray.join("\n")}`);
+      return [setup, failures];
+    }),
+);
+const mcpFailures = mcpChecks.filter(([, f]) => f.length);
 
 /* ---------- morph-ds's edges: wrong input and projects it can't serve fail clearly; the project's own files are respected ---------- */
 /** Runs morph-ds and returns how it ended, without failing the test (node itself, so no shell and no quoting). */
@@ -818,6 +950,95 @@ const edgeCases = [
     const later = await attempt(dir, ["add", "button", "--registry", registryUrl, "--skip-install"], { MORPH_DS_ANSWER: "y" });
     return later.status === 0 && existsSync(join(dir, "components/ui/button.tsx")) && !existsSync(join(dir, "AGENTS.md")) && !later.output.includes("--agents-md");
   }],
+  // The registry morph-ds carries: the one built here, used when nothing names another.
+  ["the registry inside morph-ds is the one built here, file for file", async () => {
+    const carried = join(base, "cli/registry");
+    const same = (folder) => {
+      const here = readdirSync(join(base, "public", folder)).sort();
+      return here.join() === readdirSync(join(carried, folder)).sort().join() && here.every((f) => readFileSync(join(base, "public", folder, f)).equals(readFileSync(join(carried, folder, f))));
+    };
+    return existsSync(carried) && same("r") && same("recipes");
+  }],
+  ["with no registry named, add uses the one morph-ds carries, and the files are the same", async () => {
+    const dir = project("registry-test-carried", plain("registry-test-carried", false));
+    const r = await attempt(dir, ["add", "button", "--skip-install", "--no-agents-md"]);
+    const plainOne = setups.find((s) => s.name === "registry-test-plain").dir;
+    return r.status === 0 && read(join(dir, "components/ui/button.tsx")) === read(join(plainOne, "components/ui/button.tsx")) && read(join(dir, "components/ui/button.md")) === read(join(plainOne, "components/ui/button.md"));
+  }],
+  ["info --json reads a project, and says what stops it as JSON", async () => {
+    const r = await attempt(tmpdir(), ["info", "--json", `--cwd=${edges}`]);
+    const empty = mkdtempSync(join(tmpdir(), "registry-test-empty-"));
+    projects.push(empty);
+    const none = await attempt(empty, ["info", "--json"]);
+    const info = JSON.parse(r.stdout);
+    const error = JSON.parse(none.stdout);
+    return r.status === 0 && info.ok === true && info.ui === "components/ui" && none.status === 1 && error.ok === false && error.error.includes("tsconfig.json");
+  }],
+  // The MCP server before there's a project: it still finds and serves the system, from the registry.
+  ["before there's a project, the MCP finds components, serves guides from the registry and the add command, and says what it can't do", async () => {
+    const empty = mkdtempSync(join(tmpdir(), "registry-test-mcp-empty-"));
+    projects.push(empty);
+    const mcp = mcpSession(empty);
+    await mcp.start();
+    const found = await mcp.tool("find_components", { query: "modal" });
+    const sheet = await mcp.tool("get_guides", { names: ["sheet"] });
+    const builtSheet = built.sheet.files.find((f) => f.path.endsWith(".md")).content;
+    const info = await mcp.tool("project_info");
+    const check = await mcp.tool("check");
+    const command = await mcp.tool("add_command", { names: ["toast"] });
+    const { stray, status } = await mcp.close();
+    return (
+      found.text.includes("**Dialog** (planned, not built yet)") && found.text.includes("Until it exists:") &&
+      lf(guideText(sheet.text)) === lf(builtSheet) && sheet.text.includes("isn't added to this project yet") &&
+      !info.isError && info.text.includes("There's no project here") &&
+      check.isError && check.text.includes("tsconfig.json") &&
+      command.text.includes("npx morph-ds add toast") && command.text.includes("can't read the project here yet") &&
+      !stray.length && status === 0
+    );
+  }],
+  ["in a JavaScript project, the MCP hands over a guide not yet added with its examples in JavaScript", async () => {
+    const dir = project("registry-test-mcp-js", { "package.json": { name: "registry-test-mcp-js", private: true }, "jsconfig.json": { compilerOptions: { paths: { "@/*": ["./*"] } } }, "app/globals.css": sheet });
+    const mcp = mcpSession(dir);
+    await mcp.start();
+    const guide = await mcp.tool("get_guides", { names: ["button"] });
+    await mcp.close();
+    const builtGuide = built.button.files.find((f) => f.path.endsWith(".md"));
+    return lf(guideText(guide.text)) === lf(builtGuide.javascript.content) && guide.text.includes("```jsx") && !guide.text.includes("```tsx");
+  }],
+  ["started with --registry, the MCP reads that registry, and the add command names it, run the way the project's package manager runs things", async () => {
+    const dir = project("registry-test-mcp-registry", { ...plain("registry-test-mcp-registry", false), "pnpm-lock.yaml": "lockfileVersion: '9.0'\n" });
+    const mcp = mcpSession(dir, ["--registry", registryUrl]);
+    await mcp.start();
+    const info = JSON.parse((await mcp.tool("project_info")).text);
+    const command = await mcp.tool("add_command", { names: ["button"] });
+    await mcp.close();
+    return info.registry.template === registryUrl && info.registry.from === "--registry" && command.text.includes(`pnpm dlx morph-ds add button --registry ${registryUrl}`);
+  }],
+  ["the MCP answers the protocol's mistakes as the protocol says, in the client's version or its own newest", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "registry-test-mcp-protocol-"));
+    projects.push(dir);
+    const mcp = mcpSession(dir);
+    const old = await mcp.start("2024-11-05");
+    const unknownMethod = await mcp.ask("resources/list");
+    const unknownTool = await mcp.ask("tools/call", { name: "add", arguments: {} });
+    const badArgs = await mcp.tool("get_guides", { names: "button" });
+    const extra = await mcp.tool("find_components", { query: "x", limit: 3 });
+    const ping = await mcp.ask("ping");
+    mcp.send("{not json");
+    const after = await mcp.ask("ping");
+    const { stray, status } = await mcp.close();
+    const newer = mcpSession(dir);
+    const future = await newer.start("2099-01-01");
+    await newer.close();
+    // The one stray line is the parse error's answer, which has no request id to wait on.
+    const parseError = stray.length === 1 && JSON.parse(stray[0]).error?.code === -32700;
+    return (
+      old.result.protocolVersion === "2024-11-05" && future.result.protocolVersion === "2025-11-25" &&
+      unknownMethod.error?.code === -32601 && unknownTool.error?.code === -32602 &&
+      badArgs.isError && badArgs.text.includes("list") && extra.isError && extra.text.includes("limit") &&
+      ping.result && after.result && parseError && status === 0
+    );
+  }],
 ];
 console.log("morph-ds's edges:");
 const edgeFailures = [];
@@ -833,7 +1054,8 @@ const failed = results.filter(([, r]) => r.failures.length);
 for (const [setup, r] of failed) console.error(`\nThe install with ${setup.label} doesn't work:\n  ${r.failures.join("\n  ")}`);
 if (edgeFailures.length) console.error(`\nmorph-ds gets these wrong:\n  ${edgeFailures.join("\n  ")}`);
 for (const [setup, f] of checkFailures) console.error(`\nmorph-ds check, with ${setup.label}:\n  ${f.join("\n  ")}`);
-if (failed.length || edgeFailures.length || checkFailures.length) finish(1);
+for (const [setup, f] of mcpFailures) console.error(`\nmorph-ds mcp, with ${setup.label}:\n  ${f.join("\n  ")}`);
+if (failed.length || edgeFailures.length || checkFailures.length || mcpFailures.length) finish(1);
 for (const [setup, r] of results) {
   const works = setup.expect.javascript ? "it's plain JavaScript that links and runs, the Button renders" : "it type-checks";
   console.log(
@@ -841,6 +1063,9 @@ for (const [setup, r] of results) {
   );
 }
 console.log(`\nmorph-ds check, in all ${checks.length} projects morph-ds set up: passes fresh, with the system's own files left out, and catches a planted file's problems by rule and line.`);
+console.log(
+  `\nmorph-ds mcp, in all ${mcpChecks.length} projects morph-ds set up: its five read-only tools see what info and check see, hand over the guides beside the components (or just the sections asked for) and the recipes, find by other names, and give the add command; nothing but its answers on stdout.`,
+);
 console.log(`\nmorph-ds gets all ${edgeCases.length} of its edges right: wrong input and projects it can't serve fail clearly, nothing lands outside the project, and the project's stylesheet keeps its form.`);
 console.log(`${seconds(started)} in all.`);
 if (version !== shadcnVersion) console.log(`To move to it, set shadcnVersion in lib/install.ts and shadcn in package.json to ${version}.`);

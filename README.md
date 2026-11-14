@@ -21,11 +21,11 @@ npm run behaviour:test  # after a build: every component's behaviour in a real b
 | --- | --- |
 | `tokens:sync` | Regenerates the `theme` item in `registry.json` from `app/globals.css`. `registry:build` runs it for you. |
 | `tokens:check` | Fails if `registry.json` is stale, if any color pair misses its WCAG threshold on the neutral or the violet-tinted surfaces, or if a type size is off the 4px grid or a type role points at a token that does not exist. |
-| `rules:check` | Fails on pure black, shadows outside the depth channel, rings, raw or arbitrary colors, color tokens used with the wrong kind of utility, `dark:` variants, clickable `<div>`s, disallowed imports (including `framer-motion`, and `motion/react` outside a `"use client"` file), off-grid spacing, size-named radius, z-index numbers, icons not rendered through `<Icon>`, type outside the rules (components use roles only; nobody uses Tailwind's sizes or arbitrary values), an interactive pattern not built on Base UI, and a raw `<table>` or text `<input>` in product code where the system has the component. The full list is the twenty-one rules in `public/llms.txt`. |
+| `rules:check` | Fails on pure black, shadows outside the depth channel, rings, raw or arbitrary colors, color tokens used with the wrong kind of utility, `dark:` variants, clickable `<div>`s, disallowed imports (including `framer-motion`, and `motion/react` outside a `"use client"` file), off-grid spacing, size-named radius, z-index numbers, icons not rendered through `<Icon>`, type outside the rules (components use roles only; nobody uses Tailwind's sizes or arbitrary values), an interactive pattern not built on Base UI, a raw `<table>` or text `<input>` in product code where the system has the component, a system component restyled through its className, a second primary button in a view, and navigation done by a click handler instead of a link. The full list is the twenty-four rules in `public/llms.txt`. |
 | `classes:check` | After `npx next build`, fails if a token class used in source is missing from the built CSS, or looks like a misspelled token name. Tailwind otherwise drops unknown classes without an error. |
 | `typecheck` | Runs `next typegen` first, so it works on a fresh clone. |
 | `registry:test` | Installs every component into blank projects, side by side: with morph-ds into a plain project, a T3 app, an app with folders of its own, a monorepo and a JavaScript project, and with the pinned shadcn CLI into a plain one. Proves each: every file in the project's own folders with its imports through the project's aliases, the packages in the right package.json, type-checks (in the JavaScript project: plain JavaScript that links and runs, and the Button renders), every token class builds, and AGENTS.md has morph-ds's note where it was asked for. Fails first if a JavaScript copy in `public/r` is missing or stale. Also tries morph-ds on wrong input and on projects it can't serve. |
-| `registry:faults` | Proves the install checks still catch what they were built for: 49 faults written one at a time into morph-ds, its JavaScript converter, the built registry or the docs, each of which must fail its check with the words that say why. About ten minutes; run it when morph-ds, its converter or `registry:test` change. `-- <word>` runs only the faults whose names hold it. |
+| `registry:faults` | Proves the install checks still catch what they were built for: 64 faults written one at a time into morph-ds, its JavaScript converter, the built registry or the docs, each of which must fail its check with the words that say why. About half an hour; run it when morph-ds, its converter or `registry:test` change. `-- <word>` runs only the faults whose names hold it. |
 | `morph-ds` | Runs the system's own install command from this repository: `npm run morph-ds -- add button --cwd ../my-app`. |
 | `behaviour:test` | After `npx next build`, drives every component in a real browser on its bench in `app/test`, the component page, and every recipe on its page in `app/recipes`, and fails on any broken expectation. |
 | `guides:build` | Regenerates the components' AI guides (`public/guides`) from their code, and their list in llms.txt. |
@@ -56,7 +56,7 @@ With the system's own command, `cli/morph-ds.mjs` (the `morph-ds` package, not y
 npx morph-ds add button
 ```
 
-Until the registry is hosted, name it in that project's `components.json`, or pass `--registry`:
+morph-ds carries the registry it was built with, so it needs no address. To install from another (this repository's dev server, say), name it in the project's `components.json`, or pass `--registry`:
 
 ```json
 "registries": { "@morph-ds": "http://localhost:3000/r/{name}.json" }
@@ -71,6 +71,14 @@ npx morph-ds check
 ```
 
 The first time it sets a project up, morph-ds asks whether to add a short note to the project's `AGENTS.md`, the file AI coding tools read when they start, telling them the project uses morph-ds and to read each component's guide before using it. In the agent tests (`npm run evals:agents`) that note took agents from 54 right answers in 60 to 60 in 60, and it held with shadcn's own skill and MCP server installed in the project: no agent with the note used them. `--agents-md` adds it without asking, `--no-agents-md` leaves it out, and later installs keep it up to date without touching the rest of the file. Claude Code reads `AGENTS.md` only when a project has no `CLAUDE.md`, so in a project that has one, morph-ds also adds an `@AGENTS.md` import to it; otherwise Claude Code would never see the note.
+
+AI tools that speak MCP can also reach the system through morph-ds's own server, which only reads: it finds what to use for a job (built, added here, or planned, with what to use until then) and the recipes for whole screens, hands over guides or just the sections asked for, gives the add command, and runs the check. Add it to the project, in Claude Code:
+
+```bash
+claude mcp add --scope project morph-ds -- npx morph-ds mcp
+```
+
+It reads the project in the folder the tool starts it in; `--cwd <folder>` points it elsewhere. It's a layer over the note, the guides and the check, which work without it.
 
 TypeScript is recommended, since the types catch mistakes, but a JavaScript project works too: with `"tsx": false` in its `components.json`, or a `jsconfig.json` and no `tsconfig.json`, it gets every file as `.jsx` or `.js`, and each guide with JavaScript examples. `npm run registry:build` makes those copies (`scripts/build-javascript.mjs`): the types are cut out where they stand, everything else stays as written, and each copy is checked to be the same program as Babel's own conversion, which shadcn's CLI uses.
 

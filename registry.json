@@ -983,7 +983,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "A table for reading: a hairline frame, the header on a faint band, hairline dividers, no row hover. Never squeezes below 480px; scrolls sideways inside its frame. Header cells set their own scope. Every table needs a TableCaption or aria-label.",
+      "description": "A table for reading: a hairline frame, the header on a faint band, hairline dividers, no row hover. Never squeezes below 480px: scrolls sideways inside its frame, or with stack=\"form\" | \"4xl\" stacks each row into a block by its own width (names beside facts, descriptions below). Header cells set their own scope. Every table needs a TableCaption or aria-label.",
       "registryDependencies": [
         "@morph-ds/theme",
         "@morph-ds/cn"
@@ -1196,10 +1196,30 @@
       ]
     },
     {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "Steps",
+      "description": "Numbered steps to follow in order: <Steps> around <Step title description>, numbers from the order in a 24px circle beside each title. hang puts the numbers in the margin from md (above each title below md). Still: it never moves.",
+      "registryDependencies": [
+        "@morph-ds/theme",
+        "@morph-ds/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/steps.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/steps.md",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code block",
-      "description": "Code to read and copy, coloured on the server by Shiki with the system's --code-* syntax tokens: <CodeBlock code lang title highlight lineNumbers peek />, install commands that switch package manager (remembered), and inline <Code>. A see-through lift card with a file-name header and copy (the icon crossfades to a tick); long code peeks 12 lines with Show all on the layout role. Under Next's cacheComponents, render it inside \"use cache\".",
+      "description": "Code to read and copy, coloured on the server by Shiki with the system's --code-* syntax tokens: <CodeBlock code lang title highlight lineNumbers peek />, install commands that switch package manager (remembered), a one-line form for a command (line, with label, hint and copy), and inline <Code>. A see-through lift card with a file-name header and copy (the icon crossfades to a tick; copiedNote adds a toast saying where to paste); long code peeks 12 lines with Show all on the layout role. Under Next's cacheComponents, render it inside \"use cache\".",
       "dependencies": [
         "lucide-react@1.50.0",
         "motion@14.0.0",
@@ -1212,7 +1232,9 @@
         "@morph-ds/motion",
         "@morph-ds/icon",
         "@morph-ds/button",
-        "@morph-ds/segmented-control"
+        "@morph-ds/segmented-control",
+        "@morph-ds/tooltip",
+        "@morph-ds/toast"
       ],
       "files": [
         {

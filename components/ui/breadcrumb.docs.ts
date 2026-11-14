@@ -20,7 +20,10 @@ export const breadcrumbDocs: ComponentDocs = {
     reduced: "The same: only colour changes.",
     donts: ["Don't animate the trail when the page changes: it's read, not watched."],
   },
-  keyboard: [{ keys: ["Tab"], does: "Moves through the links, with the focus ring." }, { keys: ["Enter"], does: "Follows a link." }],
+  keyboard: [
+    { keys: ["Tab"], does: "Moves through the links, with the focus ring." },
+    { keys: ["Enter"], does: "Follows a link." },
+  ],
   accessibility: [
     'A navigation landmark labelled "Breadcrumb", with the trail as an ordered list.',
     "Separators are hidden from screen readers; the current page is plain text marked as the current page.",
@@ -30,17 +33,19 @@ export const breadcrumbDocs: ComponentDocs = {
   rules: [
     { rule: "The last item is the current page; don't give it an href." },
     { rule: "Keep it off surface 4 (menus, popovers)." },
+    { rule: "className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type.", checkedBy: 22 },
   ],
   related: [
     { name: "Sidebar", when: "Moving around the whole app" },
     { name: "Menu", when: "Will hold the folded middle of a long trail" },
   ],
   morph: ["Separator: slash, chevron or dot", "The current page's brightness"],
-  usage: "import { Breadcrumb } from \"@/components/ui/breadcrumb\"\n\n<Breadcrumb\n  items={[\n    { label: \"Library\", href: \"/library\" },\n    { label: \"Albums\", href: \"/library/albums\" },\n    { label: \"Blue Train\" },\n  ]}\n/>",
+  usage:
+    'import { Breadcrumb } from "@/components/ui/breadcrumb"\n\n<Breadcrumb\n  items={[\n    { label: "Library", href: "/library" },\n    { label: "Albums", href: "/library/albums" },\n    { label: "Blue Train" },\n  ]}\n/>',
   notLike: [
     "It's one component fed an items list: <Breadcrumb items={[...]} />. There's no BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator or BreadcrumbEllipsis, and no asChild.",
     "Each item is { label, href? }, top level first. The last item is the current page: give it no href, and don't mark it yourself; it's plain text with aria-current=\"page\".",
-    "The nav landmark, its \"Breadcrumb\" label, the ordered list and the separators come with it. Don't wrap it in a <nav> or write separators or a ChevronRight.",
+    'The nav landmark, its "Breadcrumb" label, the ordered list and the separators come with it. Don\'t wrap it in a <nav> or write separators or a ChevronRight.',
     "Its links are plain <a> elements; there's no link component prop and no render function per item.",
     "It sets its own type (text-body-sm) and colours. Don't pass text sizes or colours; className is for placement, such as space below it.",
     "In a narrow container it shows one link back to the parent instead of the trail: don't build a mobile version.",

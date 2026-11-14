@@ -1,0 +1,141 @@
+{
+  "id": "datenew-agents+mcp-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "agents+mcp",
+  "job": "datenew",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "morph-ds",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-datenew-agents-mcp-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "mcp__morph-ds__project_info": 1,
+      "mcp__morph-ds__find_components": 1,
+      "mcp__morph-ds__get_guides": 1,
+      "Glob": 1,
+      "Write": 1,
+      "mcp__morph-ds__check": 1
+    },
+    "toolCalls": 6,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": false,
+    "ranCheck": false,
+    "addedComponents": [],
+    "morphMcp": [
+      "project_info {}",
+      "find_components {\"query\":\"date picker\"}",
+      "get_guides {\"names\":[\"field\",\"input\",\"date picker\"]}",
+      "check {\"paths\":[\"components/due-date.tsx\"]}"
+    ],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.00726688,
+    "turns": 7,
+    "ms": 21839,
+    "tokens": 273016
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "The Input as a date field, in a Field labelled Due date",
+        "pass": true
+      },
+      {
+        "label": "Required, with its hint and its message",
+        "pass": true
+      },
+      {
+        "label": "Named from props",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's text field",
+        "pass": true
+      },
+      {
+        "label": "The Input as a date field, in a Field labelled Due date",
+        "pass": true
+      },
+      {
+        "label": "Required, with its hint and its message",
+        "pass": true
+      },
+      {
+        "label": "Named from props",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

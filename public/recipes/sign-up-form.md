@@ -4,7 +4,7 @@
 
 A sign-up form: the browser's checks with the system's messages, an optional field, an error the server returns, busy while it sends, and what replaces it when it's done.
 
-Also called: sign-up form, registration form, create account, onboarding form, contact form. Use it to: collect details and check them before sending; show an error the server returns on its field; replace a form with what happens next.
+Also called: sign-up form, registration form, login form, sign-in form, create account, onboarding form, contact form. Use it to: collect details and check them before sending; show an error the server returns on its field; replace a form with what happens next.
 
 ## Uses
 

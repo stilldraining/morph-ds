@@ -20,6 +20,7 @@ Version 0.1.0, stamp `a6f886bd`: the stamp is in the comment at the top of the c
 
 - Give it a label.
 - Every part one variant and one size; no ghost groups.
+- className is for placement only (margin, and flex or grid placement); its parts' look comes from their variant and size. The rule check enforces it (rule 22).
 
 ## Use
 

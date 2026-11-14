@@ -21,10 +21,15 @@ export const dropdownMenuDocs: ComponentDocs = {
   motion: {
     feeling: "Quick to open, quick to read, out of the way the moment you choose.",
     moves: [
-      { part: "menu", trigger: "opening", change: "grows out of its trigger: fades in from 96% and 4px toward the trigger, from the side it lands on", role: "reveal" },
+      {
+        part: "menu",
+        trigger: "opening",
+        change: "grows out of its trigger: fades in from 96% and 4px toward the trigger, from the side it lands on",
+        role: "reveal",
+      },
       { part: "submenu", trigger: "100ms of pointing, a click, or →", change: "the same, from the side it opens on", role: "reveal" },
       { part: "highlight", trigger: "pointer or arrow keys", change: "on at once, with no fade, so it keeps up with a fast hand", role: "none" },
-      { part: "item", trigger: "pressing it", change: "takes the pressed colour while held; on release the menu closes at once", role: "state" },
+      { part: "item", trigger: "pressing it", change: "takes the pressed colour at once while held; on release the menu closes at once", role: "none" },
       { part: "menu", trigger: "choosing, Esc, Tab or a click outside", change: "fades out; an open submenu goes with it", role: "reveal" },
     ],
     reduced: "Menus fade in and out where they rest; nothing grows or moves.",
@@ -34,7 +39,10 @@ export const dropdownMenuDocs: ComponentDocs = {
     ],
   },
   keyboard: [
-    { keys: ["Enter"], does: "On the trigger, opens the menu on its first item (Space and ↓ too; ↑ opens on the last one that can be chosen). On an item, chooses it." },
+    {
+      keys: ["Enter"],
+      does: "On the trigger, opens the menu on its first item (Space and ↓ too; ↑ opens on the last one that can be chosen). On an item, chooses it.",
+    },
     { keys: ["↑", "↓"], does: "Move between items, wrapping round. Disabled items can be reached, not chosen." },
     { keys: ["Home"], does: "The first item; End, the last. A letter jumps to the next item starting with it." },
     { keys: ["→"], does: "Opens a submenu on its first item; ← closes it and returns to its item." },
@@ -52,6 +60,7 @@ export const dropdownMenuDocs: ComponentDocs = {
     { rule: "At least three items; one or two actions are better shown as Buttons." },
     { rule: 'Use variant="danger" for destructive items, with a confirmation elsewhere when it can\'t be undone.' },
     { rule: "A shortcut shown in a menu must also work outside it; the menu only shows it." },
+    { rule: "className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type.", checkedBy: 22 },
   ],
   related: [
     { name: "Button", when: "The trigger, and actions that don't need a menu" },
@@ -59,14 +68,15 @@ export const dropdownMenuDocs: ComponentDocs = {
     { name: "Breadcrumb", when: "Will fold long trails into a Menu" },
   ],
   morph: ["Highlight at once, fading or sliding", "Blink or dim on choosing", "Inset and item height", "Bounce on opening"],
-  usage: "import { Ellipsis } from \"lucide-react\"\nimport { Button } from \"@/components/ui/button\"\nimport { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from \"@/components/ui/dropdown-menu\"\n\n<DropdownMenu>\n  <DropdownMenuTrigger>\n    <Button variant=\"ghost\" icon={<Ellipsis />} label=\"Comment actions\" />\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align=\"end\">\n    <DropdownMenuItem onSelect={reply}>Reply</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>",
+  usage:
+    'import { Ellipsis } from "lucide-react"\nimport { Button } from "@/components/ui/button"\nimport { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"\n\n<DropdownMenu>\n  <DropdownMenuTrigger>\n    <Button variant="ghost" icon={<Ellipsis />} label="Comment actions" />\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align="end">\n    <DropdownMenuItem onSelect={reply}>Reply</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>',
   notLike: [
     "DropdownMenuTrigger wraps one of the system's Buttons, like Tooltip: <DropdownMenuTrigger><Button …/></DropdownMenuTrigger>. There's no asChild, and the trigger isn't a button itself.",
     "Items run their action through onSelect, not onClick, and the menu closes after. An icon is the icon prop, an element (icon={<Pencil />}), not a child.",
-    "A destructive item is variant=\"danger\", not \"destructive\". A shortcut is the shortcut prop, keys as for Kbd (shortcut={[\"mod\", \"E\"]}); there's no DropdownMenuShortcut, and it's only shown: make the keys work yourself.",
+    'A destructive item is variant="danger", not "destructive". A shortcut is the shortcut prop, keys as for Kbd (shortcut={["mod", "E"]}); there\'s no DropdownMenuShortcut, and it\'s only shown: make the keys work yourself.',
     "There's no inset prop and no DropdownMenuPortal: every label starts at the same edge, and a tick or radio shows at the row's end.",
     "Ticks and radios are controlled: DropdownMenuCheckboxItem takes checked and onCheckedChange; DropdownMenuRadioGroup takes value and onValueChange, and each DropdownMenuRadioItem a value. They leave the menu open.",
-    "A disabled item says why in its description: <DropdownMenuItem disabled description=\"Only owners can archive\">.",
+    'A disabled item says why in its description: <DropdownMenuItem disabled description="Only owners can archive">.',
     "For going to a page, an item takes href; for a value in a form, a select (planned).",
   ],
   examples: [

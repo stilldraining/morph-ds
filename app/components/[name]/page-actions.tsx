@@ -4,52 +4,24 @@ import { ChevronDown, Copy, FileText, Plug, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
-import { CopyButton } from "@/components/ui/code-block-frame";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
-import { Tooltip } from "@/components/ui/tooltip";
 import { installCommand } from "@/lib/install";
 
-/** After a copy, says what to do with it. The note matters more than the tick: people copy to paste somewhere. */
-export function copiedToast(copied: boolean, title: string, description: string) {
-  if (copied) toast(title, { description });
-  else toast.error("Couldn't copy", { description: "The browser blocked the clipboard here." });
-}
+/**
+ * The MCP server's setup, as Claude Code's .mcp.json and Cursor's mcp.json take it: morph-ds
+ * serves the guides, the catalogue and the check to the AI tool (npx morph-ds mcp).
+ */
+const mcpSetup = JSON.stringify({ mcpServers: { "morph-ds": { command: "npx", args: ["morph-ds", "mcp"] } } }, null, 2);
 
+/** Copies, then says what to do with it. The note matters more than the tick: people copy to paste somewhere. */
 async function copy(text: string, title: string, description: string) {
   try {
     await navigator.clipboard.writeText(text);
-    copiedToast(true, title, description);
+    toast(title, { description });
   } catch {
-    copiedToast(false, title, description);
+    toast.error("Couldn't copy", { description: "The browser blocked the clipboard here." });
   }
-}
-
-/** The install command, in a pill: what it is, the command, and a copy button. */
-export function InstallCommand({ slug }: { slug: string }) {
-  const command = installCommand(slug);
-  return (
-    // One line always: on a narrow screen the command trims with an ellipsis; copying still copies all of it.
-    <span className="inline-flex h-control-sm max-w-full min-w-0 items-center gap-related rounded-control border border-line-subtle bg-lift pl-3 whitespace-nowrap">
-      <Tooltip content="Run this in your project's terminal. It adds the code to your project, ready to use." side="bottom" align="start">
-        <span tabIndex={0} className="inline-flex min-w-0 items-center gap-related rounded-inline outline-none focus-ring">
-          {/* "Install" and the "$" are interface, not the command: the arrow cursor, and a
-              hand-selected command copies without them. */}
-          <span className="cursor-default text-label-sm text-fg-tertiary select-none">Install</span>
-          <code className="truncate text-code-sm text-fg-default">
-            <span className="cursor-default text-fg-tertiary select-none">$ </span>
-            {command}
-          </code>
-        </span>
-      </Tooltip>
-      {/* The tick, like the code's copy button, and the toast saying where to paste it. */}
-      <CopyButton
-        text={command}
-        label="Copy the command"
-        onCopy={(copied) => copiedToast(copied, "Command copied", "Paste it into your project's terminal.")}
-      />
-    </span>
-  );
 }
 
 /**
@@ -64,6 +36,7 @@ export function AiHandoff({ name, slug, guide }: { name: string; slug: string; g
     `remember, follow the guide.\n\n${guide}`;
   const copyPrompt = () => copy(prompt, "Prompt copied", "Paste it into Claude Code, Codex, Cursor or v0.");
   const copyGuide = () => copy(guide, "Guide copied", "Paste it into your AI tool, or save it beside the component.");
+  const copyMcp = () => copy(mcpSetup, "MCP setup copied", "Paste it into .mcp.json in your project (Claude Code), or your tool's MCP settings.");
   return (
     // One control: the prompt, and its menu of other ways in.
     <ButtonGroup label="Hand this to an AI">
@@ -85,7 +58,7 @@ export function AiHandoff({ name, slug, guide }: { name: string; slug: string; g
           <DropdownMenuItem icon={<FileText />} description="The guide as a file, in a new tab" href={`/guides/${slug}.md`} target="_blank">
             View as Markdown
           </DropdownMenuItem>
-          <DropdownMenuItem icon={<Plug />} description="Comes with the hosted registry" disabled>
+          <DropdownMenuItem icon={<Plug />} description="Copies the server's setup for your AI tool" onSelect={copyMcp}>
             Connect over MCP
           </DropdownMenuItem>
         </DropdownMenuContent>

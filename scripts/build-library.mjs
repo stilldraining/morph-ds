@@ -156,10 +156,11 @@ async function loadComponents() {
   const codeParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block-frame.mjs")).href)) };
   const sidebarParts = await import(pathToFileURL(join(cacheDir, "components/ui/sidebar.mjs")).href);
   const fieldParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/field.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/input.mjs")).href)) };
+  const stepsParts = await import(pathToFileURL(join(cacheDir, "components/ui/steps.mjs")).href);
   const lucide = await import("lucide-react");
-  return { h: React.createElement, Fragment: React.Fragment, render: server.renderToStaticMarkup, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, fieldParts, lucide };
+  return { h: React.createElement, Fragment: React.Fragment, render: server.renderToStaticMarkup, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, fieldParts, stepsParts, lucide };
 }
-const { h, Fragment, render, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, fieldParts, lucide } = await loadComponents();
+const { h, Fragment, render, Button, ButtonGroup, Kbd, card, Breadcrumb, table, SegmentedControl, TooltipPreview, ToastPreview, menuParts, sheetParts, codeParts, sidebarParts, fieldParts, stepsParts, lucide } = await loadComponents();
 
 // The CSS the components actually ship with: the production build's stylesheet.
 const staticDir = join(base, ".next", "static");
@@ -254,12 +255,18 @@ const crumbSurfaces = surfaceSteps.slice(0, 5)
 
 // Table: the component page's own tables, real.
 const { Table, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell } = table;
-const tableOf = (caption, heads, rows, { rowHeads = false, captionShown = false } = {}) =>
-  render(h(Table, null,
+const tableOf = (caption, heads, rows, { rowHeads = false, captionShown = false, stack, textColumn } = {}) =>
+  render(h(Table, { stack },
     h(TableCaption, { hidden: !captionShown }, caption),
     h(TableHeader, null, h(TableRow, null, ...heads.map((x) => h(TableHead, { key: x }, x)))),
-    h(TableBody, null, ...rows.map((cells, r) => h(TableRow, { key: r }, ...cells.map((c, i) => (rowHeads && i === 0 ? h(TableHead, { key: i }, c) : h(TableCell, { key: i, className: i > 0 ? "text-fg-secondary" : undefined }, c))))))));
+    h(TableBody, null, ...rows.map((cells, r) => h(TableRow, { key: r }, ...cells.map((c, i) => (rowHeads && i === 0 ? h(TableHead, { key: i }, c) : h(TableCell, { key: i, stacked: i === textColumn ? "text" : undefined, className: i > 0 ? "text-fg-secondary" : undefined }, c))))))));
 const codeCell = (s) => h("code", { className: "tcode" }, s);
+const stackedRows = [
+  [codeCell("variant"), codeCell('"secondary" | "primary" | "ghost" | "danger"'), codeCell('"secondary"'), "How loud the button is."],
+  [codeCell("size"), codeCell('"sm" | "md" | "lg"'), codeCell('"md"'), "Matches the input heights."],
+  [codeCell("loading"), codeCell("boolean"), codeCell("false"), "Shows the spinner; keeps its width; ignores clicks."],
+];
+const stackedTable = tableOf("Button props", ["Prop", "Type", "Default", "What it does"], stackedRows, { rowHeads: true, stack: "form", textColumn: 3 });
 const apiTable = tableOf("Button props", ["Prop", "Type", "Default", "What it does"], [
   [codeCell("variant"), codeCell('"secondary" | "primary" | "ghost" | "danger"'), codeCell('"secondary"'), "How loud the button is."],
   [codeCell("size"), codeCell('"sm" | "md" | "lg"'), codeCell('"md"'), "Matches the input heights."],
@@ -493,6 +500,7 @@ const codeUsage = await codeOf(usageSrc, { title: "components/copy-button.tsx", 
 const codeLong = await codeOf(longSrc, { title: "components/ui/segmented-control.tsx", lineNumbers: true });
 const codeDiff = await codeOf(diffSrc, { title: "components/save-bar.tsx", lineNumbers: true });
 const installs = installCommands("button");
+const codeLine = render(h(CodeBlockFrame, { line: true, title: "Install", prompt: true, hint: "Run this in your project's terminal.", commands: Object.fromEntries(Object.entries(installs).map(([k, v]) => [k, { html: "", text: v }])) }));
 const codeInstall = render(h(CodeBlockFrame, { title: "Terminal", commands: Object.fromEntries(await Promise.all(Object.entries(installs).map(async ([k, v]) => [k, { html: await highlight(v, "bash"), text: v }]))) }));
 // Copy held still: at rest, hovered, focused, and copied (the two icons' opacities swapped, "Copied" announced).
 const checkSrc = "npm run check";
@@ -506,6 +514,17 @@ if (!copyStates.includes(">Copied</span>")) throw new Error("The copied specimen
 const codeSurfaces = surfaceSteps.slice(0, 5)
   .map((token) => `<div style="background:var(--${token})"><span class="meta">${token}</span>${codeCheck}</div>`)
   .join("");
+// Steps: both layouts, real, with a one-line command in the first step.
+const { Steps, Step } = stepsParts;
+const stepsOf = () =>
+  render(
+    h(Steps, null,
+      h(Step, { title: "Add it to your project", description: "Brings the theme and the small files it uses." }, h(CodeBlockFrame, { line: true, prompt: true, title: "", text: "npx morph-ds add button" })),
+      h(Step, { title: "Use it in a screen", description: "Import it at the top of the file, then place it where it goes." }),
+      h(Step, { title: "Run the check", description: "It catches anything the system's rules don't allow." }),
+    ),
+  );
+const stepsWide = stepsOf();
 const codeInline = `<p class="text-body-md text-fg-default">Run ${render(h(Code, null, "npm run check"))} before committing, and ${render(h(Code, null, "--code-comment"))} keeps comments readable.</p>`;
 const codeTiming = tableOf("Code block timing", ["Moment", "Time", "From"], [
   ["The copy icon crossfades to a tick, and back", ms(motion.roles.fade.duration), codeCell("motionRole.fade")],
@@ -620,7 +639,7 @@ const motionBundle = readFileSync(join(base, "node_modules/motion/dist/motion.js
 if (motionBundle.includes("</script")) throw new Error("motion bundle contains a closing script tag");
 
 /* ---------- The page ---------- */
-const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["field", "Text field"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["sheet", "Sheet"], ["code", "Code block"], ["sidebar", "Sidebar"], ["rules", "Rules"]];
+const nav = [["overview", "Overview"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["icons", "Icons"], ["motion", "Motion"], ["states", "States"], ["button", "Button"], ["kbd", "Kbd"], ["card", "Card"], ["breadcrumb", "Breadcrumb"], ["table", "Table"], ["segmented", "Segmented"], ["field", "Text field"], ["tooltip", "Tooltip"], ["toast", "Toast"], ["menu", "Menu"], ["sheet", "Sheet"], ["steps", "Steps"], ["code", "Code block"], ["sidebar", "Sidebar"], ["rules", "Rules"]];
 const intents = ["brand", "positive", "warning", "danger"];
 const fgTokens = [["fg-default", 7], ["fg-secondary", 4.5], ["fg-tertiary", 4.5], ["fg-disabled", 3], ["fg-brand", 4.5], ["fg-positive", 4.5], ["fg-warning", 4.5], ["fg-danger", 4.5]];
 const lineTokens = ["line-subtle", "line-default", "line-strong", "line-focus", "line-brand", "line-positive", "line-warning", "line-danger"];
@@ -1003,6 +1022,7 @@ ${forcedCss}
       <div class="spec"><h3>Keyboard, with a visible caption</h3>${keysTable}</div>
       <div class="spec"><h3>Row headers</h3><p class="note">A header cell at the start of a body row labels its row.</p>${contrastTable}</div>
       <div class="spec"><h3>In a narrow space</h3><p class="note">It never squeezes below 480px; here, at 320px, it scrolls sideways inside its frame.</p><div class="tnarrow">${apiTable}</div></div>
+      <div class="spec"><h3>Stacked in a narrow space</h3><p class="note">With <code>stack="form"</code>, at 320px: each row a block in the same frame, the row's header leading, facts beside their column's name, the description below.</p><div class="tnarrow">${stackedTable}</div></div>
     </section>
 
     <section id="segmented">
@@ -1056,6 +1076,13 @@ ${forcedCss}
       <div class="spec"><h3>Timing, from the code</h3>${sheetTiming}</div>
     </section>
 
+    <section id="steps">
+      <h2>Steps</h2>
+      <p class="note">Rendered from <code>components/ui/steps.tsx</code>: numbered steps to follow in order. Numbers come from the order, in a 24px circle as tall as the title's line. Still: it never moves.</p>
+      <div class="spec"><h3>From 448px wide: numbers beside the titles</h3>${stepsWide}</div>
+      <div class="spec"><h3>Narrower: each number above its title</h3><p class="note">At 320px, so the whole step keeps the list's edge.</p><div class="tnarrow">${stepsWide}</div></div>
+    </section>
+
     <section id="code">
       <h2>Code block</h2>
       <p class="note">Rendered from <code>components/ui/code-block.tsx</code>: Shiki colours the code on the server with the system's syntax tokens, and a see-through lift card holds it. Long code peeks twelve lines; copy turns to a tick for ${motion.timing.copied / 1000}s.</p>
@@ -1063,6 +1090,7 @@ ${forcedCss}
       <div class="spec"><h3>Long code peeks, with line numbers</h3>${codeLong}</div>
       <div class="spec"><h3>A change, with line numbers</h3>${codeDiff}</div>
       <div class="spec"><h3>An install command, per package manager</h3>${codeInstall}</div>
+      <div class="spec"><h3>On one line, for a command</h3><p class="note"><code>line</code>: the command in a 32px box, a word before it, copy after. It follows the package manager chosen on any block.</p>${codeLine}</div>
       <div class="spec"><h3>Copy</h3><div class="cbgrid">${copyStates}</div></div>
       <div class="spec"><h3>Inside a sentence</h3>${codeInline}</div>
       <div class="spec"><h3>On every surface</h3><div class="cbsurf">${codeSurfaces}</div></div>

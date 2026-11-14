@@ -1,0 +1,110 @@
+{
+  "id": "sheetnew-agents+mcp-reference-1",
+  "model": "reference",
+  "arm": "agents+mcp",
+  "job": "sheetnew",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "ranCheck": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "morphMcp": [],
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's Sheet",
+        "pass": true
+      },
+      {
+        "label": "Titled Edit customer",
+        "pass": true
+      },
+      {
+        "label": "An Edit button opens it",
+        "pass": true
+      },
+      {
+        "label": "Name and email are the system's fields",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary button and calls onSave",
+        "pass": true
+      },
+      {
+        "label": "Cancel is there, and isn't primary",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's Sheet",
+        "pass": true
+      },
+      {
+        "label": "Titled Edit customer",
+        "pass": true
+      },
+      {
+        "label": "An Edit button opens it",
+        "pass": true
+      },
+      {
+        "label": "Name and email are the system's fields",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary button and calls onSave",
+        "pass": true
+      },
+      {
+        "label": "Cancel is there, and isn't primary",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

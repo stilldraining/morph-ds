@@ -1,4 +1,4 @@
-// morph-ds code-block 71ea2477. Its guide is code-block.md, beside this file: read it before using or changing this component.
+// morph-ds code-block 64b0d87b. Its guide is code-block.md, beside this file: read it before using or changing this component.
 import { transformerMetaHighlight, transformerNotationDiff } from "@shikijs/transformers";
 import { createCssVariablesTheme, createHighlighter, type BundledLanguage, type Highlighter } from "shiki";
 
@@ -38,6 +38,20 @@ type Common = {
   lineNumbers?: boolean;
   /** Under a preview, on its solid surface: no header, folded to 128px with "View code" in the middle. */
   attached?: boolean;
+  /**
+   * One line, for a command to paste into a terminal: a 32px box with the command and copy,
+   * trimmed with an ellipsis when narrow (copy still copies all of it).
+   */
+  line?: boolean;
+  /** With line: a word before the command, such as "Install". Not copied. */
+  label?: string;
+  /** With line: a tooltip on the command, saying what running it does. */
+  hint?: string;
+  /**
+   * After a copy, a toast says this: where to paste it.
+   * @example "Paste it into your project's terminal."
+   */
+  copiedNote?: string;
   className?: string;
 };
 
@@ -62,23 +76,52 @@ export type CodeBlockProps =
       highlight?: never;
     });
 
+/** Languages whose one line is a command, so it shows the "$" prompt. */
+const shells = ["bash", "sh", "shell", "zsh", "powershell"];
+
 /**
  * Code people read and copy, coloured on the server. A see-through lift card with a
  * header (file name, copy), long code folded to a peek with "Show all" at its foot, and
  * install commands that switch between package managers. attached puts it under a
- * preview instead. A server component.
+ * preview instead; line makes it one line, for a command. A server component.
  */
 export async function CodeBlock(props: CodeBlockProps) {
-  const { peek, lineNumbers, attached, className } = props;
+  const { peek, lineNumbers, attached, line, label, hint, copiedNote, className } = props;
+  if (line) {
+    // One line is read, not studied: plain text, no colouring.
+    const commands = props.commands
+      ? (Object.fromEntries(Object.entries(props.commands).map(([manager, command]) => [manager, { html: "", text: command }])) as Record<PackageManager, { html: string; text: string }>)
+      : undefined;
+    const prompt = Boolean(props.commands) || shells.includes(props.lang ?? "tsx");
+    return <CodeBlockFrame line title={label ?? ""} text={props.code} commands={commands} prompt={prompt} hint={hint} copiedNote={copiedNote} className={className} />;
+  }
   if (props.commands) {
     const entries = await Promise.all(
       (Object.entries(props.commands) as [PackageManager, string][]).map(async ([manager, command]) => [manager, { html: await highlight(command, "bash"), text: command }] as const),
     );
-    return <CodeBlockFrame title="Terminal" commands={Object.fromEntries(entries) as Record<PackageManager, { html: string; text: string }>} className={className} />;
+    return (
+      <CodeBlockFrame
+        title="Terminal"
+        commands={Object.fromEntries(entries) as Record<PackageManager, { html: string; text: string }>}
+        copiedNote={copiedNote}
+        className={className}
+      />
+    );
   }
   const lang = props.lang ?? "tsx";
   const html = await highlight(props.code, lang, props.highlight);
-  return <CodeBlockFrame title={props.title ?? lang} html={html} text={props.code} peek={peek} lineNumbers={lineNumbers} attached={attached} className={className} />;
+  return (
+    <CodeBlockFrame
+      title={props.title ?? lang}
+      html={html}
+      text={props.code}
+      peek={peek}
+      lineNumbers={lineNumbers}
+      attached={attached}
+      copiedNote={copiedNote}
+      className={className}
+    />
+  );
 }
 
 const codeTones = { default: "text-fg-default", brand: "text-fg-brand", secondary: "text-fg-secondary" } as const;

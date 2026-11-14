@@ -1,4 +1,4 @@
-// morph-ds button a2a05e01. Its guide is button.md, beside this file: read it before using or changing this component.
+// morph-ds button f5d3141f. Its guide is button.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -49,8 +49,9 @@ const openLook: Record<ButtonVariant, string> = {
   danger: "bg-danger-pressed hover:bg-danger-pressed",
 };
 /** A toggle that is on: secondary and ghost only. */
-const selected = "bg-brand-subtle text-fg-on-brand-subtle";
+const onLook = "bg-brand-subtle text-fg-on-brand-subtle";
 const selectedInteractive = "hover:bg-brand-subtle-hover active:bg-brand-subtle-pressed";
+const selectedOpen = "bg-brand-subtle-pressed hover:bg-brand-subtle-pressed";
 /*
  * A ghost button's icons rest in the dim grey and turn white with the hover, press and open
  * fills, so a row of ghost icons stays quiet until one is pointed at. Its text stays white.
@@ -112,21 +113,39 @@ type CommonProps = {
   loading?: boolean;
   /** Fill the width of the container, for stacked actions on small screens. */
   fullWidth?: boolean;
+  /**
+   * The other labels it can show. It keeps the width of the widest, so nothing beside it
+   * moves when its label changes.
+   * @example ["Follow", "Following"]
+   */
+  reserve?: readonly string[];
   className?: string;
 };
 
 /**
  * A toggle is secondary or ghost: pressed on a primary or danger button is a type error
  * rather than a silent no-op. Keyed on pressed, not on variant, so a button that isn't a
- * toggle takes any variant, computed ones included (variant={item.variant}).
+ * toggle takes any variant, computed ones included (variant={item.variant}). selected is
+ * the same look for a menu's button, and the same rule holds.
  */
 type Toggle =
-  | { pressed?: undefined; onPressedChange?: undefined }
+  | { pressed?: undefined; onPressedChange?: undefined; selected?: undefined }
   | {
       /** Makes it a toggle (secondary and ghost only). On, it takes the brand tint. */
       pressed: boolean;
       /** Called with the new value when a toggle is pressed. */
       onPressedChange?: (pressed: boolean) => void;
+      selected?: undefined;
+      variant?: "secondary" | "ghost";
+    }
+  | {
+      pressed?: undefined;
+      onPressedChange?: undefined;
+      /**
+       * A menu's button with something switched on in its menu (a filter, a setting) takes
+       * the toggle's on look. Secondary and ghost only.
+       */
+      selected: boolean;
       variant?: "secondary" | "ghost";
     };
 
@@ -160,7 +179,40 @@ type AsLink = CommonProps &
 export type ButtonProps = AsButton | AsLink;
 
 /** The button's own props, which are not passed on to the element. */
-const own = ["variant", "size", "icon", "iconEnd", "directional", "loading", "pressed", "onPressedChange", "fullWidth", "className", "children", "label", "disabled"] as const;
+const own = [
+  "variant",
+  "size",
+  "icon",
+  "iconEnd",
+  "directional",
+  "loading",
+  "pressed",
+  "onPressedChange",
+  "selected",
+  "fullWidth",
+  "reserve",
+  "className",
+  "children",
+  "label",
+  "disabled",
+] as const;
+
+/**
+ * Text as wide as the widest of its labels: every label sits in one grid cell and only the
+ * current one shows, so a control never changes size when its label changes.
+ */
+function Reserved({ text, reserve }: { text: string; reserve: readonly string[] }) {
+  const all = [text, ...reserve.filter((value) => value !== text)];
+  return (
+    <span className="inline-grid">
+      {all.map((value) => (
+        <span key={value} aria-hidden={value !== text || undefined} className={cn("col-start-1 row-start-1 text-center", value !== text && "invisible")}>
+          {value}
+        </span>
+      ))}
+    </span>
+  );
+}
 function elementProps<P extends object>(props: P): Omit<P, (typeof own)[number]> {
   const out = { ...props } as Record<string, unknown>;
   for (const key of own) delete out[key];
@@ -181,7 +233,9 @@ export function Button(props: ButtonProps) {
     loading = false,
     pressed,
     onPressedChange,
+    selected,
     fullWidth = false,
+    reserve,
     className,
     children,
     label,
@@ -192,13 +246,16 @@ export function Button(props: ButtonProps) {
   const grouped = React.useContext(ButtonGroupContext);
   const s = sizes[size];
   const iconOnly = children === undefined || children === null;
-  const isToggle = pressed !== undefined && (variant === "secondary" || variant === "ghost");
-  const on = isToggle && pressed;
+  const quietVariant = variant === "secondary" || variant === "ghost";
+  const isToggle = pressed !== undefined && quietVariant;
+  // On: a toggle that is pressed, or a menu's button with something switched on in its menu.
+  const on = (isToggle && pressed) || (quietVariant && selected === true);
   const live = !disabled && !loading;
   // A menu's trigger gets these from DropdownMenuTrigger.
   const aria = props as { "aria-haspopup"?: unknown; "aria-expanded"?: unknown };
   const menuOpen = Boolean(aria["aria-haspopup"]) && (aria["aria-expanded"] === true || aria["aria-expanded"] === "true");
   const iconTone = variant === "ghost" && !disabled && !on && !menuOpen ? quietIcon : undefined;
+  const text = reserve?.length ? React.Children.map(children, (child) => (typeof child === "string" ? <Reserved text={child} reserve={reserve} /> : child)) : children;
 
   const classes = cn(
     "group relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-control border select-none transition-state focus-ring touch-target",
@@ -206,9 +263,10 @@ export function Button(props: ButtonProps) {
     s.text,
     iconOnly && s.square,
     fullWidth && "w-full",
-    disabled ? cn(disabledLook[variant], "cursor-not-allowed") : cn(rest[variant], on && selected, on && variant === "secondary" && "border-line-brand"),
+    disabled ? cn(disabledLook[variant], "cursor-not-allowed") : cn(rest[variant], on && onLook, on && variant === "secondary" && "border-line-brand"),
     live && (on ? selectedInteractive : interactive[variant]),
-    live && menuOpen && openLook[variant],
+    // Open, an on button keeps its tint, pressed.
+    live && menuOpen && (on ? selectedOpen : openLook[variant]),
     loading && "cursor-progress",
     className,
   );
@@ -221,7 +279,7 @@ export function Button(props: ButtonProps) {
         ) : (
           <>
             {icon && <Icon icon={icon} directional={directional} className={iconTone} />}
-            {children}
+            {text}
             {iconEnd && <Icon icon={iconEnd} directional={directional} className={iconTone} />}
           </>
         )}

@@ -23,6 +23,7 @@ Version 0.1.0, stamp `2fa09d9e`: the stamp is in the comment at the top of the c
 - One level of pages under a place, no deeper.
 - Mark exactly one page isActive: the one being shown.
 - Pass the app's link component to SidebarProvider; plain links reload the page, and the marker can't travel.
+- className is for placement only, with one exception: SidebarContent takes top padding, to line its first title up with the page's own header. Never colour, edges, corners or type. The rule check enforces it (rule 22).
 
 ## Use
 
@@ -211,7 +212,7 @@ export function MainPlaces() {
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `sections` | `readonly { id: string; label: string }[]` | required | The page's sections, by the id of their element. |
+| `sections` | `{ id: string; label: string }[]` | required | The page's sections, by the id of their element. |
 
 ## Built in; don't rebuild
 
@@ -222,7 +223,7 @@ export function MainPlaces() {
 - Collapsing keeps every item mounted, so focus stays where it was.
 - On phones the sheet's title names it, and the current page takes focus when it opens.
 - Keys: Tab: moves through the places, their chevrons and the sections; Enter: goes to the place; on a chevron, opens or shuts its pages; mod + B: collapses or expands it (opens it on phones); ignored while typing in a field; Esc: on phones, closes the sheet.
-- Motion: travels from the page you left to the one you chose (choosing a page); narrows to the rail and back; icons stay where they are (collapsing and expanding (the trigger, Ctrl B)); moves out whole: keeps its layout, slides out with the edge and fades, then back (hiding and showing (collapsible offcanvas)); fade out and back in (collapsing and expanding); fold open and shut; the chevron swaps by crossfade (its chevron, or one of them becoming current); open beneath it; a line beside them follows the section in view (arriving on the page; scrolling it); the Tooltip's own entrance and timing (hover or focus in the rail); opens as a bottom sheet; closes at once on choosing (the trigger; choosing a page). With reduced motion: the fill, the width and the folds jump; the fades stay. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
+- Motion: travels from the page you left to the one you chose (choosing a page); narrows to the rail and back; icons stay where they are (collapsing and expanding (the trigger, Ctrl B)); moves out whole: keeps its layout, slides out with the edge and fades, then back (hiding and showing (collapsible offcanvas)); fade out and back in (collapsing and expanding); fold open and shut; the chevron swaps by crossfade (its chevron, or one of them becoming current); open beneath it; a line beside them follows the section in view (arriving on the page; scrolling it); the Tooltip's own entrance and timing (hover or focus in the rail); opens as a bottom sheet; closes at once on choosing (the trigger; choosing a page); their text and fill brighten (hover). With reduced motion: the fill, the width and the folds jump; the fades stay. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
 
 ## Related
 

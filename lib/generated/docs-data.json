@@ -3,7 +3,7 @@
     "api": [
       {
         "name": "items",
-        "type": "readonly BreadcrumbItem[]",
+        "type": "BreadcrumbItem[]",
         "example": null,
         "default": null,
         "required": true,
@@ -85,6 +85,14 @@
         "does": "Fill the width of the container, for stacked actions on small screens."
       },
       {
+        "name": "reserve",
+        "type": "string[]",
+        "example": "[\"Follow\", \"Following\"]",
+        "default": null,
+        "required": false,
+        "does": "The other labels it can show. It keeps the width of the widest, so nothing beside it moves when its label changes."
+      },
+      {
         "name": "pressed",
         "type": "boolean",
         "example": null,
@@ -99,6 +107,14 @@
         "default": null,
         "required": false,
         "does": "Called with the new value when a toggle is pressed."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "A menu's button with something switched on in its menu (a filter, a setting) takes the toggle's on look. Secondary and ghost only."
       },
       {
         "name": "label",
@@ -291,6 +307,38 @@
         "does": "Under a preview, on its solid surface: no header, folded to 128px with \"View code\" in the middle."
       },
       {
+        "name": "line",
+        "type": "boolean",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "One line, for a command to paste into a terminal: a 32px box with the command and copy, trimmed with an ellipsis when narrow (copy still copies all of it)."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "With line: a word before the command, such as \"Install\". Not copied."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "With line: a tooltip on the command, saying what running it does."
+      },
+      {
+        "name": "copiedNote",
+        "type": "string",
+        "example": "\"Paste it into your project's terminal.\"",
+        "default": null,
+        "required": false,
+        "does": "After a copy, a toast says this: where to paste it."
+      },
+      {
         "name": "code",
         "type": "string",
         "example": null,
@@ -316,7 +364,7 @@
       },
       {
         "name": "highlight",
-        "type": "readonly number[]",
+        "type": "number[]",
         "example": null,
         "default": null,
         "required": false,
@@ -350,7 +398,12 @@
         "lib/motion-tokens.ts",
         "components/ui/icon.tsx",
         "components/ui/button.tsx",
-        "components/ui/segmented-control.tsx"
+        "components/ui/segmented-control.tsx",
+        "components/ui/tooltip.tsx",
+        "lib/anchor.ts",
+        "components/ui/kbd.tsx",
+        "lib/overlays.ts",
+        "components/ui/toast.tsx"
       ],
       "theme": true
     },
@@ -850,7 +903,7 @@
       },
       {
         "name": "keys",
-        "type": "readonly (KeyName | (string & {}))[]",
+        "type": "(KeyName | (string & {}))[]",
         "example": null,
         "default": null,
         "required": false,
@@ -899,7 +952,7 @@
       },
       {
         "name": "options",
-        "type": "readonly SegmentedControlOption<V>[]",
+        "type": "SegmentedControlOption<V>[]",
         "example": null,
         "default": null,
         "required": true,
@@ -1166,7 +1219,7 @@
         "api": [
           {
             "name": "sections",
-            "type": "readonly { id: string; label: string }[]",
+            "type": "{ id: string; label: string }[]",
             "example": null,
             "default": null,
             "required": true,
@@ -1201,8 +1254,83 @@
     },
     "contrast": null
   },
-  "table": {
+  "steps": {
     "api": [],
+    "parts": [
+      {
+        "name": "Step",
+        "api": [
+          {
+            "name": "title",
+            "type": "string",
+            "example": null,
+            "default": null,
+            "required": true,
+            "does": "What to do, in a few words."
+          },
+          {
+            "name": "description",
+            "type": "React.ReactNode",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "A line under the title: why, or what it needs."
+          },
+          {
+            "name": "titleAs",
+            "type": "\"h2\" | \"h3\" | \"h4\" | \"p\"",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "The title's element, for the page's heading order."
+          }
+        ]
+      }
+    ],
+    "install": {
+      "item": "steps",
+      "packages": [
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
+      ],
+      "files": [
+        "components/ui/steps.tsx",
+        "lib/cn.ts"
+      ],
+      "theme": true
+    },
+    "contrast": [
+      {
+        "label": "Number",
+        "needs": 4.5,
+        "min": 5.46,
+        "max": 8.01
+      },
+      {
+        "label": "Title",
+        "needs": 4.5,
+        "min": 12.99,
+        "max": 17.56
+      },
+      {
+        "label": "Description",
+        "needs": 4.5,
+        "min": 6.64,
+        "max": 8.98
+      }
+    ]
+  },
+  "table": {
+    "api": [
+      {
+        "name": "stack",
+        "type": "\"form\" | \"4xl\"",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Where the rows stack, by the width of the table's space: below \"form\" (480, where it would start to scroll) or \"4xl\" (896, for a long prose column). Stacked, each row is a block in the same frame: its header cell leads, other cells sit beside their column's name, and text cells read below. Left out, it never stacks and scrolls sideways instead."
+      }
+    ],
     "parts": [
       {
         "name": "TableCaption",
@@ -1214,6 +1342,27 @@
             "default": "false",
             "required": false,
             "does": "Read by screen readers only, when a heading above already names the table."
+          }
+        ]
+      },
+      {
+        "name": "TableCell",
+        "api": [
+          {
+            "name": "stacked",
+            "type": "\"label\" | \"text\" | \"hide\"",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "In a stacked table: \"label\" (the default) sits beside its column's name, \"text\" reads below the row's facts without one (a description), \"hide\" is left out (a dash, or what the row already says)."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "example": null,
+            "default": null,
+            "required": false,
+            "does": "In a stacked table: the column's name beside the cell. Read from the TableHeader written inside the Table; give it when the header is built elsewhere."
           }
         ]
       }
@@ -1268,7 +1417,7 @@
       },
       {
         "name": "shortcut",
-        "type": "readonly (KeyName | (string & {}))[]",
+        "type": "(KeyName | (string & {}))[]",
         "example": null,
         "default": null,
         "required": false,

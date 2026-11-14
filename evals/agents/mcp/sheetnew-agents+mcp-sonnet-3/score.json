@@ -1,0 +1,160 @@
+{
+  "id": "sheetnew-agents+mcp-sonnet-3",
+  "model": "claude-sonnet-5-5",
+  "arm": "agents+mcp",
+  "job": "sheetnew",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [
+        {
+          "name": "morph-ds",
+          "status": "connected",
+          "source": "dynamic"
+        }
+      ],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-sheetnew-agents-mcp-sonnet-3\\memory\\"
+      }
+    },
+    "tools": {
+      "mcp__morph-ds__find_components": 1,
+      "mcp__morph-ds__project_info": 1,
+      "mcp__morph-ds__add_command": 1,
+      "Read": 4,
+      "Bash": 1,
+      "Write": 1,
+      "mcp__morph-ds__check": 1
+    },
+    "toolCalls": 10,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": false,
+    "ranCheck": true,
+    "addedComponents": [
+      "cd \"C:/Users/Jack/AppData/Local/Temp/morph-ds-agent-eval/runs/sheetnew-agents+mcp-sonnet-3\" && npx morph-ds add sheet 2>&1 | tail -20"
+    ],
+    "morphMcp": [
+      "find_components {\"query\":\"side panel sheet drawer\"}",
+      "project_info {}",
+      "add_command {\"names\":[\"sheet\"]}",
+      "check {}"
+    ],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.15113159999999998,
+    "turns": 11,
+    "ms": 23891,
+    "tokens": 287316
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's Sheet",
+        "pass": true
+      },
+      {
+        "label": "Titled Edit customer",
+        "pass": true
+      },
+      {
+        "label": "An Edit button opens it",
+        "pass": true
+      },
+      {
+        "label": "Name and email are the system's fields",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary button and calls onSave",
+        "pass": true
+      },
+      {
+        "label": "Cancel is there, and isn't primary",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses the system's Sheet",
+        "pass": true
+      },
+      {
+        "label": "Titled Edit customer",
+        "pass": true
+      },
+      {
+        "label": "An Edit button opens it",
+        "pass": true
+      },
+      {
+        "label": "Name and email are the system's fields",
+        "pass": true
+      },
+      {
+        "label": "Save is the primary button and calls onSave",
+        "pass": true
+      },
+      {
+        "label": "Cancel is there, and isn't primary",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

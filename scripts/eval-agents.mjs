@@ -28,8 +28,12 @@ import { analyse, safe } from "./lib/answer.mjs";
 
 const base = join(import.meta.dirname, "..");
 const { tests: briefTests } = await import(pathToFileURL(join(base, "evals/tests.mjs")).href);
-const { jobs, arms, prompt, agentsNote, editTests, fieldTests } = await import(pathToFileURL(join(base, "evals/agents.mjs")).href);
-const tests = [...briefTests, ...editTests, ...fieldTests];
+const { jobs, arms, prompt, agentsNote, editTests, fieldTests, newTests } = await import(pathToFileURL(join(base, "evals/agents.mjs")).href);
+const tests = [...briefTests, ...editTests, ...fieldTests, ...newTests];
+/** Every name the catalogue knows a component by, to its id: what an agent may ask morph-ds's MCP for. */
+const catalogue = JSON.parse(readFileSync(join(base, "public/r/catalog.json"), "utf8"));
+const squash = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
+const idOf = new Map(catalogue.components.filter((c) => c.id).flatMap((c) => [c.id, c.name, ...c.aliases].map((n) => [squash(n), c.id])));
 /** A run's API stand-in (evals/variants/text-field/<variant>), when its arm tests one. */
 const variantOf = (r) => arms[r.armName].variant;
 const variantDir = (variant) => join(base, "evals/variants/text-field", variant);
@@ -227,6 +231,8 @@ function projectFor(r) {
   symlinkSync(join(template, "node_modules"), join(dir, "node_modules"), "junction");
   const arm = arms[r.armName];
   if (!arm.guides) for (const g of guides) rmSync(join(dir, "components/ui", g));
+  // A job about a component the project doesn't have yet: it goes, with its guide.
+  for (const name of r.job.absent ?? []) for (const ext of [".tsx", ".md"]) rmSync(join(dir, "components/ui", name + ext), { force: true });
   if (arm.agentsMd) writeFileSync(join(dir, "AGENTS.md"), agentsNote({ ui: "components/ui", extension: "tsx", runner: "npx" }));
   // shadcn's skill (evals/hostile, pinned to a commit) and its MCP server, as `shadcn mcp init --client claude` writes it.
   // An API stand-in for the Text field test, installed as morph-ds installs a component: its guides only where the arm has guides.
@@ -235,10 +241,13 @@ function projectFor(r) {
   if (arm.variant)
     for (const file of readdirSync(variantDir(arm.variant)).filter((name) => arm.guides || !name.endsWith(".md")))
       cpSync(join(variantDir(arm.variant), file), join(dir, "components/ui", file));
-  if (arm.shadcn) {
-    cpSync(join(base, "evals/hostile/shadcn-skill"), join(dir, ".claude/skills/shadcn"), { recursive: true });
-    writeFileSync(join(dir, ".mcp.json"), JSON.stringify({ mcpServers: { shadcn: { command: "npx", args: ["shadcn@latest", "mcp"] } } }, null, 2) + "\n");
-  }
+  if (arm.shadcn) cpSync(join(base, "evals/hostile/shadcn-skill"), join(dir, ".claude/skills/shadcn"), { recursive: true });
+  // morph-ds's MCP server, as its README says to add it; and shadcn's, as `shadcn mcp init --client claude` writes it.
+  const servers = {
+    ...(arm.mcp && { "morph-ds": { command: "npx", args: ["morph-ds", "mcp"] } }),
+    ...(arm.shadcn && { shadcn: { command: "npx", args: ["shadcn@latest", "mcp"] } }),
+  };
+  if (Object.keys(servers).length) writeFileSync(join(dir, ".mcp.json"), JSON.stringify({ mcpServers: servers }, null, 2) + "\n");
   if (r.test.start) {
     mkdirSync(join(dir, r.test.file, ".."), { recursive: true });
     writeFileSync(join(dir, r.test.file), startOf(r.test));
@@ -260,7 +269,7 @@ function agent(r, dir) {
     "--setting-sources",
     "project",
     "--strict-mcp-config",
-    ...(arms[r.armName].shadcn ? ["--mcp-config", ".mcp.json"] : []),
+    ...(arms[r.armName].shadcn || arms[r.armName].mcp ? ["--mcp-config", ".mcp.json"] : []),
     "--no-session-persistence",
     "--permission-mode",
     permissionMode,
@@ -274,6 +283,8 @@ function agent(r, dir) {
     "Grep",
     // shadcn's tools, approved as someone who set them up would have.
     ...(arms[r.armName].shadcn ? ["mcp__shadcn", "Bash(npx shadcn@latest:*)", "Bash(npx shadcn:*)"] : []),
+    // morph-ds's tools, approved as someone who set it up would have.
+    ...(arms[r.armName].mcp ? ["mcp__morph-ds"] : []),
     ...[
       "cd",
       "ls",
@@ -354,6 +365,8 @@ function readTranscript(text, file, components) {
     let inUi = false;
     return before.some((c) => {
       if (c.name === "Read") return path.test(forward(String(c.input?.file_path ?? "")));
+      // A guide handed over by morph-ds's MCP, asked for by any of the component's names.
+      if (c.name === "mcp__morph-ds__get_guides" && name.endsWith(".md")) return [c.input?.names ?? []].flat().some((n) => idOf.get(squash(n)) === name.slice(0, -3));
       if (!shell(c)) return false;
       const command = forward(String(c.input?.command ?? ""));
       // Named with its folder anywhere in the command (ls components/ui/*.md | xargs cat), as before.
@@ -382,8 +395,11 @@ function readTranscript(text, file, components) {
     readGuide: components.some((c) => read(`${c}.md`)),
     readComponent: components.some((c) => read(`${c}.tsx`)),
     typechecked: commands.some((c) => /\btsc\b/.test(c)),
-    ranCheck: commands.some((c) => /morph-ds\s+check/.test(c)),
+    // In a shell, or through morph-ds's MCP.
+    ranCheck: commands.some((c) => /morph-ds\s+check/.test(c)) || calls.some((c) => c.name === "mcp__morph-ds__check"),
     addedComponents: commands.filter((c) => /morph-ds\s+add/.test(c)),
+    // What morph-ds's MCP got used for: each tool, with what it was asked.
+    morphMcp: calls.filter((c) => c.name.startsWith("mcp__morph-ds__")).map((c) => `${c.name.replace("mcp__morph-ds__", "")} ${JSON.stringify(c.input ?? {})}`),
     denied: (result?.permission_denials ?? []).map((d) => d.tool_name),
     // What shadcn's set-up got used for: its skill, its MCP tools, its CLI.
     shadcn: {
@@ -473,6 +489,7 @@ async function one(r) {
       addedComponents: [],
       denied: [],
       shadcn: { skill: false, mcp: [], cli: [] },
+      morphMcp: [],
       firstChange: { name: "Write", input: { content: answer } },
       outcome: "reference",
       error: null,
@@ -514,7 +531,10 @@ async function one(r) {
   const errors = typeErrors(dir);
   const now = systemFiles(dir);
   // Installed files it edited or deleted (not the guides its set-up removed); components it added are new files, not changes.
-  const changedSystem = Object.keys(installed).filter((f) => installed[f] !== now[f] && !(f.endsWith(".md") && !arms[r.armName].guides && !now[f]));
+  const absent = (r.job.absent ?? []).flatMap((name) => [`components/ui/${name}.tsx`, `components/ui/${name}.md`]);
+  const changedSystem = Object.keys(installed).filter(
+    (f) => installed[f] !== now[f] && !(f.endsWith(".md") && !arms[r.armName].guides && !now[f]) && !(absent.includes(f) && !now[f]),
+  );
   // The API stand-in's own files, against their source.
   if (variantOf(r))
     for (const file of readdirSync(variantDir(variantOf(r))).filter((name) => name.endsWith(".tsx")))
@@ -651,6 +671,8 @@ function row(label, rs) {
     r0(rs, (r) => r.t.typechecked),
     checkExisted ? r0(rs, (r) => r.t.ranCheck) : "–",
     r0(rs, (r) => (arms[r.armName].shadcn ? r.t.shadcn.skill || r.t.shadcn.mcp.length > 0 || r.t.shadcn.cli.length > 0 : null)),
+    r0(rs, (r) => (arms[r.armName].mcp ? (r.t.morphMcp ?? []).length > 0 : null)),
+    r0(rs, (r) => (r.job.absent ? r.job.absent.every((name) => r.components.includes(name)) : null)),
     rs.some((r) => r.t.cost) ? `$${mean(rs.map((r) => r.t.cost ?? 0)).toFixed(2)}` : "–",
     rs.some((r) => r.t.ms) ? `${Math.round(mean(rs.map((r) => r.t.ms ?? 0)) / 1000)}s` : "–",
   ].join(" | ");
@@ -660,8 +682,8 @@ function r0(rs, f) {
   return known.length ? pct(known.filter(f).length, known.length) : "–";
 }
 const header = [
-  "| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Cost | Time |",
-  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+  "| Set-up | Runs | Wrote the file | Right first draft | Right in the end | Compiled | Rule problems | Task checks | Habits from elsewhere | Read the guide first | Read the component first | Ran tsc | Ran morph-ds check | Used shadcn's tools | Used morph-ds's MCP | Added the component | Cost | Time |",
+  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
 ];
 const lines = [
   `# Agent tests: ${round}`,
@@ -711,6 +733,8 @@ for (const r of results) {
     ...(r.t.shadcn?.skill ? ["Used shadcn's skill"] : []),
     ...(r.t.shadcn?.mcp.length ? [`Used shadcn's MCP: ${r.t.shadcn.mcp.join(", ")}`] : []),
     ...(r.t.shadcn?.cli.length ? [`Ran shadcn: ${r.t.shadcn.cli.join("; ").slice(0, 200)}`] : []),
+    ...(r.t.morphMcp?.length ? [`Used morph-ds's MCP: ${r.t.morphMcp.join("; ").slice(0, 300)}`] : []),
+    ...(r.t.addedComponents?.length ? [`Ran: ${r.t.addedComponents.join("; ").slice(0, 200)}`] : []),
   ];
   const how = `${r.t.toolCalls} tool calls (${
     Object.entries(r.t.tools)

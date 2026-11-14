@@ -21,6 +21,7 @@ Version 0.1.0, stamp `175cb776`: the stamp is in the comment at the top of the c
 
 - Two to five options; more belongs in a select.
 - Every group has a label; every icon-only option has a label.
+- className is for placement only (margin, and flex or grid placement); never colour, width, corners, padding or type. Choose a size. The rule check enforces it (rule 22).
 
 ## Use
 
@@ -103,7 +104,7 @@ export function AlignTool() {
 | `label` | `string` | required | Names the group for screen readers: "Package manager". |
 | `value` | `V` | required | The chosen option's value. Set it from onValueChange. |
 | `onValueChange` | `(value: V) => void` | required | Called with the new value when an option is chosen. |
-| `options` | `readonly SegmentedControlOption<V>[]` | required | Two to five options. |
+| `options` | `SegmentedControlOption<V>[]` | required | Two to five options. |
 | `size` | `"sm" \| "md" \| "lg"` | `"sm"` | The control heights, matching Button: sm 32, md 40, lg 48. |
 | `fullWidth` | `boolean` | `false` | Split the full width equally between the options. |
 | `plain` | `boolean` | `false` | No track, for a toolbar whose own surface holds it. The options keep their size, so it is 4px shorter. |

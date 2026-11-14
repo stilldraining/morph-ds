@@ -23,6 +23,7 @@ Version 0.1.0, stamp `412813e4`: the stamp is in the comment at the top of the c
 - An error says how to fix it: "Enter an email address like name@example.com.", not "Invalid email".
 - Mark optional fields, not required ones: no asterisks.
 - Let the field check itself: no error state of your own, and no error text styled by hand.
+- className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type. The rule check enforces it (rule 22).
 
 ## Use
 

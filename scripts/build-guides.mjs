@@ -141,6 +141,37 @@ function catalogueProblems(stem, d) {
     for (const text of Array.isArray(value) ? value.map((v) => (typeof v === "string" ? v : v.rule)) : value ? [value] : []) plannedProse(stem, field, text);
   }
 }
+/*
+ * Motion matches its write-up: the motion a component's own files use is exactly the motion its
+ * write-up names, so neither drifts. Each line's role is a motionRole, "state" (transition-state),
+ * "spin" or "pulse" (the two loops), "none", or "<Component>'s" for motion a part it's built from
+ * brings with it, which must be one of its registry dependencies.
+ */
+const motionSource = readFileSync(join(base, "lib/motion.ts"), "utf8");
+const motionRoles = [...(/export const motionRole = \{([\s\S]*?)\n\};/.exec(motionSource)?.[1] ?? "").matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]);
+if (!motionRoles.length) problems.push("lib/motion.ts: can't read the motionRole names");
+const registryItems = JSON.parse(readFileSync(join(base, "registry.json"), "utf8")).items;
+const classRoles = { state: /(?<![\w-])transition-state(?![\w-])/, spin: /(?<![\w-])animate-spin(?![\w-])/, pulse: /(?<![\w-])animate-pulse(?![\w-])/ };
+for (const stem of stems) {
+  const item = registryItems.find((i) => i.files?.some((f) => f.path === `components/ui/${stem}.tsx`));
+  if (!item) continue;
+  const code = item.files.filter((f) => f.path.endsWith(".tsx")).map((f) => readFileSync(join(base, f.path), "utf8")).join("\n");
+  const used = new Set([...code.matchAll(/motionRole\.(\w+)/g)].map((m) => m[1]));
+  for (const [role, re] of Object.entries(classRoles)) if (re.test(code)) used.add(role);
+  const named = new Set();
+  for (const move of docsOf[stem].motion.moves) {
+    const part = /^(.+)'s$/.exec(move.role)?.[1];
+    if (part) {
+      if (!stemOf[part]) problems.push(`${stem}: motion "${move.part}" is the ${move.role} motion, but there's no ${part} component`);
+      else if (!item.registryDependencies?.includes(`@morph-ds/${stemOf[part]}`)) problems.push(`${stem}: motion "${move.part}" is the ${move.role} motion, but it isn't built from the ${part}`);
+    } else if (move.role === "none") continue;
+    else if (motionRoles.includes(move.role) || move.role in classRoles) named.add(move.role);
+    else problems.push(`${stem}: motion "${move.part}" has the role "${move.role}"; name a motionRole (${motionRoles.join(", ")}), state, spin, pulse, none, or "<Component>'s"`);
+  }
+  for (const role of used) if (!named.has(role)) problems.push(`${stem}: its code moves on the ${role} role, which its write-up's motion doesn't say`);
+  for (const role of named) if (!used.has(role)) problems.push(`${stem}: its write-up's motion names the ${role} role, which its code doesn't use`);
+}
+
 for (const p of planned) {
   if (stemOf[p.name]) problems.push(`lib/planned.ts: ${p.name} is built (components/ui/${stemOf[p.name]}.docs.ts); take it out of the planned list`);
   if (!p.aliases.length || !p.jobs.length || !p.until) problems.push(`lib/planned.ts: ${p.name} needs its other names, jobs and what to use until it exists`);
@@ -340,7 +371,8 @@ const catalogue = {
     jobs: r.jobs,
     uses,
     standsInFor: r.standsInFor ?? [],
-    guide: `recipes/${id}.md`,
+    // Beside the catalogue: relative to it, as the registry serves both (public/r and public/recipes).
+    guide: `../recipes/${id}.md`,
   })),
 };
 outputs.set(join(base, "public/r/catalog.json"), JSON.stringify(catalogue, null, 2) + "\n");
@@ -413,10 +445,13 @@ for (const { id, title } of [...guideSections, ...recipeSections]) if (slug(titl
 // The check points each problem to the section that explains it (cli/rules.mjs, guideOf): each
 // link must land on a guide that exists, in a section that names the rule.
 const guideText = (stem) => outputs.get(join(guidesDir, `${stem}.md`));
-for (let rule = 1; rule <= 21; rule++) {
-  for (const message of rule === 21 ? ["a raw <table>; use the system's Table", "a raw text <input>; use the system's Input"] : [""]) {
+const restyleMessages = stems.map((stem) => `bg-danger restyles the <X> (${stem}.tsx): its className is for placement`);
+for (let rule = 1; rule <= 24; rule++) {
+  const messages = rule === 21 ? ["a raw <table>; use the system's Table", "a raw text <input>; use the system's Input"] : rule === 22 ? restyleMessages : [""];
+  for (const message of messages) {
     const link = guideOf({ rule, message });
     if (!link) continue;
+    if (rule === 22 && !link.guide) problems.push(`cli/rules.mjs: rule 22 gives no guide for "${message}"`);
     if (!guideSections.some((s) => s.id === link.section)) problems.push(`cli/rules.mjs: rule ${rule} points to a section, ${link.section}, that guides don't have`);
     else if (link.guide && !guideText(link.guide)) problems.push(`cli/rules.mjs: rule ${rule} points to ${link.guide}.md, which isn't a guide`);
     else if (link.guide && !splitGuide(guideText(link.guide)).sections[link.section]?.includes(`(rule ${rule})`)) {

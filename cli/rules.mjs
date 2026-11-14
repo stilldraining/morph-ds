@@ -28,8 +28,11 @@
 //                                         20  interactive patterns come from Base UI
 //                                         21  product code uses the system's component,
 //                                             not the raw element it replaces
+//                                         22  a component's className is for placement
+//                                         23  one primary button per view
+//                                         24  navigation is a link, not a click handler
 //
-// Only Node's own modules, like the rest of morph-ds. Rules 17 to 19 read the JSX tree with
+// Only Node's own modules, like the rest of morph-ds. Rules 17 to 19 and 22 to 24 read the JSX tree with
 // TypeScript's parser, which the caller passes in (the project's own); without it they're skipped.
 
 const palette =
@@ -274,7 +277,58 @@ const allowedImport = (spec, typeOnly, docs) =>
  *     aria-label or aria-labelledby on it.
  */
 const clickable = new Set(["a", "button", "Button", "Link"]);
-function treeProblems(ts, file, code) {
+
+/*
+ * Rule 22: a system component's className is for placement (margin, flex and grid placement,
+ * position); its look comes from its props. Each kind of restyle, and what to do instead. Width
+ * is placement for a component that fills a space (an Input, a Table) but restyles a control that
+ * sizes to its label. Table cells may also take a text colour, which is how a description column
+ * is set, and the Icon is left to rule 10.
+ */
+const restyles = [
+  { kind: "colour", re: /^(?:bg|fill|stroke|from|via|to|accent|caret|decoration|placeholder|opacity)-|^text-fg-/, advice: "choose a variant or tone" },
+  { kind: "edge", re: /^(?:border|outline|divide)(?:$|-)|^rounded(?:$|-)/, advice: "its edge and corners come with it" },
+  { kind: "type", re: /^text-(?:display|title|heading|body|label|caption|code|size)-|^(?:font|leading|tracking)-|^(?:uppercase|lowercase|capitalize|italic)$/, advice: "its type comes with it" },
+  { kind: "padding", re: /^-?p[xytrblse]?-/, advice: "its padding comes with its size" },
+  { kind: "height", re: /^(?:h|min-h|max-h|size)-/, advice: "choose a size" },
+  { kind: "width", re: /^(?:w|min-w|max-w)-/, advice: "it sizes to its label: fullWidth fills a container, and reserve keeps the width of its widest label" },
+  { kind: "shadow", re: /^shadow(?:$|-)/, advice: "depth comes from the surface it sits on" },
+];
+/** Controls that size to their label, where a width restyles them. */
+const sizedToLabel = new Set(["button", "button-group", "kbd", "segmented-control"]);
+/** The app shell's scrolling region, which an app pads to line its first title up with its own page. */
+const paddedRegions = new Set(["SidebarContent"]);
+/** Left to other rules: the Icon to rule 10; MotionRoot draws nothing. */
+const unstyled = new Set(["icon", "motion-root"]);
+/** A class without its variants (hover:, @md:, [&>svg]:), as rule 22 judges it. */
+function bareClass(cls) {
+  let depth = 0;
+  let cut = 0;
+  for (let i = 0; i < cls.length; i++) {
+    if (cls[i] === "[") depth++;
+    else if (cls[i] === "]") depth--;
+    else if (cls[i] === ":" && depth === 0) cut = i + 1;
+  }
+  return cls.slice(cut).replace(/^!/, "");
+}
+function restyleOf(cls, stem, part) {
+  const bare = bareClass(cls);
+  for (const { kind, re, advice } of restyles) {
+    if (!re.test(bare)) continue;
+    if (kind === "padding" && paddedRegions.has(part)) continue;
+    if (kind === "width" && !sizedToLabel.has(stem)) continue;
+    // A table's description column takes secondary text.
+    if (kind === "colour" && stem === "table" && /^text-fg-/.test(bare)) continue;
+    return advice;
+  }
+  return null;
+}
+
+/** Navigation a click handler does and nothing else: what href is for (rule 24). */
+const navigationCall = /^(?:router\.(?:push|replace)|navigate|redirect|(?:window\.)?location\.assign)$/;
+const navigationAssign = /^(?:window\.)?location(?:\.href)?$/;
+
+function treeProblems(ts, file, code, strict = false) {
   const kind = /\.[jt]sx$/.test(file) ? ts.ScriptKind.TSX : /\.js$/.test(file) ? ts.ScriptKind.JSX : ts.ScriptKind.TS;
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, kind);
   const found = [];
@@ -300,10 +354,97 @@ function treeProblems(ts, file, code) {
     ts.forEachChild(node, look);
     return hit;
   };
+
+  // The system's components this file uses, by their names here: imported from a ui folder
+  // (@/components/ui/button, ~/ui/button), each mapped to its file's name.
+  const systemTags = new Map();
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || !statement.importClause?.namedBindings || !ts.isNamedImports(statement.importClause.namedBindings)) continue;
+    const from = /(?:^|\/)ui\/([\w-]+)$/.exec(statement.moduleSpecifier.text)?.[1];
+    if (!from || unstyled.has(from)) continue;
+    for (const element of statement.importClause.namedBindings.elements) {
+      if (!element.isTypeOnly) systemTags.set(element.name.text, { stem: from, part: (element.propertyName ?? element.name).text });
+    }
+  }
+  /** Every class written in an attribute's value: strings, template text, cn() and ternary arguments. */
+  const classesIn = (initializer) => {
+    const found = [];
+    const take = (n) => {
+      if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) found.push(...n.text.split(/\s+/).filter(Boolean));
+      else if (ts.isTemplateExpression(n)) {
+        found.push(...n.head.text.split(/\s+/).filter(Boolean));
+        for (const span of n.templateSpans) {
+          take(span.expression);
+          found.push(...span.literal.text.split(/\s+/).filter(Boolean));
+        }
+      } else ts.forEachChild(n, take);
+    };
+    take(initializer);
+    return found;
+  };
+  const attr = (node, name) => attrsOf(node).find((a) => a.name.getText(source) === name);
+  const literal = (a) => a?.initializer && (ts.isStringLiteral(a.initializer) ? a.initializer.text : ts.isJsxExpression(a.initializer) && a.initializer.expression && ts.isStringLiteral(a.initializer.expression) ? a.initializer.expression.text : null);
+
+  // Rule 23: primary buttons, each with the function that renders it and whether it shows only sometimes.
+  const primaries = [];
+  const placeOf = (node) => {
+    let guarded = false;
+    let group = null;
+    for (let n = node, parent = node.parent; parent; n = parent, parent = parent.parent) {
+      // A Button group's parts are one control (a split button), so its primaries count once.
+      if (!group && ts.isJsxElement(parent) && systemTags.get(tagOf(parent))?.stem === "button-group") group = parent;
+      if (ts.isConditionalExpression(parent) && n !== parent.condition) return { guarded: "either", fn: null };
+      if (ts.isBinaryExpression(parent) && n === parent.right && [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(parent.operatorToken.kind)) guarded = true;
+      if (ts.isIfStatement(parent) || ts.isCaseClause(parent) || ts.isDefaultClause(parent)) guarded = true;
+      if (ts.isArrowFunction(parent) || ts.isFunctionExpression(parent) || ts.isFunctionDeclaration(parent) || ts.isMethodDeclaration(parent)) {
+        const call = parent.parent;
+        const listed = call && ts.isCallExpression(call) && ts.isPropertyAccessExpression(call.expression) && ["map", "flatMap"].includes(call.expression.name.text);
+        return { guarded, fn: parent, listed, group };
+      }
+    }
+    return { guarded, fn: source, group };
+  };
+
+  // Rule 24: a click or a choice whose handler only navigates.
+  const onlyNavigates = (a) => {
+    const value = a?.initializer && ts.isJsxExpression(a.initializer) ? a.initializer.expression : null;
+    if (!value || !(ts.isArrowFunction(value) || ts.isFunctionExpression(value))) return false;
+    let body = value.body;
+    if (ts.isBlock(body)) {
+      if (body.statements.length !== 1 || !ts.isExpressionStatement(body.statements[0])) return false;
+      body = body.statements[0].expression;
+    }
+    while (ts.isAwaitExpression(body) || ts.isVoidExpression(body) || ts.isParenthesizedExpression(body)) body = body.expression;
+    if (ts.isCallExpression(body)) return navigationCall.test(body.expression.getText(source));
+    if (ts.isBinaryExpression(body) && body.operatorToken.kind === ts.SyntaxKind.EqualsToken) return navigationAssign.test(body.left.getText(source));
+    return false;
+  };
+
   const visit = (node, tone, inLinkCard) => {
     if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
       tone = toneOf(node) ?? tone;
       const tag = tagOf(node);
+      const { stem, part } = systemTags.get(tag) ?? {};
+      if (!strict && stem) {
+        const className = attr(node, "className");
+        if (className?.initializer) {
+          for (const cls of classesIn(className.initializer)) {
+            const advice = restyleOf(cls, stem, part);
+            if (advice) {
+              found.push([className.getStart(source), 22, `${cls} restyles the <${tag}> (${stem}.tsx): its className is for placement (margin, and flex or grid placement); ${advice}`, cls]);
+            }
+          }
+        }
+        if (stem === "button" && literal(attr(node, "variant")) === "primary") primaries.push({ node, ...placeOf(node) });
+      }
+      if (!strict) {
+        for (const name of ["onClick", "onSelect"]) {
+          const handler = attr(node, name);
+          if (onlyNavigates(handler)) {
+            found.push([handler.getStart(source), 24, `<${tag}> navigates from ${name}; give it href so it's a real link (it opens in a new tab and shows where it goes). Button, menu items and cards take href`, name]);
+          }
+        }
+      }
       if (tag === "Kbd" && (tone === "tertiary" || tone === "disabled")) {
         found.push([node.getStart(source), 17, `a <Kbd> in text-fg-${tone} drops below 4.5:1 on the key's fill; keep the text around keys secondary or brighter`, "<Kbd"]);
       }
@@ -318,6 +459,25 @@ function treeProblems(ts, file, code) {
     ts.forEachChild(node, (child) => visit(child, tone, inLinkCard));
   };
   visit(source, null, false);
+
+  // Rule 23: one primary per view. In a list it's repeated on every row; in one component, a
+  // second primary that always shows (or shows beside the first) is a second main action. A
+  // primary in one branch of a choice (a ? b : c) stands in for the other, so it isn't counted.
+  const primaryMessage = "a second primary button in this view; one primary marks the one main action, so make the others secondary (the default) or ghost";
+  const byView = new Map();
+  for (const p of primaries) {
+    if (p.listed) {
+      found.push([p.node.getStart(source), 23, "a primary button in a list repeats it on every row; one primary marks the view's one main action, so make these secondary or ghost", 'variant="primary"']);
+      continue;
+    }
+    if (p.guarded === "either") continue;
+    byView.set(p.fn, [...(byView.get(p.fn) ?? []), p]);
+  }
+  for (const all of byView.values()) {
+    const list = all.filter((p, i) => !p.group || all.findIndex((q) => q.group === p.group) === i);
+    if (list.length < 2 || !list.some((p) => !p.guarded)) continue;
+    for (const p of list.slice(1)) found.push([p.node.getStart(source), 23, primaryMessage, 'variant="primary"']);
+  }
   return found;
 }
 
@@ -363,6 +523,9 @@ export function guideOf({ rule, message }) {
   if (rule === 18) return { guide: "card", section: "rules" };
   if (rule === 19) return { guide: "table", section: "rules" };
   if (rule === 21) return { guide: /<table>/.test(message) ? "table" : "input", section: "rules" };
+  // Rule 22 names the component's file: its own guide says what its className may hold.
+  if (rule === 22) return { guide: /\(([\w-]+)\.tsx\)/.exec(message)?.[1] ?? null, section: "rules" };
+  if (rule === 23 || rule === 24) return { guide: "button", section: "rules" };
   return null;
 }
 
@@ -374,7 +537,7 @@ export const durationsIn = (css) => new Set([...css.matchAll(/--duration-(\d+)\s
  *   strict      the system's own components: every rule (otherwise product code's)
  *   cssImports  may import a stylesheet (an app's root layout or entry does)
  *   next        a Next.js app: a file importing motion/react must be a client component
- *   ts          TypeScript's module, for rules 17 to 19 (skipped without it)
+ *   ts          TypeScript's module, for rules 17 to 19 and 22 to 24 (skipped without it)
  *   role        "icon" for the Icon primitive, "motion-root" for MotionRoot, "docs" for a write-up
  *   components  the system's components the project has, by file name ("table", "input"): rule 21
  */
@@ -407,7 +570,7 @@ export function checkSource(text, { file, durations, strict = false, cssImports 
   }
 
   if (ts && /\.[jt]sx?$/.test(file)) {
-    for (const [index, rule, message, snippet] of treeProblems(ts, file, code)) report(rule, message, index, snippet);
+    for (const [index, rule, message, snippet] of treeProblems(ts, file, code, strict)) report(rule, message, index, snippet);
   }
 
   // The system's components are built from these elements; product code uses the components.

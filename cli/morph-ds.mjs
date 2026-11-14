@@ -28,15 +28,15 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 
-import { agentsBlock, claudeFiles, hasAgentsBlock, withAgentsBlock, withAgentsImport } from "./agents-md.mjs";
+import { agentsBlock, claudeFiles, hasAgentsBlock, importsAgents, withAgentsBlock, withAgentsImport } from "./agents-md.mjs";
 import { guideSections } from "./guide-sections.mjs";
+import { namespace, readItem, registryOf, RegistryError, locationOf } from "./registry.mjs";
 import { checkSource, durationsIn, guideOf, rootLayoutProblem, systemLibFiles } from "./rules.mjs";
 import { fingerprintOf, guideStamp, headerStamp, installedFingerprint, withFingerprint } from "./stamp.mjs";
 
 /** Ends a run. It sets the exit code and lets Node finish, rather than cutting it off with process.exit, which can crash on Windows while a request is still closing. */
 class Stop extends Error {}
 
-const namespace = "@morph-ds";
 /** One version, the package's own: npm always ships package.json beside the command. */
 const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
@@ -46,21 +46,27 @@ const help = `morph-ds ${version}: adds the morph-ds design system's components 
   npx morph-ds list                 list what can be added
   npx morph-ds check [path...]      check the project's own code against the system's rules
                                     (default: all of it; fails when anything breaks one)
+  npx morph-ds info                 what morph-ds sees here: folders, components added, the note
+  npx morph-ds mcp                  serve the system to AI tools over MCP (stdio), read-only
 
 Files go to the folders components.json's aliases name (ui, lib), else @/components/ui and @/lib.
 A JavaScript project gets them as .jsx and .js files.
 
 Options
-  --registry <url>   the registry, as ".../r/{name}.json" (default: components.json's "${namespace}" entry)
+  --registry <url>   the registry, as ".../r/{name}.json" (default: components.json's "${namespace}" entry,
+                     else the one this morph-ds carries)
   --cwd <dir>        the project (default: here)
   --overwrite        replace files that are already there
   --skip-install     write the files, but don't install their npm packages
   --agents-md        add the note in AGENTS.md that sends AI coding tools to the guides, without asking
   --no-agents-md     don't add it (setting a project up, morph-ds asks)
-  --json             check: the result as JSON, each problem with its rule, fix and the guide section that explains it`;
+  --json             check and info: the result as JSON (for check, each problem with its rule, fix and the
+                     guide section that explains it); what stops either is JSON too`;
 
 /** The project: --cwd, or here. */
 let cwd = process.cwd();
+/** --json: the result, and anything that stops the command, as JSON. */
+let json = false;
 
 async function main() {
   /* ---------- Arguments: a command, names, and only the options above ---------- */
@@ -89,36 +95,36 @@ async function main() {
   if (!command || options["--help"] || command === "help") exit(help);
   if (options["--agents-md"] && options["--no-agents-md"]) fail("--agents-md and --no-agents-md say opposite things; pass one of them.");
 
+  if (options["--json"] && !["check", "info"].includes(command)) fail("--json is for morph-ds check and morph-ds info.");
+  json = Boolean(options["--json"]);
   cwd = resolve(options["--cwd"] ?? process.cwd());
   if (!existsSync(cwd)) fail(`There's no folder at ${cwd}.`);
+  // The MCP server runs until its host closes it, reading the project and registry as these commands do.
+  if (command === "mcp") {
+    if (names.length) fail(`morph-ds mcp takes no names; it serves the whole system.`);
+    const { serve } = await import("./mcp.mjs");
+    await serve({ cwd, registry: options["--registry"], version });
+    throw new Stop();
+  }
   // The check reads the project only: no registry.
-  if (command === "check") await check(names, Boolean(options["--json"]));
-  if (options["--json"]) fail("--json is for morph-ds check.");
+  if (command === "check") await check(names);
+  if (command === "info") info(options["--registry"]);
 
   /* ---------- Where the registry is ---------- */
-  const entry = readJson(join(cwd, "components.json"))?.registries?.[namespace];
-  // components.json names a registry by its URL, or as { "url": ... } with headers.
-  const template = options["--registry"] ?? process.env.MORPH_DS_REGISTRY ?? (typeof entry === "string" ? entry : entry?.url);
-  if (!template) {
+  const source = registryOf({ option: options["--registry"], components: readJson(join(cwd, "components.json")) });
+  if (!source) {
     fail(
       `Where's the registry? Pass --registry <url> (".../r/{name}.json"), or name it in components.json:\n` +
         `  "registries": { "${namespace}": "<registry URL>/r/{name}.json" }`,
     );
   }
-  const urlOf = (name) => (template.includes("{name}") ? template.replace("{name}", name) : `${template.replace(/\/$/, "")}/${name}.json`);
+  const urlOf = (name) => locationOf(source.template, name);
   async function fetchItem(name) {
-    let res;
     try {
-      res = await fetch(urlOf(name));
+      return await readItem(source.template, name);
     } catch (error) {
-      fail(`Couldn't reach the registry at ${urlOf(name)}: ${error.message}`);
-    }
-    if (res.status === 404) return null;
-    if (!res.ok) fail(`The registry answered ${res.status} for ${urlOf(name)}.`);
-    try {
-      return await res.json();
-    } catch {
-      fail(`The registry's answer for ${urlOf(name)} isn't JSON. Is the registry URL right?`);
+      if (error instanceof RegistryError) fail(error.message);
+      throw error;
     }
   }
 
@@ -167,23 +173,7 @@ async function main() {
   const prefix = project.components?.tailwind?.prefix || readFileSync(stylesheet, "utf8").match(/@import\s+["']tailwindcss["'][^;\n]*\bprefix\((\w+)\)/)?.[1];
   if (prefix) fail(`This project gives Tailwind's classes a prefix (${prefix}), and the system's components are written without one, so they would show unstyled.`);
 
-  // package.json's packageManager, else the nearest lockfile: here, or above in a workspace, whose lockfile sits at its root.
-  let manager = "npm";
-  for (let at = project.dir; ; at = dirname(at)) {
-    const declared = readJson(join(at, "package.json"))?.packageManager?.split("@")[0];
-    const locked = [
-      ["pnpm", "pnpm-lock.yaml"],
-      ["yarn", "yarn.lock"],
-      ["bun", "bun.lock"],
-      ["bun", "bun.lockb"],
-      ["npm", "package-lock.json"],
-    ].find(([, lockfile]) => existsSync(join(at, lockfile)))?.[0];
-    const found = ["npm", "pnpm", "yarn", "bun"].includes(declared) ? declared : locked;
-    if (found || dirname(at) === at) {
-      manager = found ?? "npm";
-      break;
-    }
-  }
+  const manager = managerOf(project.dir);
 
   /* ---------- The components and everything they depend on, in order ---------- */
   const items = [];
@@ -242,7 +232,7 @@ async function main() {
   const settingUp = items.some((i) => i.type === "registry:theme") && !existsSync(join(dirname(stylesheet), "morph-ds.css"));
   const agentsFile = join(cwd, "AGENTS.md");
   const agentsText = isFile(agentsFile) ? readFileSync(agentsFile, "utf8") : null;
-  const runner = { npm: "npx", pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx" }[manager];
+  const runner = runners[manager];
   let addNote = false;
   let noteHint = "";
   if (options["--no-agents-md"]) addNote = false;
@@ -359,27 +349,12 @@ async function main() {
  * helpers in lib) are left out: they're checked where they're made. Ends the run: problems, one
  * per line with the rule and its fix, and a failing exit code; or a pass.
  */
-async function check(paths, json = false) {
-  // With --json, what can't be checked is JSON too, so a tool reading the output always can.
-  const bail = (text) => {
-    if (!json) fail(text);
-    console.log(JSON.stringify({ ok: false, error: text }, null, 2));
-    process.exitCode = 1;
-    throw new Stop();
-  };
+async function check(paths) {
   const project = projectAt(cwd);
-  const aliases = aliasesOf(project);
-  // The ui folder, as add finds it: by the project's paths, or in the workspace package the alias names, by that package's own settings.
-  let uiDir = folderOf(project, aliases.ui);
-  const home = uiDir ? null : workspacePackage(project, aliases.ui);
-  if (home) {
-    const uiPackage = isFile(join(home, "components.json")) && ["tsconfig.json", "jsconfig.json"].some((f) => isFile(join(home, f))) ? projectAt(home) : null;
-    uiDir = (uiPackage && folderOf(uiPackage, aliasesOf(uiPackage).ui)) ?? home;
-  }
-  const libDir = folderOf(project, aliases.lib);
+  const { uiDir, libDir } = foldersOf(project);
   const stylesheet = stylesheetOf(project);
   const themeFile = stylesheet && join(dirname(stylesheet), "morph-ds.css");
-  if (!themeFile || !isFile(themeFile)) bail(`There's no morph-ds theme here to check against (morph-ds.css, beside the stylesheet that imports Tailwind). Add the system first: npx morph-ds add button`);
+  if (!themeFile || !isFile(themeFile)) fail(`There's no morph-ds theme here to check against (morph-ds.css, beside the stylesheet that imports Tailwind). Add the system first: npx morph-ds add button`);
   const durations = durationsIn(readFileSync(themeFile, "utf8"));
   // Rule 21 holds product code to the components the project has: those in its ui folder.
   const components = new Set(
@@ -391,7 +366,7 @@ async function check(paths, json = false) {
   );
   const pkg = readJson(join(project.dir, "package.json")) ?? {};
   const next = Boolean(pkg.dependencies?.next ?? pkg.devDependencies?.next);
-  // Rules 17 to 19 read the JSX tree with TypeScript's parser: the project's own, if it has one.
+  // Rules 17 to 19 and 22 to 24 read the JSX tree with TypeScript's parser: the project's own, if it has one.
   let ts = null;
   try {
     ts = (await import(pathToFileURL(createRequire(join(project.dir, "package.json")).resolve("typescript")).href)).default;
@@ -413,7 +388,7 @@ async function check(paths, json = false) {
   };
   for (const given of paths.length ? paths : ["."]) {
     const path = resolve(cwd, given);
-    if (!existsSync(path)) bail(`There's nothing at ${given}.`);
+    if (!existsSync(path)) fail(`There's nothing at ${given}.`);
     walk(path);
   }
 
@@ -444,23 +419,9 @@ async function check(paths, json = false) {
     }
   }
 
-  // Each installed component and its guide carry the same stamp; a difference means one was replaced without the other.
-  // A component whose code no longer matches the fingerprint morph-ds add recorded has been edited here since.
-  const mismatched = [];
-  const edited = [];
-  if (uiDir && existsSync(uiDir)) {
-    for (const name of readdirSync(uiDir).filter((f) => /\.[jt]sx$/.test(f)).sort()) {
-      const text = readFileSync(join(uiDir, name), "utf8");
-      const stamp = headerStamp(text);
-      if (!stamp) continue;
-      const component = name.replace(/\.[jt]sx$/, "");
-      const recorded = installedFingerprint(text);
-      if (recorded && recorded !== fingerprintOf(text)) edited.push({ file: show(join(uiDir, name)), component });
-      const guide = join(uiDir, `${component}.md`);
-      const guided = isFile(guide) ? guideStamp(readFileSync(guide, "utf8")) : null;
-      if (guided !== stamp) mismatched.push({ file: show(join(uiDir, name)), component, stamp, guideStamp: guided, guide: isFile(guide) ? show(guide) : null });
-    }
-  }
+  const installed = installedIn(uiDir);
+  const mismatched = installed.filter((c) => c.mismatched).map(({ file, component, stamp, guideStamp, guide }) => ({ file, component, stamp, guideStamp, guide }));
+  const edited = installed.filter((c) => c.edited).map(({ file, component }) => ({ file, component }));
 
   if (json) {
     console.log(JSON.stringify({ ok: problems.length === 0, checked: files.length, typescript: Boolean(ts), problems, mismatched, edited }, null, 2));
@@ -472,7 +433,7 @@ async function check(paths, json = false) {
   const line = (p) =>
     `${p.file}${p.line ? `:${p.line}` : ""}  rule ${p.rule}: ${p.message}${p.snippet ? ` (${p.snippet})` : ""}${p.guide ? `. See "${p.guide.heading}" in ${p.guide.file}.` : ""}`;
   const notes =
-    (ts ? "" : "\nRules 17 to 19 read the JSX with TypeScript, which this project doesn't have, so they weren't checked.") +
+    (ts ? "" : "\nRules 17 to 19 and 22 to 24 read the JSX with TypeScript, which this project doesn't have, so they weren't checked.") +
     (mismatched.length
       ? `\n\nA component and its guide don't match:\n  ${mismatched
           .map(
@@ -494,6 +455,124 @@ async function check(paths, json = false) {
   }
   exit(`Checked ${s(files.length, "file")} against the design rules: no problems.${notes}`);
 }
+
+/* ---------- What morph-ds sees here ---------- */
+
+/**
+ * The project as morph-ds reads it, for a person, an agent or the MCP: its language, folders and
+ * package manager, the registry in force, the components added (each with its version, and
+ * whether it has been changed here since or no longer matches its guide), and whether the note
+ * for AI tools is in place. Ends the run.
+ */
+function info(registryOption) {
+  const project = projectAt(cwd);
+  const { uiDir, libDir } = foldersOf(project);
+  const stylesheet = stylesheetOf(project);
+  const themeFile = stylesheet && join(dirname(stylesheet), "morph-ds.css");
+  const manager = managerOf(project.dir);
+  const source = registryOf({ option: registryOption, components: project.components });
+  const agentsFile = join(cwd, "AGENTS.md");
+  const claude = claudeFiles.map((c) => join(cwd, c.path)).find(isFile);
+  const components = installedIn(uiDir);
+  const result = {
+    ok: true,
+    morphDs: version,
+    project: show(project.dir) || ".",
+    language: project.javascript ? "javascript" : "typescript",
+    ui: uiDir ? show(uiDir) : null,
+    lib: libDir ? show(libDir) : null,
+    stylesheet: stylesheet ? show(stylesheet) : null,
+    theme: themeFile && isFile(themeFile) ? show(themeFile) : null,
+    packageManager: manager,
+    runner: runners[manager],
+    registry: source ? { template: source.template, from: source.from } : null,
+    components: components.map(({ component, file, guide, stamp, edited, mismatched }) => ({ name: component, file, guide, stamp, edited, mismatched })),
+    agentsNote: hasAgentsBlock(isFile(agentsFile) ? readFileSync(agentsFile, "utf8") : null),
+    // Claude Code reads CLAUDE.md instead of AGENTS.md where there is one: null when there's none.
+    claudeImportsAgents: claude ? importsAgents(readFileSync(claude, "utf8")) : null,
+  };
+  if (json) {
+    console.log(JSON.stringify(result, null, 2));
+    process.exitCode = 0;
+    throw new Stop();
+  }
+  const added = result.components.map((c) => `  ${c.name} ${c.stamp}${c.edited ? ", changed here since it was added" : ""}${c.mismatched ? ", doesn't match its guide" : ""}`);
+  exit(
+    [
+      `morph-ds ${version}, in a ${result.language} project${result.project === "." ? "" : ` at ${result.project}`}, using ${manager}.`,
+      `Components go to ${result.ui ?? "(no ui folder)"}, helpers to ${result.lib ?? "(no lib folder)"}.`,
+      result.theme ? `The theme is ${result.theme}.` : `No theme yet: the first component added brings it.`,
+      `The registry: ${source ? `${source.from === "morph-ds" ? "the one this morph-ds carries" : `${source.template}, from ${source.from}`}` : "none named"}.`,
+      added.length ? `Added:\n${added.join("\n")}` : "No components added yet.",
+      result.agentsNote ? "AGENTS.md has the note for AI coding tools." : "AGENTS.md has no note for AI coding tools.",
+      result.claudeImportsAgents === false ? "CLAUDE.md doesn't import AGENTS.md, so Claude Code won't see the note." : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
+}
+
+/** The ui and lib folders, as add finds them: by the project's paths, or in the workspace package the ui alias names, by that package's own settings. */
+function foldersOf(project) {
+  const aliases = aliasesOf(project);
+  let uiDir = folderOf(project, aliases.ui);
+  let libDir = folderOf(project, aliases.lib);
+  const home = uiDir ? null : workspacePackage(project, aliases.ui);
+  if (home) {
+    const uiPackage = isFile(join(home, "components.json")) && ["tsconfig.json", "jsconfig.json"].some((f) => isFile(join(home, f))) ? projectAt(home) : null;
+    const packageAliases = uiPackage && aliasesOf(uiPackage);
+    uiDir = (uiPackage && folderOf(uiPackage, packageAliases.ui)) ?? home;
+    libDir = libDir ?? (uiPackage && folderOf(uiPackage, packageAliases.lib));
+  }
+  return { uiDir, libDir };
+}
+
+/**
+ * The components morph-ds added to a ui folder, each with its stamp. Each component and its guide
+ * carry the same stamp; a difference means one was replaced without the other. A component whose
+ * code no longer matches the fingerprint morph-ds add recorded has been edited here since.
+ */
+function installedIn(uiDir) {
+  if (!uiDir || !existsSync(uiDir)) return [];
+  const found = [];
+  for (const name of readdirSync(uiDir).filter((f) => /\.[jt]sx$/.test(f)).sort()) {
+    const text = readFileSync(join(uiDir, name), "utf8");
+    const stamp = headerStamp(text);
+    if (!stamp) continue;
+    const component = name.replace(/\.[jt]sx$/, "");
+    const recorded = installedFingerprint(text);
+    const guide = join(uiDir, `${component}.md`);
+    const guided = isFile(guide) ? guideStamp(readFileSync(guide, "utf8")) : null;
+    found.push({
+      file: show(join(uiDir, name)),
+      component,
+      stamp,
+      guideStamp: guided,
+      guide: isFile(guide) ? show(guide) : null,
+      edited: Boolean(recorded && recorded !== fingerprintOf(text)),
+      mismatched: guided !== stamp,
+    });
+  }
+  return found;
+}
+
+/** The project's package manager: package.json's packageManager, else the nearest lockfile, here or above in a workspace, whose lockfile sits at its root. */
+function managerOf(dir) {
+  for (let at = dir; ; at = dirname(at)) {
+    const declared = readJson(join(at, "package.json"))?.packageManager?.split("@")[0];
+    const locked = [
+      ["pnpm", "pnpm-lock.yaml"],
+      ["yarn", "yarn.lock"],
+      ["bun", "bun.lock"],
+      ["bun", "bun.lockb"],
+      ["npm", "package-lock.json"],
+    ].find(([, lockfile]) => existsSync(join(at, lockfile)))?.[0];
+    const found = ["npm", "pnpm", "yarn", "bun"].includes(declared) ? declared : locked;
+    if (found || dirname(at) === at) return found ?? "npm";
+  }
+}
+/** How each package manager runs a package's command. */
+const runners = { npm: "npx", pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx" };
 
 /* ---------- Reading a project ---------- */
 
@@ -681,7 +760,9 @@ function exit(text) {
   throw new Stop();
 }
 function fail(text) {
-  console.error(text);
+  // With --json, what stops a command is JSON too, so a tool reading the output always can.
+  if (json) console.log(JSON.stringify({ ok: false, error: text }, null, 2));
+  else console.error(text);
   process.exitCode = 1;
   throw new Stop();
 }

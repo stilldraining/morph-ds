@@ -22,6 +22,7 @@ Version 0.1.0, stamp `2816a633`: the stamp is in the comment at the top of the c
 - A title of a few words; a description of one sentence at most.
 - At most one action, and it must also be possible somewhere else.
 - Errors that block a task belong by the thing that failed, not only in a toast.
+- className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type. The rule check enforces it (rule 22).
 
 ## Use
 
@@ -113,7 +114,7 @@ It's called, not placed: `toast(title, options?)`, or `toast.success`, `toast.wa
 - The close and action buttons are 32px with the touch-sized tap area; one line of toast is 44px.
 - Built on Base UI's Toast, which keeps the list, the timers and the announcements. While a sheet is open the page behind can't be reached, so the stack renders inside the sheet's layer and moves out of its way.
 - Keys: F8: moves focus to the newest toast, opening the stack. F6 does the same (Base UI's key); Shift + Tab: moves to older toasts; Tab moves through a toast's buttons; Esc: closes the focused toast. Focus moves to the next one, or back to where it was before F8.
-- Motion: rises from the bottom edge into place, fading in (arriving); step back as one: 12px up and 5% smaller each (a newer one arrives); fans out into a list 8px apart, and closes again on leaving (hover or focus); fades as it drifts 24px back toward its edge; the rest close the gap (time, close, Esc or its action); follows the pointer; past 45px or flicked it carries on off the edge, otherwise springs back (swipe on touch, or drag with a mouse). With reduced motion: toasts fade in and out where they rest; the stack's moves and sizes change at once. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
+- Motion: rises from the bottom edge into place, fading in (arriving); step back as one: 12px up and 5% smaller each (a newer one arrives); fade out, leaving the card's edge; back in when the stack opens (a newer one arrives; the stack fans out); fans out into a list 8px apart, and closes again on leaving (hover or focus); fades as it drifts 24px back toward its edge; the rest close the gap (time, close, Esc or its action); follows the pointer; past 45px or flicked it carries on off the edge, otherwise springs back (swipe on touch, or drag with a mouse). With reduced motion: toasts fade in and out where they rest; the stack's moves and sizes change at once. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
 
 ## Related
 

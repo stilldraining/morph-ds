@@ -1,0 +1,55 @@
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+
+export function EditCustomer({ customer, onSave }: { customer: { name: string; email: string }; onSave: (values: { name: string; email: string }) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger>
+        <Button>Edit</Button>
+      </SheetTrigger>
+      <SheetContent size="sm">
+        <form
+          className="contents"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            onSave({ name: String(data.get("name")), email: String(data.get("email")) });
+            setOpen(false);
+          }}
+        >
+          <SheetHeader>
+            <SheetTitle>Edit customer</SheetTitle>
+          </SheetHeader>
+          <div className="flex flex-col gap-group">
+            <Field name="name">
+              <FieldLabel>Name</FieldLabel>
+              <Input name="name" defaultValue={customer.name} required autoComplete="name" />
+              <FieldError match="valueMissing">Enter a name.</FieldError>
+            </Field>
+            <Field name="email">
+              <FieldLabel>Email</FieldLabel>
+              <Input name="email" type="email" defaultValue={customer.email} required autoComplete="email" />
+              <FieldError match="valueMissing">Enter an email address.</FieldError>
+              <FieldError match="typeMismatch">Enter an email address like name@example.com.</FieldError>
+            </Field>
+          </div>
+          <SheetFooter>
+            <SheetClose>
+              <Button>Cancel</Button>
+            </SheetClose>
+            <Button type="submit" variant="primary">
+              Save
+            </Button>
+          </SheetFooter>
+        </form>
+      </SheetContent>
+    </Sheet>
+  );
+}

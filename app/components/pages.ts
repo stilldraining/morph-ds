@@ -25,6 +25,7 @@ export const components: { name: string; slug: string; library: string }[] = [
   { name: "Toast", slug: "toast", library: "toast" },
   { name: "Menu", slug: "menu", library: "menu" },
   { name: "Sheet", slug: "sheet", library: "sheet" },
+  { name: "Steps", slug: "steps", library: "steps" },
   { name: "Code block", slug: "code-block", library: "code" },
   { name: "Sidebar", slug: "sidebar", library: "sidebar" },
 ];

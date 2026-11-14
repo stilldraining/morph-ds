@@ -40,7 +40,6 @@ import type {
   PreviewState,
   Token,
 } from "../previews/types";
-import { copiedToast } from "./page-actions";
 import { setSlowMotion } from "./slow-motion";
 
 /** Each component's preview, by its page's address. */
@@ -276,13 +275,7 @@ export function Stage({ slug, docs }: { slug: string; docs: Docs }) {
           title={preview.file}
           html={toHtml(code)}
           text={toText(code)}
-          onCopy={(copied) =>
-            copiedToast(
-              copied,
-              "Code copied",
-              "Paste it into the file where the button goes.",
-            )
-          }
+          copiedNote="Paste it into the file where the button goes."
         />
       </section>
     </>
@@ -299,30 +292,6 @@ function DockDivider({ tight = false }: { tight?: boolean }) {
         tight ? "mx-0.5" : "mx-1",
       )}
     />
-  );
-}
-
-/**
- * Text as wide as the widest of its values: every value sits in one grid cell and only the
- * current one shows. A control never changes size when its value changes, so nothing
- * beside it moves.
- */
-function Widest({ values, current }: { values: string[]; current: string }) {
-  return (
-    <span className="inline-grid">
-      {values.map((value) => (
-        <span
-          key={value}
-          aria-hidden={value !== current || undefined}
-          className={cn(
-            "col-start-1 row-start-1 text-center",
-            value !== current && "invisible",
-          )}
-        >
-          {value}
-        </span>
-      ))}
-    </span>
   );
 }
 
@@ -379,12 +348,14 @@ function DockMenu({
             variant="ghost"
             size="xs"
             aria-label={`${spec.name}: ${current?.label ?? ""}`}
+            reserve={
+              control.kind === "stepper"
+                ? spec.options.map((o) => o.label)
+                : undefined
+            }
           >
             {control.kind === "stepper" ? (
-              <Widest
-                values={spec.options.map((o) => o.label)}
-                current={current?.label ?? ""}
-              />
+              (current?.label ?? "")
             ) : (
               <Glyph
                 control={control}
@@ -460,17 +431,13 @@ function ToolsMenu({
     <span ref={wrap} className="contents">
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger>
-          {/* A menu, not a toggle, so the tint while a tool is on is set here rather than with pressed. */}
+          {/* A menu, not a toggle: selected shows that something in it is on. */}
           <Button
             variant="ghost"
             size="xs"
-            icon={
-              <Ellipsis
-                className={on ? "text-fg-on-brand-subtle" : undefined}
-              />
-            }
+            icon={<Ellipsis />}
             label="Preview tools"
-            className={cn(on && "bg-brand-subtle")}
+            selected={on}
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="end">
@@ -644,11 +611,12 @@ function DockItem({
       />
       <DropdownMenu>
         <DropdownMenuTrigger>
-          <Button variant="ghost" size="xs" className="min-w-24">
-            <Widest
-              values={spec.options.map((o) => o.label)}
-              current={current?.label ?? ""}
-            />
+          <Button
+            variant="ghost"
+            size="xs"
+            reserve={spec.options.map((o) => o.label)}
+          >
+            {current?.label ?? ""}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start">

@@ -21,6 +21,7 @@ Version 0.1.0, stamp `a7d1a323`: the stamp is in the comment at the top of the c
 
 - The last item is the current page; don't give it an href.
 - Keep it off surface 4 (menus, popovers).
+- className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type. The rule check enforces it (rule 22).
 
 ## Use
 
@@ -79,7 +80,7 @@ export function DocsTrail({ path, names }: { path: string; names: Record<string,
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `items` | `readonly BreadcrumbItem[]` | required | From the top level down to the current page, which comes last. |
+| `items` | `BreadcrumbItem[]` | required | From the top level down to the current page, which comes last. |
 
 ## Built in; don't rebuild
 

@@ -4,7 +4,14 @@ export const buttonDocs: ComponentDocs = {
   name: "Button",
   summary: "Starts an action. Secondary by default; one primary per view.",
   aliases: ["CTA", "icon button", "toggle", "toggle button", "submit button", "link button", "action"],
-  jobs: ["start an action", "submit a form", "confirm or cancel", "turn a setting on or off as a toggle", "go to a page from something that looks like a button"],
+  jobs: [
+    "start an action",
+    "submit a form",
+    "confirm or cancel",
+    "ask before deleting something, in place",
+    "turn a setting on or off as a toggle",
+    "go to a page from something that looks like a button",
+  ],
   changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
   use: [
     "Anything that does something: save, send, delete, open a dialog. Navigation that should look like a button takes href.",
@@ -12,6 +19,8 @@ export const buttonDocs: ComponentDocs = {
     "size: xs 28 (toolbars), sm 32, md 40 (default), lg 48, matching the control heights.",
     "icon before the label says what it does; iconEnd after it says where it goes. Icons are elements: icon={<Download />}. Icon-only buttons need label.",
     "loading keeps its width and shows a spinner once the wait passes 150ms; pressed with onPressedChange makes a toggle.",
+    "selected gives a menu's button the toggle's on look while something in its menu is switched on (filters, view settings), so it shows with the menu closed.",
+    `A label that changes (Follow, Following) takes reserve={["Follow", "Following"]}: the button keeps the widest label's width, so nothing beside it moves.`,
   ],
   instead: [
     { when: "Going somewhere from inside a sentence", use: "a plain link (next/link), not a Button" },
@@ -24,7 +33,8 @@ export const buttonDocs: ComponentDocs = {
     moves: [
       { part: "button", trigger: "pressing", change: "shrinks to 97% and springs back on release", role: "press" },
       { part: "label and spinner", trigger: "loading begins and ends", change: "the label gives way to the spinner, and back", role: "fade" },
-      { part: "fill and text", trigger: "hover, press and toggling", change: "the fill and text change colour", role: "transition-state" },
+      { part: "fill and text", trigger: "hover, press and toggling", change: "the fill and text change colour", role: "state" },
+      { part: "spinner", trigger: "while loading", change: "turns until the wait is over", role: "spin" },
     ],
     reduced: "No shrink on press; colour changes and the spinner's fade stay.",
     donts: ["Don't animate its size or position beyond the press.", "Don't make the spinner flash: the 150ms wait and 400ms minimum stay."],
@@ -41,9 +51,12 @@ export const buttonDocs: ComponentDocs = {
     "While loading it stays reachable but does nothing, so focus never jumps. Disabled, a button or a link leaves the tab order, so say nearby why it's disabled.",
   ],
   rules: [
-    { rule: "One primary button per view." },
-    { rule: "className is for placement only (margin, and flex or grid placement such as ml-auto); never colour, size, padding, corners or type. Choose a variant and size." },
-    { rule: "Use href for navigation, never onClick with a router push." },
+    { rule: "One primary button per view: a split button joined in a Button group counts once, and never one on every row of a list.", checkedBy: 23 },
+    {
+      rule: "className is for placement only (margin, and flex or grid placement such as ml-auto); never colour, size, width, padding, corners or type. Choose a variant and size; fullWidth fills a container, reserve keeps the widest label's width.",
+      checkedBy: 22,
+    },
+    { rule: "Use href for navigation, never onClick with a router push. Menu items and cards take href too.", checkedBy: 24 },
     { rule: "Hand icons over as elements, icon={<Download />}, never as bare icons.", checkedBy: 10 },
     { rule: "Something that destroys asks first, in place: the button gives way to the question, with Keep and a danger button that commits." },
   ],
@@ -74,6 +87,8 @@ export const buttonDocs: ComponentDocs = {
     'type defaults to "button", so it never submits a form by accident. A form\'s submit button takes type="submit".',
     "Busy is loading, not isLoading. It draws its own spinner, keeps its width and ignores clicks.",
     "pressed (a toggle) works on secondary and ghost only, and label is for icon-only buttons; anything else is a type error. A button with text is named by its text.",
+    "A menu's button with something switched on in its menu takes selected, not pressed and not a className tint: it isn't a toggle itself. Secondary and ghost only.",
+    'A button whose label changes keeps one width with reserve (the other labels), not min-w-* or a fixed width: <Button reserve={["Follow", "Following"]}>{following ? "Following" : "Follow"}</Button>.',
     "It animates itself. Don't wrap it in motion or add animation classes of your own.",
   ],
   examples: [
@@ -245,7 +260,11 @@ export function DeleteProject({ onDelete }: { onDelete: () => void }) {
           { value: "pressed", label: "Pressed", explain: "The fill steps up again and it shrinks to 97%." },
           { value: "focus", label: "Focus", explain: "A 2px ring, shown when it's reached from the keyboard." },
           { value: "selected", label: "Selected", explain: "A toggle that's on takes the brand tint. Secondary and ghost only." },
-          { value: "loading", label: "Loading", explain: "The spinner waits 150ms, then stays at least 400ms, so quick actions never flash. Clicks are ignored meanwhile." },
+          {
+            value: "loading",
+            label: "Loading",
+            explain: "The spinner waits 150ms, then stays at least 400ms, so quick actions never flash. Clicks are ignored meanwhile.",
+          },
           { value: "disabled", label: "Disabled", explain: "No hover, no press. It wins over every other state." },
         ],
       },

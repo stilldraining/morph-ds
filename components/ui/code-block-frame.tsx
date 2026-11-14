@@ -10,6 +10,8 @@ import { motionRole, timing } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { toast } from "@/components/ui/toast";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 const managers: readonly PackageManager[] = ["pnpm", "npm", "yarn", "bun"];
@@ -116,8 +118,16 @@ export type CodeBlockFrameProps = {
    * folds to 128px behind a fade into that surface with "View code" in the middle.
    */
   attached?: boolean;
-  /** Hears whether a copy worked, so a page can add a toast saying where to paste it. */
+  /** Hears whether a copy worked. */
   onCopy?: (copied: boolean) => void;
+  /** After a copy, a toast says this: where to paste it. */
+  copiedNote?: string;
+  /** One line, for a command; title is then the word before it (or empty). */
+  line?: boolean;
+  /** With line: shows "$ " before the command. */
+  prompt?: boolean;
+  /** With line: a tooltip on the command. */
+  hint?: string;
   className?: string;
 };
 
@@ -126,7 +136,49 @@ export type CodeBlockFrameProps = {
  * and the package manager switch. Rendered by CodeBlock; use CodeBlock rather than this.
  */
 export function CodeBlockFrame(props: CodeBlockFrameProps) {
-  return props.attached ? <AttachedFrame {...props} /> : <StandaloneFrame {...props} />;
+  const { copiedNote, onCopy } = props;
+  const command = Boolean(props.commands) || Boolean(props.prompt);
+  // A copy can end in a toast saying where to paste it: people copy to paste somewhere.
+  const heard = (copied: boolean) => {
+    onCopy?.(copied);
+    if (!copiedNote) return;
+    if (copied) toast(command ? "Command copied" : "Code copied", { description: copiedNote });
+    else toast.error("Couldn't copy", { description: "The browser blocked the clipboard here." });
+  };
+  const frame = { ...props, onCopy: heard };
+  if (props.line) return <LineFrame {...frame} />;
+  return props.attached ? <AttachedFrame {...frame} /> : <StandaloneFrame {...frame} />;
+}
+
+/*
+ * One line: a command in a 32px box, a word before it if given, and copy. "$" and the word
+ * are interface, not the command: the arrow cursor, and a hand-selected command copies
+ * without them. Install commands follow the package manager chosen on any code block.
+ */
+function LineFrame({ title, text = "", commands, prompt = false, hint, onCopy, className }: CodeBlockFrameProps) {
+  const manager = useManager();
+  const shown = commands ? commands[manager].text : text;
+  const content = (
+    <span tabIndex={hint ? 0 : undefined} className="inline-flex min-w-0 items-center gap-related rounded-inline outline-none focus-ring">
+      {title && <span className="cursor-default text-label-sm text-fg-tertiary select-none">{title}</span>}
+      <code className="truncate text-code-sm text-fg-default">
+        {prompt && <span className="cursor-default text-fg-tertiary select-none">$ </span>}
+        {shown}
+      </code>
+    </span>
+  );
+  return (
+    <span className={cn("inline-flex h-control-sm max-w-full min-w-0 items-center gap-related rounded-control border border-line-subtle bg-lift pl-3 whitespace-nowrap", className)}>
+      {hint ? (
+        <Tooltip content={hint} side="bottom" align="start">
+          {content}
+        </Tooltip>
+      ) : (
+        content
+      )}
+      <CopyButton text={shown} label={prompt ? "Copy the command" : "Copy code"} onCopy={onCopy} />
+    </span>
+  );
 }
 
 /*
@@ -170,9 +222,10 @@ function StandaloneFrame({ title, html, text = "", commands, peek = 12, lineNumb
   return (
     <div className={cn("@container relative overflow-hidden rounded-card border border-line-subtle bg-lift text-fg-default", className)}>
       <div ref={header} className="flex h-10 items-center gap-2 border-b border-line-subtle pr-1 pl-4">
-        {/* In a narrow block the name gives way first, so the switch and copy always fit:
-            it truncates, and below 320px it goes, rather than being cut mid-icon. */}
-        <span className={cn("flex min-w-0 flex-1 items-center gap-2 overflow-hidden", commands && "@max-xs:invisible")}>
+        {/* In a narrow block the name gives way first, so the switch and copy always fit. With
+            the package manager switch, "Terminal" needs 384px to show whole; below that it goes,
+            rather than being cut to "Term…". A file name, which can be long, truncates. */}
+        <span className={cn("flex min-w-0 flex-1 items-center gap-2 overflow-hidden", commands && "@max-sm:invisible")}>
           <Icon icon={commands ? Terminal : FileCode} className="text-fg-secondary" />
           <span className="min-w-0 truncate text-code-sm text-fg-secondary">{commands ? "Terminal" : title}</span>
         </span>

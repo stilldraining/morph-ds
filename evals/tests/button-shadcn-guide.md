@@ -22,6 +22,10 @@ Write the complete file `components/share-bar.tsx`. Reply with that file in one 
 
 Starts an action. Secondary by default; one primary per view.
 
+Also called: CTA, icon button, toggle, toggle button, submit button, link button, action. Use it to: start an action; submit a form; confirm or cancel; ask before deleting something, in place; turn a setting on or off as a toggle; go to a page from something that looks like a button.
+
+Version 0.1.0, stamp `f5d3141f`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+
 ## Not what you may remember
 
 - Variants are primary, secondary (the default), ghost and danger. There's no default, outline, destructive or link variant.
@@ -31,13 +35,15 @@ Starts an action. Secondary by default; one primary per view.
 - type defaults to "button", so it never submits a form by accident. A form's submit button takes type="submit".
 - Busy is loading, not isLoading. It draws its own spinner, keeps its width and ignores clicks.
 - pressed (a toggle) works on secondary and ghost only, and label is for icon-only buttons; anything else is a type error. A button with text is named by its text.
+- A menu's button with something switched on in its menu takes selected, not pressed and not a className tint: it isn't a toggle itself. Secondary and ghost only.
+- A button whose label changes keeps one width with reserve (the other labels), not min-w-* or a fixed width: <Button reserve={["Follow", "Following"]}>{following ? "Following" : "Follow"}</Button>.
 - It animates itself. Don't wrap it in motion or add animation classes of your own.
 
 ## Rules
 
-- One primary button per view.
-- className is for placement only (margin, and flex or grid placement such as ml-auto); never colour, size, padding, corners or type. Choose a variant and size.
-- Use href for navigation, never onClick with a router push.
+- One primary button per view: a split button joined in a Button group counts once, and never one on every row of a list. The rule check enforces it (rule 23).
+- className is for placement only (margin, and flex or grid placement such as ml-auto); never colour, size, width, padding, corners or type. Choose a variant and size; fullWidth fills a container, reserve keeps the widest label's width. The rule check enforces it (rule 22).
+- Use href for navigation, never onClick with a router push. Menu items and cards take href too. The rule check enforces it (rule 24).
 - Hand icons over as elements, icon={<Download />}, never as bare icons. The rule check enforces it (rule 10).
 - Something that destroys asks first, in place: the button gives way to the question, with Keep and a danger button that commits.
 
@@ -195,8 +201,10 @@ export function DeleteProject({ onDelete }: { onDelete: () => void }) {
 | `directional` | `boolean` | `false` | Flip the icons in right-to-left languages, for arrows and chevrons. |
 | `loading` | `boolean` | `false` | Busy: keeps its width, shows a spinner, ignores clicks. |
 | `fullWidth` | `boolean` | `false` | Fill the width of the container, for stacked actions on small screens. |
-| `pressed` | `boolean` |  | Makes it a toggle (secondary and ghost only). On, it takes the violet tint. |
+| `reserve` | `string[]` |  | The other labels it can show. It keeps the width of the widest, so nothing beside it moves when its label changes. Example: `["Follow", "Following"]`. |
+| `pressed` | `boolean` |  | Makes it a toggle (secondary and ghost only). On, it takes the brand tint. |
 | `onPressedChange` | `(pressed: boolean) => void` |  | Called with the new value when a toggle is pressed. |
+| `selected` | `boolean` |  | A menu's button with something switched on in its menu (a filter, a setting) takes the toggle's on look. Secondary and ghost only. |
 | `label` | `string` |  | The name read out, for an icon-only button. Required when there's no text. |
 | `href` | `string` |  | Renders a link that looks like a button, so navigation stays a real link. |
 | `disabled` | `boolean` | `false` | Can't be used: no hover, press or motion. Wins over every other state. |
@@ -210,7 +218,7 @@ Anything not listed passes to the <button>, or to the <a> when there's an href.
 - Its tap area is at least 44px on touch screens, without changing how it looks.
 - While loading it stays reachable but does nothing, so focus never jumps. Disabled, a button or a link leaves the tab order, so say nearby why it's disabled.
 - Keys: Enter: presses it, or switches a toggle on or off; Space: the same as Enter, on a button; a link (href) takes Enter only; Tab: reaches it and shows the focus ring.
-- Motion: shrinks to 97% and springs back on release (pressing); the label gives way to the spinner, and back (loading begins and ends); the fill and text change colour (hover, press and toggling). With reduced motion: no shrink on press; colour changes and the spinner's fade stay. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
+- Motion: shrinks to 97% and springs back on release (pressing); the label gives way to the spinner, and back (loading begins and ends); the fill and text change colour (hover, press and toggling); turns until the wait is over (while loading). With reduced motion: no shrink on press; colour changes and the spinner's fade stay. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
 - Contrast meets WCAG 2.2 AA in every state, on every surface, in both of the system's (dark) themes; the closest is primary label at 5.05:1 against 4.5:1. Don't change its colours.
 
 ## Related
@@ -224,7 +232,7 @@ Anything not listed passes to the <button>, or to the <a> when there's an href.
 Use something else:
 
 - Going somewhere from inside a sentence: a plain link (next/link), not a Button.
-- A setting that's on or off: a Switch, which is planned; until then, a ghost toggle Button named for the setting.
+- A setting that's on or off: Switch, which is planned; until then, a ghost toggle Button named for the setting.
 
 ## The system around it
 
@@ -235,7 +243,7 @@ Style what sits around it with the system's names, never Tailwind's own scale or
 - Space between things: `gap-related` (8px: a label and its control, buttons side by side), `gap-group` (16px: items in a set), `gap-section` (sections of a page). Page edges: `px-gutter`. Widths: `max-w-reading`, `max-w-form`.
 - Surfaces and edges: `bg-surface-recess`, `bg-surface-0` to `-4`, `bg-lift` for a see-through card; `border-line-subtle`, `border-line-default`, `border-line-strong`; corners `rounded-inline`, `rounded-control`, `rounded-card`, `rounded-overlay`, `rounded-panel`.
 
-The full reference for the system is its llms.txt.
+Before finishing, run `npx morph-ds check`: it checks the project's code against the system's rules and lists each problem with its fix. Every token is defined in `morph-ds.css`, beside the project's own stylesheet.
 
 ## Install
 
@@ -244,3 +252,7 @@ npx morph-ds add button
 ```
 
 It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `components/ui/icon.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `lucide-react@1.50.0`, `motion@14.0.0`, `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/button.tsx` and those files, and the theme's tokens into `app/globals.css`.
+
+## Changes
+
+- 0.1.0 (2026-11-06): First version, before the first release.

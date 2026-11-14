@@ -13,7 +13,11 @@ export const sheetDocs: ComponentDocs = {
     "On phones it's always a bottom sheet, which can be dragged down to close.",
   ],
   instead: [
-    { when: "A quick decision or confirmation", use: "Alert dialog", until: "ask in place where the action is (as the Button guide shows), or a bottom Sheet for something longer" },
+    {
+      when: "A quick decision or confirmation",
+      use: "Alert dialog",
+      until: "ask in place where the action is (as the Button guide shows), or a bottom Sheet for something longer",
+    },
     { when: "Going somewhere", use: "a page" },
     { when: "Something kept beside the work all the time", use: "Docked panel" },
     { when: "A short message", use: "Toast" },
@@ -25,7 +29,12 @@ export const sheetDocs: ComponentDocs = {
       { part: "the page behind", trigger: "opening and closing", change: "dims under the scrim, and back", role: "scrim" },
       { part: "content", trigger: "opening", change: "arrives with the sheet, all at once: a form is ready when the sheet lands", role: "none" },
       { part: "sheet", trigger: "Esc, close, Cancel or a click on the dimmed page", change: "slides back to its edge", role: "sheet" },
-      { part: "bottom sheet", trigger: "dragging its handle or header", change: "follows the finger; past a quarter of its height or flicked it closes, otherwise springs back", role: "layout" },
+      {
+        part: "bottom sheet",
+        trigger: "dragging its handle or header",
+        change: "follows the finger; past a quarter of its height or flicked it closes, otherwise springs back",
+        role: "layout",
+      },
     ],
     reduced: "It fades in and out where it rests; the scrim still fades.",
     donts: [
@@ -48,6 +57,7 @@ export const sheetDocs: ComponentDocs = {
     { rule: "Every sheet has a SheetTitle, even when it's visually obvious." },
     { rule: "Put the actions in SheetFooter, the main one last; Cancel wraps in SheetClose." },
     { rule: "One sheet at a time: don't open a sheet from a sheet." },
+    { rule: "className is for placement only (margin, and flex or grid placement); never colour, edges, corners, padding, height or type.", checkedBy: 22 },
   ],
   related: [
     { name: "Toast", when: "Moves inside and out of its way while it's open" },
@@ -55,11 +65,12 @@ export const sheetDocs: ComponentDocs = {
     { name: "Button", when: "The trigger and the footer's actions" },
   ],
   morph: ["Flush or floating (inset from the edges, with round corners)", "Scrim strength", "The page behind shrinking slightly", "Bounce on arrival"],
-  usage: "import { Button } from \"@/components/ui/button\"\nimport { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from \"@/components/ui/sheet\"\n\n<Sheet>\n  <SheetTrigger>\n    <Button>Filters</Button>\n  </SheetTrigger>\n  <SheetContent>\n    <SheetHeader>\n      <SheetTitle>Filters</SheetTitle>\n    </SheetHeader>\n    {/* the body */}\n  </SheetContent>\n</Sheet>",
+  usage:
+    'import { Button } from "@/components/ui/button"\nimport { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"\n\n<Sheet>\n  <SheetTrigger>\n    <Button>Filters</Button>\n  </SheetTrigger>\n  <SheetContent>\n    <SheetHeader>\n      <SheetTitle>Filters</SheetTitle>\n    </SheetHeader>\n    {/* the body */}\n  </SheetContent>\n</Sheet>',
   notLike: [
     "SheetTrigger and SheetClose each wrap one of the system's Buttons: <SheetClose><Button>Cancel</Button></SheetClose>. There's no asChild.",
     "Every sheet has a SheetTitle, inside SheetHeader: it names the dialog. SheetDescription is optional.",
-    "SheetContent takes side (\"right\" by default, \"left\", \"top\", \"bottom\"), size for left and right sheets (\"sm\", \"md\" the default, \"lg\") and showClose. Don't set its width, padding, background or a close button of your own.",
+    'SheetContent takes side ("right" by default, "left", "top", "bottom"), size for left and right sheets ("sm", "md" the default, "lg") and showClose. Don\'t set its width, padding, background or a close button of your own.',
     "The body between SheetHeader and SheetFooter scrolls by itself; header and footer stay put. Put the content straight in; don't wrap it in a ScrollArea or set heights.",
     "Controlled with open and onOpenChange on Sheet. To close after saving, set open to false; SheetClose closes it from a Button.",
     "On phones it's always a bottom sheet you can drag down: don't build a mobile version.",
