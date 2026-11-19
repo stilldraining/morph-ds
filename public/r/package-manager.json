@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "package-manager",
+  "title": "Package manager",
+  "description": "The package manager the reader chose (pnpm, npm, yarn or bun): usePackageManager() reads it, choosePackageManager() sets it for every InstallCommand and CommandLine on the page, and it is remembered between visits.",
+  "files": [
+    {
+      "path": "lib/package-manager.ts",
+      "content": "import * as React from \"react\";\n\nexport type PackageManager = \"pnpm\" | \"npm\" | \"yarn\" | \"bun\";\nexport const packageManagers: readonly PackageManager[] = [\"pnpm\", \"npm\", \"yarn\", \"bun\"];\n\n/*\n * The package manager the reader chose: shared by every InstallCommand and CommandLine on the\n * page, and remembered between visits. The server and the first render say pnpm.\n */\nconst storageKey = \"morph-ds:package-manager\";\nlet chosen: PackageManager | null = null;\nconst listeners = new Set<() => void>();\n\nconst read = (): PackageManager => {\n  if (chosen) return chosen;\n  try {\n    const saved = window.localStorage.getItem(storageKey);\n    chosen = packageManagers.includes(saved as PackageManager) ? (saved as PackageManager) : \"pnpm\";\n  } catch {\n    chosen = \"pnpm\";\n  }\n  return chosen;\n};\n\nconst subscribe = (listener: () => void) => {\n  listeners.add(listener);\n  return () => listeners.delete(listener);\n};\n\n/** Chooses the package manager for every install command on the page, and remembers it. */\nexport function choosePackageManager(next: PackageManager) {\n  chosen = next;\n  try {\n    window.localStorage.setItem(storageKey, next);\n  } catch {}\n  listeners.forEach((listener) => listener());\n}\n\n/** The package manager the reader chose; pnpm on the server and the first render. */\nexport function usePackageManager() {\n  return React.useSyncExternalStore(subscribe, read, () => \"pnpm\" as const);\n}\n",
+      "type": "registry:lib",
+      "javascript": {
+        "path": "lib/package-manager.js",
+        "content": "import * as React from \"react\";\n\nexport const packageManagers = [\"pnpm\", \"npm\", \"yarn\", \"bun\"];\n\n/*\n * The package manager the reader chose: shared by every InstallCommand and CommandLine on the\n * page, and remembered between visits. The server and the first render say pnpm.\n */\nconst storageKey = \"morph-ds:package-manager\";\nlet chosen = null;\nconst listeners = new Set();\n\nconst read = () => {\n  if (chosen) return chosen;\n  try {\n    const saved = window.localStorage.getItem(storageKey);\n    chosen = packageManagers.includes(saved) ? saved : \"pnpm\";\n  } catch {\n    chosen = \"pnpm\";\n  }\n  return chosen;\n};\n\nconst subscribe = (listener) => {\n  listeners.add(listener);\n  return () => listeners.delete(listener);\n};\n\n/** Chooses the package manager for every install command on the page, and remembers it. */\nexport function choosePackageManager(next) {\n  chosen = next;\n  try {\n    window.localStorage.setItem(storageKey, next);\n  } catch {}\n  listeners.forEach((listener) => listener());\n}\n\n/** The package manager the reader chose; pnpm on the server and the first render. */\nexport function usePackageManager() {\n  return React.useSyncExternalStore(subscribe, read, () => \"pnpm\");\n}\n"
+      }
+    }
+  ],
+  "type": "registry:lib"
+}

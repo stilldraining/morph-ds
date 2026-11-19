@@ -1,4 +1,4 @@
-// morph-ds table 17448917. Its guide is table.md, beside this file: read it before using or changing this component.
+// morph-ds table 2338525d. Its guide is table.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -107,7 +107,11 @@ export function Table({ stack, className, children, ...props }: TableProps) {
       <div className={cn("overflow-x-auto rounded-card border border-line-subtle", stack && "@container/table")}>
         {/* Stacked, the table's parts lose their table display, and with it, in some screen
             readers, their table roles: so they say them. */}
-        <table role={stack ? "table" : undefined} className={cn("w-full min-w-form border-collapse text-body-sm", stack && stacked[stack].table, className)} {...props}>
+        <table
+          role={stack ? "table" : undefined}
+          className={cn("w-full min-w-form border-collapse text-body-sm", stack && stacked[stack].table, className)}
+          {...props}
+        >
           {children}
         </table>
       </div>
@@ -217,11 +221,17 @@ export function TableCell({ stacked: as = "label", label, className, children, .
   const s = stacked[stack];
   const name = label ?? labels[column];
   return (
-    <td role="cell" data-stacked={as} className={cn("px-4 py-3 align-baseline", as === "label" && s.cell, as === "text" && s.text, as === "hide" && s.hide, className)} {...props}>
+    <td
+      role="cell"
+      data-stacked={as}
+      className={cn("px-4 py-3 align-baseline", as === "label" && s.cell, as === "text" && s.text, as === "hide" && s.hide, className)}
+      {...props}
+    >
       {as === "label" ? (
         <>
-          {/* The column's name, shown only when stacked; the header already names it for screen readers. */}
-          <span aria-hidden="true" className={cn("w-14 shrink-0 text-label-sm text-fg-tertiary", s.label)}>
+          {/* The column's name, shown only when stacked; the header already names it for screen readers.
+              80px with a gap before the value, so a long name wraps rather than running into it. */}
+          <span aria-hidden="true" className={cn("w-20 shrink-0 pr-2 text-label-sm text-fg-tertiary", s.label)}>
             {name}
           </span>
           <span className={s.value}>{children}</span>

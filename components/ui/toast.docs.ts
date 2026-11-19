@@ -23,7 +23,12 @@ export const toastDocs: ComponentDocs = {
     moves: [
       { part: "toast", trigger: "arriving", change: "rises from the bottom edge into place, fading in", role: "notify" },
       { part: "toasts behind", trigger: "a newer one arrives", change: "step back as one: 12px up and 5% smaller each", role: "layout" },
-      { part: "words of toasts behind", trigger: "a newer one arrives; the stack fans out", change: "fade out, leaving the card's edge; back in when the stack opens", role: "fade" },
+      {
+        part: "words of toasts behind",
+        trigger: "a newer one arrives; the stack fans out",
+        change: "fade out, leaving the card's edge; back in when the stack opens",
+        role: "fade",
+      },
       { part: "stack", trigger: "hover or focus", change: "fans out into a list 8px apart, and closes again on leaving", role: "layout" },
       {
         part: "toast",
@@ -71,6 +76,42 @@ export const toastDocs: ComponentDocs = {
   morph: ["Deck, list or one at a time", "Neutral or tinted by kind", "Corner", "How far the stack steps back", "Bounce on arrival"],
   apiNote:
     "It's called, not placed: `toast(title, options?)`, or `toast.success`, `toast.warning` and `toast.error` with the same arguments, each returning the toast's id; `toast.dismiss(id?)` closes one, or every toast without an id. Options: `description` (a second line, in secondary text) and `action` (`{ label, onClick }`: one quick action such as Undo, safe to miss and possible somewhere else too). Plain toasts stay 5s, with an action 10s; an error stays until it's closed. `<Toaster />` goes once in the root layout; its one prop, `label`, names the region for screen readers (\"Notifications\" by default).",
+  preview: {
+    controls: [
+      {
+        key: "kind",
+        name: "Kind",
+        options: [
+          { value: "default", label: "Plain", explain: "toast(): something the person just did. Stays 5s, or 10s with an action." },
+          { value: "success", label: "Success", explain: "toast.success: it worked. A green icon; the toast itself stays neutral." },
+          { value: "warning", label: "Warning", explain: "toast.warning: worth knowing soon, nothing broken yet." },
+          { value: "error", label: "Error", explain: "toast.error: read out at once, and it stays until it's closed." },
+        ],
+      },
+      {
+        key: "description",
+        name: "Description",
+        options: [
+          { value: "on", label: "Line", explain: "description: one line under the title, in secondary text." },
+          { value: "off", label: "No line", explain: "The title alone: one line is 44px, the touch size." },
+        ],
+      },
+      {
+        key: "action",
+        name: "Action",
+        options: [
+          { value: "on", label: "Action", explain: "action: one quick ghost button, safe to miss. Pressing it closes the toast too." },
+          { value: "off", label: "No action", explain: "Only the close button." },
+        ],
+      },
+    ],
+    start: { kind: "success", description: "on", action: "off" },
+    tools: {
+      slow: "Quarter speed. Press Preview live a few times: each toast rises in at the page's corner, and the others step back as one.",
+      reduced: "For people who ask for less movement: toasts fade in and out where they rest; the stack's moves happen at once.",
+      taps: "The close and action buttons are 32px, each with a 44px tap area.",
+    },
+  },
   usage: 'import { toast } from "@/components/ui/toast"\n\ntoast("Link copied")\ntoast.error("Couldn\'t send", { description: "You\'re offline." })',
   notLike: [
     "Sonner's shape: toast(title, options), toast.success, toast.warning, toast.error and toast.dismiss(id). There's no useToast hook, no toast({ title, variant }) object and no variant=\"destructive\".",

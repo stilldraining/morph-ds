@@ -37,10 +37,13 @@ Each component has a guide written for AI tools: what differs from what you may 
 - [Button](/guides/button.md): Starts an action. Secondary by default; one primary per view.
 - [Button group](/guides/button-group.md): Buttons that belong together, joined into one control: a split button, or a few related actions.
 - [Card](/guides/card.md): A container that groups one thing: a related item, a setting, a summary. Give it an href and the whole card is a link.
+- [Code](/guides/code.md): A piece of code in a sentence or a table cell.
 - [Code block](/guides/code-block.md): Code people read and copy, coloured with the system's syntax tokens.
+- [Command line](/guides/command-line.md): One command to paste into a terminal, on its own line, with copy.
 - [Menu](/guides/dropdown-menu.md): A list of actions or choices that opens from one Button.
 - [Field](/guides/field.md): A form field's label, hint and errors, wired to its control.
 - [Input](/guides/input.md): One line of text: a name, an email address, a search.
+- [Install command](/guides/install-command.md): The install command for every package manager, with the reader's choice remembered across the page.
 - [Kbd](/guides/kbd.md): A key on the keyboard, shown in text: shortcuts in tooltips, menus, search fields and docs.
 - [Segmented control](/guides/segmented-control.md): One choice out of a few, all visible at once, that takes effect immediately.
 - [Sheet](/guides/sheet.md): A panel that slides in from the edge of the screen for a task that needs room.
@@ -89,6 +92,7 @@ Two tiers. Primitives (`--neutral-*`, `--violet-*`, `--green-*`, `--yellow-*`, `
 | `fg-brand`, `fg-positive`, `fg-warning`, `fg-danger` | Colored text on a surface. At least 6.9:1 on levels 0 to 3. |
 | `fg-on-{intent}` | Text on a solid fill (`bg-brand` with `text-fg-on-brand`). |
 | `fg-on-{intent}-subtle` | Text on a subtle fill (`bg-danger-subtle` with `text-fg-on-danger-subtle`). |
+| `fg-on-brand-disabled`, `fg-on-danger-disabled` | A disabled part's label in a joined Button group, on the group's own fill. At least 3:1. |
 
 **Fills**: `bg-{intent}`, intents `brand`, `positive`, `warning`, `danger`.
 
@@ -572,24 +576,57 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 
 ### Code block
 
-[code-block](/r/code-block.json): `components/ui/code-block.tsx`. `import { CodeBlock, Code } from "@/components/ui/code-block"`.
+[code-block](/r/code-block.json): `components/ui/code-block.tsx`. `import { CodeBlock } from "@/components/ui/code-block"`.
 
 ```tsx
 <CodeBlock code={source} lang="tsx" title="components/save-bar.tsx" highlight={[4, 5]} />
 <CodeBlock code={source} lineNumbers peek={12} />          // no title: the language shows
-<CodeBlock commands={{ pnpm: "pnpm dlx morph-ds add button", npm: "npx morph-ds add button", yarn: "yarn dlx morph-ds add button", bun: "bunx morph-ds add button" }} />
-<p>Run <Code>npm run check</Code> before committing.</p>
 ```
 
-- Code to read and copy. A piece of code in a sentence or a table cell is `<Code>`, a lozenge (Kbd's shape: `bg-lift-hover`, `rounded-inline`, 20px); `tone` is `default`, `brand` (types and values in an API table) or `secondary` (a default value). Long code wraps inside the one lozenge. Lozenges on stacked lines touch, so list several as a row, not a sentence. A key is Kbd.
-- An async server component: Shiki colours the code on the server with the `--code-*` tokens, so no highlighting code reaches the browser. `lang` is any Shiki language (`"tsx"` by default). Never pass a Shiki theme.
-- Under Next's `cacheComponents`, render it inside a `"use cache"` scope (the page, or a component around the blocks): Shiki reads the clock while colouring, which a prerender refuses outside a cache.
+- Code to read and copy: a usage example, a file, a change. An install command is InstallCommand, one command on its own line CommandLine, and code in a sentence Code (below).
+- An async server component: Shiki colours the code on the server with the `--code-*` tokens (`highlight()`, `lib/highlight.ts`), so no highlighting code reaches the browser. `lang` is any Shiki language (`"tsx"` by default). Never pass a Shiki theme.
+- Under Next's `cacheComponents`, render it inside a `"use cache"` scope (the page, or a component around the blocks): Shiki reads the clock while colouring, which a prerender refuses outside a cache. The same goes for InstallCommand.
 - `highlight`: line numbers from 1. In the code, `// [!code ++]` and `// [!code --]` mark added and removed lines. `lineNumbers` numbers lines in tertiary text.
 - Long code (more than `peek` + 4 lines; `peek` is 12) shows a peek that fades at its foot with "Show all N lines" there, opening on `motionRole.layout` and staying open; focus then moves to copy. `peek={false}` shows it all.
 - `attached`: code under a preview, on a solid surface (`bg-surface-1`): no header, the copy button floats top right, and it folds to 128px behind a fade into that surface with "View code" in the middle.
-- `commands`: one install command per package manager; the header switches between them with a plain (trackless) Segmented control, and the choice is shared by every block and remembered.
 - Look: a see-through `bg-lift` card (like Card), hairline, `rounded-card`; a 40px header with the file name in `text-code-sm` secondary text and a copy button. Code is `text-code-md`; highlighted lines get `bg-lift-hover` and a 2px `line-brand` edge; added and removed lines the positive and danger subtle fills.
-- Motion: the copy icon crossfades to a tick on `motionRole.fade` and back after `timing.copied` (2s), and "Copied" is announced; a new command fades in. Reduced motion: the height jumps, the fades stay.
+- Motion: the copy icon crossfades to a tick on `motionRole.fade` and back after `timing.copied` (2s), and "Copied" is announced; `copiedNote` adds a toast saying where to paste. Reduced motion: the height jumps, the fades stay.
+
+### Install command
+
+[install-command](/r/install-command.json): `components/ui/install-command.tsx`. `import { InstallCommand } from "@/components/ui/install-command"`.
+
+```tsx
+<InstallCommand commands={{ pnpm: "pnpm dlx morph-ds add button", npm: "npx morph-ds add button", yarn: "yarn dlx morph-ds add button", bun: "bunx morph-ds add button" }} />
+```
+
+- The command for every package manager, all four given: a Terminal card whose header switches between them with a plain (trackless) Segmented control, with copy. The choice is shared by every InstallCommand and CommandLine on the page and remembered between visits (`lib/package-manager.ts`). Never build tabs for package managers.
+- An async server component, coloured as CodeBlock is; inside `"use cache"` under `cacheComponents`.
+- Motion: the pill slides on the Segmented control's motion and the new command fades in on `motionRole.fade`; copy crossfades to a tick. Under 384px wide, "Terminal" gives way so the switch and copy fit.
+
+### Command line
+
+[command-line](/r/command-line.json): `components/ui/command-line.tsx`. `import { CommandLine } from "@/components/ui/command-line"`.
+
+```tsx
+<CommandLine command="npm run db:migrate" hint="Brings the database up to this version." copiedNote="Paste it into a terminal in the project's folder." />
+<CommandLine label="Install" commands={{ pnpm: "pnpm add zod", npm: "npm install zod", yarn: "yarn add zod", bun: "bun add zod" }} />
+```
+
+- One command standing on its own (a header, a card, an empty state, a step): a 32px `bg-lift` box with "$", the command in `text-code-sm` and copy, trimmed with an ellipsis when narrow (copy still copies all of it). Never a hand-made box or an Input with a copy button.
+- `label` is a word before it, `hint` a Tooltip on it (and makes it focusable), `copiedNote` a toast after a copy. The "$" and the label aren't copied.
+- `commands` shows the install command for the package manager chosen on any InstallCommand, and follows a change; it has no switch of its own.
+
+### Code
+
+[code](/r/code.json): `components/ui/code.tsx`. `import { Code } from "@/components/ui/code"`.
+
+```tsx
+<p>Run <Code>npm run check</Code> before committing.</p>
+<Code tone="brand">"sm" | "md"</Code>
+```
+
+- A piece of code in a sentence or a table cell, as a lozenge (Kbd's shape: `bg-lift-hover`, `rounded-inline`, 20px); `tone` is `default`, `brand` (types and values in an API table) or `secondary` (a default value). Long code wraps inside the one lozenge. Lozenges on stacked lines touch, so list several as a row, not a sentence. A key is Kbd.
 
 ### Sidebar
 
@@ -646,7 +683,7 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
 1. Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.
 2. Shadows only through the depth channel: `shadow-level-1` to `shadow-level-4` (or `shadow-none`). No other `shadow-*`, no `drop-shadow`, `box-shadow` or `ring-*` (Tailwind draws rings with box-shadow). Edges are borders or outlines.
 3. Semantic tokens only: no hex or `rgb()`, `hsl()`, `oklch()` literals, no arbitrary values such as `bg-[#123456]` or `text-[var(--violet-400)]`, and no Tailwind palette colors such as `bg-red-500` or `text-white`.
-4. One component per file. Inside `components/ui`, import only `react`, `react-dom`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion`, `@/lib/anchor`, `@/lib/overlays`, `shiki`, `@shikijs/transformers`, `@base-ui/react/<component>` (Base UI does the behaviour of interactive parts) and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
+4. One component per file. Inside `components/ui`, import only `react`, `react-dom`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion`, `@/lib/anchor`, `@/lib/overlays`, `@/lib/highlight`, `@/lib/package-manager`, `@base-ui/react/<component>` (Base UI does the behaviour of interactive parts) and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `"use client"`.
 5. Dark only: no `dark:` variants.
 6. Interactive elements are `<button>` or `<a>`, never a clickable `<div>` or `<span>`.
 7. Spacing uses the roles (`gap-related`, `gap-group`, `gap-section`, `px-gutter`, `pb-gutter`, `pt-safe`, `pb-safe`) or the 4px grid steps listed above, with no arbitrary values.

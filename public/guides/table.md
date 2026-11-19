@@ -6,7 +6,7 @@ Rows of facts to read across: props, keys, measurements, comparisons.
 
 Also called: data list, spec table, key-value table, comparison table, responsive table, stacked table. Use it to: show rows of facts to read across; compare items side by side; list props, keys or measurements; show a table on a phone.
 
-Version 0.1.0, stamp `17448917`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.1.0, stamp `2338525d`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -213,7 +213,7 @@ Before finishing, run `npx morph-ds check`: it checks the project's code against
 npx morph-ds add table
 ```
 
-It brings the theme and `lib/cn.ts`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/table.tsx` and those files, and the theme's tokens into `app/globals.css`.
+It brings the theme and `lib/cn.ts`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/table.tsx` and those files, and the theme's tokens into `app/globals.css`. Those are TypeScript; a JavaScript project uses the command, which brings JavaScript copies.
 
 ## Changes
 

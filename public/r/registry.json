@@ -33,6 +33,8 @@
           "color-fg-on-positive-subtle": "var(--fg-on-positive-subtle)",
           "color-fg-on-warning-subtle": "var(--fg-on-warning-subtle)",
           "color-fg-on-danger-subtle": "var(--fg-on-danger-subtle)",
+          "color-fg-on-brand-disabled": "var(--fg-on-brand-disabled)",
+          "color-fg-on-danger-disabled": "var(--fg-on-danger-disabled)",
           "color-brand": "var(--brand)",
           "color-brand-hover": "var(--brand-hover)",
           "color-brand-pressed": "var(--brand-pressed)",
@@ -212,6 +214,8 @@
           "--fg-on-positive-subtle": "var(--green-200)",
           "--fg-on-warning-subtle": "var(--yellow-200)",
           "--fg-on-danger-subtle": "var(--red-200)",
+          "--fg-on-brand-disabled": "color-mix(in srgb, var(--white) 65%, transparent)",
+          "--fg-on-danger-disabled": "color-mix(in srgb, var(--neutral-1000) 55%, transparent)",
           "--brand": "var(--violet-500)",
           "--brand-hover": "var(--violet-450)",
           "--brand-pressed": "var(--violet-600)",
@@ -553,17 +557,20 @@
             "border-top-right-radius": "0",
             "border-bottom-right-radius": "0"
           },
-          "& > button[data-variant=\"secondary\"]:not(:last-of-type):not(:disabled)": {
+          "& > button[data-variant=\"secondary\"]:not(:last-of-type)": {
             "border-right-color": "var(--line-subtle)"
           },
-          "& > button[data-variant=\"primary\"]:not(:last-of-type):not(:disabled)": {
+          "& > button[data-variant=\"primary\"]:not(:last-of-type)": {
             "border-right-color": "var(--brand-pressed)"
           },
-          "& > button[data-variant=\"danger\"]:not(:last-of-type):not(:disabled)": {
+          "& > button[data-variant=\"danger\"]:not(:last-of-type)": {
             "border-right-color": "var(--danger-pressed)"
           },
           "& > button:focus-visible": {
             "z-index": "1"
+          },
+          "& > button::after": {
+            "width": "100%"
           }
         },
         "@utility touch-row": {
@@ -858,6 +865,34 @@
       "files": [
         {
           "path": "lib/overlays.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "highlight",
+      "type": "registry:lib",
+      "title": "Highlight",
+      "description": "highlight(code, lang, lines): Shiki colours code on the server with a CSS-variables theme, so every colour is a --code-* token and no highlighting code reaches the browser. Lines to mark, and // [!code ++] / [!code --] for added and removed lines. Used by CodeBlock and InstallCommand.",
+      "dependencies": [
+        "shiki@4.5.0",
+        "@shikijs/transformers@4.5.0"
+      ],
+      "files": [
+        {
+          "path": "lib/highlight.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "package-manager",
+      "type": "registry:lib",
+      "title": "Package manager",
+      "description": "The package manager the reader chose (pnpm, npm, yarn or bun): usePackageManager() reads it, choosePackageManager() sets it for every InstallCommand and CommandLine on the page, and it is remembered between visits.",
+      "files": [
+        {
+          "path": "lib/package-manager.ts",
           "type": "registry:lib"
         }
       ]
@@ -1219,12 +1254,10 @@
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code block",
-      "description": "Code to read and copy, coloured on the server by Shiki with the system's --code-* syntax tokens: <CodeBlock code lang title highlight lineNumbers peek />, install commands that switch package manager (remembered), a one-line form for a command (line, with label, hint and copy), and inline <Code>. A see-through lift card with a file-name header and copy (the icon crossfades to a tick; copiedNote adds a toast saying where to paste); long code peeks 12 lines with Show all on the layout role. Under Next's cacheComponents, render it inside \"use cache\".",
+      "description": "Code to read and copy, coloured on the server by Shiki with the system's --code-* syntax tokens: <CodeBlock code lang title highlight lineNumbers peek />. A see-through lift card with a file-name header and copy (the icon crossfades to a tick; copiedNote adds a toast saying where to paste); long code peeks 12 lines with Show all on the layout role; attached sits under a preview. Under Next's cacheComponents, render it inside \"use cache\".",
       "dependencies": [
         "lucide-react@1.50.0",
-        "motion@14.0.0",
-        "shiki@4.5.0",
-        "@shikijs/transformers@4.5.0"
+        "motion@14.0.0"
       ],
       "registryDependencies": [
         "@morph-ds/theme",
@@ -1232,9 +1265,9 @@
         "@morph-ds/motion",
         "@morph-ds/icon",
         "@morph-ds/button",
-        "@morph-ds/segmented-control",
-        "@morph-ds/tooltip",
-        "@morph-ds/toast"
+        "@morph-ds/toast",
+        "@morph-ds/copy-button",
+        "@morph-ds/highlight"
       ],
       "files": [
         {
@@ -1247,6 +1280,85 @@
         },
         {
           "path": "public/guides/code-block.md",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command-line",
+      "type": "registry:ui",
+      "title": "Command line",
+      "description": "One command to paste into a terminal: <CommandLine command label hint copiedNote />, a 32px box with \"$\", the command and copy, trimmed with an ellipsis when narrow. commands makes it follow the package manager the reader chose on any InstallCommand.",
+      "registryDependencies": [
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/tooltip",
+        "@morph-ds/toast",
+        "@morph-ds/copy-button",
+        "@morph-ds/package-manager"
+      ],
+      "files": [
+        {
+          "path": "components/ui/command-line.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/command-line.md",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "install-command",
+      "type": "registry:ui",
+      "title": "Install command",
+      "description": "An install command for every package manager: <InstallCommand commands={{ pnpm, npm, yarn, bun }} />, a Terminal card whose header switches between them (a plain Segmented control) with copy. The choice is shared by every install command on the page and remembered; the new command fades in. Coloured on the server; under Next's cacheComponents, render it inside \"use cache\".",
+      "dependencies": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0"
+      ],
+      "registryDependencies": [
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/icon",
+        "@morph-ds/segmented-control",
+        "@morph-ds/toast",
+        "@morph-ds/copy-button",
+        "@morph-ds/highlight",
+        "@morph-ds/package-manager"
+      ],
+      "files": [
+        {
+          "path": "components/ui/install-command.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/install-command-frame.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/install-command.md",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code",
+      "type": "registry:ui",
+      "title": "Code",
+      "description": "A piece of code in a sentence or a table cell, as a lozenge: <Code tone>formatBytes()</Code>. Kbd's shape (a quiet fill, 4px corners, 20px high); tone default, brand for types and values, secondary for a default value.",
+      "registryDependencies": [
+        "@morph-ds/theme",
+        "@morph-ds/cn"
+      ],
+      "files": [
+        {
+          "path": "components/ui/code.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "public/guides/code.md",
           "type": "registry:ui"
         }
       ]
@@ -1300,6 +1412,30 @@
       ],
       "categories": [
         "foundations"
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy button",
+      "description": "Copies text: a ghost Button whose icon crossfades to a tick on the fade role, \"Copied\" read out, and with copiedNote a toast saying where to paste it. The copy part of CodeBlock, CommandLine and InstallCommand.",
+      "dependencies": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0"
+      ],
+      "registryDependencies": [
+        "@morph-ds/theme",
+        "@morph-ds/cn",
+        "@morph-ds/motion",
+        "@morph-ds/icon",
+        "@morph-ds/button",
+        "@morph-ds/toast"
+      ],
+      "files": [
+        {
+          "path": "components/ui/copy-button.tsx",
+          "type": "registry:ui"
+        }
       ]
     }
   ]

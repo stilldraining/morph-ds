@@ -1,0 +1,94 @@
+{
+  "id": "codeinline-agents-reference-1",
+  "model": "reference",
+  "arm": "agents",
+  "job": "codeinline",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "ranCheck": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "morphMcp": [],
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses Code, from its own file",
+        "pass": true
+      },
+      {
+        "label": "The command and the file name, each a Code",
+        "pass": true
+      },
+      {
+        "label": "Inside the sentence, not a block or a line",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses Code, from its own file",
+        "pass": true
+      },
+      {
+        "label": "The command and the file name, each a Code",
+        "pass": true
+      },
+      {
+        "label": "Inside the sentence, not a block or a line",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "code",
+    "code-block",
+    "code-block-frame",
+    "command-line",
+    "copy-button",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "install-command",
+    "install-command-frame",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "steps",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

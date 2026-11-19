@@ -6,7 +6,7 @@ Where this page sits, and the way back up: the trail above a page's title.
 
 Also called: breadcrumbs, trail, path, crumbs. Use it to: show where a page sits in the app; go back up to a parent page.
 
-Version 0.1.0, stamp `a7d1a323`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.1.0, stamp `1efdb2ad`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -117,7 +117,7 @@ Before finishing, run `npx morph-ds check`: it checks the project's code against
 npx morph-ds add breadcrumb
 ```
 
-It brings the theme and `lib/cn.ts`, `components/ui/icon.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `lucide-react@1.50.0`, `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/breadcrumb.tsx` and those files, and the theme's tokens into `app/globals.css`.
+It brings the theme and `lib/cn.ts`, `components/ui/icon.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `lucide-react@1.50.0`, `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/breadcrumb.tsx` and those files, and the theme's tokens into `app/globals.css`. Those are TypeScript; a JavaScript project uses the command, which brings JavaScript copies.
 
 ## Changes
 

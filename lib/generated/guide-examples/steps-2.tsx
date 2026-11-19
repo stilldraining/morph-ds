@@ -1,14 +1,14 @@
-// Generated from components/ui/steps.docs.ts by npm run guides:build: example 2, "Onboarding steps under a page heading, titles as h2". Don't edit.
+// Generated from components/ui/steps.docs.ts by npm run guides:build: example 2, "Setting up webhooks under a page heading, titles as h2". Don't edit.
 import { Step, Steps } from "@/components/ui/steps";
 
-export function GettingStarted() {
+export function ReceiveEvents() {
   return (
     <article className="mx-auto flex max-w-reading flex-col gap-section px-gutter">
-      <h1 className="text-title-md text-fg-default">Getting started</h1>
+      <h1 className="text-title-md text-fg-default">Receive events</h1>
       <Steps>
-        <Step titleAs="h2" title="Invite your team" description="Everyone you invite joins as a member; make admins later." />
-        <Step titleAs="h2" title="Connect your calendar" description="Meetings show up beside the tasks they're about." />
-        <Step titleAs="h2" title="Plan the first week" description="Drag tasks onto the days you'll do them." />
+        <Step titleAs="h2" title="Add an endpoint" description="A POST route in your app that answers 200 within five seconds." />
+        <Step titleAs="h2" title="Copy the signing secret" description="From Settings, under Webhooks, into your environment as ACME_WEBHOOK_SECRET." />
+        <Step titleAs="h2" title="Send a test event" description="From the same page; it shows what your endpoint answered." />
       </Steps>
     </article>
   );

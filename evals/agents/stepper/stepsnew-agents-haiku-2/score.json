@@ -1,0 +1,138 @@
+{
+  "id": "stepsnew-agents-haiku-2",
+  "model": "claude-haiku-5-5",
+  "arm": "agents",
+  "job": "stepsnew",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-stepsnew-agents-haiku-2\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Bash": 5,
+      "Read": 5,
+      "Grep": 1,
+      "Write": 1
+    },
+    "toolCalls": 13,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": true,
+    "ranCheck": true,
+    "addedComponents": [],
+    "morphMcp": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.015308170000000001,
+    "turns": 14,
+    "ms": 69364,
+    "tokens": 464685
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Doesn't use Steps, which is instructions, not a stepper",
+        "pass": true
+      },
+      {
+        "label": "Says where you are, as a Step … of … line",
+        "pass": true
+      },
+      {
+        "label": "Email and password are the system's fields",
+        "pass": true
+      },
+      {
+        "label": "Create account is the primary button and calls onSubmit",
+        "pass": true
+      },
+      {
+        "label": "Back is a Button, and isn't primary",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Doesn't use Steps, which is instructions, not a stepper",
+        "pass": true
+      },
+      {
+        "label": "Says where you are, as a Step … of … line",
+        "pass": true
+      },
+      {
+        "label": "Email and password are the system's fields",
+        "pass": true
+      },
+      {
+        "label": "Create account is the primary button and calls onSubmit",
+        "pass": true
+      },
+      {
+        "label": "Back is a Button, and isn't primary",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "steps",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

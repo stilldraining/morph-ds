@@ -40,6 +40,26 @@ export const breadcrumbDocs: ComponentDocs = {
     { name: "Menu", when: "Will hold the folded middle of a long trail" },
   ],
   morph: ["Separator: slash, chevron or dot", "The current page's brightness"],
+  preview: {
+    controls: [
+      {
+        key: "state",
+        name: "State",
+        options: [
+          { value: "rest", label: "Rest", explain: "Its links are live: point at one, or tab to it. The current page is plain text." },
+          { value: "hover", label: "Hover", explain: "The parent's link brightens to default text. Nothing moves." },
+          { value: "focus", label: "Focus", explain: "A 2px ring, shown when the link is reached from the keyboard." },
+        ],
+      },
+    ],
+    start: { state: "rest" },
+    tools: {
+      slow: "Quarter speed. Point at a link: its text brightens in 150ms, and nothing moves.",
+      reduced: "For people who ask for less movement. Nothing changes: a breadcrumb only changes colour.",
+      taps: "Every link's tap area is at least 44px tall, even though the text is small.",
+      narrow: "A 320px container: the trail becomes one link back to the parent. The breadcrumb measures its own container, so the code doesn't change.",
+    },
+  },
   usage:
     'import { Breadcrumb } from "@/components/ui/breadcrumb"\n\n<Breadcrumb\n  items={[\n    { label: "Library", href: "/library" },\n    { label: "Albums", href: "/library/albums" },\n    { label: "Blue Train" },\n  ]}\n/>',
   notLike: [

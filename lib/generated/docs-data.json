@@ -238,7 +238,26 @@
       ],
       "theme": true
     },
-    "contrast": null
+    "contrast": [
+      {
+        "label": "Disabled part's label, secondary",
+        "needs": 3,
+        "min": 3.02,
+        "max": 4.3
+      },
+      {
+        "label": "Disabled part's label, primary",
+        "needs": 3,
+        "min": 3.29,
+        "max": 3.29
+      },
+      {
+        "label": "Disabled part's label, danger",
+        "needs": 3,
+        "min": 3.34,
+        "max": 3.34
+      }
+    ]
   },
   "card": {
     "api": [
@@ -280,8 +299,65 @@
     },
     "contrast": null
   },
+  "code": {
+    "api": [
+      {
+        "name": "tone",
+        "type": "\"secondary\" | \"default\" | \"brand\"",
+        "example": null,
+        "default": "\"default\"",
+        "required": false,
+        "does": "default for code in text; brand for types and values in an API table; secondary for a default value."
+      }
+    ],
+    "install": {
+      "item": "code",
+      "packages": [
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0"
+      ],
+      "files": [
+        "components/ui/code.tsx",
+        "lib/cn.ts"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
   "code-block": {
     "api": [
+      {
+        "name": "code",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": true,
+        "does": "The code to show, as plain text. It is highlighted for you."
+      },
+      {
+        "name": "lang",
+        "type": "string",
+        "example": null,
+        "default": "\"tsx\"",
+        "required": false,
+        "does": "A Shiki language: \"tsx\" (default), \"ts\", \"css\", \"bash\", \"json\"..."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "The file name in the header; the language when left out."
+      },
+      {
+        "name": "highlight",
+        "type": "number[]",
+        "example": null,
+        "default": null,
+        "required": false,
+        "does": "Lines to highlight, from 1."
+      },
       {
         "name": "peek",
         "type": "number | false",
@@ -307,20 +383,51 @@
         "does": "Under a preview, on its solid surface: no header, folded to 128px with \"View code\" in the middle."
       },
       {
-        "name": "line",
-        "type": "boolean",
-        "example": null,
+        "name": "copiedNote",
+        "type": "string",
+        "example": "\"Paste it into the file where it goes.\"",
         "default": null,
         "required": false,
-        "does": "One line, for a command to paste into a terminal: a 32px box with the command and copy, trimmed with an ellipsis when narrow (copy still copies all of it)."
-      },
+        "does": "After a copy, a toast says this: where to paste it."
+      }
+    ],
+    "install": {
+      "item": "code-block",
+      "packages": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0",
+        "@base-ui/react@1.9.0",
+        "shiki@4.5.0",
+        "@shikijs/transformers@4.5.0"
+      ],
+      "files": [
+        "components/ui/code-block.tsx",
+        "components/ui/code-block-frame.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/icon.tsx",
+        "components/ui/button.tsx",
+        "components/ui/toast.tsx",
+        "lib/overlays.ts",
+        "components/ui/copy-button.tsx",
+        "lib/highlight.ts"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "command-line": {
+    "api": [
       {
         "name": "label",
         "type": "string",
         "example": null,
         "default": null,
         "required": false,
-        "does": "With line: a word before the command, such as \"Install\". Not copied."
+        "does": "A word before the command, such as \"Install\". Not copied."
       },
       {
         "name": "hint",
@@ -328,7 +435,7 @@
         "example": null,
         "default": null,
         "required": false,
-        "does": "With line: a tooltip on the command, saying what running it does."
+        "does": "A tooltip on the command, saying what running it does."
       },
       {
         "name": "copiedNote",
@@ -339,36 +446,12 @@
         "does": "After a copy, a toast says this: where to paste it."
       },
       {
-        "name": "code",
+        "name": "command",
         "type": "string",
         "example": null,
         "default": null,
         "required": false,
-        "does": "The code to show, as plain text. It is highlighted for you."
-      },
-      {
-        "name": "lang",
-        "type": "string",
-        "example": null,
-        "default": null,
-        "required": false,
-        "does": "A Shiki language: \"tsx\" (default), \"ts\", \"css\", \"bash\", \"json\"..."
-      },
-      {
-        "name": "title",
-        "type": "string",
-        "example": null,
-        "default": null,
-        "required": false,
-        "does": "The file name in the header; the language when left out."
-      },
-      {
-        "name": "highlight",
-        "type": "number[]",
-        "example": null,
-        "default": null,
-        "required": false,
-        "does": "Lines to highlight, from 1."
+        "does": "The command, as plain text."
       },
       {
         "name": "commands",
@@ -376,34 +459,32 @@
         "example": null,
         "default": null,
         "required": false,
-        "does": "Install commands, one per package manager; the header switches between them and remembers the choice."
+        "does": "An install command per package manager: it shows the one the reader chose on any InstallCommand, and follows a change."
       }
     ],
     "install": {
-      "item": "code-block",
+      "item": "command-line",
       "packages": [
-        "lucide-react@1.50.0",
-        "motion@14.0.0",
-        "shiki@4.5.0",
-        "@shikijs/transformers@4.5.0",
         "clsx@2.1.1",
         "tailwind-merge@3.7.0",
-        "@base-ui/react@1.9.0"
+        "@base-ui/react@1.9.0",
+        "motion@14.0.0",
+        "lucide-react@1.50.0"
       ],
       "files": [
-        "components/ui/code-block.tsx",
-        "components/ui/code-block-frame.tsx",
+        "components/ui/command-line.tsx",
         "lib/cn.ts",
+        "components/ui/tooltip.tsx",
         "lib/motion.ts",
         "lib/motion-tokens.ts",
-        "components/ui/icon.tsx",
-        "components/ui/button.tsx",
-        "components/ui/segmented-control.tsx",
-        "components/ui/tooltip.tsx",
         "lib/anchor.ts",
         "components/ui/kbd.tsx",
         "lib/overlays.ts",
-        "components/ui/toast.tsx"
+        "components/ui/toast.tsx",
+        "components/ui/button.tsx",
+        "components/ui/icon.tsx",
+        "components/ui/copy-button.tsx",
+        "lib/package-manager.ts"
       ],
       "theme": true
     },
@@ -883,16 +964,57 @@
       }
     ]
   },
-  "kbd": {
+  "install-command": {
     "api": [
       {
-        "name": "size",
-        "type": "\"sm\" | \"md\"",
-        "example": null,
-        "default": "\"md\"",
-        "required": false,
-        "does": "md (the default) beside text; sm inside a tight 16px line, as in a tooltip."
+        "name": "commands",
+        "type": "Record<PackageManager, string>",
+        "example": "{ pnpm: \"pnpm add zod\", npm: \"npm install zod\", yarn: \"yarn add zod\", bun: \"bun add zod\" }",
+        "default": null,
+        "required": true,
+        "does": "The command for each package manager, one string each."
       },
+      {
+        "name": "copiedNote",
+        "type": "string",
+        "example": "\"Paste it into your project's terminal.\"",
+        "default": null,
+        "required": false,
+        "does": "After a copy, a toast says this: where to paste it."
+      }
+    ],
+    "install": {
+      "item": "install-command",
+      "packages": [
+        "lucide-react@1.50.0",
+        "motion@14.0.0",
+        "clsx@2.1.1",
+        "tailwind-merge@3.7.0",
+        "@base-ui/react@1.9.0",
+        "shiki@4.5.0",
+        "@shikijs/transformers@4.5.0"
+      ],
+      "files": [
+        "components/ui/install-command.tsx",
+        "components/ui/install-command-frame.tsx",
+        "lib/cn.ts",
+        "lib/motion.ts",
+        "lib/motion-tokens.ts",
+        "components/ui/icon.tsx",
+        "components/ui/segmented-control.tsx",
+        "components/ui/toast.tsx",
+        "components/ui/button.tsx",
+        "lib/overlays.ts",
+        "components/ui/copy-button.tsx",
+        "lib/highlight.ts",
+        "lib/package-manager.ts"
+      ],
+      "theme": true
+    },
+    "contrast": null
+  },
+  "kbd": {
+    "api": [
       {
         "name": "platform",
         "type": "\"mac\" | \"other\"",

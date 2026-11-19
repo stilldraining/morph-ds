@@ -65,6 +65,40 @@ export const sheetDocs: ComponentDocs = {
     { name: "Button", when: "The trigger and the footer's actions" },
   ],
   morph: ["Flush or floating (inset from the edges, with round corners)", "Scrim strength", "The page behind shrinking slightly", "Bounce on arrival"],
+  preview: {
+    controls: [
+      {
+        key: "side",
+        name: "Side",
+        options: [
+          { value: "right", label: "Right", explain: "The default: details and edits beside what they're about. On phones every sheet comes from the bottom." },
+          { value: "left", label: "Left", explain: "For navigation or filters that belong at the start of the page." },
+          { value: "bottom", label: "Bottom", explain: "Spans the window, leaving the header's height of page showing. Every sheet on a phone." },
+          { value: "top", label: "Top", explain: "Spans the window from the top, for something that belongs above the page." },
+        ],
+      },
+      {
+        key: "size",
+        name: "Size",
+        options: [
+          {
+            value: "sm",
+            label: "Small",
+            explain: "320px wide, an inspector's width. Size sets a left or right sheet's width; top and bottom ones span the window.",
+          },
+          { value: "md", label: "Medium", explain: "480px wide, the default: a single-column form's width." },
+          { value: "lg", label: "Large", explain: "640px wide, a reading column's width." },
+        ],
+      },
+    ],
+    start: { side: "right", size: "md" },
+    phone: "Every sheet comes from the bottom, full width, with a handle to drag it down.",
+    tools: {
+      slow: "Quarter speed. Press Preview live: the sheet slides in from its edge on a spring as the page dims, and slides back on close.",
+      reduced: "For people who ask for less movement: the sheet fades in and out where it rests; the scrim still fades.",
+      taps: "The close button and the footer's buttons each have a 44px tap area.",
+    },
+  },
   usage:
     'import { Button } from "@/components/ui/button"\nimport { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"\n\n<Sheet>\n  <SheetTrigger>\n    <Button>Filters</Button>\n  </SheetTrigger>\n  <SheetContent>\n    <SheetHeader>\n      <SheetTitle>Filters</SheetTitle>\n    </SheetHeader>\n    {/* the body */}\n  </SheetContent>\n</Sheet>',
   notLike: [

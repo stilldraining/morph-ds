@@ -52,6 +52,46 @@ export const tooltipDocs: ComponentDocs = {
     { name: "Menu", when: "A list of actions from one control" },
   ],
   morph: ["Dark, light or brand fill", "An arrow or none", "The wait and the skip window", "Fade only, or rise"],
+  preview: {
+    controls: [
+      {
+        key: "side",
+        name: "Side",
+        options: [
+          {
+            value: "top",
+            label: "Top",
+            explain: "The default; it flips when there's no room. Point at the button for the real one: it waits, then rises here.",
+          },
+          { value: "right", label: "Right", explain: "For a control at the left edge, such as a sidebar's rail." },
+          { value: "bottom", label: "Bottom", explain: "For a control along the top of the screen." },
+          { value: "left", label: "Left", explain: "For a control at the right edge, such as a tool rail." },
+        ],
+      },
+      {
+        key: "align",
+        name: "Align",
+        options: [
+          { value: "start", label: "Start", explain: "Lined up with the trigger's start edge: for a wide trigger whose text starts there." },
+          { value: "center", label: "Centre", explain: "Centred on its trigger, the default." },
+          { value: "end", label: "End", explain: "Lined up with the trigger's end edge." },
+        ],
+      },
+      {
+        key: "shortcut",
+        name: "Shortcut",
+        options: [
+          { value: "on", label: "Keys", explain: "shortcut: the keys after the words, in the reader's own computer's keys." },
+          { value: "off", label: "No keys", explain: "Words only. Here they repeat the button's own label, so screen readers don't hear them twice." },
+        ],
+      },
+    ],
+    start: { side: "top", align: "center", shortcut: "on" },
+    tools: {
+      slow: "Quarter speed. Point at the button: the real one waits, then grows from 96% and 4px toward its trigger as it fades in.",
+      reduced: "For people who ask for less movement: it fades in where it rests; nothing grows or moves.",
+    },
+  },
   usage:
     'import { Pin } from "lucide-react"\nimport { Button } from "@/components/ui/button"\nimport { Tooltip } from "@/components/ui/tooltip"\n\n<Tooltip content="Pin to top">\n  <Button variant="ghost" icon={<Pin />} label="Pin to top" />\n</Tooltip>',
   notLike: [

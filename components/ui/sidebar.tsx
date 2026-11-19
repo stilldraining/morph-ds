@@ -1,4 +1,4 @@
-// morph-ds sidebar 2fa09d9e. Its guide is sidebar.md, beside this file: read it before using or changing this component.
+// morph-ds sidebar fb059c4a. Its guide is sidebar.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -91,6 +91,10 @@ export function SidebarProvider({ children, defaultOpen = true, open: controlled
   const collapsed = screen === "phone" ? false : screen === "tablet" ? !tabletOpen : !open;
   const markerId = React.useId();
   const navId = React.useId();
+  // A shell shown inside another (a preview of an app in a docs page) answers Ctrl B only while
+  // focus is inside it, and the outer one then leaves it alone, so one press moves one sidebar.
+  const nested = React.useContext(Ctx) !== null;
+  const root = React.useRef<HTMLDivElement>(null);
 
   const toggle = React.useCallback(() => {
     if (screen === "phone") return setOpenMobile((o) => !o);
@@ -104,12 +108,14 @@ export function SidebarProvider({ children, defaultOpen = true, open: controlled
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "b") return;
       if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      const shell = document.activeElement?.closest("[data-sidebar-shell]");
+      if (nested ? shell !== root.current : shell && shell !== root.current) return;
       e.preventDefault();
       toggle();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggle]);
+  }, [toggle, nested]);
 
   const value = React.useMemo<State>(
     () => ({ screen, collapsed, toggle, openMobile, setOpenMobile, link, markerId, navId }),
@@ -117,7 +123,7 @@ export function SidebarProvider({ children, defaultOpen = true, open: controlled
   );
   return (
     <Ctx.Provider value={value}>
-      <div data-state={collapsed ? "collapsed" : "expanded"} className={cn("flex h-dvh w-full overflow-hidden bg-surface-0", className)}>
+      <div ref={root} data-sidebar-shell="" data-state={collapsed ? "collapsed" : "expanded"} className={cn("flex h-dvh w-full overflow-hidden bg-surface-0", className)}>
         {children}
       </div>
     </Ctx.Provider>

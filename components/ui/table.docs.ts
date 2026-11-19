@@ -45,6 +45,38 @@ export const tableDocs: ComponentDocs = {
     { name: "Kbd", when: "Keys inside a keyboard table" },
   ],
   morph: ["Framed, open or filled", "Header band or a line", "Dividers or stripes", "Cell padding (density)"],
+  preview: {
+    controls: [
+      {
+        key: "stack",
+        name: "Stacks",
+        options: [
+          {
+            value: "none",
+            label: "Never",
+            explain: "No stack: in a space under 480px it keeps its columns and scrolls sideways inside its frame, never the page.",
+          },
+          {
+            value: "form",
+            label: "Below form",
+            short: "Form",
+            explain:
+              'stack="form": in a space under 480px each row becomes a block. Its name leads, facts sit beside their column, the description reads below.',
+          },
+          {
+            value: "4xl",
+            label: "Below 4xl",
+            short: "4XL",
+            explain: 'stack="4xl": stacks under 896px, for a long prose column. This stage is narrower than that, so it\'s stacked already.',
+          },
+        ],
+      },
+    ],
+    start: { stack: "form" },
+    tools: {
+      narrow: "A 320px space, as in a side panel: the table stacks or scrolls by its own width, not the screen's. The code doesn't change.",
+    },
+  },
   usage:
     'import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"\n\n<Table>\n  <TableCaption hidden>Team members</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Name</TableHead>\n      <TableHead>Role</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow>\n      <TableCell>Grace Hopper</TableCell>\n      <TableCell>Admin</TableCell>\n    </TableRow>\n  </TableBody>\n</Table>',
   notLike: [

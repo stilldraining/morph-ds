@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "highlight",
+  "title": "Highlight",
+  "description": "highlight(code, lang, lines): Shiki colours code on the server with a CSS-variables theme, so every colour is a --code-* token and no highlighting code reaches the browser. Lines to mark, and // [!code ++] / [!code --] for added and removed lines. Used by CodeBlock and InstallCommand.",
+  "dependencies": [
+    "shiki@4.5.0",
+    "@shikijs/transformers@4.5.0"
+  ],
+  "files": [
+    {
+      "path": "lib/highlight.ts",
+      "content": "import { transformerMetaHighlight, transformerNotationDiff } from \"@shikijs/transformers\";\nimport { createCssVariablesTheme, createHighlighter, type BundledLanguage, type Highlighter } from \"shiki\";\n\n/*\n * Shiki colours code on the server, so no highlighting code reaches the browser. Its\n * CSS-variables theme leaves every colour to the system's --code-* tokens (the code-body\n * utility maps them). One highlighter for the server, languages loaded as they're first\n * asked for. Used by CodeBlock and InstallCommand.\n */\nconst theme = createCssVariablesTheme({ name: \"system\", variablePrefix: \"--shiki-\", fontStyle: true });\nlet highlighter: Promise<Highlighter> | null = null;\n\n/**\n * Colours code with the system's syntax tokens and returns the HTML. Lines listed in\n * `lines` (from 1) are highlighted; in the code, // [!code ++] and // [!code --] mark\n * added and removed lines.\n */\nexport async function highlight(code: string, lang = \"tsx\", lines: readonly number[] = []) {\n  highlighter ??= createHighlighter({ themes: [theme], langs: [] });\n  const shiki = await highlighter;\n  if (!shiki.getLoadedLanguages().includes(lang)) await shiki.loadLanguage(lang as BundledLanguage);\n  return shiki.codeToHtml(code, {\n    lang,\n    theme: \"system\",\n    transformers: [transformerNotationDiff(), transformerMetaHighlight()],\n    meta: lines.length ? { __raw: `{${lines.join(\",\")}}` } : undefined,\n  });\n}\n",
+      "type": "registry:lib",
+      "javascript": {
+        "path": "lib/highlight.js",
+        "content": "import { transformerMetaHighlight, transformerNotationDiff } from \"@shikijs/transformers\";\nimport { createCssVariablesTheme, createHighlighter } from \"shiki\";\n\n/*\n * Shiki colours code on the server, so no highlighting code reaches the browser. Its\n * CSS-variables theme leaves every colour to the system's --code-* tokens (the code-body\n * utility maps them). One highlighter for the server, languages loaded as they're first\n * asked for. Used by CodeBlock and InstallCommand.\n */\nconst theme = createCssVariablesTheme({ name: \"system\", variablePrefix: \"--shiki-\", fontStyle: true });\nlet highlighter = null;\n\n/**\n * Colours code with the system's syntax tokens and returns the HTML. Lines listed in\n * `lines` (from 1) are highlighted; in the code, // [!code ++] and // [!code --] mark\n * added and removed lines.\n */\nexport async function highlight(code, lang = \"tsx\", lines = []) {\n  highlighter ??= createHighlighter({ themes: [theme], langs: [] });\n  const shiki = await highlighter;\n  if (!shiki.getLoadedLanguages().includes(lang)) await shiki.loadLanguage(lang);\n  return shiki.codeToHtml(code, {\n    lang,\n    theme: \"system\",\n    transformers: [transformerNotationDiff(), transformerMetaHighlight()],\n    meta: lines.length ? { __raw: `{${lines.join(\",\")}}` } : undefined,\n  });\n}\n"
+      }
+    }
+  ],
+  "type": "registry:lib"
+}

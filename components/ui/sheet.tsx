@@ -1,4 +1,4 @@
-// morph-ds sheet b8ae8efd. Its guide is sheet.md, beside this file: read it before using or changing this component.
+// morph-ds sheet 62eb4eab. Its guide is sheet.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -100,7 +100,12 @@ const subscribeNarrow = (onChange: () => void) => {
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
 };
-const useNarrow = () => React.useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrow).matches, () => false);
+const useNarrow = () =>
+  React.useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(narrow).matches,
+    () => false,
+  );
 
 const widths = { sm: "w-inspector", md: "w-form", lg: "w-reading" } as const;
 /** Flush against its edge. Top and bottom sheets leave the header's height of page showing. */
@@ -122,12 +127,15 @@ export type SheetContentProps = {
   className?: string;
 };
 
-/** The panel's look: bg-surface-1, a hairline and shadow-level-3, flush against its edge. */
+/**
+ * The panel's look: bg-surface-1, a hairline and shadow-level-3, flush against its edge. The
+ * hairline is drawn over everything inside, so the sticky header and footer can't cover it.
+ */
 const panelClass = (edge: Side, size: keyof typeof widths, phone: boolean, className?: string) =>
   cn(
-    "flex flex-col bg-surface-1 shadow-level-3 outline outline-1 -outline-offset-1 outline-line-subtle",
+    "flex flex-col bg-surface-1 shadow-level-3 after:pointer-events-none after:absolute after:inset-0 after:border after:border-line-subtle",
     edges[edge],
-    phone ? "rounded-t-overlay pb-safe" : (edge === "left" || edge === "right") && widths[size],
+    phone ? "rounded-t-overlay pb-safe after:rounded-t-overlay" : (edge === "left" || edge === "right") && widths[size],
     className,
   );
 
@@ -269,14 +277,18 @@ export function SheetContent({ children, side = "right", size = "md", showClose 
   );
 }
 
-/** The sheet held open and still, filling its parent, its parts drawn without Base UI. Only for docs and tests; product UI uses Sheet. */
-export function SheetPreview({ children, side = "right", size = "md", showClose = true, className }: SheetContentProps) {
+/**
+ * The sheet held open and still, filling its parent, its parts drawn without Base UI. Only for
+ * docs and tests; product UI uses Sheet. phone draws a phone's sheet: from the bottom, its top
+ * corners rounded, with its handle.
+ */
+export function SheetPreview({ children, side = "right", size = "md", showClose = true, phone = false, className }: SheetContentProps & { phone?: boolean }) {
   return (
     <Still.Provider value>
       <div className="absolute inset-0 overflow-hidden text-fg-default">
         <div className="absolute inset-0 bg-scrim" />
-        <div role="dialog" className={cn("absolute", panelClass(side, size, false, className))}>
-          <PanelInside phone={false} showClose={showClose} close={closeButton}>
+        <div role="dialog" className={cn("absolute", panelClass(phone ? "bottom" : side, size, phone, className))}>
+          <PanelInside phone={phone} showClose={showClose} close={closeButton}>
             {children}
           </PanelInside>
         </div>
@@ -316,7 +328,9 @@ export function SheetDescription({ children, className }: { children: React.Reac
 export function SheetFooter({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     // It sticks within the body's bottom padding, so it's offset by that padding to meet the sheet's edge.
-    <div className={cn("sticky -bottom-6 -mx-6 -mb-6 mt-auto flex shrink-0 justify-end gap-related border-t border-line-subtle bg-surface-1 px-6 py-4", className)}>
+    <div
+      className={cn("sticky -bottom-6 -mx-6 -mb-6 mt-auto flex shrink-0 justify-end gap-related border-t border-line-subtle bg-surface-1 px-6 py-4", className)}
+    >
       {children}
     </div>
   );

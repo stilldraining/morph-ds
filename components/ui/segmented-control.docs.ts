@@ -48,6 +48,56 @@ export const segmentedControlDocs: ComponentDocs = {
     { name: "Menu", when: "A choice among many" },
   ],
   morph: ["Raised pill, underline or brand fill", "Track or none", "Slide or jump", "Bounce on the slide"],
+  preview: {
+    controls: [
+      {
+        key: "size",
+        name: "Size",
+        options: [
+          { value: "sm", label: "Small", explain: "32px, the default: a control's size, beside a toolbar's other buttons." },
+          { value: "md", label: "Medium", explain: "40px, the same height as a medium button." },
+          { value: "lg", label: "Large", explain: "48px, for a switch a screen is about." },
+        ],
+      },
+      {
+        key: "icon",
+        name: "Icon",
+        options: [
+          { value: "none", label: "No icon", explain: "Labels alone, the usual way." },
+          { value: "before", label: "Icon before", explain: "An icon before each label, at the label's own size." },
+          { value: "only", label: "Icon only", explain: "Square options, each still read out by its label." },
+        ],
+      },
+      {
+        key: "track",
+        name: "Track",
+        options: [
+          { value: "on", label: "Track", explain: "On its own track: one step lighter than whatever it sits on." },
+          {
+            value: "off",
+            label: "Plain",
+            explain: "plain: no track, for a toolbar whose own surface holds it. Pointing at an option lights it like a toolbar button.",
+          },
+        ],
+      },
+      {
+        key: "state",
+        name: "State",
+        options: [
+          { value: "rest", label: "Rest", explain: "It's live: choose an option and the pill glides there." },
+          { value: "hover", label: "Hover", explain: "An option that isn't chosen brightens to default text." },
+          { value: "focus", label: "Focus", explain: "The ring is on the chosen option, where Tab lands. The arrow keys move and choose." },
+          { value: "disabled", label: "Disabled", explain: "No option can be chosen. To turn off one option, set disabled on that option." },
+        ],
+      },
+    ],
+    start: { size: "sm", icon: "none", track: "on", state: "rest" },
+    tools: {
+      slow: "Quarter speed. Choose an option: the pill glides across on the layout role, without a bounce.",
+      reduced: "For people who ask for less movement: the pill jumps to the new choice; the labels' colours still fade.",
+      taps: "Each option can be tapped in at least 44px of height, however small it's drawn.",
+    },
+  },
   usage:
     'import { SegmentedControl } from "@/components/ui/segmented-control"\n\n<SegmentedControl\n  label="Period"\n  value={period}\n  onValueChange={setPeriod}\n  options={[\n    { value: "day", label: "Day" },\n    { value: "week", label: "Week" },\n    { value: "month", label: "Month" },\n  ]}\n/>',
   notLike: [

@@ -28,8 +28,8 @@ import { analyse, safe } from "./lib/answer.mjs";
 
 const base = join(import.meta.dirname, "..");
 const { tests: briefTests } = await import(pathToFileURL(join(base, "evals/tests.mjs")).href);
-const { jobs, arms, prompt, agentsNote, editTests, fieldTests, newTests } = await import(pathToFileURL(join(base, "evals/agents.mjs")).href);
-const tests = [...briefTests, ...editTests, ...fieldTests, ...newTests];
+const { jobs, arms, prompt, agentsNote, editTests, fieldTests, newTests, codeTests } = await import(pathToFileURL(join(base, "evals/agents.mjs")).href);
+const tests = [...briefTests, ...editTests, ...fieldTests, ...newTests, ...codeTests];
 /** Every name the catalogue knows a component by, to its id: what an agent may ask morph-ds's MCP for. */
 const catalogue = JSON.parse(readFileSync(join(base, "public/r/catalog.json"), "utf8"));
 const squash = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, "");

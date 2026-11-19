@@ -14,8 +14,9 @@ export const stepsDocs: ComponentDocs = {
   ],
   instead: [
     { when: "A form in stages, with progress and Back and Next", use: "Stepper" },
+    { when: "An onboarding or setup checklist that ticks off what's done", use: "Stepper" },
     { when: "Items in no particular order", use: "a list" },
-    { when: "One command to run", use: "Code block" },
+    { when: "One command to run", use: "Command line" },
   ],
   motion: {
     feeling: "Still. It's read and followed, not touched.",
@@ -38,8 +39,16 @@ export const stepsDocs: ComponentDocs = {
     { rule: 'Each step is something to do, titled with what to do: "Add it to your project", not "Installation".' },
     { rule: "className is for placement only (margin, such as -ml-10 to hang the numbers in a page's margin); never colour, size or corners.", checkedBy: 22 },
   ],
+  preview: {
+    controls: [],
+    start: {},
+    tools: {
+      narrow: "A 320px space, as in a side panel: the numbers stand above their titles. From 448px they sit beside them.",
+    },
+  },
   related: [
-    { name: "Code block", when: "The command or code inside a step" },
+    { name: "Install command", when: "The install command inside a step" },
+    { name: "Code block", when: "The code or file inside a step" },
     { name: "Card", when: "One thing on its own, rather than things to do in order" },
   ],
   morph: ["Number: filled circle, outline or bare figure", "A line joining the numbers", "Gap between steps (density)"],
@@ -53,19 +62,21 @@ export const stepsDocs: ComponentDocs = {
     "It's Steps around Step, and the numbers come from the order: don't pass a number or a step index, and don't draw your own circles.",
     "title is a prop, a string; description is the line under it; the step's content is its children.",
     "It isn't a stepper: there's no current step, no progress, no Back or Next. A form in stages is the Stepper (planned).",
+    "It isn't a checklist either: nothing is ticked off as done. An onboarding or setup checklist that tracks progress is the Stepper (planned).",
     `It lays itself out by its own width (numbers beside titles from 448px, above them when narrower): don't switch layouts at screen sizes. Heading level: titleAs="h2" (h3 by default).`,
   ],
   examples: [
     {
       title: "Connecting a service: a command, then a key",
       code: `import { CodeBlock } from "@/components/ui/code-block";
+import { InstallCommand } from "@/components/ui/install-command";
 import { Step, Steps } from "@/components/ui/steps";
 
 export async function ConnectStorage() {
   return (
     <Steps>
       <Step title="Install the client" description="It talks to the bucket for you.">
-        <CodeBlock commands={{ pnpm: "pnpm add @acme/storage", npm: "npm install @acme/storage", yarn: "yarn add @acme/storage", bun: "bun add @acme/storage" }} />
+        <InstallCommand commands={{ pnpm: "pnpm add @acme/storage", npm: "npm install @acme/storage", yarn: "yarn add @acme/storage", bun: "bun add @acme/storage" }} />
       </Step>
       <Step title="Add your key" description="Copy it from Settings, under Storage, into .env.local.">
         <CodeBlock code={"ACME_STORAGE_KEY=sk_live_..."} lang="bash" title=".env.local" />
@@ -76,17 +87,17 @@ export async function ConnectStorage() {
 }`,
     },
     {
-      title: "Onboarding steps under a page heading, titles as h2",
+      title: "Setting up webhooks under a page heading, titles as h2",
       code: `import { Step, Steps } from "@/components/ui/steps";
 
-export function GettingStarted() {
+export function ReceiveEvents() {
   return (
     <article className="mx-auto flex max-w-reading flex-col gap-section px-gutter">
-      <h1 className="text-title-md text-fg-default">Getting started</h1>
+      <h1 className="text-title-md text-fg-default">Receive events</h1>
       <Steps>
-        <Step titleAs="h2" title="Invite your team" description="Everyone you invite joins as a member; make admins later." />
-        <Step titleAs="h2" title="Connect your calendar" description="Meetings show up beside the tasks they're about." />
-        <Step titleAs="h2" title="Plan the first week" description="Drag tasks onto the days you'll do them." />
+        <Step titleAs="h2" title="Add an endpoint" description="A POST route in your app that answers 200 within five seconds." />
+        <Step titleAs="h2" title="Copy the signing secret" description="From Settings, under Webhooks, into your environment as ACME_WEBHOOK_SECRET." />
+        <Step titleAs="h2" title="Send a test event" description="From the same page; it shows what your endpoint answered." />
       </Steps>
     </article>
   );

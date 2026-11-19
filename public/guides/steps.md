@@ -13,6 +13,7 @@ Version 0.1.0, stamp `1d61f1f0`: the stamp is in the comment at the top of the c
 - It's Steps around Step, and the numbers come from the order: don't pass a number or a step index, and don't draw your own circles.
 - title is a prop, a string; description is the line under it; the step's content is its children.
 - It isn't a stepper: there's no current step, no progress, no Back or Next. A form in stages is the Stepper (planned).
+- It isn't a checklist either: nothing is ticked off as done. An onboarding or setup checklist that tracks progress is the Stepper (planned).
 - It lays itself out by its own width (numbers beside titles from 448px, above them when narrower): don't switch layouts at screen sizes. Heading level: titleAs="h2" (h3 by default).
 
 ## Rules
@@ -37,13 +38,14 @@ import { Step, Steps } from "@/components/ui/steps"
 
 ```tsx
 import { CodeBlock } from "@/components/ui/code-block";
+import { InstallCommand } from "@/components/ui/install-command";
 import { Step, Steps } from "@/components/ui/steps";
 
 export async function ConnectStorage() {
   return (
     <Steps>
       <Step title="Install the client" description="It talks to the bucket for you.">
-        <CodeBlock commands={{ pnpm: "pnpm add @acme/storage", npm: "npm install @acme/storage", yarn: "yarn add @acme/storage", bun: "bun add @acme/storage" }} />
+        <InstallCommand commands={{ pnpm: "pnpm add @acme/storage", npm: "npm install @acme/storage", yarn: "yarn add @acme/storage", bun: "bun add @acme/storage" }} />
       </Step>
       <Step title="Add your key" description="Copy it from Settings, under Storage, into .env.local.">
         <CodeBlock code={"ACME_STORAGE_KEY=sk_live_..."} lang="bash" title=".env.local" />
@@ -54,19 +56,19 @@ export async function ConnectStorage() {
 }
 ```
 
-### Onboarding steps under a page heading, titles as h2
+### Setting up webhooks under a page heading, titles as h2
 
 ```tsx
 import { Step, Steps } from "@/components/ui/steps";
 
-export function GettingStarted() {
+export function ReceiveEvents() {
   return (
     <article className="mx-auto flex max-w-reading flex-col gap-section px-gutter">
-      <h1 className="text-title-md text-fg-default">Getting started</h1>
+      <h1 className="text-title-md text-fg-default">Receive events</h1>
       <Steps>
-        <Step titleAs="h2" title="Invite your team" description="Everyone you invite joins as a member; make admins later." />
-        <Step titleAs="h2" title="Connect your calendar" description="Meetings show up beside the tasks they're about." />
-        <Step titleAs="h2" title="Plan the first week" description="Drag tasks onto the days you'll do them." />
+        <Step titleAs="h2" title="Add an endpoint" description="A POST route in your app that answers 200 within five seconds." />
+        <Step titleAs="h2" title="Copy the signing secret" description="From Settings, under Webhooks, into your environment as ACME_WEBHOOK_SECRET." />
+        <Step titleAs="h2" title="Send a test event" description="From the same page; it shows what your endpoint answered." />
       </Steps>
     </article>
   );
@@ -92,13 +94,16 @@ export function GettingStarted() {
 
 ## Related
 
-- Code block (`@/components/ui/code-block`, guide `code-block.md`): the command or code inside a step.
+- Install command (`@/components/ui/install-command`, guide `install-command.md`): the install command inside a step.
+- Code block (`@/components/ui/code-block`, guide `code-block.md`): the code or file inside a step.
 - Card (`@/components/ui/card`, guide `card.md`): one thing on its own, rather than things to do in order.
 
 Use something else:
 
 - A form in stages, with progress and Back and Next: Stepper, which is planned; until then, a line such as "Step 2 of 4" in text-body-sm secondary text above the title.
+- An onboarding or setup checklist that ticks off what's done: Stepper, which is planned; until then, a line such as "Step 2 of 4" in text-body-sm secondary text above the title.
 - Items in no particular order: a list.
+- One command to run: Command line.
 
 ## The system around it
 
@@ -117,7 +122,7 @@ Before finishing, run `npx morph-ds check`: it checks the project's code against
 npx morph-ds add steps
 ```
 
-It brings the theme and `lib/cn.ts`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/steps.tsx` and those files, and the theme's tokens into `app/globals.css`.
+It brings the theme and `lib/cn.ts`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/steps.tsx` and those files, and the theme's tokens into `app/globals.css`. Those are TypeScript; a JavaScript project uses the command, which brings JavaScript copies.
 
 ## Changes
 

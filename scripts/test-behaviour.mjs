@@ -16,7 +16,13 @@ import { pathToFileURL } from "node:url";
 const base = join(import.meta.dirname, "..");
 const only = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const freePort = () => new Promise((resolve) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
+const freePort = () =>
+  new Promise((resolve) => {
+    const s = createServer().listen(0, () => {
+      const { port } = s.address();
+      s.close(() => resolve(port));
+    });
+  });
 
 let ws;
 const browserPath = [
@@ -43,18 +49,26 @@ const sitePort = await freePort();
 const site = spawn(process.execPath, [join(base, "node_modules/next/dist/bin/next"), "start", "-p", String(sitePort)], { cwd: base, stdio: "ignore" });
 const origin = `http://127.0.0.1:${sitePort}`;
 for (let i = 0; i < 100; i++) {
-  try { if ((await fetch(`${origin}/test/menu`)).ok) break; } catch {}
+  try {
+    if ((await fetch(`${origin}/test/menu`)).ok) break;
+  } catch {}
   await wait(200);
 }
 
 /* ---------- The browser, driven over the DevTools protocol ---------- */
 const profile = mkdtempSync(join(tmpdir(), "behaviour-"));
 const debugPort = await freePort();
-const browser = spawn(browserPath, ["--headless=new", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-extensions", "about:blank"], { stdio: "ignore" });
+const browser = spawn(
+  browserPath,
+  ["--headless=new", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-extensions", "about:blank"],
+  { stdio: "ignore" },
+);
 let target;
 for (let i = 0; i < 100 && !target; i++) {
   await wait(200);
-  try { target = (await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json()).find((t) => t.type === "page"); } catch {}
+  try {
+    target = (await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json()).find((t) => t.type === "page");
+  } catch {}
 }
 if (!target) {
   console.error("The browser didn't start.");
@@ -64,15 +78,30 @@ ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener("open", r, { once: true }));
 let id = 0;
 const pending = new Map();
-const send = (method, params = {}) => new Promise((resolve) => { const n = ++id; pending.set(n, resolve); ws.send(JSON.stringify({ id: n, method, params })); });
+const send = (method, params = {}) =>
+  new Promise((resolve) => {
+    const n = ++id;
+    pending.set(n, resolve);
+    ws.send(JSON.stringify({ id: n, method, params }));
+  });
 let pageErrors = [];
 let loaded = () => {};
 ws.addEventListener("message", (event) => {
   const m = JSON.parse(event.data);
-  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  if (m.id && pending.has(m.id)) {
+    pending.get(m.id)(m);
+    pending.delete(m.id);
+  }
   if (m.method === "Page.loadEventFired") loaded();
-  if (m.method === "Runtime.exceptionThrown") pageErrors.push((m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text).split("\n")[0]);
-  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") pageErrors.push(m.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 200));
+  if (m.method === "Runtime.exceptionThrown")
+    pageErrors.push((m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text).split("\n")[0]);
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error")
+    pageErrors.push(
+      m.params.args
+        .map((a) => a.value ?? a.description)
+        .join(" ")
+        .slice(0, 200),
+    );
   // The page's helpers call these to use the real mouse and keyboard (trusted events).
   if (m.method === "Runtime.bindingCalled" && m.params.name === "__mouse") {
     const { x, y, type = "mouseMoved", button = "none" } = JSON.parse(m.params.payload);
@@ -80,14 +109,24 @@ ws.addEventListener("message", (event) => {
   }
   if (m.method === "Runtime.bindingCalled" && m.params.name === "__touch") {
     const { x, y } = JSON.parse(m.params.payload);
-    send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }).then(() => send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }));
+    send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }).then(() =>
+      send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }),
+    );
   }
   if (m.method === "Runtime.bindingCalled" && m.params.name === "__key") {
     const { key, code, keyCode, shift, ctrl } = JSON.parse(m.params.payload);
     const modifiers = (shift ? 8 : 0) | (ctrl ? 2 : 0);
     // Keys that type something go down with their text, as a keyboard sends them, so Enter clicks a button.
     const text = key === "Enter" ? "\r" : key.length === 1 ? key : undefined;
-    send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code, text, modifiers, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode });
+    send("Input.dispatchKeyEvent", {
+      type: text ? "keyDown" : "rawKeyDown",
+      key,
+      code,
+      text,
+      modifiers,
+      windowsVirtualKeyCode: keyCode,
+      nativeVirtualKeyCode: keyCode,
+    });
     send("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode });
   }
 });
@@ -100,7 +139,7 @@ await send("Runtime.addBinding", { name: "__touch" });
 /** What every case gets in the page as `t`: input, waiting, measuring and checks. */
 const helpers = `(() => {
   const keys = { Enter: ["Enter", 13], Escape: ["Escape", 27], Tab: ["Tab", 9], " ": ["Space", 32], ArrowUp: ["ArrowUp", 38], ArrowDown: ["ArrowDown", 40],
-    ArrowLeft: ["ArrowLeft", 37], ArrowRight: ["ArrowRight", 39], Home: ["Home", 36], End: ["End", 35], F8: ["F8", 119] };
+    ArrowLeft: ["ArrowLeft", 37], ArrowRight: ["ArrowRight", 39], Home: ["Home", 36], End: ["End", 35], F8: ["F8", 119], Backspace: ["Backspace", 8] };
   const t = {
     checks: [],
     check(label, ok, detail) { t.checks.push([label, !!ok, detail === undefined ? "" : JSON.stringify(detail)]); },
@@ -139,7 +178,9 @@ async function runCase(file, c) {
   const { width = 1280, height = 800, reduce = false } = c;
   const mobile = width < 768;
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
-  await send("Emulation.setTouchEmulationEnabled", { enabled: mobile, maxTouchPoints: mobile ? 5 : 0 });
+  // Touch goes off without a touch-point count: switched off with maxTouchPoints 0, the browser
+  // keeps (pointer: coarse) matching, and a desktop case after a phone one sees a phone's input text.
+  await send("Emulation.setTouchEmulationEnabled", mobile ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }] });
   await send("Browser.grantPermissions", { origin, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
   // The page acts as if its window has focus, so leaving a field fires blur as it does for a person.
@@ -150,7 +191,11 @@ async function runCase(file, c) {
   await ready;
   await send("Runtime.evaluate", { expression: `document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 400)))`, awaitPromise: true });
   await send("Runtime.evaluate", { expression: helpers });
-  const res = await send("Runtime.evaluate", { expression: `(${c.run.toString()})(window.t).then(() => window.t.checks)`, awaitPromise: true, returnByValue: true });
+  const res = await send("Runtime.evaluate", {
+    expression: `(${c.run.toString()})(window.t).then(() => window.t.checks)`,
+    awaitPromise: true,
+    returnByValue: true,
+  });
   const thrown = res.result?.exceptionDetails;
   const value = res.result?.result?.value;
   const checks = Array.isArray(value) ? value : [];
@@ -181,7 +226,9 @@ console.log(`\n${passed} checks passed, ${failed} failed, in ${((performance.now
 finish(failed ? 1 : 0);
 
 function finish(code) {
-  try { ws?.close(); } catch {}
+  try {
+    ws?.close();
+  } catch {}
   // Edge and Next each start a tree of processes; ending only the first leaves the rest running.
   for (const child of [browser, site]) {
     if (!child?.pid) continue;
@@ -189,7 +236,9 @@ function finish(code) {
     else child.kill("SIGTERM");
   }
   setTimeout(() => {
-    try { rmSync(profile, { recursive: true, force: true }); } catch {}
+    try {
+      rmSync(profile, { recursive: true, force: true });
+    } catch {}
     process.exit(code);
   }, 500);
 }

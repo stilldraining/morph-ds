@@ -9,7 +9,7 @@ export const kbdDocs: ComponentDocs = {
   use: [
     "Showing a key or a shortcut: in a tooltip, beside a menu item, in a search field, in running text.",
     'A shortcut that differs by computer: keys={["mod", "K"]} shows ⌘ K on a Mac and Ctrl K elsewhere.',
-    "size md (the default) beside text; size sm inside a 16px line, as in a tooltip.",
+    "One size, 20px, everywhere: beside text, in buttons, menus and tooltips.",
   ],
   instead: [
     { when: "Showing code", use: "inline code" },
@@ -38,7 +38,7 @@ export const kbdDocs: ComponentDocs = {
   related: [
     { name: "Tooltip", when: "Naming a control and its shortcut" },
     { name: "Menu", when: "Shortcuts beside menu items" },
-    { name: "Code block", when: "Commands and code, not single keys" },
+    { name: "Code", when: "Commands and code in a sentence, not keys" },
   ],
   morph: ["Keycap, flat or outline", "Fill strength", "Keys side by side, or joined with a plus"],
   usage: `import { Kbd } from "@/components/ui/kbd"
@@ -50,8 +50,8 @@ export const kbdDocs: ComponentDocs = {
     'A shortcut is one Kbd with keys, not several Kbds joined by "+": <Kbd keys={["mod", "shift", "P"]} />. There\'s no KbdGroup.',
     'Write "mod" for the command key: it shows ⌘ on a Mac and Ctrl elsewhere. Don\'t detect the platform or write ⌘ yourself; shift, alt, ctrl, enter, esc, tab, space, backspace and the arrows are named keys too.',
     "A single key as it reads can be children: <Kbd>Esc</Kbd>. Pass keys or children, not both.",
-    "It takes the colour of the text around it, like an icon: put it in secondary or brighter text, and don't colour it. size=\"sm\" is for a 16px line, as in a tooltip; Tooltip's shortcut prop draws one for you.",
-    "Leave platform out in product UI: it's for docs and tests.",
+    "It takes the colour of the text around it, like an icon: put it in secondary or brighter text, and don't colour it. It has one size; Tooltip's and the menu item's shortcut props draw one for you.",
+    "Leave platform and KbdPlatform out in product UI: they're for docs and tests.",
     "It shows a key; it doesn't bind one. Not for code (that's Code from the code block) and not clickable.",
   ],
   examples: [
@@ -93,4 +93,22 @@ export function ShortcutList() {
 }`,
     },
   ],
+  preview: {
+    controls: [
+      {
+        key: "computer",
+        name: "Computer",
+        options: [
+          { value: "mac", label: "Mac", explain: "⌘ and ⇧ as symbols, read out as Command and Shift. The page starts on your own computer." },
+          {
+            value: "other",
+            label: "Windows",
+            short: "Win",
+            explain: 'Ctrl and Shift as words, from the same "mod". The code is the same on both.',
+          },
+        ],
+      },
+    ],
+    start: { computer: "mac" },
+  },
 };

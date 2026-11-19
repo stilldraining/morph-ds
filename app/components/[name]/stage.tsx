@@ -1,16 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Accessibility,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Ellipsis,
-  RotateCcw,
-  Scan,
-  Snail,
-} from "lucide-react";
+import { Accessibility, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, FoldHorizontal, RotateCcw, Scan, Snail } from "lucide-react";
 import { motion } from "motion/react";
 
 import { Button } from "@/components/ui/button";
@@ -20,6 +11,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -34,65 +26,116 @@ import type { ComponentDocs } from "@/lib/docs";
 import { motionRole } from "@/lib/motion";
 
 import { buttonPreview } from "../previews/button";
-import type {
-  ComponentPreview,
-  DockControl,
-  PreviewState,
-  Token,
-} from "../previews/types";
+import { buttonGroupPreview } from "../previews/button-group";
+import { breadcrumbPreview } from "../previews/breadcrumb";
+import { cardPreview } from "../previews/card";
+import { codePreview } from "../previews/code";
+import { codeBlockPreview } from "../previews/code-block";
+import { commandLinePreview } from "../previews/command-line";
+import { dropdownMenuPreview } from "../previews/dropdown-menu";
+import { fieldPreview } from "../previews/field";
+import { inputPreview } from "../previews/input";
+import { installCommandPreview } from "../previews/install-command";
+import { kbdPreview } from "../previews/kbd";
+import { segmentedControlPreview } from "../previews/segmented-control";
+import { sheetPreview } from "../previews/sheet";
+import { sidebarPreview } from "../previews/sidebar";
+import { stepsPreview } from "../previews/steps";
+import { tablePreview } from "../previews/table";
+import { toastPreview } from "../previews/toast";
+import { tooltipPreview } from "../previews/tooltip";
+import { toHtml, toText } from "../previews/highlight";
+import type { ComponentPreview, DockControl, PreviewState } from "../previews/types";
 import { setSlowMotion } from "./slow-motion";
 
+/** The reader's computer doesn't change while the page is open. */
+const noChanges = () => () => {};
+
+/** Phones, as the components count them: below 40rem. */
+const phoneQuery = "(width < 40rem)";
+const onPhoneChange = (onChange: () => void) => {
+  const query = window.matchMedia(phoneQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
 /** Each component's preview, by its page's address. */
-const previews: Record<string, ComponentPreview> = { button: buttonPreview };
+const previews: Record<string, ComponentPreview> = {
+  breadcrumb: breadcrumbPreview,
+  button: buttonPreview,
+  "button-group": buttonGroupPreview,
+  card: cardPreview,
+  code: codePreview,
+  "code-block": codeBlockPreview,
+  "command-line": commandLinePreview,
+  "install-command": installCommandPreview,
+  field: fieldPreview,
+  input: inputPreview,
+  kbd: kbdPreview,
+  "dropdown-menu": dropdownMenuPreview,
+  "segmented-control": segmentedControlPreview,
+  sheet: sheetPreview,
+  sidebar: sidebarPreview,
+  steps: stepsPreview,
+  table: tablePreview,
+  toast: toastPreview,
+  tooltip: tooltipPreview,
+};
 
 type Docs = NonNullable<ComponentDocs["preview"]>;
-type Tools = { slow: boolean; reduced: boolean; taps: boolean };
-const off: Tools = { slow: false, reduced: false, taps: false };
+type Tools = { slow: boolean; reduced: boolean; taps: boolean; narrow: boolean };
+const off: Tools = { slow: false, reduced: false, taps: false, narrow: false };
 const toolNames: Record<keyof Tools, string> = {
   slow: "Slow motion",
   reduced: "Reduced motion",
   taps: "Tap area",
+  narrow: "Narrow",
 };
-
-/** The example as the Code block draws it: Shiki's structure, coloured by the same tokens, without shipping Shiki. */
-const escape = (text: string) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-function toHtml(lines: Token[][]) {
-  const body = lines
-    .map(
-      (line) =>
-        `<span class="line">${line.map(([text, kind]) => (kind === "plain" ? escape(text) : `<span style="color:var(--shiki-token-${kind})">${escape(text)}</span>`)).join("")}</span>`,
-    )
-    .join("\n");
-  return `<pre class="shiki system" tabindex="0"><code>${body}</code></pre>`;
-}
-
-const toText = (lines: Token[][]) =>
-  lines.map((line) => line.map(([text]) => text).join("")).join("\n");
+const toolIcons: Record<keyof Tools, React.ComponentType> = { slow: Snail, reduced: Accessibility, taps: Scan, narrow: FoldHorizontal };
 
 /**
  * The component on its stage: the dock changes it, pointing at a choice previews it, the
  * corner says what the last change means, the rail slows it, reduces its motion or shows
  * its tap areas, and the code below follows every choice.
  */
-export function Stage({ slug, docs }: { slug: string; docs: Docs }) {
+export function Stage({ slug, name, docs }: { slug: string; name: string; docs: Docs }) {
   const preview = previews[slug];
-  const [chosen, setChosen] = React.useState<PreviewState>(docs.start);
+  // The starting choices, fitted to the reader in the browser (the Kbd to this computer): read
+  // as an outside value, so the server's render and the browser's first one agree.
+  const fitted = React.useSyncExternalStore(
+    noChanges,
+    () => JSON.stringify(preview.initial?.(docs.start) ?? docs.start),
+    () => JSON.stringify(docs.start),
+  );
+  const start = React.useMemo(() => JSON.parse(fitted) as PreviewState, [fitted]);
+  // What the reader has chosen; nothing yet means the start.
+  const [picked, setChosen] = React.useState<PreviewState | null>(null);
+  const chosen = picked ?? start;
   const [pointing, setPointing] = React.useState<PreviewState | null>(null);
   const [tools, setTools] = React.useState<Tools>(off);
-  const option = (key: string, value: string) =>
-    docs.controls
-      .find((c) => c.key === key)
-      ?.options.find((o) => o.value === value);
-  const firstKey = docs.controls[0].key;
+  const option = (key: string, value: string) => docs.controls.find((c) => c.key === key)?.options.find((o) => o.value === value);
+  // A still component with no controls (Steps) has nothing to explain until a tool is on.
+  const firstKey = docs.corner ?? docs.controls[0]?.key ?? "";
   const about = (key: string, value: string) => ({
     title: option(key, value)?.label ?? "",
     text: option(key, value)?.explain ?? "",
   });
-  const [said, setSaid] = React.useState(() =>
-    about(firstKey, docs.start[firstKey]),
+  // What the corner says: nothing set means the first control's starting choice, fitted to the
+  // reader (the Kbd's corner names this computer, not the stage's default).
+  // On a phone, where the component ignores every control (a sheet), the dock leaves them out
+  // and the corner says what a phone gets instead.
+  const phone = React.useSyncExternalStore(
+    onPhoneChange,
+    () => window.matchMedia(phoneQuery).matches,
+    () => false,
   );
-  const [corner, setCorner] = React.useState(said);
+  const phoneOnly = phone && !!docs.phone && preview.dock.every((control) => control.onPhones === false);
+  type Note = { title: string; text: string };
+  const rest = (state: PreviewState): Note => (phoneOnly ? { title: "On phones", text: docs.phone ?? "" } : about(firstKey, state[firstKey]));
+  const [saidSet, setSaid] = React.useState<Note | null>(null);
+  const [cornerSet, setCorner] = React.useState<Note | null>(null);
+  const said = saidSet ?? rest(start);
+  const corner = cornerSet ?? said;
   const shown = pointing ?? chosen;
 
   // Slow motion is the whole page's clock: switch it off again when the page goes.
@@ -108,14 +151,13 @@ export function Stage({ slug, docs }: { slug: string; docs: Docs }) {
     setCorner(note);
   };
   const point = (key: string, value: string) => {
-    if (chosen[key] === value || preview.unavailable(chosen, key, value))
-      return;
+    if (chosen[key] === value || preview.unavailable(chosen, key, value)) return;
     setPointing(preview.settle({ ...chosen, [key]: value }));
     setCorner(about(key, value));
   };
   const leave = () => {
     setPointing(null);
-    setCorner(said);
+    setCorner(saidSet);
   };
   const toggle = (tool: keyof Tools) => {
     const next = { ...tools, [tool]: !tools[tool] };
@@ -124,159 +166,151 @@ export function Stage({ slug, docs }: { slug: string; docs: Docs }) {
     const note = next[tool]
       ? {
           title: toolNames[tool],
-          text: docs.tools[tool],
+          text: docs.tools?.[tool] ?? "",
         }
-      : about(firstKey, chosen[firstKey]);
+      : rest(chosen);
     setSaid(note);
     setCorner(note);
   };
   const reset = () => {
-    setChosen(docs.start);
+    setChosen(null);
     setPointing(null);
     setTools(off);
     setSlowMotion(false);
-    const note = about(firstKey, docs.start[firstKey]);
-    setSaid(note);
-    setCorner(note);
+    setSaid(null);
+    setCorner(null);
   };
 
+  // Each tool is offered only where it shows something: the docs say what it shows, or leave it out.
+  const offered = (Object.keys(toolNames) as (keyof Tools)[]).filter((tool) => docs.tools?.[tool]);
+  // On a phone, Narrow is left out: a phone's stage is already narrow.
+  const onPhone = offered.filter((tool) => tool !== "narrow");
   const code = preview.code(shown);
   return (
     <>
-      <section
-        id="preview"
-        aria-label="Preview"
-        className="mt-group overflow-hidden rounded-panel border border-line-subtle bg-surface-0"
-      >
-        <div className="relative grid h-96 place-items-center px-4 md:px-24">
+      <section id="preview" aria-label="Preview" className="mt-group overflow-hidden rounded-panel border border-line-subtle bg-surface-0">
+        {/* The preview spans one column that can shrink, and centres itself in it: so a preview can
+            take a share of the stage (a header as wide as reading text, or less on a narrow stage). */}
+        {/* A tall stage, for a component that grows (a stacked table), keeps the band under the corner
+            and above the dock clear, at one height whatever is chosen, so the dock never moves.
+            Nothing in it anchors the page's scrolling: a preview changing shape (a table stacking) would
+            otherwise scroll the page, moving the dock out from under the pointer, which undoes the
+            preview and moves it back: a loop. */}
+        <div
+          data-canvas
+          style={{ overflowAnchor: "none" }}
+          className={cn(
+            "relative grid grid-cols-1 items-center px-4 md:px-24",
+            preview.tall === "extra" ? "h-152 pt-24" : preview.tall ? "h-128 pt-24" : "h-96",
+            // The band above the dock is kept clear; with no dock (Steps) there's no band.
+            preview.tall && (preview.dock.length > 0 ? "pb-20" : "pb-4"),
+          )}
+        >
           {/* The corner: what the last change means. */}
-          <motion.div
-            key={`${corner.title}|${corner.text}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={motionRole.fade}
-            aria-live="polite"
-            className="absolute top-4 left-5 flex max-w-inspector flex-col gap-0.5"
-          >
-            <span className="text-label-md text-fg-default">
-              {corner.title}
-            </span>
-            <span className="text-body-sm text-fg-secondary">
-              {corner.text}
-            </span>
-          </motion.div>
+          {corner.title && (
+            <motion.div
+              key={`${corner.title}|${corner.text}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={motionRole.fade}
+              aria-live="polite"
+              className="absolute top-4 left-5 flex max-w-inspector flex-col gap-0.5"
+            >
+              <span className="text-label-md text-fg-default">{corner.title}</span>
+              <span className="text-body-sm text-fg-secondary">{corner.text}</span>
+            </motion.div>
+          )}
 
           {/* Reduced motion is the system's in-app setting, as MotionRoot gives it to an app. */}
           <MotionRoot reduce={tools.reduced}>
             {/* Tap areas are shown on the component only, not on the stage's own tools. */}
-            <div className={cn("contents", tools.taps && "show-touch-targets")}>
+            {/* Narrow: the component in a 320px container, its edges dashed like the tap areas, with nothing drawn behind. */}
+            <div
+              className={cn(
+                "flex flex-col items-center",
+                tools.taps && "show-touch-targets",
+                tools.narrow && "mx-auto w-full max-w-inspector border-x border-dashed border-line-strong px-4 py-2",
+              )}
+            >
               {preview.render(shown)}
             </div>
           </MotionRoot>
 
-          {/* The tools: how it moves, and where it can be tapped. On phones they're the dock's last menu. */}
-          <div
-            role="toolbar"
-            aria-label="Preview tools"
-            aria-orientation="vertical"
-            className="absolute top-1/2 right-3 flex -translate-y-1/2 flex-col gap-0.5 rounded-card border border-line-subtle bg-surface-1 p-0.5 max-md:hidden"
-          >
-            <Tooltip content="Slow motion" side="left">
-              <Button
-                variant="ghost"
-                size="xs"
-                icon={<Snail />}
-                label="Slow motion"
-                pressed={tools.slow}
-                onPressedChange={() => toggle("slow")}
-              />
-            </Tooltip>
-            <Tooltip content="Reduced motion" side="left">
-              <Button
-                variant="ghost"
-                size="xs"
-                icon={<Accessibility />}
-                label="Reduced motion"
-                pressed={tools.reduced}
-                onPressedChange={() => toggle("reduced")}
-              />
-            </Tooltip>
-            <Tooltip content="Tap area" side="left">
-              <Button
-                variant="ghost"
-                size="xs"
-                icon={<Scan />}
-                label="Tap area"
-                pressed={tools.taps}
-                onPressedChange={() => toggle("taps")}
-              />
-            </Tooltip>
-            <span
-              aria-hidden="true"
-              className="mx-1 my-0.5 border-t border-line-subtle"
-            />
-            <Tooltip content="Reset" side="left">
-              <Button
-                variant="ghost"
-                size="xs"
-                icon={<RotateCcw />}
-                label="Reset"
-                onClick={reset}
-              />
-            </Tooltip>
-          </div>
+          {/* The tools: how it moves, where it can be tapped and, for a component that answers to its
+              container, a narrow container. Each is offered only where it shows something, and a still
+              component with nothing to show has no rail. On phones they're the dock's last menu, without
+              Narrow: a phone's stage is already narrow. */}
+          {offered.length > 0 && (
+            <div
+              role="toolbar"
+              aria-label="Preview tools"
+              aria-orientation="vertical"
+              className="absolute top-1/2 right-3 flex -translate-y-1/2 flex-col gap-0.5 rounded-card border border-line-subtle bg-surface-1 p-0.5 max-md:hidden"
+            >
+              {offered.map((tool) => (
+                <Tooltip key={tool} content={toolNames[tool]} side="left">
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    icon={React.createElement(toolIcons[tool])}
+                    label={toolNames[tool]}
+                    pressed={tools[tool]}
+                    onPressedChange={() => toggle(tool)}
+                  />
+                </Tooltip>
+              ))}
+              <span aria-hidden="true" className="mx-1 my-0.5 border-t border-line-subtle" />
+              <Tooltip content="Reset" side="left">
+                <Button variant="ghost" size="xs" icon={<RotateCcw />} label="Reset" onClick={reset} />
+              </Tooltip>
+            </div>
+          )}
 
-          {/* The dock: every choice one click away. On phones, one menu per control. */}
-          <div className="absolute inset-x-4 bottom-4 flex justify-center">
-            <div
-              role="toolbar"
-              aria-label={`Configure the ${slug}`}
-              className="flex max-w-full items-center gap-1 rounded-card border border-line-subtle bg-surface-1 p-1 shadow-level-2 max-md:hidden"
-            >
-              {preview.dock.map((control, i) => (
-                <React.Fragment key={control.key}>
-                  {i > 0 && <DockDivider />}
-                  <DockItem
-                    control={control}
-                    docs={docs}
-                    chosen={chosen}
-                    preview={preview}
-                    choose={choose}
-                    point={point}
-                    leave={leave}
-                  />
-                </React.Fragment>
-              ))}
+          {/* The dock: every choice one click away. On phones, one menu per control. A component with
+              no controls has none; on phones, where its tools go, only when it has tools there. */}
+          {(preview.dock.length > 0 || onPhone.length > 0) && (
+            <div className="absolute inset-x-4 bottom-4 flex justify-center">
+              {preview.dock.length > 0 && (
+                <div
+                  role="toolbar"
+                  aria-label={`Configure the ${name.toLowerCase()}`}
+                  className="flex max-w-full items-center gap-1 rounded-card border border-line-subtle bg-surface-1 p-1 shadow-level-2 max-md:hidden"
+                >
+                  {preview.dock.map((control, i) => (
+                    <React.Fragment key={control.key}>
+                      {i > 0 && <DockDivider />}
+                      <DockItem control={control} docs={docs} chosen={chosen} preview={preview} choose={choose} point={point} leave={leave} />
+                    </React.Fragment>
+                  ))}
+                </div>
+              )}
+              <div
+                role="toolbar"
+                aria-label={`Configure the ${name.toLowerCase()}`}
+                className="flex items-center gap-0.5 rounded-card border border-line-subtle bg-surface-1 p-1 shadow-level-2 md:hidden"
+              >
+                {/* A control the component ignores on phones is left out there, its divider with it. */}
+                {preview.dock.map((control, i) => (
+                  <span key={control.key} className={cn("contents", control.onPhones === false && "max-sm:hidden")}>
+                    {i > 0 && <DockDivider tight />}
+                    <DockMenu control={control} docs={docs} chosen={chosen} preview={preview} choose={choose} />
+                  </span>
+                ))}
+                {onPhone.length > 0 && (
+                  <>
+                    {preview.dock.length > 0 && (
+                      <span className={cn("contents", preview.dock.every((control) => control.onPhones === false) && "max-sm:hidden")}>
+                        <DockDivider tight />
+                      </span>
+                    )}
+                    <ToolsMenu offered={onPhone} tools={tools} toggle={toggle} reset={reset} />
+                  </>
+                )}
+              </div>
             </div>
-            <div
-              role="toolbar"
-              aria-label={`Configure the ${slug}`}
-              className="flex items-center gap-0.5 rounded-card border border-line-subtle bg-surface-1 p-1 shadow-level-2 md:hidden"
-            >
-              {preview.dock.map((control, i) => (
-                <React.Fragment key={control.key}>
-                  {i > 0 && <DockDivider tight />}
-                  <DockMenu
-                    control={control}
-                    docs={docs}
-                    chosen={chosen}
-                    preview={preview}
-                    choose={choose}
-                  />
-                </React.Fragment>
-              ))}
-              <DockDivider tight />
-              <ToolsMenu tools={tools} toggle={toggle} reset={reset} />
-            </div>
-          </div>
+          )}
         </div>
-        <CodeBlockFrame
-          attached
-          title={preview.file}
-          html={toHtml(code)}
-          text={toText(code)}
-          copiedNote="Paste it into the file where the button goes."
-        />
+        <CodeBlockFrame attached title={preview.file} html={toHtml(code)} text={toText(code)} copiedNote="Paste it into the file where it goes." />
       </section>
     </>
   );
@@ -284,41 +318,14 @@ export function Stage({ slug, docs }: { slug: string; docs: Docs }) {
 
 /** Between the dock's controls. The phone dock's are tighter, so its row fits a phone. */
 function DockDivider({ tight = false }: { tight?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "h-5 shrink-0 border-l border-line-subtle",
-        tight ? "mx-0.5" : "mx-1",
-      )}
-    />
-  );
+  return <span aria-hidden="true" className={cn("h-5 shrink-0 border-l border-line-subtle", tight ? "mx-0.5" : "mx-1")} />;
 }
 
 /** A control's choice drawn small: the colour dot, the size letter, the icon picture, or the state's name. */
-function Glyph({
-  control,
-  value,
-  label,
-}: {
-  control: DockControl;
-  value: string;
-  label: string;
-}) {
-  if (control.kind === "swatches")
-    return (
-      <span
-        aria-hidden="true"
-        className={cn(
-          "size-4 shrink-0 rounded-full border",
-          control.swatch[value],
-        )}
-      />
-    );
-  if (control.kind === "letters")
-    return <span aria-hidden="true">{control.letters[value] ?? label}</span>;
-  if (control.kind === "pictures")
-    return <Icon icon={control.pictures[value]} size="sm" />;
+function Glyph({ control, value, label }: { control: DockControl; value: string; label: string }) {
+  if (control.kind === "swatches") return <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full border", control.swatch[value])} />;
+  if (control.kind === "letters") return <span aria-hidden="true">{control.letters[value] ?? label}</span>;
+  if (control.kind === "pictures") return <Icon icon={control.pictures[value]} size="sm" />;
   return <span aria-hidden="true">{label}</span>;
 }
 
@@ -327,13 +334,7 @@ function Glyph({
  * them, each drawn the same way. A tap chooses and closes it at once, so the stage shows
  * the result instead of a menu over it.
  */
-function DockMenu({
-  control,
-  docs,
-  chosen,
-  preview,
-  choose,
-}: Omit<ItemProps, "point" | "leave">) {
+function DockMenu({ control, docs, chosen, preview, choose }: Omit<ItemProps, "point" | "leave">) {
   const [open, setOpen] = React.useState(false);
   const wrap = React.useRef<HTMLSpanElement>(null);
   const spec = docs.controls.find((c) => c.key === control.key);
@@ -348,26 +349,14 @@ function DockMenu({
             variant="ghost"
             size="xs"
             aria-label={`${spec.name}: ${current?.label ?? ""}`}
-            reserve={
-              control.kind === "stepper"
-                ? spec.options.map((o) => o.label)
-                : undefined
-            }
+            reserve={control.kind === "stepper" ? spec.options.map((o) => o.short ?? o.label) : undefined}
           >
             {control.kind === "stepper" ? (
-              (current?.label ?? "")
+              (current?.short ?? current?.label ?? "")
             ) : (
-              <Glyph
-                control={control}
-                value={chosen[key]}
-                label={current?.label ?? ""}
-              />
+              <Glyph control={control} value={chosen[key]} label={current?.label ?? ""} />
             )}
-            <Icon
-              icon={<ChevronDown />}
-              size="xs"
-              className="text-fg-tertiary"
-            />
+            <Icon icon={<ChevronDown />} size="xs" className="text-fg-tertiary" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top">
@@ -377,11 +366,11 @@ function DockMenu({
               choose(key, v);
               setOpen(false);
               // Closed this way, focus goes back to the button that opened it.
-              wrap.current
-                ?.querySelector<HTMLElement>("[aria-haspopup]")
-                ?.focus();
+              wrap.current?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
             }}
           >
+            {/* Its name, which a touch screen can't show on hover. */}
+            <DropdownMenuLabel>{spec.name}</DropdownMenuLabel>
             {spec.options.map((o) => (
               <DropdownMenuRadioItem
                 key={o.value}
@@ -392,11 +381,7 @@ function DockMenu({
                 <span className="flex items-center gap-2">
                   {control.kind !== "stepper" && (
                     <span className="flex w-4 justify-center">
-                      <Glyph
-                        control={control}
-                        value={o.value}
-                        label={o.label}
-                      />
+                      <Glyph control={control} value={o.value} label={o.label} />
                     </span>
                   )}
                   {o.label}
@@ -415,42 +400,26 @@ function DockMenu({
  * component and its 28px buttons don't crowd each other's tap areas. While any tool is on,
  * its button takes the selected tint. A choice closes the menu, as in the other menus.
  */
-function ToolsMenu({
-  tools,
-  toggle,
-  reset,
-}: {
-  tools: Tools;
-  toggle: (tool: keyof Tools) => void;
-  reset: () => void;
-}) {
+function ToolsMenu({ offered, tools, toggle, reset }: { offered: (keyof Tools)[]; tools: Tools; toggle: (tool: keyof Tools) => void; reset: () => void }) {
   const [open, setOpen] = React.useState(false);
   const wrap = React.useRef<HTMLSpanElement>(null);
-  const on = tools.slow || tools.reduced || tools.taps;
+  const on = offered.some((tool) => tools[tool]);
   return (
     <span ref={wrap} className="contents">
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger>
           {/* A menu, not a toggle: selected shows that something in it is on. */}
-          <Button
-            variant="ghost"
-            size="xs"
-            icon={<Ellipsis />}
-            label="Preview tools"
-            selected={on}
-          />
+          <Button variant="ghost" size="xs" icon={<Ellipsis />} label="Preview tools" selected={on} />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="end">
-          {(Object.keys(toolNames) as (keyof Tools)[]).map((tool) => (
+          {offered.map((tool) => (
             <DropdownMenuCheckboxItem
               key={tool}
               checked={tools[tool]}
               onCheckedChange={() => {
                 toggle(tool);
                 setOpen(false);
-                wrap.current
-                  ?.querySelector<HTMLElement>("[aria-haspopup]")
-                  ?.focus();
+                wrap.current?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
               }}
             >
               {toolNames[tool]}
@@ -474,37 +443,40 @@ type ItemProps = {
   leave: () => void;
 };
 
-/** One control in the dock, drawn the way its kind asks. */
-function DockItem({
-  control,
-  docs,
-  chosen,
-  preview,
-  choose,
-  point,
-  leave,
-}: ItemProps) {
+/**
+ * One control in the dock, named in a tooltip while the pointer is on it or focus is in it:
+ * the dock is drawn small, with no words of its own, so the name comes only when it's wanted.
+ * Pointing at a choice still previews it and the corner says what it means; the tooltip says
+ * which control it belongs to. Touch screens get no tooltips: each menu's first line names it.
+ */
+function DockItem(props: ItemProps) {
+  const name = props.docs.controls.find((c) => c.key === props.control.key)?.name;
+  if (!name) return null;
+  return (
+    <Tooltip content={name}>
+      <div className="flex shrink-0">
+        <DockControlBody {...props} />
+      </div>
+    </Tooltip>
+  );
+}
+
+/** A dock control, drawn the way its kind asks. */
+function DockControlBody({ control, docs, chosen, preview, choose, point, leave }: ItemProps) {
   const spec = docs.controls.find((c) => c.key === control.key);
   if (!spec) return null;
   const { key } = control;
   // Pointing at an option of a Segmented control: read which one from the radio under the pointer.
   const pointRadio = (event: React.PointerEvent) => {
     const radio = (event.target as Element).closest("[role=radio]");
-    const radios = radio?.parentElement
-      ? Array.from(radio.parentElement.querySelectorAll("[role=radio]"))
-      : [];
+    const radios = radio?.parentElement ? Array.from(radio.parentElement.querySelectorAll("[role=radio]")) : [];
     const option = spec.options[radios.indexOf(radio as Element)];
     if (option) point(key, option.value);
   };
 
   if (control.kind === "swatches") {
     return (
-      <div
-        role="radiogroup"
-        aria-label={spec.name}
-        className="flex shrink-0 items-center"
-        onPointerLeave={leave}
-      >
+      <div role="radiogroup" aria-label={spec.name} className="flex shrink-0 items-center" onPointerLeave={leave}>
         {spec.options.map((o, i) => {
           const on = chosen[key] === o.value;
           return (
@@ -517,21 +489,13 @@ function DockItem({
               // A radio group: Tab lands on the chosen one, the arrow keys move and choose.
               tabIndex={on ? 0 : -1}
               onKeyDown={(event) => {
-                const by =
-                  event.key === "ArrowRight" || event.key === "ArrowDown"
-                    ? 1
-                    : event.key === "ArrowLeft" || event.key === "ArrowUp"
-                      ? -1
-                      : 0;
+                const by = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
                 if (!by) return;
                 event.preventDefault();
                 const n = spec.options.length;
                 const next = (i + by + n) % n;
                 choose(key, spec.options[next].value);
-                const radios =
-                  event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(
-                    "[role=radio]",
-                  );
+                const radios = event.currentTarget.parentElement?.querySelectorAll<HTMLElement>("[role=radio]");
                 radios?.[next]?.focus();
               }}
               onClick={() => choose(key, o.value)}
@@ -558,11 +522,7 @@ function DockItem({
 
   if (control.kind === "letters" || control.kind === "pictures") {
     return (
-      <div
-        className="flex shrink-0"
-        onPointerOver={pointRadio}
-        onPointerLeave={leave}
-      >
+      <div className="flex shrink-0" onPointerOver={pointRadio} onPointerLeave={leave}>
         <SegmentedControl
           plain
           label={spec.name}
@@ -588,42 +548,22 @@ function DockItem({
   }
 
   // The state stepper: back, the state by name (a menu of all of them), forward.
-  const usable = spec.options.filter(
-    (o) => !preview.unavailable(chosen, key, o.value),
-  );
+  const usable = spec.options.filter((o) => !preview.unavailable(chosen, key, o.value));
   const at = usable.findIndex((o) => o.value === chosen[key]);
-  const step = (by: number) =>
-    choose(key, usable[(at + by + usable.length) % usable.length].value);
+  const step = (by: number) => choose(key, usable[(at + by + usable.length) % usable.length].value);
   const current = spec.options.find((o) => o.value === chosen[key]);
   return (
-    <div
-      role="group"
-      aria-label={spec.name}
-      className="flex shrink-0 items-center"
-    >
-      <Button
-        variant="ghost"
-        size="xs"
-        icon={<ChevronLeft />}
-        directional
-        label={`Previous ${spec.name.toLowerCase()}`}
-        onClick={() => step(-1)}
-      />
+    <div role="group" aria-label={spec.name} className="flex shrink-0 items-center">
+      <Button variant="ghost" size="xs" icon={<ChevronLeft />} directional label={`Previous ${spec.name.toLowerCase()}`} onClick={() => step(-1)} />
       <DropdownMenu>
         <DropdownMenuTrigger>
-          <Button
-            variant="ghost"
-            size="xs"
-            reserve={spec.options.map((o) => o.label)}
-          >
+          <Button variant="ghost" size="xs" reserve={spec.options.map((o) => o.label)}>
             {current?.label ?? ""}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start">
-          <DropdownMenuRadioGroup
-            value={chosen[key]}
-            onValueChange={(v) => choose(key, v)}
-          >
+          <DropdownMenuRadioGroup value={chosen[key]} onValueChange={(v) => choose(key, v)}>
+            <DropdownMenuLabel>{spec.name}</DropdownMenuLabel>
             {spec.options.map((o) => (
               <DropdownMenuRadioItem
                 key={o.value}
@@ -637,14 +577,7 @@ function DockItem({
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button
-        variant="ghost"
-        size="xs"
-        icon={<ChevronRight />}
-        directional
-        label={`Next ${spec.name.toLowerCase()}`}
-        onClick={() => step(1)}
-      />
+      <Button variant="ghost" size="xs" icon={<ChevronRight />} directional label={`Next ${spec.name.toLowerCase()}`} onClick={() => step(1)} />
     </div>
   );
 }

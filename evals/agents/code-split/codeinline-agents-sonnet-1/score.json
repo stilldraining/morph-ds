@@ -1,0 +1,128 @@
+{
+  "id": "codeinline-agents-sonnet-1",
+  "model": "claude-sonnet-5-5",
+  "arm": "agents",
+  "job": "codeinline",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-codeinline-agents-sonnet-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 1,
+      "Read": 1,
+      "Write": 1,
+      "Bash": 1
+    },
+    "toolCalls": 4,
+    "readGuide": true,
+    "readComponent": false,
+    "typechecked": false,
+    "ranCheck": true,
+    "addedComponents": [],
+    "morphMcp": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.06275710000000001,
+    "turns": 5,
+    "ms": 11084,
+    "tokens": 151319
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses Code, from its own file",
+        "pass": true
+      },
+      {
+        "label": "The command and the file name, each a Code",
+        "pass": true
+      },
+      {
+        "label": "Inside the sentence, not a block or a line",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses Code, from its own file",
+        "pass": true
+      },
+      {
+        "label": "The command and the file name, each a Code",
+        "pass": true
+      },
+      {
+        "label": "Inside the sentence, not a block or a line",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "code",
+    "code-block",
+    "code-block-frame",
+    "command-line",
+    "copy-button",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "install-command",
+    "install-command-frame",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "steps",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

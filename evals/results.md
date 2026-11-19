@@ -1,6 +1,6 @@
 # AI test results
 
-Scored 2026-11-05 21:45 from `evals/runs` by `npm run evals:score`. How the tests work: `evals/README.md`.
+Scored 2026-11-19 10:19 from `evals/runs` by `npm run evals:score`. How the tests work: `evals/README.md`.
 
 - **Types**: errors when the answer is type-checked against the system (or a stand-in for an API not built yet). 0 means it compiles.
 - **Rules**: problems found by the system's own rule check (`scripts/check-rules.mjs`), as product code.
@@ -46,12 +46,13 @@ Scored 2026-11-05 21:45 from `evals/runs` by `npm run evals:score`. How the test
 
 | Run | Reached for | Rules |
 | --- | --- | --- |
-| cursor-gemini-4-argon-high-1 | shadcn's part names (DropdownMenu…) | 5 |
+| cursor-gemini-4-argon-high-1 | shadcn's part names (DropdownMenu…) | 6 |
 | cursor-gpt-5.6-sol-1 | shadcn's part names (DropdownMenu…) | 5 |
 | cursor-haiku-5.5-1 | shadcn's part names (DropdownMenu…) | 7 |
 
 <details><summary>cursor-gemini-4-argon-high-1: what went wrong</summary>
 
+- Rule: line 113: rule 22: focus:bg-destructive/10 restyles the <DropdownMenuItem> (dropdown-menu.tsx): its className is for placement (margin, and flex or grid placement); choose a variant or tone (focus:bg-destructive/10)
 - Rule: line 61: rule 10: render icons as <Icon icon={Copy} />, or hand them to a component as icon={<Copy />}, so size, stroke and labelling stay consistent (<Copy)
 - Rule: line 48: rule 10: render icons as <Icon icon={Ellipsis} />, or hand them to a component as icon={<Ellipsis />}, so size, stroke and labelling stay consistent (<Ellipsis)
 - Rule: line 55: rule 10: render icons as <Icon icon={Pencil} />, or hand them to a component as icon={<Pencil />}, so size, stroke and labelling stay consistent (<Pencil)

@@ -54,6 +54,51 @@ export const fieldDocs: ComponentDocs = {
     { name: "Input", when: "The control for one line of text" },
     { name: "Button", when: "The form's submit" },
   ],
+  preview: {
+    controls: [
+      {
+        key: "label",
+        name: "Label",
+        options: [
+          { value: "required", label: "Required", explain: "Required fields aren't marked: no asterisk. The control says required, so the browser checks it." },
+          { value: "optional", label: "Optional", explain: "FieldLabel optional adds (optional), read out with the label." },
+        ],
+      },
+      {
+        key: "hint",
+        name: "Hint",
+        options: [
+          { value: "on", label: "Hint", explain: "A FieldDescription between the label and the control, read out with it. It stays while an error shows." },
+          { value: "off", label: "No hint", explain: "Label, control and error only. Most fields need no hint." },
+        ],
+      },
+      {
+        key: "state",
+        name: "State",
+        options: [
+          {
+            value: "rest",
+            label: "Rest",
+            explain:
+              "It's live: leave it empty, or type something that isn't an email, and leave the field. Each failure has its own message, and it clears as you fix it.",
+          },
+          { value: "focus", label: "Focus", explain: "The control's ring, on its edge. The label, hint and error are read out with it." },
+          {
+            value: "invalid",
+            label: "Invalid",
+            explain:
+              "invalid, for an error from outside, such as the server's: the FieldError with no match shows. Its space opens first, then the message slides 4px down as it fades in.",
+          },
+          { value: "disabled", label: "Disabled", explain: "disabled on the Field turns off everything in it, and the label dims." },
+        ],
+      },
+    ],
+    start: { label: "required", hint: "on", state: "rest" },
+    tools: {
+      slow: "Quarter speed. Step to Invalid and back: the space opens before the message arrives, and closes only after it has gone.",
+      reduced: "For people who ask for less movement: the space opens and closes at once, and the message only fades.",
+    },
+  },
   usage:
     'import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"\nimport { Input } from "@/components/ui/input"\n\n<Field name="email">\n  <FieldLabel>Email</FieldLabel>\n  <FieldDescription>Where receipts go.</FieldDescription>\n  <Input type="email" required autoComplete="email" />\n  <FieldError match="valueMissing">Enter your email address.</FieldError>\n</Field>',
   apiNote: "Field passes anything else to its <div>. FieldLabel, FieldDescription and FieldError take their text as children.",

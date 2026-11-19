@@ -1,4 +1,4 @@
-// morph-ds kbd 2be603d0. Its guide is kbd.md, beside this file: read it before using or changing this component.
+// morph-ds kbd 933cca55. Its guide is kbd.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -41,12 +41,17 @@ const detect = (): Platform => {
 const subscribe = () => () => {};
 const onServer = (): Platform => "other";
 
-export type KbdSize = "sm" | "md";
+/** One key, 20px: a quiet fill, in the text colour of whatever it sits in. One size everywhere. */
+const keyClasses = "inline-flex h-5 min-w-5 items-center justify-center rounded-inline bg-lift-hover px-1 text-label-sm whitespace-nowrap select-none";
 
-/** One key: a quiet fill, in the text colour of whatever it sits in. */
-const keyBase = "inline-flex items-center justify-center rounded-inline bg-lift-hover text-label-sm whitespace-nowrap select-none";
-/** md (20) beside body text; sm (16) inside a 16px line, such as a tooltip's. */
-const keySizes: Record<KbdSize, string> = { md: "h-5 min-w-5 px-1", sm: "h-4 min-w-4 px-0.5" };
+/*
+ * Only for docs and tests: every Kbd inside shows one computer's keys, including those drawn
+ * by other parts (a tooltip's, a menu item's). Leave it out in product UI.
+ */
+const PlatformContext = React.createContext<Platform | undefined>(undefined);
+export function KbdPlatform({ platform, children }: { platform: Platform; children: React.ReactNode }) {
+  return <PlatformContext value={platform}>{children}</PlatformContext>;
+}
 
 /** The face of a named key, with a spoken name for screen readers when it shows a symbol. */
 function Face({ name, platform }: { name: string; platform: Platform }) {
@@ -62,8 +67,6 @@ function Face({ name, platform }: { name: string; platform: Platform }) {
 }
 
 type CommonProps = Omit<React.ComponentProps<"kbd">, "children"> & {
-  /** md (the default) beside text; sm inside a tight 16px line, as in a tooltip. */
-  size?: KbdSize;
   /** Only for docs and tests, to show one computer's keys. Leave it out in product UI. */
   platform?: Platform;
 };
@@ -87,10 +90,10 @@ export type KbdProps =
  * A key on the keyboard, in text. Not clickable and never moves. Its text takes the
  * colour of what it sits in, like an icon, so keep that text secondary or brighter.
  */
-export function Kbd({ keys, children, size = "md", platform: forced, className, ...props }: KbdProps) {
+export function Kbd({ keys, children, platform: forced, className, ...props }: KbdProps) {
   const detected = React.useSyncExternalStore(subscribe, detect, onServer);
-  const platform = forced ?? detected;
-  const keyClasses = cn(keyBase, keySizes[size]);
+  const shown = React.useContext(PlatformContext);
+  const platform = forced ?? shown ?? detected;
 
   if (keys === undefined || keys.length === 1) {
     return (
@@ -101,7 +104,7 @@ export function Kbd({ keys, children, size = "md", platform: forced, className, 
   }
   // The HTML standard's form for a shortcut: one <kbd> per key, inside an outer one.
   return (
-    <kbd className={cn("inline-flex items-center", size === "sm" ? "gap-0.5" : "gap-1", className)} {...props}>
+    <kbd className={cn("inline-flex items-center gap-1", className)} {...props}>
       {keys.map((name, i) => (
         <kbd key={`${name}-${i}`} className={keyClasses}>
           <Face name={name} platform={platform} />

@@ -1,4 +1,4 @@
-// morph-ds dropdown-menu fd7cd53b. Its guide is dropdown-menu.md, beside this file: read it before using or changing this component.
+// morph-ds dropdown-menu d213d11c. Its guide is dropdown-menu.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -271,10 +271,14 @@ function useItemText(children: React.ReactNode, description: React.ReactNode | u
 
 const itemBase =
   "relative flex w-full shrink-0 cursor-default touch-row items-center gap-2 rounded-control px-2 text-left text-body-sm outline-none select-none";
-/** The highlight is on at once, with no fade, so it keeps up with a fast hand. Pressing shows the pressed colour. */
+/**
+ * The highlight is on at once, with no fade, so it keeps up with a fast hand. Pressing shows the
+ * pressed colour: an item being pressed is highlighted too, so the press is also written for a
+ * highlighted item, which is more specific and wins over the highlight.
+ */
 const itemTone = {
-  default: "text-fg-default data-highlighted:bg-lift-hover active:bg-lift-pressed data-popup-open:bg-lift-hover",
-  danger: "text-fg-danger data-highlighted:bg-danger-subtle active:bg-danger-subtle-pressed",
+  default: "text-fg-default data-highlighted:bg-lift-hover active:bg-lift-pressed data-highlighted:active:bg-lift-pressed data-popup-open:bg-lift-hover",
+  danger: "text-fg-danger data-highlighted:bg-danger-subtle active:bg-danger-subtle-pressed data-highlighted:active:bg-danger-subtle-pressed",
   disabled: "text-fg-disabled",
 };
 const toneOf = (disabled: boolean, danger = false) => (disabled ? itemTone.disabled : danger ? itemTone.danger : itemTone.default);

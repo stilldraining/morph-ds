@@ -1,0 +1,141 @@
+{
+  "id": "codefile-none-sonnet-1",
+  "model": "claude-sonnet-5-5",
+  "arm": "none",
+  "job": "codefile",
+  "process": {
+    "model": "claude-sonnet-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-codefile-none-sonnet-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Write": 1
+    },
+    "toolCalls": 1,
+    "readGuide": false,
+    "readComponent": false,
+    "typechecked": false,
+    "ranCheck": false,
+    "addedComponents": [],
+    "morphMcp": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.0490036,
+    "turns": 2,
+    "ms": 10204,
+    "tokens": 73392
+  },
+  "final": {
+    "types": [],
+    "rules": [
+      "line 42: rule 2: shadow outside the depth channel; use shadow-level-1 to shadow-level-4 (boxShadow)",
+      "line 23: rule 3: raw hex colour; use a token (#0d1117)",
+      "line 24: rule 3: raw hex colour; use a token (#e6edf3)",
+      "line 42: rule 3: raw hex colour; use a token (#ffd54f)",
+      "line 41: rule 3: raw colour function; use a token (rgba()"
+    ],
+    "checks": [
+      {
+        "label": "Uses CodeBlock",
+        "pass": false
+      },
+      {
+        "label": "Titled with the file name",
+        "pass": false
+      },
+      {
+        "label": "Line 3 highlighted, as TypeScript",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A raw <pre>"
+    ]
+  },
+  "draft": {
+    "types": [],
+    "rules": [
+      "line 42: rule 2: shadow outside the depth channel; use shadow-level-1 to shadow-level-4 (boxShadow)",
+      "line 23: rule 3: raw hex colour; use a token (#0d1117)",
+      "line 24: rule 3: raw hex colour; use a token (#e6edf3)",
+      "line 42: rule 3: raw hex colour; use a token (#ffd54f)",
+      "line 41: rule 3: raw colour function; use a token (rgba()"
+    ],
+    "checks": [
+      {
+        "label": "Uses CodeBlock",
+        "pass": false
+      },
+      {
+        "label": "Titled with the file name",
+        "pass": false
+      },
+      {
+        "label": "Line 3 highlighted, as TypeScript",
+        "pass": false
+      }
+    ],
+    "recall": [
+      "A raw <pre>"
+    ]
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "code",
+    "code-block",
+    "code-block-frame",
+    "command-line",
+    "copy-button",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "install-command",
+    "install-command-frame",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "steps",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

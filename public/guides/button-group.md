@@ -28,10 +28,10 @@ Version 0.1.0, stamp `a6f886bd`: the stamp is in the comment at the top of the c
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 
-<ButtonGroup label="Text alignment">
-  <Button size="sm">Left</Button>
-  <Button size="sm">Centre</Button>
-  <Button size="sm">Right</Button>
+<ButtonGroup label="Message">
+  <Button size="sm">Archive</Button>
+  <Button size="sm">Snooze</Button>
+  <Button size="sm">Report</Button>
 </ButtonGroup>
 ```
 
@@ -99,8 +99,10 @@ export function Pager({ page, pages, onPage }: { page: number; pages: number; on
 - A group with a name (label), so a screen reader announces what the buttons belong to.
 - Each icon-only part has its own label, as any icon button.
 - A focused part draws its ring above its neighbours, so it is never cut off.
+- A disabled part keeps the group's fill and edge, so the group stays one shape; only its label dims, at 3:1 or more.
 - Keys: Tab: moves from part to part, as separate buttons.
 - Motion: its own fill, on the state role; no shrink, so a join never opens (hover and press). With reduced motion: nothing moves; colours still change. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
+- Contrast meets WCAG 2.2 AA in every state, on every surface, in both of the system's (dark) themes; the closest is disabled part's label, secondary at 3.02:1 against 3:1. Don't change its colours.
 
 ## Related
 
@@ -131,7 +133,7 @@ Before finishing, run `npx morph-ds check`: it checks the project's code against
 npx morph-ds add button-group
 ```
 
-It brings the theme and `lib/cn.ts`, `components/ui/button.tsx`, `lib/motion.ts`, `lib/motion-tokens.ts`, `components/ui/icon.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, `lucide-react@1.50.0`, `motion@14.0.0`, then copy `components/ui/button-group.tsx` and those files, and the theme's tokens into `app/globals.css`.
+It brings the theme and `lib/cn.ts`, `components/ui/button.tsx`, `lib/motion.ts`, `lib/motion-tokens.ts`, `components/ui/icon.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, `lucide-react@1.50.0`, `motion@14.0.0`, then copy `components/ui/button-group.tsx` and those files, and the theme's tokens into `app/globals.css`. Those are TypeScript; a JavaScript project uses the command, which brings JavaScript copies.
 
 ## Changes
 

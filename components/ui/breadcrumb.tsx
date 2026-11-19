@@ -1,4 +1,4 @@
-// morph-ds breadcrumb a7d1a323. Its guide is breadcrumb.md, beside this file: read it before using or changing this component.
+// morph-ds breadcrumb 1efdb2ad. Its guide is breadcrumb.md, beside this file: read it before using or changing this component.
 import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 
@@ -31,7 +31,8 @@ export function Breadcrumb({ items, className, "aria-label": ariaLabel = "Breadc
 
   return (
     <nav aria-label={ariaLabel} className={cn("@container text-body-sm", className)} {...props}>
-      <ol className="hidden flex-wrap items-center gap-1.5 @md:flex">
+      {/* 8px apart, so a link's focus ring (2px out, 2px wide) clears the slashes on either side. */}
+      <ol className="hidden flex-wrap items-center gap-2 @md:flex">
         {items.map((item, i) => {
           const current = i === items.length - 1;
           return (

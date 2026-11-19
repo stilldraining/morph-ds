@@ -73,7 +73,7 @@
         "go back up to a parent page"
       ],
       "version": "0.1.0",
-      "stamp": "a7d1a323",
+      "stamp": "1efdb2ad",
       "changes": [
         {
           "version": "0.1.0",
@@ -146,7 +146,7 @@
         "go to a page from something that looks like a button"
       ],
       "version": "0.1.0",
-      "stamp": "f5d3141f",
+      "stamp": "a5b9afac",
       "changes": [
         {
           "version": "0.1.0",
@@ -346,7 +346,26 @@
         ]
       },
       "looks": [],
-      "contrast": []
+      "contrast": [
+        {
+          "label": "Disabled part's label, secondary",
+          "needs": 3,
+          "min": 3.02,
+          "max": 4.3
+        },
+        {
+          "label": "Disabled part's label, primary",
+          "needs": 3,
+          "min": 3.29,
+          "max": 3.29
+        },
+        {
+          "label": "Disabled part's label, danger",
+          "needs": 3,
+          "min": 3.34,
+          "max": 3.34
+        }
+      ]
     },
     {
       "name": "Card",
@@ -421,6 +440,80 @@
       "contrast": []
     },
     {
+      "name": "Code",
+      "id": "code",
+      "status": "available",
+      "summary": "A piece of code in a sentence or a table cell.",
+      "aliases": [
+        "inline code",
+        "code span",
+        "monospace",
+        "code tag",
+        "lozenge"
+      ],
+      "jobs": [
+        "name a command, file, prop or value in a sentence",
+        "show a type or a value in a table cell"
+      ],
+      "version": "0.1.0",
+      "stamp": "e6184142",
+      "changes": [
+        {
+          "version": "0.1.0",
+          "date": "2026-11-19",
+          "note": "First version, before the first release: moved out of the Code block into its own file, components/ui/code.tsx."
+        }
+      ],
+      "guide": "code.md",
+      "add": "npx morph-ds add code",
+      "instead": [
+        {
+          "when": "Code on its own lines, to read or copy",
+          "use": "Code block",
+          "id": "code-block"
+        },
+        {
+          "when": "A command standing on its own, to copy",
+          "use": "Command line",
+          "id": "command-line"
+        },
+        {
+          "when": "A key to press",
+          "use": "Kbd",
+          "id": "kbd"
+        }
+      ],
+      "related": [
+        {
+          "name": "Kbd",
+          "id": "kbd",
+          "when": "Keys, not code"
+        },
+        {
+          "name": "Code block",
+          "id": "code-block",
+          "when": "Code on its own lines"
+        },
+        {
+          "name": "Table",
+          "id": "table",
+          "when": "Types and values in cells"
+        }
+      ],
+      "install": {
+        "packages": [
+          "clsx@2.1.1",
+          "tailwind-merge@3.7.0"
+        ],
+        "files": [
+          "components/ui/code.tsx",
+          "lib/cn.ts"
+        ]
+      },
+      "looks": [],
+      "contrast": []
+    },
+    {
       "name": "Code block",
       "id": "code-block",
       "status": "available",
@@ -429,20 +522,24 @@
         "code snippet",
         "pre",
         "syntax highlighting",
-        "terminal command",
         "copy code",
         "snippet",
-        "command line",
-        "copy command"
+        "source code",
+        "code sample"
       ],
       "jobs": [
         "show code people read and copy",
-        "show an install command",
-        "show a command to paste into a terminal"
+        "show a file with its changed lines marked",
+        "show the code under a preview"
       ],
-      "version": "0.1.0",
-      "stamp": "64b0d87b",
+      "version": "0.2.0",
+      "stamp": "a18b327d",
       "changes": [
+        {
+          "version": "0.2.0",
+          "date": "2026-11-19",
+          "note": "Install commands moved to InstallCommand, the one-line form to CommandLine and Code to its own file (components/ui/code.tsx)."
+        },
         {
           "version": "0.1.0",
           "date": "2026-11-06",
@@ -453,8 +550,19 @@
       "add": "npx morph-ds add code-block",
       "instead": [
         {
+          "when": "An install command for every package manager",
+          "use": "Install command",
+          "id": "install-command"
+        },
+        {
+          "when": "One command to paste into a terminal, on its own line",
+          "use": "Command line",
+          "id": "command-line"
+        },
+        {
           "when": "A command, prop or file name inside a sentence",
-          "use": "Code"
+          "use": "Code",
+          "id": "code"
         },
         {
           "when": "A key to press",
@@ -468,14 +576,19 @@
       ],
       "related": [
         {
-          "name": "Kbd",
-          "id": "kbd",
-          "when": "Keys, not code"
+          "name": "Install command",
+          "id": "install-command",
+          "when": "An install command for every package manager"
         },
         {
-          "name": "Segmented control",
-          "id": "segmented-control",
-          "when": "The package manager choice"
+          "name": "Command line",
+          "id": "command-line",
+          "when": "One command on its own line"
+        },
+        {
+          "name": "Code",
+          "id": "code",
+          "when": "Code inside a sentence"
         },
         {
           "name": "Card",
@@ -487,11 +600,11 @@
         "packages": [
           "lucide-react@1.50.0",
           "motion@14.0.0",
-          "shiki@4.5.0",
-          "@shikijs/transformers@4.5.0",
           "clsx@2.1.1",
           "tailwind-merge@3.7.0",
-          "@base-ui/react@1.9.0"
+          "@base-ui/react@1.9.0",
+          "shiki@4.5.0",
+          "@shikijs/transformers@4.5.0"
         ],
         "files": [
           "components/ui/code-block.tsx",
@@ -501,12 +614,110 @@
           "lib/motion-tokens.ts",
           "components/ui/icon.tsx",
           "components/ui/button.tsx",
-          "components/ui/segmented-control.tsx",
+          "components/ui/toast.tsx",
+          "lib/overlays.ts",
+          "components/ui/copy-button.tsx",
+          "lib/highlight.ts"
+        ]
+      },
+      "looks": [],
+      "contrast": []
+    },
+    {
+      "name": "Command line",
+      "id": "command-line",
+      "status": "available",
+      "summary": "One command to paste into a terminal, on its own line, with copy.",
+      "aliases": [
+        "terminal command",
+        "copy command",
+        "shell command",
+        "one-line command",
+        "command snippet",
+        "cli command"
+      ],
+      "jobs": [
+        "show a command to paste into a terminal",
+        "show a command in a header, a card or an empty state",
+        "show an install command on one line"
+      ],
+      "version": "0.1.0",
+      "stamp": "852a6c7a",
+      "changes": [
+        {
+          "version": "0.1.0",
+          "date": "2026-11-19",
+          "note": "First version, before the first release: the Code block's line form, as a component of its own."
+        }
+      ],
+      "guide": "command-line.md",
+      "add": "npx morph-ds add command-line",
+      "instead": [
+        {
+          "when": "Install commands the reader switches between package managers",
+          "use": "Install command",
+          "id": "install-command"
+        },
+        {
+          "when": "Several lines of code, or a file",
+          "use": "Code block",
+          "id": "code-block"
+        },
+        {
+          "when": "A command inside a sentence",
+          "use": "Code",
+          "id": "code"
+        },
+        {
+          "when": "A key to press",
+          "use": "Kbd",
+          "id": "kbd"
+        }
+      ],
+      "related": [
+        {
+          "name": "Install command",
+          "id": "install-command",
+          "when": "Install commands with the package manager switch"
+        },
+        {
+          "name": "Code block",
+          "id": "code-block",
+          "when": "Several lines of code"
+        },
+        {
+          "name": "Code",
+          "id": "code",
+          "when": "A command inside a sentence"
+        },
+        {
+          "name": "Tooltip",
+          "id": "tooltip",
+          "when": "The hint"
+        }
+      ],
+      "install": {
+        "packages": [
+          "clsx@2.1.1",
+          "tailwind-merge@3.7.0",
+          "@base-ui/react@1.9.0",
+          "motion@14.0.0",
+          "lucide-react@1.50.0"
+        ],
+        "files": [
+          "components/ui/command-line.tsx",
+          "lib/cn.ts",
           "components/ui/tooltip.tsx",
+          "lib/motion.ts",
+          "lib/motion-tokens.ts",
           "lib/anchor.ts",
           "components/ui/kbd.tsx",
           "lib/overlays.ts",
-          "components/ui/toast.tsx"
+          "components/ui/toast.tsx",
+          "components/ui/button.tsx",
+          "components/ui/icon.tsx",
+          "components/ui/copy-button.tsx",
+          "lib/package-manager.ts"
         ]
       },
       "looks": [],
@@ -531,7 +742,7 @@
         "hold a row's actions in a list or table"
       ],
       "version": "0.1.0",
-      "stamp": "fd7cd53b",
+      "stamp": "d213d11c",
       "changes": [
         {
           "version": "0.1.0",
@@ -823,6 +1034,109 @@
       ]
     },
     {
+      "name": "Install command",
+      "id": "install-command",
+      "status": "available",
+      "summary": "The install command for every package manager, with the reader's choice remembered across the page.",
+      "aliases": [
+        "package manager tabs",
+        "install tabs",
+        "npm command",
+        "install snippet",
+        "package install",
+        "pnpm npm yarn bun"
+      ],
+      "jobs": [
+        "show how to install a package",
+        "let people pick their package manager",
+        "show a setup command for every package manager"
+      ],
+      "version": "0.1.0",
+      "stamp": "9f36e7fb",
+      "changes": [
+        {
+          "version": "0.1.0",
+          "date": "2026-11-19",
+          "note": "First version, before the first release: the Code block's commands, as a component of its own."
+        }
+      ],
+      "guide": "install-command.md",
+      "add": "npx morph-ds add install-command",
+      "instead": [
+        {
+          "when": "One command the same for everyone",
+          "use": "Command line",
+          "id": "command-line"
+        },
+        {
+          "when": "An install command on one line, such as in a header",
+          "use": "Command line",
+          "id": "command-line"
+        },
+        {
+          "when": "Code to read, or a file",
+          "use": "Code block",
+          "id": "code-block"
+        },
+        {
+          "when": "Views other than package managers to switch between",
+          "use": "Tabs",
+          "planned": true,
+          "until": "a SegmentedControl above the views, for two to five of them"
+        }
+      ],
+      "related": [
+        {
+          "name": "Command line",
+          "id": "command-line",
+          "when": "One command, or an install line that follows this choice"
+        },
+        {
+          "name": "Code block",
+          "id": "code-block",
+          "when": "Code to read"
+        },
+        {
+          "name": "Segmented control",
+          "id": "segmented-control",
+          "when": "The package manager switch"
+        },
+        {
+          "name": "Steps",
+          "id": "steps",
+          "when": "Install as the first of several steps"
+        }
+      ],
+      "install": {
+        "packages": [
+          "lucide-react@1.50.0",
+          "motion@14.0.0",
+          "clsx@2.1.1",
+          "tailwind-merge@3.7.0",
+          "@base-ui/react@1.9.0",
+          "shiki@4.5.0",
+          "@shikijs/transformers@4.5.0"
+        ],
+        "files": [
+          "components/ui/install-command.tsx",
+          "components/ui/install-command-frame.tsx",
+          "lib/cn.ts",
+          "lib/motion.ts",
+          "lib/motion-tokens.ts",
+          "components/ui/icon.tsx",
+          "components/ui/segmented-control.tsx",
+          "components/ui/toast.tsx",
+          "components/ui/button.tsx",
+          "lib/overlays.ts",
+          "components/ui/copy-button.tsx",
+          "lib/highlight.ts",
+          "lib/package-manager.ts"
+        ]
+      },
+      "looks": [],
+      "contrast": []
+    },
+    {
       "name": "Kbd",
       "id": "kbd",
       "status": "available",
@@ -838,7 +1152,7 @@
         "show a keyboard shortcut"
       ],
       "version": "0.1.0",
-      "stamp": "2be603d0",
+      "stamp": "933cca55",
       "changes": [
         {
           "version": "0.1.0",
@@ -870,9 +1184,9 @@
           "when": "Shortcuts beside menu items"
         },
         {
-          "name": "Code block",
-          "id": "code-block",
-          "when": "Commands and code, not single keys"
+          "name": "Code",
+          "id": "code",
+          "when": "Commands and code in a sentence, not keys"
         }
       ],
       "install": {
@@ -982,7 +1296,7 @@
         "show an item's full details"
       ],
       "version": "0.1.0",
-      "stamp": "b8ae8efd",
+      "stamp": "62eb4eab",
       "changes": [
         {
           "version": "0.1.0",
@@ -1071,7 +1385,7 @@
         "show where you are in the app"
       ],
       "version": "0.1.0",
-      "stamp": "2fa09d9e",
+      "stamp": "fb059c4a",
       "changes": [
         {
           "version": "0.1.0",
@@ -1188,20 +1502,31 @@
           "until": "a line such as \"Step 2 of 4\" in text-body-sm secondary text above the title"
         },
         {
+          "when": "An onboarding or setup checklist that ticks off what's done",
+          "use": "Stepper",
+          "planned": true,
+          "until": "a line such as \"Step 2 of 4\" in text-body-sm secondary text above the title"
+        },
+        {
           "when": "Items in no particular order",
           "use": "a list"
         },
         {
           "when": "One command to run",
-          "use": "Code block",
-          "id": "code-block"
+          "use": "Command line",
+          "id": "command-line"
         }
       ],
       "related": [
         {
+          "name": "Install command",
+          "id": "install-command",
+          "when": "The install command inside a step"
+        },
+        {
           "name": "Code block",
           "id": "code-block",
-          "when": "The command or code inside a step"
+          "when": "The code or file inside a step"
         },
         {
           "name": "Card",
@@ -1261,7 +1586,7 @@
         "show a table on a phone"
       ],
       "version": "0.1.0",
-      "stamp": "17448917",
+      "stamp": "2338525d",
       "changes": [
         {
           "version": "0.1.0",
@@ -1416,7 +1741,7 @@
         "show a control's shortcut"
       ],
       "version": "0.1.0",
-      "stamp": "c916b98b",
+      "stamp": "40bba580",
       "changes": [
         {
           "version": "0.1.0",
@@ -2175,13 +2500,18 @@
       "status": "planned",
       "summary": "The steps of a process, with where you are in it.",
       "aliases": [
-        "steps",
         "wizard",
         "progress steps",
-        "step indicator"
+        "step indicator",
+        "multi-step form",
+        "form in stages",
+        "onboarding checklist",
+        "setup checklist"
       ],
       "jobs": [
-        "show progress through a process of several steps"
+        "show progress through a process of several steps",
+        "split a long form into stages with Back and Next",
+        "show which setup tasks are done"
       ],
       "until": "a line such as \"Step 2 of 4\" in text-body-sm secondary text above the title",
       "named": [
@@ -2219,7 +2549,9 @@
         "switch between views of the same thing"
       ],
       "until": "a SegmentedControl above the views, for two to five of them",
-      "named": []
+      "named": [
+        "install-command"
+      ]
     },
     {
       "name": "Textarea",

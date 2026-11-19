@@ -51,7 +51,7 @@ Use the newest version of each you can reach, and name it exactly in the reply's
 
 The briefs above hand an agent its docs. Agent tests don't: `npm run evals:agents` gives an ordinary job to Claude Code working in a real project that uses the system, and nothing about the system or the test. So they measure whether the system *reaches* the agent, not only whether its docs are clear. `evals/agents.mjs` says which jobs and which set-ups ("arms").
 
-- Jobs: the Button's held-out jobs and the other components' briefs above, with the same checks; and edit jobs, which change a file the project already has (its starting copy is in `start/`).
+- Jobs: the Button's held-out jobs and the other components' briefs above, with the same checks; and edit jobs, which change a file the project already has (its starting copy is in `start/`). The Code block's split has four jobs of its own (`codecommand`, `codeinstall`, `codeinline`, `codefile`): the project has CodeBlock, CommandLine, InstallCommand and Code, and each job needs one of them, so they show whether agents reach for the right one by its name.
 - Set-ups: the components alone; the guides beside them; the guides and morph-ds's note in `AGENTS.md`; and each of the last two with shadcn's own skill (pinned in `hostile/`) and MCP server installed, as shadcn's docs tell people to, to see whether the system holds when shadcn is pulling the other way.
 
 - Each run gets its own copy of one project (React, TypeScript, Tailwind; every component a job is about installed by `npx morph-ds add` from this registry, served locally). The agent can read, write, run `tsc` and add components; it has no web, and none of this machine's settings, MCP servers, skills or memory (Claude Code's built-in skills stay on).

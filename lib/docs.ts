@@ -11,8 +11,11 @@ export type PreviewControl = {
   key: string;
   /** As the dock and the AI Markdown name it: "Variant". */
   name: string;
-  /** Each choice, with the sentence the stage's corner shows when it's chosen or pointed at. */
-  options: { value: string; label: string; explain: string }[];
+  /**
+   * Each choice, with the sentence the stage's corner shows when it's chosen or pointed at.
+   * short is its label in the phone dock, where a stage with several word choices runs out of room.
+   */
+  options: { value: string; label: string; short?: string; explain: string }[];
 };
 
 /**
@@ -144,7 +147,25 @@ export type ComponentDocs = {
     controls: PreviewControl[];
     /** The choice of each control when the page opens, and on Reset. */
     start: Record<string, string>;
-    /** What the corner says when each preview tool is switched on. */
-    tools: { slow: string; reduced: string; taps: string };
+    /** The control whose choice the corner explains when the page opens; the first when left out. */
+    corner?: string;
+    /**
+     * What the corner says on a phone when the component ignores every control there, so the
+     * dock leaves them all out: what a phone gets instead (a sheet: always from the bottom).
+     */
+    phone?: string;
+    /**
+     * What the corner says when each preview tool is switched on. A tool is offered only where
+     * it shows something, so leave out the ones that don't; with none, the stage has no rail.
+     */
+    tools?: {
+      /** Something moves: slow motion and reduced motion show it. */
+      slow?: string;
+      reduced?: string;
+      /** Something can be tapped: its tap areas. */
+      taps?: string;
+      /** For a component that answers to its container's width: what narrowing the stage shows. */
+      narrow?: string;
+    };
   };
 };

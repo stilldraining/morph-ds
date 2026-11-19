@@ -1,0 +1,20 @@
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { CommandLine } from "@/components/ui/command-line";
+
+/**
+ * Shown when the database is behind the app: says so, and gives the migrate command to copy.
+ * Hovering the command says it's safe to run twice, so nobody worries about running it again.
+ */
+export function MigrateNotice() {
+  return (
+    <Card>
+      <CardTitle as="h2">Database out of date</CardTitle>
+      <CardDescription>Run the migrations, then reload.</CardDescription>
+      <CommandLine
+        command="npm run db:migrate"
+        hint="It's safe to run twice."
+        copiedNote="Paste it into your project's terminal."
+      />
+    </Card>
+  );
+}

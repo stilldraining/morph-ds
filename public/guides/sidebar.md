@@ -6,7 +6,7 @@ The app's main navigation: its places in groups, the current one marked, folding
 
 Also called: navigation, nav, side nav, navigation rail, app navigation, left nav. Use it to: move between the app's main places; show where you are in the app.
 
-Version 0.1.0, stamp `2fa09d9e`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.1.0, stamp `fb059c4a`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -222,7 +222,7 @@ export function MainPlaces() {
 - In the rail each item is named by its label (aria-label) and shows it in a tooltip, which isn't read out twice.
 - Collapsing keeps every item mounted, so focus stays where it was.
 - On phones the sheet's title names it, and the current page takes focus when it opens.
-- Keys: Tab: moves through the places, their chevrons and the sections; Enter: goes to the place; on a chevron, opens or shuts its pages; mod + B: collapses or expands it (opens it on phones); ignored while typing in a field; Esc: on phones, closes the sheet.
+- Keys: Tab: moves through the places, their chevrons and the sections; Enter: goes to the place; on a chevron, opens or shuts its pages; mod + B: collapses or expands it (opens it on phones); ignored while typing in a field. A shell inside another (a preview of an app) answers only while focus is inside it; Esc: on phones, closes the sheet.
 - Motion: travels from the page you left to the one you chose (choosing a page); narrows to the rail and back; icons stay where they are (collapsing and expanding (the trigger, Ctrl B)); moves out whole: keeps its layout, slides out with the edge and fades, then back (hiding and showing (collapsible offcanvas)); fade out and back in (collapsing and expanding); fold open and shut; the chevron swaps by crossfade (its chevron, or one of them becoming current); open beneath it; a line beside them follows the section in view (arriving on the page; scrolling it); the Tooltip's own entrance and timing (hover or focus in the rail); opens as a bottom sheet; closes at once on choosing (the trigger; choosing a page); their text and fill brighten (hover). With reduced motion: the fill, the width and the folds jump; the fades stay. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
 
 ## Related
@@ -254,7 +254,7 @@ Before finishing, run `npx morph-ds check`: it checks the project's code against
 npx morph-ds add sidebar
 ```
 
-It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `components/ui/icon.tsx`, `components/ui/button.tsx`, `components/ui/sheet.tsx`, `lib/overlays.ts`, `components/ui/tooltip.tsx`, `lib/anchor.ts`, `components/ui/kbd.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `lucide-react@1.50.0`, `motion@14.0.0`, `clsx@2.1.1`, `tailwind-merge@3.7.0`, `@base-ui/react@1.9.0`, then copy `components/ui/sidebar.tsx` and those files, and the theme's tokens into `app/globals.css`.
+It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `components/ui/icon.tsx`, `components/ui/button.tsx`, `components/ui/sheet.tsx`, `lib/overlays.ts`, `components/ui/tooltip.tsx`, `lib/anchor.ts`, `components/ui/kbd.tsx`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `lucide-react@1.50.0`, `motion@14.0.0`, `clsx@2.1.1`, `tailwind-merge@3.7.0`, `@base-ui/react@1.9.0`, then copy `components/ui/sidebar.tsx` and those files, and the theme's tokens into `app/globals.css`. Those are TypeScript; a JavaScript project uses the command, which brings JavaScript copies.
 
 ## Changes
 

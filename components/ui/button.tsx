@@ -1,4 +1,4 @@
-// morph-ds button f5d3141f. Its guide is button.md, beside this file: read it before using or changing this component.
+// morph-ds button a5b9afac. Its guide is button.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -58,6 +58,16 @@ const selectedOpen = "bg-brand-subtle-pressed hover:bg-brand-subtle-pressed";
  * On, open or disabled, the icon takes the button's own colour.
  */
 const quietIcon = "text-fg-tertiary transition-state group-hover:text-fg-default group-active:text-fg-default";
+/*
+ * Disabled inside a ButtonGroup: the part keeps the group's fill and edge, so the group stays
+ * one shape, and only its label dims. Ghost never joins a group.
+ */
+const groupedDisabledLook: Record<ButtonVariant, string> = {
+  primary: "border-transparent bg-brand text-fg-on-brand-disabled",
+  secondary: "border-line-default bg-lift text-fg-disabled",
+  ghost: "border-transparent bg-transparent text-fg-disabled",
+  danger: "border-transparent bg-danger text-fg-on-danger-disabled",
+};
 const disabledLook: Record<ButtonVariant, string> = {
   primary: "border-transparent bg-disabled text-fg-disabled",
   secondary: "border-line-disabled bg-disabled text-fg-disabled",
@@ -263,7 +273,7 @@ export function Button(props: ButtonProps) {
     s.text,
     iconOnly && s.square,
     fullWidth && "w-full",
-    disabled ? cn(disabledLook[variant], "cursor-not-allowed") : cn(rest[variant], on && onLook, on && variant === "secondary" && "border-line-brand"),
+    disabled ? cn((grouped ? groupedDisabledLook : disabledLook)[variant], "cursor-not-allowed") : cn(rest[variant], on && onLook, on && variant === "secondary" && "border-line-brand"),
     live && (on ? selectedInteractive : interactive[variant]),
     // Open, an on button keeps its tint, pressed.
     live && menuOpen && (on ? selectedOpen : openLook[variant]),

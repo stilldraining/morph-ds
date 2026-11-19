@@ -155,7 +155,14 @@ const classRoles = { state: /(?<![\w-])transition-state(?![\w-])/, spin: /(?<![\
 for (const stem of stems) {
   const item = registryItems.find((i) => i.files?.some((f) => f.path === `components/ui/${stem}.tsx`));
   if (!item) continue;
-  const code = item.files.filter((f) => f.path.endsWith(".tsx")).map((f) => readFileSync(join(base, f.path), "utf8")).join("\n");
+  // A helper with no page of its own (the Copy button) moves for the component built from it, so its code counts as the component's.
+  const helpers = (item.registryDependencies ?? [])
+    .map((dep) => registryItems.find((i) => `${namespace}/${i.name}` === dep))
+    .filter((dep) => dep?.type === "registry:ui" && !dep.files.some((f) => stems.some((s) => f.path === `components/ui/${s}.tsx`)));
+  const code = [item, ...helpers]
+    .flatMap((it) => it.files.filter((f) => f.path.endsWith(".tsx")))
+    .map((f) => readFileSync(join(base, f.path), "utf8"))
+    .join("\n");
   const used = new Set([...code.matchAll(/motionRole\.(\w+)/g)].map((m) => m[1]));
   for (const [role, re] of Object.entries(classRoles)) if (re.test(code)) used.add(role);
   const named = new Set();
@@ -234,7 +241,7 @@ function guide(stem) {
     const others = files.filter((f) => f !== `components/ui/${stem}.tsx`);
     body.install = [
       fence("bash", installCommand(stem)),
-      `It brings ${theme ? "the theme and " : ""}${others.map((f) => `\`${f}\``).join(", ")}, into the project's own folders (the \`ui\` and \`lib\` aliases in \`components.json\`, else \`components/ui\` and \`lib\`), with this guide beside the component; a JavaScript project gets them as \`.jsx\` and \`.js\` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from \`components.json\`: \`"registries": { "${namespace}": "<registry URL>/r/{name}.json" }\` (or \`--registry\`). Without the CLI: install ${packages.map((p) => `\`${p}\``).join(", ")}, then copy \`components/ui/${stem}.tsx\` and those files${theme ? ", and the theme's tokens into `app/globals.css`" : ""}.`,
+      `It brings ${theme ? "the theme and " : ""}${others.map((f) => `\`${f}\``).join(", ")}, into the project's own folders (the \`ui\` and \`lib\` aliases in \`components.json\`, else \`components/ui\` and \`lib\`), with this guide beside the component; a JavaScript project gets them as \`.jsx\` and \`.js\` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from \`components.json\`: \`"registries": { "${namespace}": "<registry URL>/r/{name}.json" }\` (or \`--registry\`). Without the CLI: install ${packages.map((p) => `\`${p}\``).join(", ")}, then copy \`components/ui/${stem}.tsx\` and those files${theme ? ", and the theme's tokens into `app/globals.css`" : ""}. Those are TypeScript; a JavaScript project uses the command, which brings JavaScript copies.`,
     ].join("\n\n");
   }
   body.changes = list((d.changes ?? []).map((c) => `${c.version} (${c.date}): ${sentence(c.note)}`));

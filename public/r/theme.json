@@ -29,6 +29,8 @@
       "color-fg-on-positive-subtle": "var(--fg-on-positive-subtle)",
       "color-fg-on-warning-subtle": "var(--fg-on-warning-subtle)",
       "color-fg-on-danger-subtle": "var(--fg-on-danger-subtle)",
+      "color-fg-on-brand-disabled": "var(--fg-on-brand-disabled)",
+      "color-fg-on-danger-disabled": "var(--fg-on-danger-disabled)",
       "color-brand": "var(--brand)",
       "color-brand-hover": "var(--brand-hover)",
       "color-brand-pressed": "var(--brand-pressed)",
@@ -208,6 +210,8 @@
       "--fg-on-positive-subtle": "var(--green-200)",
       "--fg-on-warning-subtle": "var(--yellow-200)",
       "--fg-on-danger-subtle": "var(--red-200)",
+      "--fg-on-brand-disabled": "color-mix(in srgb, var(--white) 65%, transparent)",
+      "--fg-on-danger-disabled": "color-mix(in srgb, var(--neutral-1000) 55%, transparent)",
       "--brand": "var(--violet-500)",
       "--brand-hover": "var(--violet-450)",
       "--brand-pressed": "var(--violet-600)",
@@ -549,17 +553,20 @@
         "border-top-right-radius": "0",
         "border-bottom-right-radius": "0"
       },
-      "& > button[data-variant=\"secondary\"]:not(:last-of-type):not(:disabled)": {
+      "& > button[data-variant=\"secondary\"]:not(:last-of-type)": {
         "border-right-color": "var(--line-subtle)"
       },
-      "& > button[data-variant=\"primary\"]:not(:last-of-type):not(:disabled)": {
+      "& > button[data-variant=\"primary\"]:not(:last-of-type)": {
         "border-right-color": "var(--brand-pressed)"
       },
-      "& > button[data-variant=\"danger\"]:not(:last-of-type):not(:disabled)": {
+      "& > button[data-variant=\"danger\"]:not(:last-of-type)": {
         "border-right-color": "var(--danger-pressed)"
       },
       "& > button:focus-visible": {
         "z-index": "1"
+      },
+      "& > button::after": {
+        "width": "100%"
       }
     },
     "@utility touch-row": {

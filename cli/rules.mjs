@@ -248,9 +248,10 @@ function tokenProblems(cls, strict, durations) {
 }
 
 // Motion is the animation runtime: components import it from "motion/react" only. Overlays
-// place themselves with @/lib/anchor and find open modals with @/lib/overlays. The code
-// block colours code with Shiki on the server. A component's write-up (<name>.docs.ts) may also
-// import its type from @/lib/docs.
+// place themselves with @/lib/anchor and find open modals with @/lib/overlays. The code block
+// and the install command colour code with @/lib/highlight (Shiki, on the server); the install
+// command and the command line share the reader's package manager through @/lib/package-manager.
+// A component's write-up (<name>.docs.ts) may also import its type from @/lib/docs.
 const allowedImport = (spec, typeOnly, docs) =>
   (typeOnly && spec === "@/lib/docs" && docs) ||
   spec === "react" ||
@@ -261,8 +262,8 @@ const allowedImport = (spec, typeOnly, docs) =>
   spec === "@/lib/motion" ||
   spec === "@/lib/anchor" ||
   spec === "@/lib/overlays" ||
-  spec === "shiki" ||
-  spec === "@shikijs/transformers" ||
+  spec === "@/lib/highlight" ||
+  spec === "@/lib/package-manager" ||
   // Base UI does the behaviour of interactive parts, one component entry at a time.
   /^@base-ui\/react\/[\w-]+$/.test(spec) ||
   /^@\/components\/ui\/[\w-]+$/.test(spec);
@@ -504,7 +505,7 @@ function rawElementProblems(code, components) {
 }
 
 /** The files morph-ds puts in a project's lib folder, by name: the system's own, which a project's check leaves out (registry:test holds this to the registry). */
-export const systemLibFiles = ["cn", "motion", "motion-tokens", "anchor", "overlays"];
+export const systemLibFiles = ["cn", "motion", "motion-tokens", "anchor", "overlays", "highlight", "package-manager"];
 
 /** Blanks out comments but keeps offsets, so reported line numbers stay right. */
 export const blank = (s) => s.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, (m) => m.replace(/[^\n]/g, " "));
@@ -602,7 +603,7 @@ export function checkSource(text, { file, durations, strict = false, cssImports 
     } else if (/^framer-motion(\/|$)/.test(spec)) {
       report(4, 'framer-motion is Motion\'s old name; import from "motion/react"', m.index, spec);
     } else if (strict && !allowedImport(spec, typeOnly, role === "docs")) {
-      report(4, "components/ui may import only react, react-dom, lucide-react, motion/react, @/lib/cn, @/lib/motion, @/lib/anchor, @/lib/overlays, shiki, @shikijs/transformers, @base-ui/react/<component> and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
+      report(4, "components/ui may import only react, react-dom, lucide-react, motion/react, @/lib/cn, @/lib/motion, @/lib/anchor, @/lib/overlays, @/lib/highlight, @/lib/package-manager, @base-ui/react/<component> and other @/components/ui files (a .docs.ts file may also import type from @/lib/docs)", m.index, spec);
     }
     // Motion's React API runs on the client, so in a Next.js app its importers must be client components.
     if (next && spec === "motion/react" && !/^\s*["']use client["']/.test(code)) {

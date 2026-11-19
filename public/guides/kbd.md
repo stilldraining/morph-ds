@@ -6,15 +6,15 @@ A key on the keyboard, shown in text: shortcuts in tooltips, menus, search field
 
 Also called: keyboard key, keyboard shortcut, shortcut, hotkey, keycap. Use it to: show a keyboard shortcut.
 
-Version 0.1.0, stamp `2be603d0`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.1.0, stamp `933cca55`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
 - A shortcut is one Kbd with keys, not several Kbds joined by "+": <Kbd keys={["mod", "shift", "P"]} />. There's no KbdGroup.
 - Write "mod" for the command key: it shows ⌘ on a Mac and Ctrl elsewhere. Don't detect the platform or write ⌘ yourself; shift, alt, ctrl, enter, esc, tab, space, backspace and the arrows are named keys too.
 - A single key as it reads can be children: <Kbd>Esc</Kbd>. Pass keys or children, not both.
-- It takes the colour of the text around it, like an icon: put it in secondary or brighter text, and don't colour it. size="sm" is for a 16px line, as in a tooltip; Tooltip's shortcut prop draws one for you.
-- Leave platform out in product UI: it's for docs and tests.
+- It takes the colour of the text around it, like an icon: put it in secondary or brighter text, and don't colour it. It has one size; Tooltip's and the menu item's shortcut props draw one for you.
+- Leave platform and KbdPlatform out in product UI: they're for docs and tests.
 - It shows a key; it doesn't bind one. Not for code (that's Code from the code block) and not clickable.
 
 ## Rules
@@ -80,7 +80,6 @@ export function ShortcutList() {
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `size` | `"sm" \| "md"` | `"md"` | md (the default) beside text; sm inside a tight 16px line, as in a tooltip. |
 | `platform` | `"mac" \| "other"` |  | Only for docs and tests, to show one computer's keys. Leave it out in product UI. |
 | `keys` | `(KeyName \| (string & {}))[]` |  | One key or a shortcut, shown side by side. Named keys show what this computer calls them: "mod" is ⌘ on a Mac and Ctrl elsewhere. Anything else shows as written. |
 
@@ -94,7 +93,7 @@ export function ShortcutList() {
 
 - Tooltip (`@/components/ui/tooltip`, guide `tooltip.md`): naming a control and its shortcut.
 - Menu (`@/components/ui/dropdown-menu`, guide `dropdown-menu.md`): shortcuts beside menu items.
-- Code block (`@/components/ui/code-block`, guide `code-block.md`): commands and code, not single keys.
+- Code (`@/components/ui/code`, guide `code.md`): commands and code in a sentence, not keys.
 
 Use something else:
 
@@ -118,7 +117,7 @@ Before finishing, run `npx morph-ds check`: it checks the project's code against
 npx morph-ds add kbd
 ```
 
-It brings the theme and `lib/cn.ts`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/kbd.tsx` and those files, and the theme's tokens into `app/globals.css`.
+It brings the theme and `lib/cn.ts`, into the project's own folders (the `ui` and `lib` aliases in `components.json`, else `components/ui` and `lib`), with this guide beside the component; a JavaScript project gets them as `.jsx` and `.js` files, and this guide with JavaScript examples. It needs React 19 and Tailwind 4, and reads the system's registry from `components.json`: `"registries": { "@morph-ds": "<registry URL>/r/{name}.json" }` (or `--registry`). Without the CLI: install `clsx@2.1.1`, `tailwind-merge@3.7.0`, then copy `components/ui/kbd.tsx` and those files, and the theme's tokens into `app/globals.css`. Those are TypeScript; a JavaScript project uses the command, which brings JavaScript copies.
 
 ## Changes
 

@@ -16,7 +16,7 @@ import {
   SidebarSections,
 } from "@/components/ui/sidebar";
 
-import { components, foundations, pages, sections } from "./pages";
+import { components, foundations, pages, sectionsOf } from "./pages";
 
 /**
  * The component pages' frame: the sidebar on the canvas, the page on a raised panel beside
@@ -52,7 +52,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
                     <SidebarMenuButton href={pages[c.slug] ? `/components/${c.slug}` : `/library.html#${c.library}`} isActive={here}>
                       {c.name}
                     </SidebarMenuButton>
-                    {here && <SidebarSections sections={sections} />}
+                    {here && pages[c.slug] && <SidebarSections sections={sectionsOf(pages[c.slug])} />}
                   </SidebarMenuItem>
                 );
               })}

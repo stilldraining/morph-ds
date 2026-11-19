@@ -8,7 +8,7 @@
 //
 // npm run site:snapshot   (runs next build first)
 import { spawn } from "node:child_process";
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,8 +17,17 @@ const out = join(root, "site");
 const port = 4400;
 const origin = `http://127.0.0.1:${port}`;
 
-// The pages to save, by address. Each is written as <name>.html at the top of site/.
-const pages = { button: "/components/button" };
+// The pages to save, by address: every component with a page (app/components/pages.ts), each
+// written as <name>.html at the top of site/. --first <name> makes the index frame that one.
+// A name may be bare (button) or quoted ("button-group").
+const pageNames = [
+  ...(/export const pages[^{]*\{([^}]*)\}/.exec(readFileSync(join(root, "app/components/pages.ts"), "utf8"))?.[1] ?? "").matchAll(/^\s*"?([\w-]+)"?:/gm),
+].map((m) => m[1]);
+if (!pageNames.length) throw new Error("Can't read the pages from app/components/pages.ts.");
+const asked = process.argv[process.argv.indexOf("--first") + 1];
+if (process.argv.includes("--first") && !pageNames.includes(asked)) throw new Error(`No page named ${asked}; there are ${pageNames.join(", ")}.`);
+const ordered = process.argv.includes("--first") ? [asked, ...pageNames.filter((n) => n !== asked)] : pageNames;
+const pages = Object.fromEntries(ordered.map((name) => [name, `/components/${name}`]));
 // Plain files the pages link to, saved as they are: the library still holds the foundations.
 const files = ["/library.html"];
 // Links between saved pages point at the saved files instead of the app's addresses.

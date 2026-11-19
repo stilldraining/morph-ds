@@ -314,8 +314,9 @@ export const planned: PlannedComponent[] = [
   {
     name: "Stepper",
     summary: "The steps of a process, with where you are in it.",
-    aliases: ["steps", "wizard", "progress steps", "step indicator"],
-    jobs: ["show progress through a process of several steps"],
+    // Not "steps": that's numbered instructions, the Steps component, as docs tools use the word.
+    aliases: ["wizard", "progress steps", "step indicator", "multi-step form", "form in stages", "onboarding checklist", "setup checklist"],
+    jobs: ["show progress through a process of several steps", "split a long form into stages with Back and Next", "show which setup tasks are done"],
     until: 'a line such as "Step 2 of 4" in text-body-sm secondary text above the title',
   },
   {

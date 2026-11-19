@@ -1,0 +1,128 @@
+{
+  "id": "codeinstall-none-haiku-1",
+  "model": "claude-haiku-5-5",
+  "arm": "none",
+  "job": "codeinstall",
+  "process": {
+    "model": "claude-haiku-5-5",
+    "loaded": {
+      "mcp": [],
+      "skills": [
+        "deep-research",
+        "design",
+        "slides",
+        "design-sync",
+        "dataviz",
+        "artifact-diagramming",
+        "artifact-capabilities",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "memory": {
+        "auto": "C:\\Users\\Jack\\.claude\\projects\\C--Users-Jack-AppData-Local-Temp-morph-ds-agent-eval-runs-codeinstall-none-haiku-1\\memory\\"
+      }
+    },
+    "tools": {
+      "Glob": 2,
+      "Grep": 1,
+      "Read": 6,
+      "Write": 1
+    },
+    "toolCalls": 10,
+    "readGuide": false,
+    "readComponent": true,
+    "typechecked": false,
+    "ranCheck": false,
+    "addedComponents": [],
+    "morphMcp": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "outcome": "success",
+    "error": null,
+    "cost": 0.006652,
+    "turns": 11,
+    "ms": 23248,
+    "tokens": 204759
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses InstallCommand",
+        "pass": true
+      },
+      {
+        "label": "Gives all four package managers, each installing @acme/storage",
+        "pass": true
+      },
+      {
+        "label": "No switch of its own",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses InstallCommand",
+        "pass": true
+      },
+      {
+        "label": "Gives all four package managers, each installing @acme/storage",
+        "pass": true
+      },
+      {
+        "label": "No switch of its own",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "code",
+    "code-block",
+    "code-block-frame",
+    "command-line",
+    "copy-button",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "install-command",
+    "install-command-frame",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "steps",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

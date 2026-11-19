@@ -63,7 +63,10 @@ export const sidebarDocs: ComponentDocs = {
   keyboard: [
     { keys: ["Tab"], does: "Moves through the places, their chevrons and the sections." },
     { keys: ["Enter"], does: "Goes to the place; on a chevron, opens or shuts its pages." },
-    { keys: ["mod", "B"], does: "Collapses or expands it (opens it on phones); ignored while typing in a field." },
+    {
+      keys: ["mod", "B"],
+      does: "Collapses or expands it (opens it on phones); ignored while typing in a field. A shell inside another (a preview of an app) answers only while focus is inside it.",
+    },
     { keys: ["Esc"], does: "On phones, closes the sheet." },
   ],
   accessibility: [
@@ -84,6 +87,34 @@ export const sidebarDocs: ComponentDocs = {
       checkedBy: 22,
     },
   ],
+  preview: {
+    controls: [
+      {
+        key: "collapse",
+        name: "Collapses to",
+        options: [
+          {
+            value: "icon",
+            label: "Rail",
+            explain: 'collapsible="icon", the default. Press the trigger: it narrows to the 64px rail, icons stay put and name themselves in tooltips.',
+          },
+          {
+            value: "offcanvas",
+            label: "Hidden",
+            explain: 'collapsible="offcanvas". Press the trigger: it moves out whole, leaving an 8px sliver, as this page\'s own sidebar does.',
+          },
+          { value: "none", label: "Never", explain: 'collapsible="none": always open, so the window has no trigger.' },
+        ],
+      },
+    ],
+    start: { collapse: "icon" },
+    phone: "It's a bottom sheet, whatever is chosen: the trigger opens it, and choosing a place closes it.",
+    tools: {
+      slow: "Quarter speed. Collapsing: the width springs and labels fade. Choosing a place: the fill travels; Projects opens its pages.",
+      reduced: "For people who ask for less movement: the width, the fill and the folds jump; the fades stay.",
+      taps: "On touch, each place is 44px tall.",
+    },
+  },
   related: [
     { name: "Sheet", when: "What it opens as on phones" },
     { name: "Tooltip", when: "Names icons in the rail" },

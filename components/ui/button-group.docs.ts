@@ -30,6 +30,12 @@ export const buttonGroupDocs: ComponentDocs = {
     "A group with a name (label), so a screen reader announces what the buttons belong to.",
     "Each icon-only part has its own label, as any icon button.",
     "A focused part draws its ring above its neighbours, so it is never cut off.",
+    "A disabled part keeps the group's fill and edge, so the group stays one shape; only its label dims, at 3:1 or more.",
+  ],
+  contrast: [
+    { label: "Disabled part's label, secondary", fg: "fg-disabled", on: ["lift"], needs: 3 },
+    { label: "Disabled part's label, primary", fg: "fg-on-brand-disabled", on: ["brand"], needs: 3 },
+    { label: "Disabled part's label, danger", fg: "fg-on-danger-disabled", on: ["danger"], needs: 3 },
   ],
   rules: [
     { rule: "Give it a label." },
@@ -43,7 +49,7 @@ export const buttonGroupDocs: ComponentDocs = {
   ],
   morph: ["Joined, or a small gap between parts", "The join line's strength"],
   usage:
-    'import { Button } from "@/components/ui/button"\nimport { ButtonGroup } from "@/components/ui/button-group"\n\n<ButtonGroup label="Text alignment">\n  <Button size="sm">Left</Button>\n  <Button size="sm">Centre</Button>\n  <Button size="sm">Right</Button>\n</ButtonGroup>',
+    'import { Button } from "@/components/ui/button"\nimport { ButtonGroup } from "@/components/ui/button-group"\n\n<ButtonGroup label="Message">\n  <Button size="sm">Archive</Button>\n  <Button size="sm">Snooze</Button>\n  <Button size="sm">Report</Button>\n</ButtonGroup>',
   notLike: [
     'label is required: it names the group for screen readers (role="group"). Each icon-only Button inside still has its own label.',
     "Its children are the system's Buttons, all the same variant and size: secondary, primary or danger. Not ghost: a ghost button has no edge to join, so put ghost buttons side by side in a flex row with gap-related instead.",
@@ -51,6 +57,49 @@ export const buttonGroupDocs: ComponentDocs = {
     "A split button is a Button and a DropdownMenu whose trigger is an icon-only Button with ChevronDown, side by side in one ButtonGroup.",
     "For choosing one option of a few, use a SegmentedControl, not a group of toggle Buttons.",
   ],
+  preview: {
+    controls: [
+      {
+        key: "variant",
+        name: "Variant",
+        options: [
+          { value: "secondary", label: "Secondary", explain: "The usual one. A quiet line marks each join." },
+          { value: "primary", label: "Primary", explain: "The view's main action. A group counts as one primary." },
+          { value: "danger", label: "Danger", explain: "For actions that remove or destroy." },
+        ],
+      },
+      {
+        key: "size",
+        name: "Size",
+        options: [
+          { value: "sm", label: "Small", explain: "32px, for toolbars and dense rows." },
+          { value: "md", label: "Medium", explain: "40px, the default." },
+          { value: "lg", label: "Large", explain: "48px, for the one action a screen is about." },
+        ],
+      },
+      {
+        key: "state",
+        name: "State",
+        options: [
+          { value: "rest", label: "Rest", explain: "It's live: point at a part, press it, or tab through." },
+          { value: "hover", label: "Hover", explain: "The middle part's fill steps up. Its neighbours stay as they are." },
+          { value: "pressed", label: "Pressed", explain: "Colour only: a joined part never shrinks, so the joins never open." },
+          { value: "focus", label: "Focus", explain: "The ring draws above its neighbours, so it's never cut off." },
+          {
+            value: "disabled",
+            label: "Disabled",
+            explain: "The middle part's label dims and it leaves the tab order; the group keeps its shape. The rest still work.",
+          },
+        ],
+      },
+    ],
+    start: { variant: "secondary", size: "md", state: "rest" },
+    tools: {
+      slow: "Quarter speed. Point at a part and press it: colours change in 150ms, and nothing shrinks.",
+      reduced: "For people who ask for less movement. Nothing changes: joined parts only change colour.",
+      taps: "On touch screens each part can be tapped in at least 44 by 44px, without growing.",
+    },
+  },
   examples: [
     {
       title: "A split button: the main action, and a menu of the others",

@@ -1,28 +1,12 @@
 "use client";
 
-import { ChevronDown, createLucideIcon, Download, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Download, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
+import { IconAfter, IconBefore, IconOnly, NoIcon } from "./pictures";
 import type { ComponentPreview, PreviewState, Token } from "./types";
-
-/*
- * The icon picker's pictures, round 5's: a line for the label, a small square for the
- * icon, a chevron for an icon after. No button outline, since at 16px it was too much detail.
- */
-const NoIcon = createLucideIcon("PreviewNoIcon", [["path", { d: "M5 12h14", key: "a" }]]);
-const IconBefore = createLucideIcon("PreviewIconBefore", [
-  ["rect", { x: "2.5", y: "9", width: "6", height: "6", rx: "1.5", key: "a" }],
-  ["path", { d: "M12 12h9.5", key: "b" }],
-]);
-const IconAfter = createLucideIcon("PreviewIconAfter", [
-  ["path", { d: "M2.5 12h10", key: "a" }],
-  ["path", { d: "m16 10.5 2.75 2.75 2.75-2.75", key: "b" }],
-]);
-const IconOnly = createLucideIcon("PreviewIconOnly", [
-  ["rect", { x: "8.5", y: "8.5", width: "7", height: "7", rx: "1.5", key: "a" }],
-]);
 
 /** What each variant shows, so every choice reads as a real action. */
 const content = {
@@ -71,18 +55,66 @@ function code(s: PreviewState): Token[][] {
   };
   if (variant !== "secondary") attr("variant", [[`"${variant}"`, "string"]]);
   if (s.size !== "md") attr("size", [[`"${s.size}"`, "string"]]);
-  if (icons.includes(name)) attr("icon", [["{<", "plain"], [name, "constant"], [" />}", "plain"]]);
-  if (s.icon === "after") attr("iconEnd", [["{<", "plain"], ["ChevronDown", "constant"], [" />}", "plain"]]);
+  if (icons.includes(name))
+    attr("icon", [
+      ["{<", "plain"],
+      [name, "constant"],
+      [" />}", "plain"],
+    ]);
+  if (s.icon === "after")
+    attr("iconEnd", [
+      ["{<", "plain"],
+      ["ChevronDown", "constant"],
+      [" />}", "plain"],
+    ]);
   if (s.icon === "only") attr("label", [[`"${text}"`, "string"]]);
   if (s.state === "selected") attr("pressed");
   if (s.state === "loading") attr("loading");
   if (s.state === "disabled") attr("disabled");
-  const lines: Token[][] = [[["import", "keyword"], [" { ", "plain"], ["Button", "constant"], [" } ", "plain"], ["from", "keyword"], [" ", "plain"], ['"@/components/ui/button"', "string"]]];
-  if (icons.length) lines.push([["import", "keyword"], [` { ${icons.join(", ")} } `, "plain"], ["from", "keyword"], [" ", "plain"], ['"lucide-react"', "string"]]);
-  lines.push([], [["export function", "keyword"], [" ", "plain"], ["Example", "function"], ["() {", "plain"]], [["  return", "keyword"], [" (", "plain"]]);
+  const lines: Token[][] = [
+    [
+      ["import", "keyword"],
+      [" { ", "plain"],
+      ["Button", "constant"],
+      [" } ", "plain"],
+      ["from", "keyword"],
+      [" ", "plain"],
+      ['"@/components/ui/button"', "string"],
+    ],
+  ];
+  if (icons.length)
+    lines.push([
+      ["import", "keyword"],
+      [` { ${icons.join(", ")} } `, "plain"],
+      ["from", "keyword"],
+      [" ", "plain"],
+      ['"lucide-react"', "string"],
+    ]);
+  lines.push(
+    [],
+    [
+      ["export function", "keyword"],
+      [" ", "plain"],
+      ["Example", "function"],
+      ["() {", "plain"],
+    ],
+    [
+      ["  return", "keyword"],
+      [" (", "plain"],
+    ],
+  );
   if (held[s.state]) lines.push([[`    {/* ${s.state} is held still in the preview; it isn't a prop */}`, "comment"]]);
   if (s.icon === "only") lines.push([["    <", "plain"], ["Button", "constant"], ...attrs, [" />", "plain"]]);
-  else lines.push([["    <", "plain"], ["Button", "constant"], ...attrs, [">", "plain"]], [[`      ${text}`, "plain"]], [["    </", "plain"], ["Button", "constant"], [">", "plain"]]);
+  else
+    lines.push(
+      [["    <", "plain"], ["Button", "constant"], ...attrs, [">", "plain"]],
+      [[`      ${text}`, "plain"]],
+      [
+        ["    </", "plain"],
+        ["Button", "constant"],
+        [">", "plain"],
+      ],
+    );
   lines.push([["  )", "plain"]], [["}", "plain"]]);
   return lines;
 }
@@ -91,8 +123,7 @@ export const buttonPreview: ComponentPreview = {
   render,
   code,
   file: "example.tsx",
-  unavailable: (s, key, value) =>
-    key === "state" && value === "selected" && !canSelect(s.variant) ? "Secondary and ghost only" : undefined,
+  unavailable: (s, key, value) => (key === "state" && value === "selected" && !canSelect(s.variant) ? "Secondary and ghost only" : undefined),
   settle: (s) => (s.state === "selected" && !canSelect(s.variant) ? { ...s, state: "rest" } : s),
   dock: [
     {

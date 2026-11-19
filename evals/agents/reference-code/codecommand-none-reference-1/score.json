@@ -1,0 +1,102 @@
+{
+  "id": "codecommand-none-reference-1",
+  "model": "reference",
+  "arm": "none",
+  "job": "codecommand",
+  "process": {
+    "model": "reference",
+    "loaded": {},
+    "tools": {},
+    "toolCalls": 0,
+    "readGuide": null,
+    "readComponent": null,
+    "typechecked": null,
+    "ranCheck": null,
+    "addedComponents": [],
+    "denied": [],
+    "shadcn": {
+      "skill": false,
+      "mcp": [],
+      "cli": []
+    },
+    "morphMcp": [],
+    "outcome": "reference",
+    "error": null,
+    "cost": 0,
+    "turns": 0,
+    "ms": 0,
+    "tokens": 0
+  },
+  "final": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses CommandLine for the command",
+        "pass": true
+      },
+      {
+        "label": "Its hint says it's safe to run twice",
+        "pass": true
+      },
+      {
+        "label": "Not a CodeBlock or a lozenge for it",
+        "pass": true
+      },
+      {
+        "label": "The heading and the line",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "draft": {
+    "types": [],
+    "rules": [],
+    "checks": [
+      {
+        "label": "Uses CommandLine for the command",
+        "pass": true
+      },
+      {
+        "label": "Its hint says it's safe to run twice",
+        "pass": true
+      },
+      {
+        "label": "Not a CodeBlock or a lozenge for it",
+        "pass": true
+      },
+      {
+        "label": "The heading and the line",
+        "pass": true
+      }
+    ],
+    "recall": []
+  },
+  "otherTypeErrors": [],
+  "changedSystem": [],
+  "components": [
+    "breadcrumb",
+    "button",
+    "card",
+    "code",
+    "code-block",
+    "code-block-frame",
+    "command-line",
+    "copy-button",
+    "dropdown-menu",
+    "field",
+    "icon",
+    "input",
+    "install-command",
+    "install-command-frame",
+    "kbd",
+    "motion-root",
+    "segmented-control",
+    "sheet",
+    "steps",
+    "table",
+    "toast",
+    "tooltip"
+  ]
+}

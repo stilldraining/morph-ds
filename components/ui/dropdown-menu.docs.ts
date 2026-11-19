@@ -68,6 +68,45 @@ export const dropdownMenuDocs: ComponentDocs = {
     { name: "Breadcrumb", when: "Will fold long trails into a Menu" },
   ],
   morph: ["Highlight at once, fading or sliding", "Blink or dim on choosing", "Inset and item height", "Bounce on opening"],
+  preview: {
+    controls: [
+      {
+        key: "side",
+        name: "Side",
+        options: [
+          { value: "bottom", label: "Bottom", explain: "Below its trigger, the default. It flips above when there's no room." },
+          { value: "top", label: "Top", explain: "Above its trigger, for one near the bottom of the screen." },
+        ],
+      },
+      {
+        key: "align",
+        name: "Align",
+        options: [
+          { value: "start", label: "Start", explain: "Lined up with the trigger's start edge, the default." },
+          { value: "end", label: "End", explain: "Lined up with the trigger's end edge, for a trigger at the end of a row." },
+        ],
+      },
+      {
+        key: "state",
+        name: "State",
+        options: [
+          {
+            value: "rest",
+            label: "Rest",
+            explain: "Point at an item: it lights at once, one at a time, never a disabled one. Press the trigger for the real menu, here, with its keys.",
+          },
+          { value: "highlight", label: "Highlight", explain: "Under the pointer or the arrow keys: on at once, with no fade, to keep up with a fast hand." },
+          { value: "pressed", label: "Pressed", explain: "Choosing is a press: it takes the pressed colour while held, and the menu closes on release." },
+        ],
+      },
+    ],
+    start: { side: "bottom", align: "start", state: "rest" },
+    tools: {
+      slow: "Quarter speed. Press the trigger: the menu fades in from 96% and 4px toward it, from the side it lands on.",
+      reduced: "For people who ask for less movement: the menu fades in and out where it rests; nothing grows or moves.",
+      taps: "Each item is a 44px row on touch screens, and the trigger has its own tap area.",
+    },
+  },
   usage:
     'import { Ellipsis } from "lucide-react"\nimport { Button } from "@/components/ui/button"\nimport { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"\n\n<DropdownMenu>\n  <DropdownMenuTrigger>\n    <Button variant="ghost" icon={<Ellipsis />} label="Comment actions" />\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align="end">\n    <DropdownMenuItem onSelect={reply}>Reply</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>',
   notLike: [

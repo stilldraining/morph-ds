@@ -1,4 +1,4 @@
-// morph-ds tooltip c916b98b. Its guide is tooltip.md, beside this file: read it before using or changing this component.
+// morph-ds tooltip 40bba580. Its guide is tooltip.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -143,7 +143,7 @@ export function Tooltip({ content, shortcut, side = "top", align = "center", dis
             className={cn(surface, "before:absolute before:-inset-2")}
           >
             <span>{content}</span>
-            {shortcut && <Kbd keys={shortcut} size="sm" />}
+            {shortcut && <Kbd keys={shortcut} />}
           </Base.Popup>
         </Base.Positioner>
       </Base.Portal>
@@ -151,14 +151,17 @@ export function Tooltip({ content, shortcut, side = "top", align = "center", dis
   );
 }
 
-/** A tooltip held open beside its trigger, drawn without Base UI. Only for docs and tests; product UI uses Tooltip. */
+/**
+ * A tooltip held open beside its trigger, drawn without Base UI. Only for docs and tests;
+ * product UI uses Tooltip.
+ */
 export function TooltipPreview({ content, shortcut, children }: Pick<TooltipProps, "content" | "shortcut" | "children">) {
   return (
     <>
       {children}
       <span role="tooltip" className={surface}>
         <span>{content}</span>
-        {shortcut && <Kbd keys={shortcut} size="sm" />}
+        {shortcut && <Kbd keys={shortcut} />}
       </span>
     </>
   );

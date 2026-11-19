@@ -56,6 +56,30 @@ export const cardDocs: ComponentDocs = {
     "href makes the whole card one link. A link card holds no buttons or other links (rule 18); a card with actions is a plain Card with Buttons inside.",
     "Padding and corners come with it (p-4, rounded-card). Don't override them per card.",
   ],
+  preview: {
+    controls: [
+      {
+        key: "state",
+        name: "State",
+        options: [
+          {
+            value: "rest",
+            label: "Rest",
+            explain: "A link card, live: point at it, press it, or tab to it. At rest it looks just like a plain card, which has no states.",
+          },
+          { value: "hover", label: "Hover", explain: "The fill steps up one. Nothing moves." },
+          { value: "pressed", label: "Pressed", explain: "Up one more step, colour only: a card never shrinks." },
+          { value: "focus", label: "Focus", explain: "A 2px ring, shown when it's reached from the keyboard." },
+        ],
+      },
+    ],
+    start: { state: "rest" },
+    tools: {
+      slow: "Quarter speed. Point at the card and press it: the fill steps up in 150ms, and nothing moves.",
+      reduced: "For people who ask for less movement. Nothing changes: a card only changes colour.",
+      taps: "The whole card is the tap area.",
+    },
+  },
   examples: [
     {
       title: "A setting's card, with its action at the end",

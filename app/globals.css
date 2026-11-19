@@ -124,6 +124,9 @@
   --fg-on-positive-subtle: var(--green-200);
   --fg-on-warning-subtle: var(--yellow-200);
   --fg-on-danger-subtle: var(--red-200);
+  /* A disabled part's label in a joined button group, which keeps the group's fill: 3.3:1, like fg-disabled's 3:1 floor. */
+  --fg-on-brand-disabled: color-mix(in srgb, var(--white) 65%, transparent);
+  --fg-on-danger-disabled: color-mix(in srgb, var(--neutral-1000) 55%, transparent);
 
   /* Fills. Solid fills brighten on hover and deepen on press. Subtle fills are
      tints, so they sit correctly on whatever surface is beneath them. */
@@ -262,6 +265,8 @@
   --color-fg-on-positive-subtle: var(--fg-on-positive-subtle);
   --color-fg-on-warning-subtle: var(--fg-on-warning-subtle);
   --color-fg-on-danger-subtle: var(--fg-on-danger-subtle);
+  --color-fg-on-brand-disabled: var(--fg-on-brand-disabled);
+  --color-fg-on-danger-disabled: var(--fg-on-danger-disabled);
 
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
@@ -669,17 +674,21 @@
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
   }
-  & > button[data-variant="secondary"]:not(:last-of-type):not(:disabled) {
+  & > button[data-variant="secondary"]:not(:last-of-type) {
     border-right-color: var(--line-subtle);
   }
-  & > button[data-variant="primary"]:not(:last-of-type):not(:disabled) {
+  & > button[data-variant="primary"]:not(:last-of-type) {
     border-right-color: var(--brand-pressed);
   }
-  & > button[data-variant="danger"]:not(:last-of-type):not(:disabled) {
+  & > button[data-variant="danger"]:not(:last-of-type) {
     border-right-color: var(--danger-pressed);
   }
   & > button:focus-visible {
     z-index: 1;
+  }
+  /* A part's tap area grows up and down to the touch size, never sideways into its neighbour's. */
+  & > button::after {
+    width: 100%;
   }
 }
 

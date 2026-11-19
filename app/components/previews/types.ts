@@ -6,12 +6,16 @@ export type PreviewState = Record<string, string>;
 /** A piece of example code and its syntax colour, as the Code block's --code-* tokens name them. */
 export type Token = [text: string, kind: "plain" | "keyword" | "string" | "function" | "constant" | "comment"];
 
-/** How the dock shows one control. */
-export type DockControl =
-  | { key: string; kind: "swatches"; swatch: Record<string, string> }
-  | { key: string; kind: "letters"; letters: Record<string, string> }
-  | { key: string; kind: "pictures"; pictures: Record<string, LucideIcon> }
-  | { key: string; kind: "stepper" };
+/**
+ * How the dock shows one control. onPhones false: the component ignores it on phones (below
+ * 40rem), such as a sheet's side and size, so the dock leaves it out there.
+ */
+export type DockControl = { key: string; onPhones?: false } & (
+  | { kind: "swatches"; swatch: Record<string, string> }
+  | { kind: "letters"; letters: Record<string, string> }
+  | { kind: "pictures"; pictures: Record<string, LucideIcon> }
+  | { kind: "stepper" }
+);
 
 /**
  * A component's preview on its page: how to draw it in a given state, the code for that
@@ -30,4 +34,15 @@ export type ComponentPreview = {
   unavailable: (state: PreviewState, key: string, value: string) => string | undefined;
   /** Puts the state right after a change made another choice impossible. */
   settle: (state: PreviewState) => PreviewState;
+  /**
+   * Adjusts the starting state to the reader, once the page is in the browser (the server
+   * can't know it): the Kbd starts on the reader's own computer.
+   */
+  initial?: (state: PreviewState) => PreviewState;
+  /**
+   * A taller stage (512px rather than 384), with the band under the corner and above the dock
+   * kept clear: for a component that grows with a choice, such as a stacked table. "extra" is
+   * 608px, for one drawn inside a host, such as a sheet over its small window.
+   */
+  tall?: boolean | "extra";
 };

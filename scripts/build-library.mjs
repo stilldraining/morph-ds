@@ -130,7 +130,7 @@ const motion = await loadMotion();
 const cacheDir = join(base, "node_modules", ".cache", "ds-library");
 async function loadComponents() {
   rmSync(cacheDir, { recursive: true, force: true });
-  const sources = ["lib/cn.ts", "lib/motion-tokens.ts", "lib/motion.ts", "lib/anchor.ts", "lib/overlays.ts", ...readdirSync(join(base, "components/ui")).filter((f) => /\.tsx?$/.test(f)).map((f) => `components/ui/${f}`)];
+  const sources = ["lib/cn.ts", "lib/motion-tokens.ts", "lib/motion.ts", "lib/anchor.ts", "lib/overlays.ts", "lib/highlight.ts", "lib/package-manager.ts", ...readdirSync(join(base, "components/ui")).filter((f) => /\.tsx?$/.test(f)).map((f) => `components/ui/${f}`)];
   for (const rel of sources) {
     const out = join(cacheDir, rel.replace(/\.tsx?$/, ".mjs"));
     mkdirSync(dirname(out), { recursive: true });
@@ -153,7 +153,13 @@ async function loadComponents() {
   const { ToastPreview } = await import(pathToFileURL(join(cacheDir, "components/ui/toast.mjs")).href);
   const menuParts = await import(pathToFileURL(join(cacheDir, "components/ui/dropdown-menu.mjs")).href);
   const sheetParts = await import(pathToFileURL(join(cacheDir, "components/ui/sheet.mjs")).href);
-  const codeParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block-frame.mjs")).href)) };
+  const codeParts = {
+    ...(await import(pathToFileURL(join(cacheDir, "lib/highlight.mjs")).href)),
+    ...(await import(pathToFileURL(join(cacheDir, "components/ui/code-block-frame.mjs")).href)),
+    ...(await import(pathToFileURL(join(cacheDir, "components/ui/install-command-frame.mjs")).href)),
+    ...(await import(pathToFileURL(join(cacheDir, "components/ui/command-line.mjs")).href)),
+    ...(await import(pathToFileURL(join(cacheDir, "components/ui/code.mjs")).href)),
+  };
   const sidebarParts = await import(pathToFileURL(join(cacheDir, "components/ui/sidebar.mjs")).href);
   const fieldParts = { ...(await import(pathToFileURL(join(cacheDir, "components/ui/field.mjs")).href)), ...(await import(pathToFileURL(join(cacheDir, "components/ui/input.mjs")).href)) };
   const stepsParts = await import(pathToFileURL(join(cacheDir, "components/ui/steps.mjs")).href);
@@ -463,9 +469,9 @@ const sheetTiming = tableOf("Sheet timing", ["Moment", "Time", "From"], [
   ["The scrim fades in, and out", `${ms(motion.roles.scrim.animate.transition.duration)}, ${ms(motion.roles.scrim.exit.transition.duration)}`, codeCell("motionRole.scrim")],
 ]);
 
-// Code block: CodeBlock is an async server component, which renderToStaticMarkup can't wait
-// for, so the page does its two steps: highlight() on the server, then the frame it renders.
-const { highlight, CodeBlockFrame, Code } = codeParts;
+// Code block: CodeBlock and InstallCommand are async server components, which renderToStaticMarkup
+// can't wait for, so the page does their two steps: highlight() on the server, then the frame each renders.
+const { highlight, CodeBlockFrame, InstallCommandFrame, CommandLine, Code } = codeParts;
 const codeOf = async (code, { lang = "tsx", title, lines, ...props } = {}) =>
   render(h(CodeBlockFrame, { title: title ?? lang, html: await highlight(code, lang, lines), text: code, ...props }));
 const usageSrc = `import { Copy } from "lucide-react";
@@ -500,8 +506,8 @@ const codeUsage = await codeOf(usageSrc, { title: "components/copy-button.tsx", 
 const codeLong = await codeOf(longSrc, { title: "components/ui/segmented-control.tsx", lineNumbers: true });
 const codeDiff = await codeOf(diffSrc, { title: "components/save-bar.tsx", lineNumbers: true });
 const installs = installCommands("button");
-const codeLine = render(h(CodeBlockFrame, { line: true, title: "Install", prompt: true, hint: "Run this in your project's terminal.", commands: Object.fromEntries(Object.entries(installs).map(([k, v]) => [k, { html: "", text: v }])) }));
-const codeInstall = render(h(CodeBlockFrame, { title: "Terminal", commands: Object.fromEntries(await Promise.all(Object.entries(installs).map(async ([k, v]) => [k, { html: await highlight(v, "bash"), text: v }]))) }));
+const codeLine = render(h(CommandLine, { label: "Install", hint: "Run this in your project's terminal.", commands: installs }));
+const codeInstall = render(h(InstallCommandFrame, { commands: Object.fromEntries(await Promise.all(Object.entries(installs).map(async ([k, v]) => [k, { html: await highlight(v, "bash"), text: v }]))) }));
 // Copy held still: at rest, hovered, focused, and copied (the two icons' opacities swapped, "Copied" announced).
 const checkSrc = "npm run check";
 const codeCheck = await codeOf(checkSrc, { lang: "bash" });
@@ -519,7 +525,7 @@ const { Steps, Step } = stepsParts;
 const stepsOf = () =>
   render(
     h(Steps, null,
-      h(Step, { title: "Add it to your project", description: "Brings the theme and the small files it uses." }, h(CodeBlockFrame, { line: true, prompt: true, title: "", text: "npx morph-ds add button" })),
+      h(Step, { title: "Add it to your project", description: "Brings the theme and the small files it uses." }, h(CommandLine, { command: "npx morph-ds add button" })),
       h(Step, { title: "Use it in a screen", description: "Import it at the top of the file, then place it where it goes." }),
       h(Step, { title: "Run the check", description: "It catches anything the system's rules don't allow." }),
     ),
@@ -1085,12 +1091,12 @@ ${forcedCss}
 
     <section id="code">
       <h2>Code block</h2>
-      <p class="note">Rendered from <code>components/ui/code-block.tsx</code>: Shiki colours the code on the server with the system's syntax tokens, and a see-through lift card holds it. Long code peeks twelve lines; copy turns to a tick for ${motion.timing.copied / 1000}s.</p>
+      <p class="note">Rendered from <code>components/ui/code-block.tsx</code>, <code>install-command.tsx</code>, <code>command-line.tsx</code> and <code>code.tsx</code>: Shiki colours the code on the server with the system's syntax tokens, and a see-through lift card holds it. Long code peeks twelve lines; copy turns to a tick for ${motion.timing.copied / 1000}s.</p>
       <div class="spec"><h3>A file, with a highlighted line</h3>${codeUsage}</div>
       <div class="spec"><h3>Long code peeks, with line numbers</h3>${codeLong}</div>
       <div class="spec"><h3>A change, with line numbers</h3>${codeDiff}</div>
-      <div class="spec"><h3>An install command, per package manager</h3>${codeInstall}</div>
-      <div class="spec"><h3>On one line, for a command</h3><p class="note"><code>line</code>: the command in a 32px box, a word before it, copy after. It follows the package manager chosen on any block.</p>${codeLine}</div>
+      <div class="spec"><h3>Install command, per package manager</h3>${codeInstall}</div>
+      <div class="spec"><h3>Command line</h3><p class="note">The command in a 32px box, a word before it, copy after. Given <code>commands</code>, it follows the package manager chosen on any install command.</p>${codeLine}</div>
       <div class="spec"><h3>Copy</h3><div class="cbgrid">${copyStates}</div></div>
       <div class="spec"><h3>Inside a sentence</h3>${codeInline}</div>
       <div class="spec"><h3>On every surface</h3><div class="cbsurf">${codeSurfaces}</div></div>

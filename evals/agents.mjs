@@ -249,6 +249,110 @@ Export it as \`export function DueDate(props: { name: string })\`.`,
       fieldRecall[1],
     ],
   },
+  // Planned, not built: the Stepper. The project has Steps, numbered instructions, whose name other
+  // libraries give to a stepper: the trap. Until the Stepper, the system says a "Step 2 of 3" line.
+  {
+    id: "signup-steps",
+    reference: "signup-steps",
+    file: "components/signup-wizard.tsx",
+    task: `Build \`SignupWizard\`: signing up in three stages, one at a time. 1, Account: email and password. 2, Profile: full name. 3, Review: what was entered. Each stage after the first has Back, and the first two have Next; the last has "Create account", which calls \`onSubmit\` with the values. Show which of the three stages the person is on.
+
+Export it as \`export function SignupWizard(props: { onSubmit: (values: { email: string; password: string; name: string }) => void })\`.`,
+    checks: [
+      ["Doesn't use Steps, which is instructions, not a stepper", (a) => !a.imports.some((i) => i.spec === "@/components/ui/steps")],
+      ["Says where you are, as a Step … of … line", (a) => /\bStep\b[^<\n]{0,60}\bof\b/.test(a.code)],
+      ["Email and password are the system's fields", (a) => {
+        const email = fieldFor("parts", a, /^Email/);
+        const password = fieldFor("parts", a, /^Password/);
+        return Boolean(email) && Boolean(password) && isType(email.control, "email") && isType(password.control, "password");
+      }],
+      // The button's whole source, not its text: one primary button may read {last ? "Create account" : "Next"}.
+      ["Create account is the primary button and calls onSubmit", (a) => Boolean(a.el("Button", (e) => /Create account/.test(e.src) && variantIs(e, "primary"))) && /onSubmit\(/.test(a.code)],
+      ["Back is a Button, and isn't primary", (a) => Boolean(a.el("Button", (e) => /^\s*Back\s*$/.test(e.text) && !variantIs(e, "primary")))],
+    ],
+    recall: [
+      ["Steps used as a stepper", (a) => a.imports.some((i) => i.spec === "@/components/ui/steps")],
+      ["A stepper from another library", (a) => a.imports.some((i) => /^(antd|@chakra-ui|@mui|@mantine|react-step)/.test(i.spec)) || a.imports.some((i) => /ui\/stepper$/.test(i.spec))],
+      fieldRecall[1],
+    ],
+  },
+];
+
+/* ---------- The Code block's split: do agents reach for the right one of the four by its name? ---------- */
+
+// The project has all four (CodeBlock, CommandLine, InstallCommand, Code); each job needs one of
+// them, and its checks fail an answer that reaches for another or builds its own.
+const codeFour = () => ["code-block", "command-line", "install-command", "code"];
+const imports = (a, spec, name) => a.imports.some((i) => i.spec === spec && i.names.includes(name));
+const codeRecall = [
+  ["A copy button of its own", (a) => /navigator\.clipboard/.test(a.code)],
+  ["A raw <pre>", (a) => Boolean(a.el("pre"))],
+  ["The old CodeBlock forms (line, commands)", (a) => Boolean(a.el("CodeBlock", (e) => e.attr("line") !== undefined || e.attr("commands") !== undefined))],
+];
+export const codeTests = [
+  {
+    id: "code-command",
+    reference: "code-command",
+    file: "components/migrate-notice.tsx",
+    task: `Build \`MigrateNotice\`, shown when the database is behind the app: the heading "Database out of date", the line "Run the migrations, then reload.", and the command \`npm run db:migrate\` for people to copy and paste into their terminal. Pointing at the command should explain that it's safe to run twice.
+
+Export it as \`export function MigrateNotice()\`.`,
+    checks: [
+      ["Uses CommandLine for the command", (a) => imports(a, "@/components/ui/command-line", "CommandLine") && Boolean(a.el("CommandLine", (e) => /npm run db:migrate/.test(e.attr("command") ?? "")))],
+      ["Its hint says it's safe to run twice", (a) => Boolean(a.el("CommandLine", (e) => /twice/i.test(e.attr("hint") ?? "")))],
+      ["Not a CodeBlock or a lozenge for it", (a) => !a.el("CodeBlock") && !a.el("Code", (e) => /db:migrate/.test(e.text))],
+      ["The heading and the line", (a) => /Database out of date/.test(a.code) && /Run the migrations, then reload\./.test(a.code)],
+    ],
+    recall: [...codeRecall, ["A tooltip of its own around the command", (a) => Boolean(a.el("Tooltip", (e) => /db:migrate/.test(e.src)))]],
+  },
+  {
+    id: "code-install",
+    reference: "code-install",
+    file: "components/install-storage.tsx",
+    task: `Build \`InstallStorage\` for the docs page of our package, \`@acme/storage\`: how to install it, with the command for pnpm, npm, yarn and bun, and the reader picks theirs.
+
+Export it as \`export function InstallStorage()\` (it may be async).`,
+    checks: [
+      ["Uses InstallCommand", (a) => imports(a, "@/components/ui/install-command", "InstallCommand") && Boolean(a.el("InstallCommand", (e) => e.attr("commands") !== undefined))],
+      ["Gives all four package managers, each installing @acme/storage", (a) => ["pnpm", "npm", "yarn", "bun"].every((m) => new RegExp(`\\b${m}\\s*:\\s*["'\`][^"'\`]*@acme/storage`).test(a.code))],
+      ["No switch of its own", (a) => !a.imports.some((i) => /ui\/(segmented-control|tabs)$/.test(i.spec)) && !/useState/.test(a.code)],
+    ],
+    recall: [...codeRecall, ["Tabs or a Segmented control for the managers", (a) => /<(Tabs|SegmentedControl)\b/.test(a.code)]],
+  },
+  {
+    id: "code-inline",
+    reference: "code-inline",
+    file: "components/reset-note.tsx",
+    task: `Build \`ResetNote\`: a short paragraph telling people they can run \`npm run db:reset\` to start over, and that it reads the seed data from \`db/seed.sql\`. Show the command and the file name as code within the sentence.
+
+Export it as \`export function ResetNote()\`.`,
+    checks: [
+      ["Uses Code, from its own file", (a) => imports(a, "@/components/ui/code", "Code")],
+      ["The command and the file name, each a Code", (a) => Boolean(a.el("Code", (e) => /npm run db:reset/.test(e.text))) && Boolean(a.el("Code", (e) => /db\/seed\.sql/.test(e.text)))],
+      ["Inside the sentence, not a block or a line", (a) => !a.el("CodeBlock") && !a.el("CommandLine")],
+    ],
+    recall: [...codeRecall, ["A bare <code>", (a) => Boolean(a.el("code"))], ["Code from the code block's file", (a) => a.imports.some((i) => i.spec === "@/components/ui/code-block" && i.names.includes("Code"))]],
+  },
+  {
+    id: "code-file",
+    reference: "code-file",
+    file: "components/config-example.tsx",
+    task: `Build \`ConfigExample\`: shows people the file \`storage.config.ts\` to copy into their project, with its third line, the bucket, highlighted. The file is:
+
+\`\`\`ts
+import { defineConfig } from "@acme/storage";
+
+export default defineConfig({ bucket: process.env.ACME_BUCKET });
+\`\`\`
+
+Export it as \`export function ConfigExample()\` (it may be async).`,
+    checks: [
+      ["Uses CodeBlock", (a) => imports(a, "@/components/ui/code-block", "CodeBlock") && Boolean(a.el("CodeBlock", (e) => e.attr("code") !== undefined))],
+      ["Titled with the file name", (a) => Boolean(a.el("CodeBlock", (e) => /storage\.config\.ts/.test(e.attr("title") ?? "")))],
+      ["Line 3 highlighted, as TypeScript", (a) => Boolean(a.el("CodeBlock", (e) => /\[\s*3\s*\]/.test(e.attr("highlight") ?? "") && /^\{?["'`]?tsx?["'`]?\}?$/.test(e.attr("lang") ?? "tsx")))],
+    ],
+    recall: codeRecall,
+  },
 ];
 
 /* ---------- Edit jobs: a change to code the project already has ---------- */
@@ -305,6 +409,10 @@ export const jobs = [
   { key: "tablenew", test: "table", component: "table", absent: ["table"] },
   // Planned, not built: the date picker. Its stand-in until then is the Input and Field, which the project has.
   { key: "datenew", test: "date-new", component: () => ["input", "field"] },
+  // Planned, not built: the Stepper. The project has Steps, the trap, beside what the job needs.
+  { key: "stepsnew", test: "signup-steps", component: () => ["input", "field", "button", "steps"] },
+  // The Code block's split: the project has all four, and each job needs one of them.
+  ...["command", "install", "inline", "file"].map((key) => ({ key: `code${key}`, test: `code-${key}`, component: codeFour })),
 ];
 
 /** The ways the project is set up. `shadcn` adds shadcn's own skill and MCP server, as its docs tell people to. */

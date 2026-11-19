@@ -1,7 +1,9 @@
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { Code, CodeBlock } from "@/components/ui/code-block";
+import { Code } from "@/components/ui/code";
+import { CodeBlock } from "@/components/ui/code-block";
 import { Fragment } from "react";
 
+import { InstallCommand } from "@/components/ui/install-command";
 import { Kbd } from "@/components/ui/kbd";
 import { Step, Steps } from "@/components/ui/steps";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -46,13 +48,13 @@ function Installation({ docs, slug, install }: { docs: ComponentDocs; slug: stri
       <Steps className="md:-ml-10">
         <Step
           title="Add it to your project"
-          description={`Brings ${install.theme ? "the theme and " : ""}the ${others.length} small files it uses. Needs React 19 and Tailwind 4.`}
+          description={`Brings ${install.theme ? "the theme and " : ""}${others.length === 1 ? "the one small file" : `the ${others.length} small files`} it uses. Needs React 19 and Tailwind 4.`}
         >
           <InstallSwitch
-            command={<CodeBlock commands={installCommands(slug)} />}
+            command={<InstallCommand commands={installCommands(slug)} />}
             manual={
               <div className="flex flex-col gap-related">
-                <CodeBlock commands={addPackages(install.packages)} />
+                <InstallCommand commands={addPackages(install.packages)} />
                 <p className="max-w-reading text-body-sm text-fg-secondary">
                   Then copy these files into your project
                   {install.theme && (
@@ -60,7 +62,7 @@ function Installation({ docs, slug, install }: { docs: ComponentDocs; slug: stri
                       , and the theme&rsquo;s tokens into <Code>app/globals.css</Code>
                     </>
                   )}
-                  .
+                  . They&rsquo;re TypeScript; in a JavaScript project, use the command, which brings JavaScript copies.
                 </p>
                 {/* A row, not a sentence: lozenges on stacked lines would touch. */}
                 <ul className="flex flex-wrap gap-1">

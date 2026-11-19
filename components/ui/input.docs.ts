@@ -51,6 +51,53 @@ export const inputDocs: ComponentDocs = {
     { name: "Field", when: "Its label, hint and errors" },
     { name: "Button", when: "The form's submit, and the action inside a field" },
   ],
+  preview: {
+    controls: [
+      {
+        key: "size",
+        name: "Size",
+        options: [
+          { value: "sm", label: "Small", explain: "32px, for dense forms and toolbars." },
+          { value: "md", label: "Medium", explain: "40px, the default: a medium button's height, so they line up in a row." },
+          { value: "lg", label: "Large", explain: "48px, with 16px text, for a form a screen is about." },
+        ],
+      },
+      {
+        key: "inside",
+        name: "Inside",
+        options: [
+          { value: "none", label: "Nothing", explain: "Just the text. Most fields are this." },
+          { value: "icon", label: "An icon", short: "Icon", explain: "icon: before the text, in tertiary, for a search." },
+          { value: "prefix", label: "A prefix", short: "Prefix", explain: "prefix: text inside, before what's typed. It isn't sent with the value." },
+          { value: "suffix", label: "A suffix", short: "Suffix", explain: "suffix: text inside, after what's typed: a unit." },
+          { value: "action", label: "An action", short: "Action", explain: "action: one ghost xs icon Button at the end. This one clears the field." },
+          { value: "password", label: "A password", short: "Password", explain: "type=password brings its own button to show and hide what's typed." },
+        ],
+      },
+      {
+        key: "state",
+        name: "State",
+        options: [
+          { value: "rest", label: "Rest", explain: "It's live: type in it. The ring shows on any focus, from the pointer too." },
+          { value: "hover", label: "Hover", explain: "The edge brightens. Nothing moves." },
+          { value: "focus", label: "Focus", explain: "The ring sits on the edge itself, at once, with no gap." },
+          {
+            value: "readonly",
+            label: "Read-only",
+            short: "Read",
+            explain: "readOnly: shown and selectable, but it can't be changed. No fill, a quieter edge.",
+          },
+          { value: "disabled", label: "Disabled", explain: "It can't be used: no fill, dimmed text, and it leaves the tab order." },
+        ],
+      },
+    ],
+    start: { size: "md", inside: "icon", state: "rest" },
+    tools: {
+      slow: "Quarter speed. Point at the field: its edge brightens in 150ms. The ring has no motion: it's there at once.",
+      reduced: "For people who ask for less movement. Nothing changes: a field only changes colour.",
+      taps: "The whole field takes a tap. An action's button has its own 44px tap area.",
+    },
+  },
   usage:
     'import { Field, FieldLabel } from "@/components/ui/field"\nimport { Input } from "@/components/ui/input"\n\n<Field name="name">\n  <FieldLabel>Name</FieldLabel>\n  <Input required autoComplete="name" />\n</Field>',
   apiNote: "Anything else passes to the <input>: type, required, minLength, pattern, value, onChange, autoComplete, placeholder…",
