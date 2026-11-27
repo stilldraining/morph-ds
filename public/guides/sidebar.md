@@ -6,7 +6,7 @@ The app's main navigation: its places in groups, the current one marked, folding
 
 Also called: navigation, nav, side nav, navigation rail, app navigation, left nav. Use it to: move between the app's main places; show where you are in the app.
 
-Version 0.1.0, stamp `fb059c4a`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.1.1, stamp `b0b9bc3b`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -258,4 +258,5 @@ It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `c
 
 ## Changes
 
+- 0.1.1 (2026-11-20): No one-frame flash of the new width when it collapses or expands; a change of collapsible moves the items instead of rebuilding them; a shell inside another answers Ctrl B only while focus is in it and leaves the app's cookie alone.
 - 0.1.0 (2026-11-06): First version, before the first release.

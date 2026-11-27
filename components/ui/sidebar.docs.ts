@@ -5,7 +5,14 @@ export const sidebarDocs: ComponentDocs = {
   summary: "The app's main navigation: its places in groups, the current one marked, folding to a rail of icons.",
   aliases: ["navigation", "nav", "side nav", "navigation rail", "app navigation", "left nav"],
   jobs: ["move between the app's main places", "show where you are in the app"],
-  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
+  changes: [
+    {
+      version: "0.1.1",
+      date: "2026-11-20",
+      note: "No one-frame flash of the new width when it collapses or expands; a change of collapsible moves the items instead of rebuilding them; a shell inside another answers Ctrl B only while focus is in it and leaves the app's cookie alone.",
+    },
+    { version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." },
+  ],
   use: [
     "An app's main navigation: its places, in groups, with up to one level of pages under a place.",
     "Parts follow shadcn's names: SidebarProvider around the app, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, SidebarFooter, SidebarInset for the content and SidebarTrigger in its header.",
@@ -90,24 +97,51 @@ export const sidebarDocs: ComponentDocs = {
   preview: {
     controls: [
       {
-        key: "collapse",
-        name: "Collapses to",
+        key: "state",
+        name: "State",
+        options: [
+          { value: "expanded", label: "Open", explain: "Open, as an app starts. The button beside the title closes it; so does Ctrl B." },
+          {
+            value: "collapsed",
+            label: "Closed",
+            explain: "Closed. defaultOpen={false} starts it here; the button beside the title opens it again.",
+          },
+        ],
+      },
+      {
+        key: "persist",
+        name: "When open",
         options: [
           {
-            value: "icon",
-            label: "Rail",
-            explain: 'collapsible="icon", the default. Press the trigger: it narrows to the 64px rail, icons stay put and name themselves in tooltips.',
+            value: "collapsible",
+            label: "Not persistent",
+            explain: "The button beside the title closes it: the usual app sidebar.",
           },
           {
-            value: "offcanvas",
-            label: "Hidden",
-            explain: 'collapsible="offcanvas". Press the trigger: it moves out whole, leaving an 8px sliver, as this page\'s own sidebar does.',
+            value: "persistent",
+            label: "Persistent",
+            explain: 'collapsible="none". Always open, so there\'s no button to close it. Choosing Closed turns it off.',
           },
-          { value: "none", label: "Never", explain: 'collapsible="none": always open, so the window has no trigger.' },
+        ],
+      },
+      {
+        key: "fold",
+        name: "When closed",
+        options: [
+          {
+            value: "hidden",
+            label: "Hidden",
+            explain: 'collapsible="offcanvas". Closed, it slides out whole, leaving an 8px edge, as this page\'s own sidebar does.',
+          },
+          {
+            value: "icons",
+            label: "Show icons",
+            explain: 'collapsible="icon", the default. Closed, it leaves a 64px rail of icons, each named in a tooltip.',
+          },
         ],
       },
     ],
-    start: { collapse: "icon" },
+    start: { state: "expanded", persist: "collapsible", fold: "hidden" },
     phone: "It's a bottom sheet, whatever is chosen: the trigger opens it, and choosing a place closes it.",
     tools: {
       slow: "Quarter speed. Collapsing: the width springs and labels fade. Choosing a place: the fill travels; Projects opens its pages.",

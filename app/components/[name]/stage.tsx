@@ -113,6 +113,9 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
   const chosen = picked ?? start;
   const [pointing, setPointing] = React.useState<PreviewState | null>(null);
   const [tools, setTools] = React.useState<Tools>(off);
+  // Each Reset builds the preview afresh, so whatever was done in it live (a place chosen, a sidebar
+  // collapsed) goes back to the start too.
+  const [resets, setResets] = React.useState(0);
   const option = (key: string, value: string) => docs.controls.find((c) => c.key === key)?.options.find((o) => o.value === value);
   // A still component with no controls (Steps) has nothing to explain until a tool is on.
   const firstKey = docs.corner ?? docs.controls[0]?.key ?? "";
@@ -141,9 +144,10 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
   // Slow motion is the whole page's clock: switch it off again when the page goes.
   React.useEffect(() => () => setSlowMotion(false), []);
 
-  const choose = (key: string, value: string) => {
+  // also: other choices made in the same click, when one choice needs another.
+  const choose = (key: string, value: string, also: PreviewState = {}) => {
     if (preview.unavailable(chosen, key, value)) return;
-    const next = preview.settle({ ...chosen, [key]: value });
+    const next = preview.settle({ ...chosen, ...also, [key]: value });
     setChosen(next);
     setPointing(null);
     const note = about(key, value);
@@ -179,6 +183,7 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
     setSlowMotion(false);
     setSaid(null);
     setCorner(null);
+    setResets((n) => n + 1);
   };
 
   // Each tool is offered only where it shows something: the docs say what it shows, or leave it out.
@@ -226,13 +231,14 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
             {/* Tap areas are shown on the component only, not on the stage's own tools. */}
             {/* Narrow: the component in a 320px container, its edges dashed like the tap areas, with nothing drawn behind. */}
             <div
+              key={resets}
               className={cn(
                 "flex flex-col items-center",
                 tools.taps && "show-touch-targets",
                 tools.narrow && "mx-auto w-full max-w-inspector border-x border-dashed border-line-strong px-4 py-2",
               )}
             >
-              {preview.render(shown)}
+              {preview.render(shown, choose)}
             </div>
           </MotionRoot>
 
@@ -340,6 +346,62 @@ function DockMenu({ control, docs, chosen, preview, choose }: Omit<ItemProps, "p
   const spec = docs.controls.find((c) => c.key === control.key);
   if (!spec) return null;
   const { key } = control;
+  if (control.kind === "follow") {
+    // On a small screen: one menu, the states, then the current one's setting as a tick.
+    const current = spec.options.find((o) => o.value === chosen[key]);
+    const toggle = control.toggles[chosen[key]];
+    const tspec = docs.controls.find((c) => c.key === toggle?.key);
+    const onLabel = tspec?.options.find((v) => v.value === toggle?.on)?.label ?? "";
+    const offValue = tspec?.options.find((v) => v.value !== toggle?.on)?.value ?? "";
+    const isOn = !!toggle && chosen[toggle.key] === toggle.on;
+    const done = () => {
+      setOpen(false);
+      wrap.current?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
+    };
+    return (
+      <span ref={wrap} className="contents">
+        <DropdownMenu open={open} onOpenChange={setOpen}>
+          <DropdownMenuTrigger>
+            <Button variant="ghost" size="xs" aria-label={`${spec.name}: ${current?.label ?? ""}${isOn ? `, ${onLabel}` : ""}`}>
+              {current?.label ?? ""}
+              {isOn && <span className="text-fg-tertiary">{onLabel}</span>}
+              <Icon icon={<ChevronDown />} size="xs" className="text-fg-tertiary" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top">
+            <DropdownMenuRadioGroup
+              value={chosen[key]}
+              onValueChange={(v) => {
+                choose(key, v);
+                done();
+              }}
+            >
+              <DropdownMenuLabel>{spec.name}</DropdownMenuLabel>
+              {spec.options.map((o) => (
+                <DropdownMenuRadioItem key={o.value} value={o.value}>
+                  {o.label}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+            {toggle && tspec && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem
+                  checked={isOn}
+                  onCheckedChange={() => {
+                    choose(toggle.key, isOn ? offValue : toggle.on);
+                    done();
+                  }}
+                >
+                  {onLabel}
+                </DropdownMenuCheckboxItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </span>
+    );
+  }
   const current = spec.options.find((o) => o.value === chosen[key]);
   return (
     <span ref={wrap} className="contents">
@@ -438,7 +500,7 @@ type ItemProps = {
   docs: Docs;
   chosen: PreviewState;
   preview: ComponentPreview;
-  choose: (key: string, value: string) => void;
+  choose: (key: string, value: string, also?: PreviewState) => void;
   point: (key: string, value: string) => void;
   leave: () => void;
 };
@@ -452,12 +514,88 @@ type ItemProps = {
 function DockItem(props: ItemProps) {
   const name = props.docs.controls.find((c) => c.key === props.control.key)?.name;
   if (!name) return null;
+  if (props.control.kind === "follow") return <FollowControl {...props} toggles={props.control.toggles} />;
   return (
     <Tooltip content={name}>
       <div className="flex shrink-0">
         <DockControlBody {...props} />
       </div>
     </Tooltip>
+  );
+}
+
+/*
+ * A state in words, then a switch for the one setting that matters in it (the Sidebar: Open, then
+ * Persistent; Closed, then Show icons). Each click does one thing. The switch's place holds every
+ * state's switch, stacked, so the dock keeps its width; changing the state crossfades to the other.
+ * Pointing previews nothing: the window changes on a click, not under a passing pointer.
+ */
+function FollowControl({ control, docs, chosen, choose, toggles }: ItemProps & { toggles: Record<string, { key: string; on: string }> }) {
+  const spec = docs.controls.find((c) => c.key === control.key);
+  if (!spec) return null;
+  const { key } = control;
+  const here = docs.controls.find((c) => c.key === toggles[chosen[key]]?.key);
+  return (
+    <>
+      <Tooltip content={spec.name}>
+        <div className="flex shrink-0">
+          <SegmentedControl
+            plain
+            label={spec.name}
+            value={chosen[key]}
+            onValueChange={(v) => choose(key, v)}
+            options={spec.options.map((o) => ({ value: o.value, label: o.label }))}
+          />
+        </div>
+      </Tooltip>
+      <DockDivider />
+      <Tooltip content={here?.name ?? spec.name}>
+        <div className="inline-grid shrink-0">
+          {spec.options.map((o) => {
+            const toggle = toggles[o.value];
+            const tspec = docs.controls.find((c) => c.key === toggle?.key);
+            if (!toggle || !tspec) return null;
+            const current = chosen[key] === o.value;
+            const on = chosen[toggle.key] === toggle.on;
+            const off = tspec.options.find((v) => v.value !== toggle.on)?.value ?? "";
+            return (
+              <motion.button
+                key={toggle.key}
+                type="button"
+                role="switch"
+                aria-checked={on}
+                data-toggle={toggle.key}
+                inert={!current}
+                initial={false}
+                animate={{ opacity: current ? 1 : 0 }}
+                transition={motionRole.fade}
+                onClick={() => choose(toggle.key, on ? off : toggle.on)}
+                className={cn(
+                  "col-start-1 row-start-1 inline-flex h-7 cursor-pointer items-center justify-between gap-2 rounded-control px-3 text-label-md whitespace-nowrap transition-state hover:bg-lift-hover focus-ring touch-target",
+                  on ? "text-fg-default" : "text-fg-secondary hover:text-fg-default",
+                )}
+              >
+                {tspec.options.find((v) => v.value === toggle.on)?.label}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex h-4 w-7 shrink-0 items-center rounded-full border px-0.5 transition-state",
+                    on ? "border-line-brand bg-brand" : "border-line-strong",
+                  )}
+                >
+                  <motion.span
+                    initial={false}
+                    animate={{ x: on ? 12 : 0 }}
+                    transition={motionRole.layout}
+                    className={cn("size-2.5 rounded-full bg-current transition-state", on ? "text-fg-on-brand" : "text-fg-secondary")}
+                  />
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </Tooltip>
+    </>
   );
 }
 

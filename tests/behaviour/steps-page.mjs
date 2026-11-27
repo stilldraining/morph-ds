@@ -54,8 +54,10 @@ const cases = [
       await t.click(t.qa('[aria-label="Reset"]', stage).find((b) => t.rect(b).width > 0));
       await t.move(2, 2);
       await t.wait(300);
-      const n = t.rect(steps[0].querySelector("span[aria-hidden]"));
-      t.check("Reset: beside again, the corner empty", n.right < t.rect(steps[0].querySelector("h3")).left && !t.q("[data-canvas] > [aria-live]", stage));
+      // Reset builds the preview afresh, so look the first step up again.
+      const first = t.q("[data-canvas] li", stage);
+      const n = t.rect(first.querySelector("span[aria-hidden]"));
+      t.check("Reset: beside again, the corner empty", n.right < t.rect(first.querySelector("h3")).left && !t.q("[data-canvas] > [aria-live]", stage));
     },
   },
   {

@@ -27,14 +27,15 @@ import type { ComponentPreview, PreviewState, Token } from "./types";
 /*
  * The Sidebar can't work alone: it is the app's shell. So the stage holds one fixed host, a small
  * app window, with the real provider, sidebar and inset inside, and everything in it is live. The
- * dock is the one prop its code branches on, collapsible: to the rail, hidden, or never. Collapsing
- * is a state it enters through its own trigger (or Ctrl B while focus is in the window), so it stays
- * live rather than a control: press the trigger. Choosing a place moves the current page's fill;
- * Projects opens its pages. Which screen it's on (laptop, tablet, phone) it reads from the window,
- * not its space, so the stage can't fake it: on a tablet it starts in the rail, and on a phone the
- * trigger opens the real bottom sheet.
+ * dock is Open or Closed, then one switch for the setting that matters in that state (the dock's
+ * follow control): Open, Persistent; Closed, Show icons (off, it hides). The page opens Open. The
+ * window's own trigger (or Ctrl B while focus is in it) changes the state too, and the dock
+ * follows it. Choosing a place moves the current page's fill; Projects opens its pages. Which screen
+ * it's on (laptop, tablet, phone) it reads from the window, not its space, so the stage can't fake
+ * it: on a tablet it starts in the rail, and on a phone the trigger opens the real bottom sheet.
  */
 type Collapse = "icon" | "offcanvas" | "none";
+const kind = (s: PreviewState): Collapse => (s.state !== "collapsed" && s.persist === "persistent" ? "none" : s.fold === "icons" ? "icon" : "offcanvas");
 
 const projects = [
   { id: "website", label: "Website" },
@@ -42,10 +43,11 @@ const projects = [
 ];
 const titles: Record<string, string> = { inbox: "Inbox", calendar: "Calendar", website: "Website", mobile: "Mobile app", settings: "Settings" };
 
-function Shell({ collapse }: { collapse: Collapse }) {
-  const [current, setCurrent] = React.useState("inbox");
+type ShellProps = { collapse: Collapse; open: boolean; setOpen: (open: boolean) => void; current: string; setCurrent: (place: string) => void };
+
+function Shell({ collapse, open, setOpen, current, setCurrent }: ShellProps) {
   return (
-    <SidebarProvider>
+    <SidebarProvider open={open} onOpenChange={setOpen}>
       <Sidebar collapsible={collapse} label="Acme">
         <SidebarHeader>
           <Icon icon={Box} className="text-fg-brand" />
@@ -103,13 +105,24 @@ function Shell({ collapse }: { collapse: Collapse }) {
   );
 }
 
-function render(s: PreviewState) {
-  // The window: the provider fills the screen in an app, so here it fills the window instead.
+/*
+ * The window: the provider fills the screen in an app, so here it fills the window instead. The
+ * state is the stage's, so the trigger tells the stage and the dock follows. A change of kind is
+ * the same shell moving from one to the other (the rail to the 8px edge, say), so it animates rather
+ * than cuts. The place chosen is the window's, so it stays; Reset rebuilds the window.
+ */
+function Window({ collapse, open, choose }: { collapse: Collapse; open: boolean; choose: (key: string, value: string) => void }) {
+  const [current, setCurrent] = React.useState("inbox");
+  const setOpen = (next: boolean) => choose("state", next ? "expanded" : "collapsed");
   return (
     <div className="h-88 w-full max-w-2xl overflow-hidden rounded-panel border border-line-subtle [&>div]:h-full">
-      <Shell collapse={s.collapse as Collapse} />
+      <Shell collapse={collapse} open={open} setOpen={setOpen} current={current} setCurrent={setCurrent} />
     </div>
   );
+}
+
+function render(s: PreviewState, choose: (key: string, value: string) => void) {
+  return <Window collapse={kind(s)} open={s.state !== "collapsed"} choose={choose} />;
 }
 
 /* ---------- The example code: the shell, set up the way the stage shows ---------- */
@@ -147,7 +160,7 @@ const parts = [
 ];
 
 function code(s: PreviewState): Token[][] {
-  const collapse = s.collapse as Collapse;
+  const collapse = kind(s);
   const shown = collapse === "none" ? parts.filter((p) => p !== "SidebarTrigger") : parts;
   return [
     [
@@ -186,7 +199,7 @@ function code(s: PreviewState): Token[][] {
       ["  return", "keyword"],
       [" (", "plain"],
     ],
-    tag(4, "SidebarProvider", attr("link", "{Link}", "plain")),
+    tag(4, "SidebarProvider", [...attr("link", "{Link}", "plain"), ...(s.state === "collapsed" ? attr("defaultOpen", "{false}", "plain") : [])]),
     tag(6, "Sidebar", [...(collapse === "icon" ? [] : attr("collapsible", `"${collapse}"`)), ...attr("label", '"Acme"')]),
     tag(8, "SidebarHeader"),
     [["          …", "plain"]],
@@ -239,9 +252,17 @@ export const sidebarPreview: ComponentPreview = {
   code,
   file: "app-shell.tsx",
   unavailable: () => undefined,
-  settle: (s) => s,
+  // A persistent sidebar can't close: closing it makes it collapsible again.
+  settle: (s) => (s.state === "collapsed" ? { ...s, persist: "collapsible" } : s),
   // A small app window: taller than the plain stage leaves between the corner and the dock.
   tall: "extra",
-  // On phones it's a bottom sheet whatever is chosen, so the dock leaves the choice out there.
-  dock: [{ key: "collapse", kind: "letters", letters: { icon: "Rail", offcanvas: "Hidden", none: "Never" }, onPhones: false }],
+  // On phones it's a bottom sheet whatever is chosen, so the dock leaves them out there.
+  dock: [
+    {
+      key: "state",
+      kind: "follow",
+      toggles: { expanded: { key: "persist", on: "persistent" }, collapsed: { key: "fold", on: "icons" } },
+      onPhones: false,
+    },
+  ],
 };

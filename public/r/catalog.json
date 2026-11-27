@@ -1384,9 +1384,14 @@
         "move between the app's main places",
         "show where you are in the app"
       ],
-      "version": "0.1.0",
-      "stamp": "fb059c4a",
+      "version": "0.1.1",
+      "stamp": "b0b9bc3b",
       "changes": [
+        {
+          "version": "0.1.1",
+          "date": "2026-11-20",
+          "note": "No one-frame flash of the new width when it collapses or expands; a change of collapsible moves the items instead of rebuilding them; a shell inside another answers Ctrl B only while focus is in it and leaves the app's cookie alone."
+        },
         {
           "version": "0.1.0",
           "date": "2026-11-06",

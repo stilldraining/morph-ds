@@ -15,6 +15,12 @@ export type DockControl = { key: string; onPhones?: false } & (
   | { kind: "letters"; letters: Record<string, string> }
   | { kind: "pictures"; pictures: Record<string, LucideIcon> }
   | { kind: "stepper" }
+  /**
+   * A state in words, then a switch for the one setting that matters in it (the Sidebar: Open,
+   * then Persistent; Closed, then Show icons). toggles: for each state, the two-choice control its
+   * switch sets, and which of its choices is on.
+   */
+  | { kind: "follow"; toggles: Record<string, { key: string; on: string }> }
 );
 
 /**
@@ -22,7 +28,11 @@ export type DockControl = { key: string; onPhones?: false } & (
  * state, and how the dock shows each control. What each choice means is in its docs file.
  */
 export type ComponentPreview = {
-  render: (state: PreviewState) => React.ReactNode;
+  /**
+   * choose: for a preview whose own live parts change a control's state (the Sidebar's trigger
+   * collapses it), so the dock follows what happened on the stage.
+   */
+  render: (state: PreviewState, choose: (key: string, value: string) => void) => React.ReactNode;
   code: (state: PreviewState) => Token[][];
   /** The example's file name, over its code. */
   file: string;

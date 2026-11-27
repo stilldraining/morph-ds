@@ -1,4 +1,4 @@
-// morph-ds sidebar fb059c4a. Its guide is sidebar.md, beside this file: read it before using or changing this component.
+// morph-ds sidebar b0b9bc3b. Its guide is sidebar.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -100,9 +100,10 @@ export function SidebarProvider({ children, defaultOpen = true, open: controlled
     if (screen === "phone") return setOpenMobile((o) => !o);
     if (screen === "tablet") return setTabletOpen((o) => !o);
     setUncontrolled(!open);
-    remember(!open);
+    // The cookie is the app's own sidebar; a preview's shell inside it leaves it alone.
+    if (!nested) remember(!open);
     onOpenChange?.(!open);
-  }, [screen, open, onOpenChange]);
+  }, [screen, open, onOpenChange, nested]);
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -165,6 +166,9 @@ export function Sidebar({ children, collapsible = "icon", label = "Main", classN
     const from = last.current;
     last.current = to;
     if (from === null || from === to || reduce) return;
+    // Hold the old width before the browser paints: the move's first frame comes a frame later,
+    // and the new width would otherwise flash for one frame.
+    el.style.width = `${from}px`;
     const move = animate(el, { width: [from, to] }, motionRole.layout);
     move.then(() => clearWidth(el));
     return () => move.stop();
@@ -195,20 +199,17 @@ export function Sidebar({ children, collapsible = "icon", label = "Main", classN
       className={cn("flex h-full shrink-0 flex-col overflow-hidden", hidden ? "w-2" : collapsed ? "w-rail" : "w-sidebar", className)}
     >
       <Rail.Provider value={collapsible === "icon"}>
-        {collapsible === "offcanvas" ? (
-          // Hiding moves the content out whole: it keeps its width, so nothing reflows or
-          // truncates, slides out with the edge on the layout spring and fades on the fade role.
-          <motion.div
-            initial={false}
-            animate={{ x: hidden ? "-100%" : 0, opacity: hidden ? 0 : 1 }}
-            transition={{ default: motionRole.layout, opacity: motionRole.fade }}
-            className="flex h-full w-sidebar shrink-0 flex-col"
-          >
-            {children}
-          </motion.div>
-        ) : (
-          children
-        )}
+        {/* Hiding moves the content out whole: it keeps its width, so nothing reflows or truncates,
+            slides out with the edge on the layout spring and fades on the fade role. Every kind keeps
+            this one wrapper, so a change of kind moves the items rather than rebuilding them. */}
+        <motion.div
+          initial={false}
+          animate={{ x: hidden ? "-100%" : 0, opacity: hidden ? 0 : 1 }}
+          transition={{ default: motionRole.layout, opacity: motionRole.fade }}
+          className={cn("flex h-full shrink-0 flex-col", collapsible === "offcanvas" ? "w-sidebar" : "w-full")}
+        >
+          {children}
+        </motion.div>
       </Rail.Provider>
     </nav>
   );
