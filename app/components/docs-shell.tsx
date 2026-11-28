@@ -16,7 +16,7 @@ import {
   SidebarSections,
 } from "@/components/ui/sidebar";
 
-import { components, foundations, pages, sectionsOf } from "./pages";
+import { components, pages, sectionsOf } from "./pages";
 
 /**
  * The component pages' frame: the sidebar on the canvas, the page on a raised panel beside
@@ -33,23 +33,13 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
         {/* No header: the sidebar starts with its first title level with the page's breadcrumb. */}
         <SidebarContent className="pt-8">
           <SidebarGroup>
-            <SidebarGroupLabel>Foundations</SidebarGroupLabel>
-            <SidebarMenu>
-              {foundations.map((f) => (
-                <SidebarMenuItem key={f.library}>
-                  <SidebarMenuButton href={`/library.html#${f.library}`}>{f.name}</SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
             <SidebarGroupLabel>Components</SidebarGroupLabel>
             <SidebarMenu>
               {components.map((c) => {
                 const here = current === c.slug;
                 return (
                   <SidebarMenuItem key={c.slug}>
-                    <SidebarMenuButton href={pages[c.slug] ? `/components/${c.slug}` : `/library.html#${c.library}`} isActive={here}>
+                    <SidebarMenuButton href={`/components/${c.slug}`} isActive={here}>
                       {c.name}
                     </SidebarMenuButton>
                     {here && pages[c.slug] && <SidebarSections sections={sectionsOf(pages[c.slug])} />}

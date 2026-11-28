@@ -28,10 +28,8 @@ const asked = process.argv[process.argv.indexOf("--first") + 1];
 if (process.argv.includes("--first") && !pageNames.includes(asked)) throw new Error(`No page named ${asked}; there are ${pageNames.join(", ")}.`);
 const ordered = process.argv.includes("--first") ? [asked, ...pageNames.filter((n) => n !== asked)] : pageNames;
 const pages = Object.fromEntries(ordered.map((name) => [name, `/components/${name}`]));
-// Plain files the pages link to, saved as they are: the library still holds the foundations.
-const files = ["/library.html"];
 // Links between saved pages point at the saved files instead of the app's addresses.
-const links = [...Object.entries(pages).map(([name, address]) => [address, `${name}.html`]), ...files.map((f) => [f, f.slice(1)])];
+const links = Object.entries(pages).map(([name, address]) => [address, `${name}.html`]);
 
 // Something already answering here would be saved instead of this build.
 try {
@@ -115,18 +113,6 @@ for (const [name, address] of Object.entries(pages)) {
   writeFileSync(join(out, `${name}.html`), html);
 }
 
-for (const path of files) {
-  const res = await fetch(origin + path);
-  if (!res.ok) throw new Error(`${path}: ${res.status}`);
-  let body = Buffer.from(await res.arrayBuffer());
-  // The library is written as a fragment for a private page's main page, which gets wrapped.
-  // Served as an extra file it isn't, so it gets the document start it would otherwise lack.
-  if (path.endsWith(".html") && !/^\s*<!doctype/i.test(body.toString("utf8"))) {
-    body = Buffer.concat([Buffer.from(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n`), body]);
-  }
-  writeFileSync(join(out, path.slice(1)), body);
-}
-
 /*
  * The private page's own page. The service wraps that one in a starter document of its own
  * (white, black text), and a Next page is a whole document, so it can't go there: React
@@ -136,7 +122,7 @@ for (const path of files) {
 const first = Object.keys(pages)[0];
 writeFileSync(
   join(out, "index.html"),
-  `<title>Component Page</title>
+  `<title>Morph Docs</title>
 <style>
 :root, :root > body { margin: 0; height: 100%; background: #0b0b0d; color-scheme: dark; }
 iframe { display: block; width: 100%; height: 100dvh; border: 0; }

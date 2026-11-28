@@ -42,41 +42,27 @@ export const pages: Record<string, ComponentDocs> = {
   tooltip: tooltipDocs,
 };
 
-/** Every component, in the sidebar's order. Those without a page yet open their library section. */
-export const components: { name: string; slug: string; library: string }[] = [
-  { name: "Button", slug: "button", library: "button" },
-  { name: "Button group", slug: "button-group", library: "button-group" },
-  { name: "Kbd", slug: "kbd", library: "kbd" },
-  { name: "Card", slug: "card", library: "card" },
-  { name: "Breadcrumb", slug: "breadcrumb", library: "breadcrumb" },
-  { name: "Table", slug: "table", library: "table" },
-  {
-    name: "Segmented control",
-    slug: "segmented-control",
-    library: "segmented",
-  },
-  { name: "Input", slug: "input", library: "field" },
-  { name: "Field", slug: "field", library: "field" },
-  { name: "Tooltip", slug: "tooltip", library: "tooltip" },
-  { name: "Toast", slug: "toast", library: "toast" },
-  { name: "Menu", slug: "dropdown-menu", library: "menu" },
-  { name: "Sheet", slug: "sheet", library: "sheet" },
-  { name: "Steps", slug: "steps", library: "steps" },
-  { name: "Code block", slug: "code-block", library: "code" },
-  { name: "Command line", slug: "command-line", library: "code" },
-  { name: "Install command", slug: "install-command", library: "code" },
-  { name: "Code", slug: "code", library: "code" },
-  { name: "Sidebar", slug: "sidebar", library: "sidebar" },
-];
-
-/** The foundations still live on the library page (decision D5); the sidebar links to them there. */
-export const foundations: { name: string; library: string }[] = [
-  { name: "Colour", library: "colour" },
-  { name: "Type", library: "type" },
-  { name: "Layout", library: "layout" },
-  { name: "Icons", library: "icons" },
-  { name: "Motion", library: "motion" },
-  { name: "States", library: "states" },
+/** Every component, in the sidebar's order. */
+export const components: { name: string; slug: string }[] = [
+  { name: "Button", slug: "button" },
+  { name: "Button group", slug: "button-group" },
+  { name: "Kbd", slug: "kbd" },
+  { name: "Card", slug: "card" },
+  { name: "Breadcrumb", slug: "breadcrumb" },
+  { name: "Table", slug: "table" },
+  { name: "Segmented control", slug: "segmented-control" },
+  { name: "Input", slug: "input" },
+  { name: "Field", slug: "field" },
+  { name: "Tooltip", slug: "tooltip" },
+  { name: "Toast", slug: "toast" },
+  { name: "Menu", slug: "dropdown-menu" },
+  { name: "Sheet", slug: "sheet" },
+  { name: "Steps", slug: "steps" },
+  { name: "Code block", slug: "code-block" },
+  { name: "Command line", slug: "command-line" },
+  { name: "Install command", slug: "install-command" },
+  { name: "Code", slug: "code" },
+  { name: "Sidebar", slug: "sidebar" },
 ];
 
 /** The sections every component page has, in order; the sidebar lists them under the current page. */

@@ -229,7 +229,7 @@ function Related({ docs }: { docs: ComponentDocs }) {
       <div className="grid grid-fill-sm gap-related">
         {docs.related.map((r) => {
           const c = components.find((x) => x.name === r.name);
-          const href = c ? (c.slug in pages ? `/components/${c.slug}` : `/library.html#${c.library}`) : undefined;
+          const href = c ? `/components/${c.slug}` : undefined;
           return href ? (
             <Card key={r.name} href={href}>
               <CardTitle as="h3">{r.name}</CardTitle>
