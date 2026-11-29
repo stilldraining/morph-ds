@@ -165,7 +165,7 @@ const cases = [
     name: "the sidebar: Ctrl B hides it and brings it back (this page's sidebar has no rail)",
     path,
     run: async (t) => {
-      const nav = t.q('nav[aria-label="Library"]');
+      const nav = t.q('nav[aria-label="Docs"]');
       document.body.focus();
       await t.press("b", { ctrl: true });
       await t.wait(700);
@@ -186,9 +186,9 @@ const cases = [
       const sheet = await t.until(() => t.q("[role=dialog]"), 1500);
       await t.wait(1000);
       t.check(
-        "a bottom sheet named Library, full of links",
+        "a bottom sheet named Docs, full of links",
         !!sheet &&
-          document.getElementById(sheet.getAttribute("aria-labelledby") ?? "")?.textContent === "Library" &&
+          document.getElementById(sheet.getAttribute("aria-labelledby") ?? "")?.textContent === "Docs" &&
           t.qa("a", sheet).length > 10 &&
           t.near(t.rect(sheet).top, 56),
       );

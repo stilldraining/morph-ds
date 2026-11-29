@@ -1,0 +1,62 @@
+{
+  "version": "0.1.0",
+  "node": ">=20",
+  "commands": [
+    {
+      "name": "add <component...>",
+      "does": "Add components, with the theme and everything they need."
+    },
+    {
+      "name": "list",
+      "does": "List what can be added."
+    },
+    {
+      "name": "check [path...]",
+      "does": "Check the project's own code against the system's rules (default: all of it; fails when anything breaks one)."
+    },
+    {
+      "name": "info",
+      "does": "What morph-ds sees here: folders, components added, the note."
+    },
+    {
+      "name": "mcp",
+      "does": "Serve the system to AI tools over MCP (stdio), read-only."
+    }
+  ],
+  "options": [
+    {
+      "name": "--registry <url>",
+      "does": "The registry, as \".../r/{name}.json\" (default: components.json's \"@morph-ds\" entry, else the one this morph-ds carries)."
+    },
+    {
+      "name": "--cwd <dir>",
+      "does": "The project (default: here)."
+    },
+    {
+      "name": "--overwrite",
+      "does": "Replace files that are already there."
+    },
+    {
+      "name": "--skip-install",
+      "does": "Write the files, but don't install their npm packages."
+    },
+    {
+      "name": "--agents-md",
+      "does": "Add the note in AGENTS.md that sends AI coding tools to the guides, without asking."
+    },
+    {
+      "name": "--no-agents-md",
+      "does": "Don't add it (setting a project up, morph-ds asks)."
+    },
+    {
+      "name": "--json",
+      "does": "Check and info: the result as JSON (for check, each problem with its rule, fix and the guide section that explains it); what stops either is JSON too."
+    }
+  ],
+  "registryOrder": [
+    "--registry",
+    "MORPH_DS_REGISTRY",
+    "components.json",
+    "morph-ds"
+  ]
+}

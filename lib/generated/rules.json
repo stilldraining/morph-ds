@@ -1,0 +1,377 @@
+{
+  "groups": [
+    {
+      "id": "colour",
+      "title": "Colour and depth"
+    },
+    {
+      "id": "layout",
+      "title": "Space, size and layers"
+    },
+    {
+      "id": "type",
+      "title": "Type and icons"
+    },
+    {
+      "id": "motion",
+      "title": "Motion"
+    },
+    {
+      "id": "components",
+      "title": "Components"
+    }
+  ],
+  "rules": [
+    {
+      "rule": 1,
+      "group": "colour",
+      "title": "No pure black",
+      "reason": "The canvas is the darkest level, and every surface steps up from it. Pure black would sit below the canvas, where depth has nowhere to go.",
+      "text": "Never use pure black: no `#000000`, no `bg-black` or `text-black`. The canvas is level 0.",
+      "example": "<div className=\"bg-[#000000]\" />",
+      "fix": "pure black",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 2,
+      "group": "colour",
+      "title": "Shadows from the depth channel",
+      "reason": "Every shadow comes from four levels, so depth reads the same everywhere. Edges are lines, so they don't compete with shadows.",
+      "text": "Shadows only through the depth channel: `shadow-level-1` to `shadow-level-4` (or `shadow-none`). No other `shadow-*`, no `drop-shadow`, `box-shadow` or `ring-*` (Tailwind draws rings with box-shadow). Edges are borders or outlines.",
+      "example": "<div className=\"shadow-lg\" />",
+      "fix": "shadow outside the depth channel; use shadow-level-1 to shadow-level-4",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 3,
+      "group": "colour",
+      "title": "Colours from tokens",
+      "reason": "A colour typed in place skips the contrast checks, and stays put when the theme changes.",
+      "text": "Semantic tokens only: no hex or `rgb()`, `hsl()`, `oklch()` literals, no arbitrary values such as `bg-[#123456]` or `text-[var(--violet-400)]`, and no Tailwind palette colors such as `bg-red-500` or `text-white`.",
+      "example": "<p className=\"text-red-500\">Error</p>",
+      "fix": "Tailwind palette colour; use a token (bg-surface-1, text-fg-secondary, bg-brand, border-line-subtle...)",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": {
+        "guide": null,
+        "section": "the-system-around-it"
+      }
+    },
+    {
+      "rule": 4,
+      "group": "components",
+      "title": "Imports the system can follow",
+      "reason": "framer-motion is Motion's old name: importing it beside motion/react ships Motion twice. Inside the system's components, imports are kept to a short list, so each installs on its own.",
+      "text": "One component per file. Inside `components/ui`, import only `react`, `react-dom`, `lucide-react`, `motion/react`, `@/lib/cn`, `@/lib/motion`, `@/lib/anchor`, `@/lib/overlays`, `@/lib/highlight`, `@/lib/package-manager`, `@base-ui/react/<component>` (Base UI does the behaviour of interactive parts) and other `@/components/ui/*` files. No CSS imports, no `framer-motion`, and a file importing `motion/react` starts with `\"use client\"`.",
+      "example": "import { motion } from \"framer-motion\";",
+      "fix": "framer-motion is Motion's old name; import from \"motion/react\"",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 5,
+      "group": "colour",
+      "title": "Dark only",
+      "reason": "The system has one theme, measured for contrast on every surface. A dark: variant points at a theme that doesn't exist.",
+      "text": "Dark only: no `dark:` variants.",
+      "example": "<div className=\"bg-surface-1 dark:bg-surface-2\" />",
+      "fix": "dark: variant; the system is dark only",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 6,
+      "group": "components",
+      "title": "Clicks on buttons and links",
+      "reason": "Only a button or a link comes with the keyboard, focus and screen reader behaviour a click needs.",
+      "text": "Interactive elements are `<button>` or `<a>`, never a clickable `<div>` or `<span>`.",
+      "example": "<div onClick={open}>Open</div>",
+      "fix": "clickable <div>/<span>; use <button> or <a>",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 7,
+      "group": "layout",
+      "title": "Spacing on the 4px grid",
+      "reason": "Spacing from the roles and the grid's steps keeps the rhythm the same across screens. A one-off value drifts.",
+      "text": "Spacing uses the roles (`gap-related`, `gap-group`, `gap-section`, `px-gutter`, `pb-gutter`, `pt-safe`, `pb-safe`) or the 4px grid steps listed above, with no arbitrary values.",
+      "example": "<div className=\"p-[13px]\" />",
+      "fix": "arbitrary spacing; use a role (gap-group) or a step on the 4px grid",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": {
+        "guide": null,
+        "section": "the-system-around-it"
+      }
+    },
+    {
+      "rule": 8,
+      "group": "layout",
+      "title": "Corners by role",
+      "reason": "A role says what the corner belongs to, so a style can change every card's corners at once.",
+      "text": "Radius by role: `rounded-inline`, `-control`, `-card`, `-overlay`, `-panel` or `-full`. Never a size name, and never bare `rounded`.",
+      "example": "<div className=\"rounded-lg\" />",
+      "fix": "rounded-lg is a size, not a role; use rounded-inline, -control, -card, -overlay, -panel or -full",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": {
+        "guide": null,
+        "section": "the-system-around-it"
+      }
+    },
+    {
+      "rule": 9,
+      "group": "layout",
+      "title": "Layers by name",
+      "reason": "Numbers collide: a menu at 50 hides under a sticky bar at 60. Names keep the stacking order in one place.",
+      "text": "Layers by name: `z-sticky`, `-dropdown`, `-overlay`, `-popover`, `-toast` or `-tooltip`. Never a z-index number.",
+      "example": "<div className=\"z-50\" />",
+      "fix": "z-index number; use z-sticky, -dropdown, -overlay, -popover, -toast or -tooltip",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 10,
+      "group": "type",
+      "title": "Icons through Icon",
+      "reason": "Icon sizes itself from the text beside it and draws the system's stroke, so icons line up wherever they sit.",
+      "text": "Icons only through `<Icon icon={...} />`, or handed to a component as an element (`icon={<Download />}`), never sized by hand (no `size-*`, `w-*`, `h-*` or `icon-*` classes, no `width`, `height` or `strokeWidth` props): leave `size` out beside text, or set `size=\"sm\"` to `\"2xl\"` when it stands alone.",
+      "example": "<Icon icon={Download} className=\"size-4\" />",
+      "fix": "size-4 sizes an <Icon> by hand; beside text leave size out, standing alone use size=\"sm\" to \"2xl\"",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": {
+        "guide": "button",
+        "section": "rules"
+      }
+    },
+    {
+      "rule": 11,
+      "group": "colour",
+      "title": "Colours in their role",
+      "reason": "Each colour is measured for one job. Text colours are checked against fills, and fills are checked behind text.",
+      "text": "A color token goes with the utilities of its role: `fg-*` with `text-`, `line-*` with `border-`, `divide-` or `outline-`, surfaces and fills with `bg-`. `text-brand` is a mistake; `text-fg-brand` is right.",
+      "example": "<p className=\"text-brand\">New</p>",
+      "fix": "text-brand uses a fill token with text-; surface and fill tokens are backgrounds: bg-*",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": {
+        "guide": null,
+        "section": "the-system-around-it"
+      }
+    },
+    {
+      "rule": 12,
+      "group": "type",
+      "title": "Type from the system",
+      "reason": "Roles and size steps keep line heights on the 4px grid. A size typed in place breaks the rhythm.",
+      "text": "Type: components use roles only (`text-body-md`, `text-label-sm`...). Product UI may also use size primitives (`text-size-18`), weights (`font-light` to `font-extrabold`) and families. Nobody uses Tailwind's own sizes (`text-sm`, `text-2xl`), arbitrary values (`text-[17px]`, `leading-[1.3]`), line-height overrides other than `leading-none`, or the thin, extralight and black weights.",
+      "example": "<p className=\"text-[17px]\">Total</p>",
+      "fix": "arbitrary font size; use a role, or add a size primitive",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": {
+        "guide": null,
+        "section": "the-system-around-it"
+      }
+    },
+    {
+      "rule": 13,
+      "group": "motion",
+      "title": "Motion from the system",
+      "reason": "Durations and curves from the system make one product feel like one, and reduced motion can find them.",
+      "text": "Motion: components animate only through `motionRole`, `transition-state`, `animate-spin` and `animate-pulse`. No `duration-*`, `ease-*`, `delay-*` or other `transition-*` classes in components, no literal timing (`duration: 0.3`, `ease: [...]`, `type: \"spring\"`), and no `spring()` or `tween()` (those are the box). Product UI may use box durations (`duration-150`), the curves and `spring()`/`tween()`. Nobody uses durations outside the box, arbitrary timing (`duration-[400ms]`), hand-set spring physics (`stiffness`, `damping`, `bounce`, `visualDuration` numbers) or other `animate-*` loops.",
+      "example": "<div className=\"duration-[400ms]\" />",
+      "fix": "arbitrary timing; use a duration from the box (duration-150) or a role",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 14,
+      "group": "motion",
+      "title": "Motion that stays cheap",
+      "reason": "Animating every property animates layout too, which stutters. Reduced motion is set once at the root, so the in-app setting reaches everything.",
+      "text": "Motion stays cheap and accessible: no `transition-all` or `transition-[...]`, no `motion-safe:` or `motion-reduce:` variants (they ignore the in-app setting), no `MotionConfig` outside `<MotionRoot>`, and the root layout renders `<MotionRoot>`.",
+      "example": "<div className=\"transition-all\" />",
+      "fix": "transition-all animates layout properties too; use transition-state",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 15,
+      "group": "layout",
+      "title": "Components answer to their container",
+      "reason": "A component can sit in a sidebar or fill a page. Answering to its container fits both; product pages may still answer to the screen.",
+      "text": "Components respond to their container, not the screen: no `sm:`, `md:`, `lg:`, `xl:`, `2xl:`, `max-*:` or `min-[...]:` variants in `components/ui`; use `@container` and `@md:`. Product UI may use both.",
+      "example": "<div className=\"md:flex\" />",
+      "fix": "md:flex responds to the screen; components respond to their container: @container on a parent, then @md: on the child",
+      "product": false,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 16,
+      "group": "layout",
+      "title": "Sizes from the system",
+      "reason": "A phone's address bar makes the screen's height taller than what shows, and a fixed pixel size breaks at the next width.",
+      "text": "Sizes come from the system: no `h-screen`, `min-h-screen`, `w-screen`, `vh` or `vw` (use `h-dvh`, `min-h-dvh` or percentages), and no arbitrary widths, heights or offsets such as `w-[300px]` or `top-[3px]` (use spacing steps, fractions like `w-1/2`, content widths or regions). Percentages (`w-[50%]`) are allowed.",
+      "example": "<div className=\"h-screen\" />",
+      "fix": "h-screen: a phone's address bar makes the screen taller than it looks; use h-dvh",
+      "product": true,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 17,
+      "group": "type",
+      "title": "Keys stay readable",
+      "reason": "A key's fill lowers the contrast of tertiary text below 4.5:1.",
+      "text": "Keys stay readable: a `<Kbd>` takes the text colour of what it sits in, so never put one inside `text-fg-tertiary` or `text-fg-disabled` text (below 4.5:1 on a key's fill). Use `text-fg-secondary` or brighter.",
+      "example": "<p className=\"text-fg-tertiary\">Press <Kbd>K</Kbd></p>",
+      "fix": "a <Kbd> in text-fg-tertiary drops below 4.5:1 on the key's fill; keep the text around keys secondary or brighter",
+      "product": true,
+      "needsTypeScript": true,
+      "system": true,
+      "guide": {
+        "guide": "kbd",
+        "section": "rules"
+      }
+    },
+    {
+      "rule": 18,
+      "group": "components",
+      "title": "A link card is one link",
+      "reason": "A link can't hold another link or a button: neither a click nor a screen reader can tell which one was meant.",
+      "text": "A link card is one link: nothing inside a `<Card href>` may be a link, a button or anything with `onClick`. A card with actions is a plain `<Card>` with buttons inside.",
+      "example": "<Card href=\"/a\"><Button>Edit</Button></Card>",
+      "fix": "<Button> inside a link card; one link can't contain another, so use a plain <Card> for a card with actions",
+      "product": true,
+      "needsTypeScript": true,
+      "system": true,
+      "guide": {
+        "guide": "card",
+        "section": "rules"
+      }
+    },
+    {
+      "rule": 19,
+      "group": "components",
+      "title": "Every table has a name",
+      "reason": "A screen reader announces a table by its name. Without one, it's just a table.",
+      "text": "Every table has a name: a `<TableCaption>` inside the `<Table>` (with `hidden` when a heading already names it) or an `aria-label` on it.",
+      "example": "<Table><TableBody /></Table>",
+      "fix": "a <Table> without a name; add a <TableCaption> (hidden if a heading already names it) or an aria-label",
+      "product": true,
+      "needsTypeScript": true,
+      "system": true,
+      "guide": {
+        "guide": "table",
+        "section": "rules"
+      }
+    },
+    {
+      "rule": 20,
+      "group": "components",
+      "title": "Patterns from Base UI",
+      "reason": "Menus, dialogs and tabs need keyboard, focus and screen reader behaviour that's easy to get wrong. Base UI brings it.",
+      "text": "Interactive patterns come from Base UI: a component in `components/ui` that gives an element an ARIA widget role (menu, dialog, tooltip, radio group, tabs, listbox, combobox, slider, switch…) or opens an overlay of its own (a popover, a modal, a portal) is built on the matching `@base-ui/react` part, which brings the keyboard, focus and screen reader behaviour. A native element with an ARIA state (a button with `aria-pressed` or `aria-expanded`) stays native.",
+      "example": "<div role=\"menu\" />",
+      "fix": "an interactive pattern (an ARIA widget role, or an overlay of its own) is built on its Base UI part, imported from @base-ui/react/<component>",
+      "product": false,
+      "needsTypeScript": false,
+      "system": true,
+      "guide": null
+    },
+    {
+      "rule": 21,
+      "group": "components",
+      "title": "The component, not the raw element",
+      "reason": "The component brings the label, the states and the checks the raw element doesn't.",
+      "text": "Product UI uses the system's component, not the raw element it replaces: where the project has the Table, no raw `<table>`; where it has the Input, no raw text `<input>` (text, email, password, search, tel, url or number; use the Input inside a Field with a FieldLabel). Checkboxes, radios and file inputs, which have no component yet, are left alone. Inside `components/ui` the components are built from these elements.",
+      "example": "<input type=\"email\" />",
+      "fix": "a raw text <input>; use the system's Input, inside a Field with a FieldLabel",
+      "product": true,
+      "needsTypeScript": false,
+      "system": false,
+      "guide": {
+        "guide": "input",
+        "section": "rules"
+      }
+    },
+    {
+      "rule": 22,
+      "group": "components",
+      "title": "className places, props style",
+      "reason": "A component's look comes from its props, so a change to the system reaches it. A colour in className would hold the old look.",
+      "text": "A system component's `className` is for placement (margin, and flex or grid placement); its look comes from its props. In product code, no colour, edge, corner, padding, height, type or shadow class on a component from the ui folder, and no width on a control that sizes to its label (Button, Button group, Kbd, Segmented control: `fullWidth` fills a container, `reserve` keeps the widest label's width). Table cells may also take widths, alignment and secondary text; the Sidebar's `SidebarContent` takes top padding, to line its first title up with the page's header.",
+      "example": "<Button className=\"bg-surface-2\">Save</Button>",
+      "fix": "bg-surface-2 restyles the <Button> (button.tsx): its className is for placement (margin, and flex or grid placement); choose a variant or tone",
+      "product": true,
+      "needsTypeScript": true,
+      "system": false,
+      "guide": {
+        "guide": "button",
+        "section": "rules"
+      }
+    },
+    {
+      "rule": 23,
+      "group": "components",
+      "title": "One primary button per view",
+      "reason": "The primary button marks the one main action. Two make the reader choose.",
+      "text": "One primary button per view: no second `variant=\"primary\"` Button that always shows (or shows beside the first) in the same component, and none in a list, where it would repeat on every row. A split button joined in a Button group counts once; one branch of a choice (`a ? b : c`) stands in for the other.",
+      "example": "<><Button variant=\"primary\">Save</Button><Button variant=\"primary\">Send</Button></>",
+      "fix": "a second primary button in this view; one primary marks the one main action, so make the others secondary (the default) or ghost",
+      "product": true,
+      "needsTypeScript": true,
+      "system": false,
+      "guide": {
+        "guide": "button",
+        "section": "rules"
+      }
+    },
+    {
+      "rule": 24,
+      "group": "components",
+      "title": "Navigation is a link",
+      "reason": "A link opens in a new tab and shows where it goes. A click handler that navigates does neither.",
+      "text": "Navigation is a link: no `onClick` or `onSelect` that only calls `router.push`, `navigate` or `location.assign`, or sets `location.href`. Give the Button, menu item or card `href`, so it opens in a new tab and shows where it goes.",
+      "example": "<Button onClick={() => router.push(\"/settings\")}>Settings</Button>",
+      "fix": "<Button> navigates from onClick; give it href so it's a real link (it opens in a new tab and shows where it goes). Button, menu items and cards take href",
+      "product": true,
+      "needsTypeScript": true,
+      "system": false,
+      "guide": {
+        "guide": "button",
+        "section": "rules"
+      }
+    }
+  ]
+}

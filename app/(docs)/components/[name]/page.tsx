@@ -9,7 +9,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { installCommands } from "@/lib/install";
 
 import { pages } from "../pages";
-import { AiHandoff } from "./page-actions";
+import { AiHandoff } from "../../ai-handoff";
 import { Sections } from "./sections";
 import { Stage } from "./stage";
 

@@ -8,11 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { toast } from "@/components/ui/toast";
 import { installCommand } from "@/lib/install";
 
-/**
- * The MCP server's setup, as Claude Code's .mcp.json and Cursor's mcp.json take it: morph-ds
- * serves the guides, the catalogue and the check to the AI tool (npx morph-ds mcp).
- */
-const mcpSetup = JSON.stringify({ mcpServers: { "morph-ds": { command: "npx", args: ["morph-ds", "mcp"] } } }, null, 2);
+import { mcpSetup } from "./mcp-setup";
 
 /** Copies, then says what to do with it. The note matters more than the tick: people copy to paste somewhere. */
 async function copy(text: string, title: string, description: string) {
@@ -25,7 +21,7 @@ async function copy(text: string, title: string, description: string) {
 }
 
 /**
- * Handing the page to an AI: one Copy prompt that works in any tool, with the other ways in
+ * Handing a component page to an AI: one Copy prompt that works in any tool, with the other ways in
  * its menu. Both copies carry the component's guide (public/guides, generated from its code):
  * the prompt wraps it in what to do, Copy as Markdown is the guide alone.
  */
@@ -56,6 +52,39 @@ export function AiHandoff({ name, slug, guide }: { name: string; slug: string; g
             Copy as Markdown
           </DropdownMenuItem>
           <DropdownMenuItem icon={<FileText />} description="The guide as a file, in a new tab" href={`/guides/${slug}.md`} target="_blank">
+            View as Markdown
+          </DropdownMenuItem>
+          <DropdownMenuItem icon={<Plug />} description="Copies the server's setup for your AI tool" onSelect={copyMcp}>
+            Connect over MCP
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </ButtonGroup>
+  );
+}
+
+/**
+ * A docs page's hand-off: the same control as a component page's, with the page itself as
+ * what it hands over. Its Markdown is written from the page's own data (docs/markdown.ts).
+ */
+export function DocsAiHandoff({ title, markdown, href }: { title: string; markdown: string; href: string }) {
+  const copyPage = () => copy(markdown, "Page copied", "Paste it into Claude Code, Codex, Cursor or v0.");
+  const copyMcp = () => copy(mcpSetup, "MCP setup copied", "Paste it into .mcp.json in your project (Claude Code), or your tool's MCP settings.");
+  return (
+    <ButtonGroup label="Hand this to an AI">
+      <Button size="sm" icon={<Copy />} onClick={copyPage}>
+        Copy page
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger>
+          <Button size="sm" icon={<ChevronDown />} label="More ways to hand this to an AI" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem icon={<Copy />} description={`${title}, as Markdown for an AI`} onSelect={copyPage}>
+            Copy page
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem icon={<FileText />} description="The page as a file, in a new tab" href={href} target="_blank">
             View as Markdown
           </DropdownMenuItem>
           <DropdownMenuItem icon={<Plug />} description="Copies the server's setup for your AI tool" onSelect={copyMcp}>

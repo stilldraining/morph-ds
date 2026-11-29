@@ -11,7 +11,7 @@ import type { ComponentDocs } from "@/lib/docs";
 import { installCommands } from "@/lib/install";
 import data from "@/lib/generated/docs-data.json";
 
-import { components, pages } from "../pages";
+import { components } from "../pages";
 import { InstallSwitch } from "./install-switch";
 
 /*

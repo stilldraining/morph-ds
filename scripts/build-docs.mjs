@@ -1,10 +1,11 @@
 // Builds the data the component pages (and, later, their AI Markdown) show, from the code
 // itself, so the docs can't drift: each component's props from its own types, what it
 // installs from registry.json, and the contrast its write-up names, measured from the tokens.
-// Writes lib/generated/docs-data.json; with --check, fails if that file is out of date.
+// Writes lib/generated/docs-data.json, mcp-tools.json, cli.json and rules.json; with --check, fails if any is out of date.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
+import { execFileSync } from "node:child_process";
 import ts from "typescript";
 
 import { namespace } from "../lib/install.ts";
@@ -262,15 +263,125 @@ if (undocumented.length) {
   process.exit(1);
 }
 
-if (check) {
-  const current = existsSync(out) ? readFileSync(out, "utf8").replace(/\r\n/g, "\n") : "";
-  if (current !== json) {
-    console.error("lib/generated/docs-data.json is out of date with the components. Run: npm run docs:build");
-    process.exit(1);
+/*
+ * The MCP server's tools, for the docs' Using with AI page: read here, in Node, because the
+ * server's module (cli/mcp.mjs) reaches the registry the package carries through a file address
+ * the site's bundler can't follow. Each tool's name and the first sentence of what it tells the
+ * AI tool it does, up to its colon: what follows one is the detail a table row has no room for.
+ */
+const mcpOut = join(base, "lib/generated/mcp-tools.json");
+const { tools } = await import(pathToFileURL(join(base, "cli/mcp.mjs")).href);
+const mcpJson = JSON.stringify(tools.map((t) => ({ name: t.name, does: t.description.split(/(?<=\.)\s/)[0].replace(/: .*$/, ".") })), null, 2) + "\n";
+
+/*
+ * morph-ds itself, for the docs' CLI page: its commands and options as its own --help prints them
+ * (each row's words joined across the lines they wrap onto), the Node it needs, and the order it
+ * looks for a registry in, as registryOf in cli/registry.mjs tries them.
+ */
+const cliOut = join(base, "lib/generated/cli.json");
+const helpText = execFileSync(process.execPath, [join(base, "cli/morph-ds.mjs"), "--help"], { encoding: "utf8" }).replace(/\r\n/g, "\n");
+/** The rows of one part of the help: a row starts at two spaces, its wrapped words run on further in. */
+const rowsOf = (lines, start) =>
+  lines
+    .reduce((rows, line) => {
+      const row = start.exec(line);
+      if (row) rows.push([row[1].trim(), row[2].trim()]);
+      else if (rows.length && /^\s{6,}\S/.test(line)) rows[rows.length - 1][1] += ` ${line.trim()}`;
+      return rows;
+    }, [])
+    .map(([name, does]) => ({ name, does: `${does[0].toUpperCase()}${does.slice(1)}.` }));
+const [commandPart, optionPart] = helpText.split(/\nOptions\n/);
+const cliPackage = JSON.parse(readFileSync(join(base, "cli/package.json"), "utf8"));
+const cli = {
+  version: cliPackage.version,
+  node: cliPackage.engines?.node,
+  commands: rowsOf(commandPart.split("\n"), /^ {2}npx morph-ds (\S+(?: [<[][^\s]+)?)\s{2,}(.+)$/),
+  options: rowsOf((optionPart ?? "").split("\n"), /^ {2}(--[\w-]+(?: <\w+>)?)\s{2,}(.+)$/),
+  registryOrder: [...readFileSync(join(base, "cli/registry.mjs"), "utf8").matchAll(/return \{ template: [^,]+, from: "([^"]+)" \}/g)].map((m) => m[1]),
+};
+if (!cli.commands.length || !cli.options.length || !cli.registryOrder.length || !cli.node) {
+  console.error("Couldn't read morph-ds's commands, options, Node version or registry order for the CLI page: has the --help text or registryOf changed shape?");
+  process.exit(1);
+}
+const cliJson = JSON.stringify(cli, null, 2) + "\n";
+
+/*
+ * The rules, for the docs' Rules page: each rule's text from llms.txt, its title, reason and a line
+ * that breaks it from scripts/lib/rule-examples.mjs, and what morph-ds's own check makes of that
+ * line, run here: in a product's page (with and without the project's TypeScript) and in one of the
+ * system's own components. Its message is the fix the check gives; guideOf, the section it points to.
+ */
+const rulesOut = join(base, "lib/generated/rules.json");
+const { checkSource, durationsIn, guideOf } = await import(pathToFileURL(join(base, "cli/rules.mjs")).href);
+const { ruleExamples, ruleGroups } = await import(pathToFileURL(join(base, "scripts/lib/rule-examples.mjs")).href);
+const llms = readFileSync(join(base, "public/llms.txt"), "utf8").replace(/\r\n/g, "\n");
+const ruleList = llms.split("## Rules for agents editing these components")[1]?.split("\nAlso:")[0] ?? "";
+const ruleTexts = new Map([...ruleList.matchAll(/^(\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]]));
+const durations = durationsIn(readFileSync(join(base, "app/globals.css"), "utf8"));
+// A product page that imports the components its examples use, as an app would.
+const pageHead = [
+  `import { Button } from "@/components/ui/button";`,
+  `import { Card } from "@/components/ui/card";`,
+  `import { Icon } from "@/components/ui/icon";`,
+  `import { Kbd } from "@/components/ui/kbd";`,
+  `import { Table, TableBody } from "@/components/ui/table";`,
+  `import { Download } from "lucide-react";`,
+].join("\n");
+const ruleProblems = [];
+const rules = [...ruleTexts].map(([rule, text]) => {
+  const entry = ruleExamples[rule];
+  const group = ruleGroups.find((g) => g.rules.includes(rule));
+  if (!entry || !group) {
+    ruleProblems.push(`rule ${rule} has no ${entry ? "group" : "title, reason and example"} in scripts/lib/rule-examples.mjs`);
+    return null;
   }
-  console.log(`Docs data is up to date for ${stems.length} components.`);
+  const source = entry.example.startsWith("import ") ? `${entry.example}\nexport default function Page() {\n  return null;\n}\n` : `${pageHead}\nexport default function Page() {\n  return ${entry.example};\n}\n`;
+  const run = (strict, withTs) =>
+    checkSource(source, { file: strict ? "components/ui/example.tsx" : "app/page.tsx", durations, strict, ts: withTs ? ts : null, components: new Set(stems) }).filter((p) => p.rule === rule);
+  const [product, productWithoutTs, system] = [run(false, true), run(false, false), run(true, true)];
+  const caught = product[0] ?? system[0];
+  if (!caught) {
+    ruleProblems.push(`rule ${rule}'s example no longer breaks it, for product code or the system's own: ${entry.example}`);
+    return null;
+  }
+  const guide = guideOf(caught);
+  return {
+    rule,
+    group: group.id,
+    title: entry.title,
+    reason: entry.reason,
+    text,
+    example: entry.example,
+    fix: caught.message,
+    product: product.length > 0,
+    needsTypeScript: product.length > 0 && productWithoutTs.length === 0,
+    system: system.length > 0,
+    guide: guide && { guide: guide.guide, section: guide.section },
+  };
+});
+const unknown = Object.keys(ruleExamples).map(Number).filter((n) => !ruleTexts.has(n));
+if (unknown.length) ruleProblems.push(`scripts/lib/rule-examples.mjs has rules llms.txt doesn't: ${unknown.join(", ")}`);
+if (!ruleTexts.size || ruleProblems.length) {
+  console.error(`The Rules page can't be built:\n  ${ruleProblems.join("\n  ") || "no rules found in public/llms.txt"}`);
+  process.exit(1);
+}
+const rulesJson = JSON.stringify({ groups: ruleGroups.map(({ id, title }) => ({ id, title })), rules }, null, 2) + "\n";
+
+if (check) {
+  const stale = [
+    [out, json, "the components"],
+    [mcpOut, mcpJson, "the MCP server's tools (cli/mcp.mjs)"],
+    [cliOut, cliJson, "morph-ds's --help and registry order (cli/)"],
+    [rulesOut, rulesJson, "the rules (llms.txt, cli/rules.mjs, scripts/lib/rule-examples.mjs)"],
+  ].filter(([path, text]) => (existsSync(path) ? readFileSync(path, "utf8").replace(/\r\n/g, "\n") : "") !== text);
+  for (const [path, , what] of stale) console.error(`${relative(base, path).replaceAll("\\", "/")} is out of date with ${what}. Run: npm run docs:build`);
+  if (stale.length) process.exit(1);
+  console.log(`Docs data is up to date for ${stems.length} components, ${tools.length} MCP tools, the CLI and ${rules.length} rules.`);
 } else {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, json);
-  console.log(`Docs data built for ${stems.length} components: lib/generated/docs-data.json.`);
+  writeFileSync(mcpOut, mcpJson);
+  writeFileSync(cliOut, cliJson);
+  writeFileSync(rulesOut, rulesJson);
+  console.log(`Docs data built for ${stems.length} components: lib/generated/docs-data.json, and ${tools.length} MCP tools: lib/generated/mcp-tools.json, the CLI: lib/generated/cli.json, and ${rules.length} rules: lib/generated/rules.json.`);
 }

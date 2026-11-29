@@ -39,7 +39,7 @@ const cases = [
       const dock = t.qa('#preview [role=toolbar][aria-label="Configure the sidebar"]').find((d) => t.rect(d).width > 0);
       const chosen = () => t.q('[role=radio][aria-checked="true"]', dock)?.textContent.trim();
       const nav = t.q('nav[aria-label="Acme"]', stage);
-      const page = t.q('nav[aria-label="Library"]');
+      const page = t.q('nav[aria-label="Docs"]');
       const pageWidth = t.rect(page).width;
       nav.scrollIntoView({ block: "center", behavior: "instant" });
       await t.wait(200);
@@ -63,7 +63,7 @@ const cases = [
     path,
     run: async (t) => {
       const nav = t.q('#preview nav[aria-label="Acme"]');
-      const page = t.q('nav[aria-label="Library"]');
+      const page = t.q('nav[aria-label="Docs"]');
       document.activeElement?.blur();
       document.body.focus();
       await t.press("b", { ctrl: true });

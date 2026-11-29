@@ -1,0 +1,22 @@
+[
+  {
+    "name": "find_components",
+    "does": "Search the design system by job or name."
+  },
+  {
+    "name": "get_guides",
+    "does": "The guides for components or recipes, by name."
+  },
+  {
+    "name": "add_command",
+    "does": "The command that adds components to this project, with its package manager, ready to run."
+  },
+  {
+    "name": "check",
+    "does": "Checks the project's own code against the design system's rules, as `morph-ds check --json` does."
+  },
+  {
+    "name": "project_info",
+    "does": "The project as morph-ds sees it, as `morph-ds info --json` gives it."
+  }
+]

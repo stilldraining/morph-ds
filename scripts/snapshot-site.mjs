@@ -17,19 +17,13 @@ const out = join(root, "site");
 const port = 4400;
 const origin = `http://127.0.0.1:${port}`;
 
-// The pages to save, by address: every component with a page (app/components/pages.ts), each
-// written as <name>.html at the top of site/. --first <name> makes the index frame that one.
-// A name may be bare (button) or quoted ("button-group").
-const pageNames = [
-  ...(/export const pages[^{]*\{([^}]*)\}/.exec(readFileSync(join(root, "app/components/pages.ts"), "utf8"))?.[1] ?? "").matchAll(/^\s*"?([\w-]+)"?:/gm),
+// The component pages to save: every component with a page (app/(docs)/components/pages.ts).
+// A name may be bare (button) or quoted ("button-group"). The Docs pages are found once the
+// site is running (below), from its sidebar, which lists the ones that are built.
+const componentNames = [
+  ...(/export const pages[^{]*\{([^}]*)\}/.exec(readFileSync(join(root, "app/(docs)/components/pages.ts"), "utf8"))?.[1] ?? "").matchAll(/^\s*"?([\w-]+)"?:/gm),
 ].map((m) => m[1]);
-if (!pageNames.length) throw new Error("Can't read the pages from app/components/pages.ts.");
-const asked = process.argv[process.argv.indexOf("--first") + 1];
-if (process.argv.includes("--first") && !pageNames.includes(asked)) throw new Error(`No page named ${asked}; there are ${pageNames.join(", ")}.`);
-const ordered = process.argv.includes("--first") ? [asked, ...pageNames.filter((n) => n !== asked)] : pageNames;
-const pages = Object.fromEntries(ordered.map((name) => [name, `/components/${name}`]));
-// Links between saved pages point at the saved files instead of the app's addresses.
-const links = Object.entries(pages).map(([name, address]) => [address, `${name}.html`]);
+if (!componentNames.length) throw new Error("Can't read the pages from app/(docs)/components/pages.ts.");
 
 // Something already answering here would be saved instead of this build.
 try {
@@ -51,6 +45,24 @@ for (let i = 0; ; i++) {
   if (i > 100) throw new Error("next start didn't answer");
   await wait(200);
 }
+
+// Every page is written as <name>.html at the top of site/: a component page by its name
+// (button.html), a Docs page by its address under /docs, and Introduction (/docs) as
+// introduction.html. --first <name> makes the index frame that one.
+const docsAddresses = [...new Set([...(await (await fetch(`${origin}/docs`)).text()).matchAll(/href="(\/docs(?:\/[\w-]+)?)"/g)].map((m) => m[1]))];
+if (!docsAddresses.includes("/docs")) throw new Error("The /docs page's sidebar doesn't link to /docs, so the Docs pages can't be found.");
+const docsNames = docsAddresses.map((address) => [address === "/docs" ? "introduction" : address.slice("/docs/".length), address]);
+const clash = docsNames.find(([name]) => componentNames.includes(name));
+if (clash) throw new Error(`The Docs page ${clash[1]} and a component page would both be saved as ${clash[0]}.html.`);
+const all = [...docsNames, ...componentNames.map((name) => [name, `/components/${name}`])];
+const asked = process.argv[process.argv.indexOf("--first") + 1];
+if (process.argv.includes("--first") && !all.some(([name]) => name === asked)) throw new Error(`No page named ${asked}; there are ${all.map(([n]) => n).join(", ")}.`);
+const pages = Object.fromEntries(process.argv.includes("--first") ? [all.find(([n]) => n === asked), ...all.filter(([n]) => n !== asked)] : all);
+// Links between saved pages point at the saved files instead of the app's addresses.
+const links = Object.entries(pages).map(([name, address]) => [address, `${name}.html`]);
+// The Markdown the pages open (View as Markdown): component guides and Docs pages, saved
+// beside the pages at the same paths and linked relatively, so the link works in the copy.
+const markdownPattern = /["'](\/(?:guides|docs\/md)\/[\w-]+\.md)(?=["'#\\])/g;
 
 // Emptied rather than removed: on Windows a folder something has open can't be deleted.
 mkdirSync(out, { recursive: true });
@@ -105,6 +117,10 @@ for (const [name, address] of Object.entries(pages)) {
   if (!res.ok) throw new Error(`${address}: ${res.status}`);
   let html = await res.text();
   for (const asset of new Set(html.match(assetPattern) ?? [])) await save(asset);
+  for (const [, file] of html.matchAll(markdownPattern)) {
+    await save(file);
+    if (!links.some(([from]) => from === file)) links.push([file, file.slice(1)]);
+  }
   html = html.replaceAll("/_next/static/", `${folder}/static/`);
   // In tags and in React's data alike, so a link works however Next follows it.
   for (const [from, to] of links) html = html.replace(new RegExp(`(["'])${from.replaceAll(".", "\\.")}(?=[#"'\\\\])`, "g"), `$1${to}`);
