@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "evals/**",
     // The component pages saved for review (npm run site:snapshot): generated bundles.
     "site/**",
+    // Other sessions' worktrees (.claude/worktrees): whole copies of the repo, checked in their own folder.
+    ".claude/**",
   ]),
 ]);
 
