@@ -114,3 +114,7 @@ Two NotebookLM reports: a blueprint for the component set and registry, and the 
 - The spec's input boundaries are about 1.1:1 against their container. Here inputs use `line-strong`, at least 3:1, so they are findable by their edge alone.
 - The registry theme writes `:root` custom properties and a `[data-theme="violet-tint"]` rule, so it is meant for a project that adopts the dark system outright. It is not a drop-in addition to a light theme.
 - `classes:check` needs a production build first, so it is not part of `npm run check`. It covers token classes only; a typo in an ordinary Tailwind utility is still dropped without an error.
+
+## Licence
+
+MIT, see [`LICENSE`](LICENSE).
