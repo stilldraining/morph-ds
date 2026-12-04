@@ -22,16 +22,68 @@
 
 # misc
 .DS_Store
-*.pem
+Thumbs.db
+desktop.ini
 
-# debug
+# keys, certificates and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+secrets.*
+.npmrc
+.netrc
+
+# debug and logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
+logs/
 
 # env files (can opt-in for committing if needed)
 .env*
+
+# editor and AI-tool local settings
+.claude/settings.local.json
+.claude/worktrees/
+.vscode/
+.idea/
+
+# recordings, models and downloads
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.mp3
+*.wav
+*.m4a
+*.onnx
+*.gguf
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+*.dmg
+*.exe
+*.msi
+downloads/
 
 # vercel
 .vercel
