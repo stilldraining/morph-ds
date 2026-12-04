@@ -16,6 +16,17 @@ This repository is a design system that lives in code. It produces user interfac
 - **Motion is part of the system's DNA.** Every component is designed with its motion: alone, and in relation to what is around it. Motion is never an afterthought: decide what moves, with which role, and what reduced motion leaves while the component is being designed, before it is built. A component without its motion decided is not done.
 - **Prove, don't assume.** Run the checks, build it, look at it, and say plainly what was and was not verified.
 
+## Working in branches
+
+`main` is the version the owner is happy with. Work happens on a branch made from it: if the owner likes the result, it is merged; if not, it is dropped and `main` stays. Several branches can exist side by side.
+
+- **Names:** asteroids in order of discovery, never reused: ceres, pallas, juno, vesta, astraea, hebe, iris, flora, metis, hygiea, parthenope, victoria, egeria, irene, eunomia… Check `git branch -a` and use the next unused one.
+- **Start one:** `git switch -c <name> main`. After its first commit, `git push -u origin <name>` and open a draft pull request with `gh pr create --base main --head <name> --draft`. Bind it with the app's PR tools so its status shows in the session.
+- **Push a branch's new work only when the owner asks.**
+- **`main` on GitHub changes only by merging a pull request:** `gh pr ready`, then `gh pr merge --merge`. Never auto-merge. Then bring local `main` up with `git switch main && git merge --ff-only origin/main`.
+- **Drop one:** close its pull request. Delete the branch only with the owner's yes, after saying what goes with it.
+- **Other Claude sessions** save onto whichever branch the main folder has checked out. Only the main session starts, switches or merges branches. Before it does, it checks that no session is mid-save, then tells the other sessions.
+
 ## Principles
 
 - **Two tiers everywhere: a box and a menu.** Primitives hold every raw value; semantic tokens and roles are the named choices. The system's components use the menu only; product UI may also use the box; nobody uses made-up values.
