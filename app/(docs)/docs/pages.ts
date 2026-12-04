@@ -13,8 +13,16 @@ import { usingWithAi } from "./pages/using-with-ai";
  */
 export const docsPages = (facts: DocFacts): DocPage[] => [introduction(facts), installation(facts), usingWithAi(facts), cli(facts), rulesPage(facts)];
 
-/** What the sidebar needs of a page: no facts, so it can travel to the client. */
-export type DocsNavItem = { title: string; href: string; sections: { id: string; label: string }[] };
+/**
+ * What the sidebar needs of a page, made on the server for both its groups. `id` is the page's
+ * address without its leading slash: the sidebar finds the current page by it, because the
+ * snapshot (scripts/snapshot-site.mjs) rewrites every address in a saved page to the saved
+ * file (/docs/cli to cli.html) and leaves the id alone.
+ */
+export type NavItem = { id: string; title: string; href: string; sections: { id: string; label: string }[] };
 
-export const docsNav = (facts: DocFacts): DocsNavItem[] =>
-  docsPages(facts).map((p) => ({ title: p.title, href: hrefOf(p), sections: p.sections.map((s) => ({ id: s.id, label: s.title })) }));
+export const docsNav = (facts: DocFacts): NavItem[] =>
+  docsPages(facts).map((p) => {
+    const href = hrefOf(p);
+    return { id: href.slice(1), title: p.title, href, sections: p.sections.map((s) => ({ id: s.id, label: s.title })) };
+  });

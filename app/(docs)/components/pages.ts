@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "@/lib/docs";
+import type { NavItem } from "../docs/pages";
 import { fieldDocs } from "@/components/ui/field.docs";
 import { breadcrumbDocs } from "@/components/ui/breadcrumb.docs";
 import { buttonDocs } from "@/components/ui/button.docs";
@@ -64,6 +65,15 @@ export const components: { name: string; slug: string }[] = [
   { name: "Code", slug: "code" },
   { name: "Sidebar", slug: "sidebar" },
 ];
+
+/** The sidebar's Components group, made on the server like the Docs group (see NavItem). */
+export const componentsNav = (): NavItem[] =>
+  components.map((c) => ({
+    id: `components/${c.slug}`,
+    title: c.name,
+    href: `/components/${c.slug}`,
+    sections: pages[c.slug] ? sectionsOf(pages[c.slug]).map((s) => ({ id: s.id, label: s.label })) : [],
+  }));
 
 /** The sections every component page has, in order; the sidebar lists them under the current page. */
 export const sections = [
