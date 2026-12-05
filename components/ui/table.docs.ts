@@ -54,27 +54,27 @@ export const tableDocs: ComponentDocs = {
           {
             value: "none",
             label: "Never",
-            explain: "No stack: in a space under 480px it keeps its columns and scrolls sideways inside its frame, never the page.",
+            explain: "In a narrow space, the table keeps its columns and scrolls sideways inside its frame.",
           },
           {
             value: "form",
             label: "Below form",
             short: "Form",
             explain:
-              'stack="form": in a space under 480px each row becomes a block. Its name leads, facts sit beside their column, the description reads below.',
+              "In a narrow space, each row becomes a block that reads top to bottom.",
           },
           {
             value: "4xl",
             label: "Below 4xl",
             short: "4XL",
-            explain: 'stack="4xl": stacks under 896px, for a long prose column. This stage is narrower than that, so it\'s stacked already.',
+            explain: "Turns rows into blocks at a wider size, for a long text column. This stage is narrow enough that it already has.",
           },
         ],
       },
     ],
     start: { stack: "form" },
     tools: {
-      narrow: "A 320px space, as in a side panel: the table stacks or scrolls by its own width, not the screen's. The code doesn't change.",
+      narrow: "In a narrow space, such as a side panel, the table stacks or scrolls by itself.",
     },
   },
   usage:

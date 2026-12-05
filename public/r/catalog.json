@@ -145,9 +145,14 @@
         "turn a setting on or off as a toggle",
         "go to a page from something that looks like a button"
       ],
-      "version": "0.1.0",
-      "stamp": "a5b9afac",
+      "version": "0.1.1",
+      "stamp": "28ec7987",
       "changes": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-05",
+          "note": "Under reduced motion a press changes colour only, with no shrink. The spinner's wait and hold are timing roles."
+        },
         {
           "version": "0.1.0",
           "date": "2026-11-06",
@@ -532,9 +537,14 @@
         "show a file with its changed lines marked",
         "show the code under a preview"
       ],
-      "version": "0.2.0",
+      "version": "0.2.1",
       "stamp": "a18b327d",
       "changes": [
+        {
+          "version": "0.2.1",
+          "date": "2026-12-05",
+          "note": "Show all and View code open at once: what opened them fades where it was, focus moves to copy straight away, and the fade at the foot shortens to nothing as the code grows instead of snapping off at the end."
+        },
         {
           "version": "0.2.0",
           "date": "2026-11-19",
@@ -741,9 +751,19 @@
         "choose one of several options from a button",
         "hold a row's actions in a list or table"
       ],
-      "version": "0.1.0",
-      "stamp": "d213d11c",
+      "version": "0.2.0",
+      "stamp": "7a2d5c92",
       "changes": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-05",
+          "note": "Moves on the reveal role in CSS, which Base UI's own marks switch, instead of code of its own. It fades out whatever closes it, Esc and a click outside included."
+        },
+        {
+          "version": "0.1.1",
+          "date": "2026-12-04",
+          "note": "Items stay 32px on touch screens instead of growing to 44px, as shadcn's do; the whole row is the tap area."
+        },
         {
           "version": "0.1.0",
           "date": "2026-11-06",
@@ -831,9 +851,14 @@
         "give a control a hint",
         "check a field and show what's wrong"
       ],
-      "version": "0.1.0",
-      "stamp": "412813e4",
+      "version": "0.1.1",
+      "stamp": "feab40ad",
       "changes": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-05",
+          "note": "The error's space and words are ordered by Motion itself (AnimatePresence and its variants), not by code waiting for each animation to end: the same motion, and an error that comes back as it leaves turns around."
+        },
         {
           "version": "0.1.0",
           "date": "2026-11-06",
@@ -1051,9 +1076,14 @@
         "let people pick their package manager",
         "show a setup command for every package manager"
       ],
-      "version": "0.1.0",
+      "version": "0.1.1",
       "stamp": "9f36e7fb",
       "changes": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-05",
+          "note": "A switch crossfades the old command into the new one in place, so the card never changes height and the pill no longer dips below its row."
+        },
         {
           "version": "0.1.0",
           "date": "2026-11-19",
@@ -1295,9 +1325,14 @@
         "show filters or settings",
         "show an item's full details"
       ],
-      "version": "0.1.0",
-      "stamp": "62eb4eab",
+      "version": "0.2.0",
+      "stamp": "a1b7f9b2",
       "changes": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-05",
+          "note": "Moves on the sheet and scrim roles in CSS, which Base UI switches, as shadcn's Base UI parts do; on phones it's Base UI's Drawer, swiped down from its handle and closing past half its height or on a flick. The scrim clears with the sheet, and the page no longer shifts as it opens."
+        },
         {
           "version": "0.1.0",
           "date": "2026-11-06",
@@ -1384,9 +1419,19 @@
         "move between the app's main places",
         "show where you are in the app"
       ],
-      "version": "0.1.1",
-      "stamp": "b0b9bc3b",
+      "version": "0.2.1",
+      "stamp": "0cd03471",
       "changes": [
+        {
+          "version": "0.2.1",
+          "date": "2026-12-05",
+          "note": "Its width, the content's slide and the fill's wait run on motion values, so they can't drift apart, and a reversal starts from where it is. The fill waits until the sidebar has arrived, and under reduced motion labels never show in the rail."
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-12-04",
+          "note": "Pages under a place are taken out until they're designed: SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton and SidebarMenuItem's defaultOpen are gone. A controlled open now counts on tablets as on laptops. Hiding slides the content out with the edge instead of fading it, and the current page's fill crossfades instead of travelling. The footer's line shows only while places are hidden under it. Places stay 32px on touch screens instead of growing to 44px."
+        },
         {
           "version": "0.1.1",
           "date": "2026-11-20",
@@ -1658,9 +1703,14 @@
         "offer Undo after an action",
         "report something that went wrong in the background"
       ],
-      "version": "0.1.0",
-      "stamp": "2816a633",
+      "version": "0.1.1",
+      "stamp": "c5733b90",
       "changes": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-05",
+          "note": "A toast tells its arrival from a later move by its place, not by waiting for its entrance to end, so one moved mid-entrance turns smoothly toward its new place. When a sheet that pushed the stack aside closes, its toasts stay where they were seen until they've gone, rather than jumping back to the corner, and the stack no longer shifts as the sheet lets the page scroll again."
+        },
         {
           "version": "0.1.0",
           "date": "2026-11-06",
@@ -1745,9 +1795,14 @@
         "name an icon-only button",
         "show a control's shortcut"
       ],
-      "version": "0.1.0",
-      "stamp": "40bba580",
+      "version": "0.2.0",
+      "stamp": "2dda0162",
       "changes": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-05",
+          "note": "Moves on the reveal role in CSS, which Base UI's own marks switch (shadcn's Base UI way), instead of code of its own: the same entrance, exit and hand-over between neighbours."
+        },
         {
           "version": "0.1.0",
           "date": "2026-11-06",

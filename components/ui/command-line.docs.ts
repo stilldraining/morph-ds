@@ -21,9 +21,9 @@ export const commandLineDocs: ComponentDocs = {
   motion: {
     feeling: "Still: only copy answers.",
     moves: [
-      { part: "copy icon", trigger: "copying", change: "crossfades to a tick, and back after two seconds", role: "fade" },
-      { part: "toast", trigger: "copying, with copiedNote", change: "the Toast arrives, saying where to paste it", role: "Toast's" },
-      { part: "hint", trigger: "hovering or focusing the command", change: "the Tooltip's own entrance and timing", role: "Tooltip's" },
+      { part: "copy icon", trigger: "copying", change: "crossfades to a tick, and back after two seconds", role: "fade", audit: "copy" },
+      { part: "toast", trigger: "copying, with copiedNote", change: "the Toast arrives, saying where to paste it", role: "Toast's", audit: "copy" },
+      { part: "hint", trigger: "hovering or focusing the command", change: "the Tooltip's own entrance and timing", role: "Tooltip's", audit: "point at the command: its hint" },
     ],
     reduced: "The crossfade stays; the hint follows the Tooltip's own reduced motion.",
     donts: ["Don't animate the command when it follows a new package manager: it simply reads the new one."],
@@ -49,16 +49,16 @@ export const commandLineDocs: ComponentDocs = {
         key: "label",
         name: "Label",
         options: [
-          { value: "none", label: "None", explain: 'The command alone after "$". Point at it for its hint; copy copies the command.' },
-          { value: "install", label: "Install", explain: 'label="Install": a word before the command, in tertiary text. It isn\'t copied.' },
+          { value: "none", label: "None", explain: "Just the command. Point at it to see a hint; the copy button copies the command." },
+          { value: "install", label: "Install", explain: "A word before the command says what it's for. Only the command is copied." },
         ],
       },
     ],
     start: { label: "none" },
     tools: {
-      slow: "Quarter speed. Copy: the icon crossfades to a tick and back.",
-      reduced: "For people who ask for less movement: the crossfade stays.",
-      taps: "Copy has a 44px tap area.",
+      slow: "Motion at quarter speed. Press copy to watch the icon turn into a tick and back.",
+      reduced: "For people who ask for less movement: the copy icon still fades.",
+      taps: "The copy button is easy to tap, at least 44px.",
     },
   },
   related: [

@@ -132,7 +132,7 @@ const cases = [
         const end = performance.now() + ms;
         while (performance.now() < end) {
           await t.frame();
-          out.push({ h: t.rect(space()).height, o: words() ? t.look(words()).opacity : null, y: words() ? t.rect(words()).top - t.rect(t.input("name").closest(".field-frame")).bottom : null });
+          out.push({ h: space() ? t.rect(space()).height : 0, o: words() ? t.look(words()).opacity : null, y: words() ? t.rect(words()).top - t.rect(t.input("name").closest(".field-frame")).bottom : null });
         }
         return out;
       };
@@ -168,7 +168,7 @@ const cases = [
       t.input("company").focus();
       await t.frame();
       await t.frame();
-      t.check("the space is open at once", t.near(t.rect(space()).height, 28), t.rect(space()).height);
+      t.check("the space is open at once", !!space() && t.near(t.rect(space()).height, 28), space() && t.rect(space()).height);
       await t.wait(400);
       t.check("the words end where they rest, not moved", words() && t.look(words()).y === 0 && t.look(words()).opacity === 1, words() && t.look(words()));
       await t.fill("name", "Ada");
@@ -176,7 +176,7 @@ const cases = [
       const end = performance.now() + 300;
       while (performance.now() < end) {
         await t.frame();
-        frames.push({ h: t.rect(space()).height, o: words() ? t.look(words()).opacity : null });
+        frames.push({ h: space() ? t.rect(space()).height : 0, o: words() ? t.look(words()).opacity : null });
       }
       t.check("the space holds while the words fade", frames.filter((f) => f.o !== null && f.o > 0.05).every((f) => t.near(f.h, 28)), frames.slice(0, 6));
       t.check("then it closes", t.near(frames[frames.length - 1].h, 0), frames[frames.length - 1]);

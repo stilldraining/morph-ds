@@ -19,8 +19,8 @@ export const cardDocs: ComponentDocs = {
   motion: {
     feeling: "Quiet. A link card brightens under the pointer; nothing moves.",
     moves: [
-      { part: "fill", trigger: "hover (link card)", change: "lift to lift-hover", role: "state" },
-      { part: "fill", trigger: "press (link card)", change: "to lift-pressed", role: "state" },
+      { part: "fill", trigger: "hover (link card)", change: "lift to lift-hover", role: "state", audit: "point at it" },
+      { part: "fill", trigger: "press (link card)", change: "to lift-pressed", role: "state", audit: "press and release" },
     ],
     reduced: "The same: only colour changes, so nothing is removed.",
     donts: ["Don't shrink a link card when pressed: pressing is for things that act as buttons."],
@@ -65,19 +65,19 @@ export const cardDocs: ComponentDocs = {
           {
             value: "rest",
             label: "Rest",
-            explain: "A link card, live: point at it, press it, or tab to it. At rest it looks just like a plain card, which has no states.",
+            explain: "This card is a link. Try it: point at it, press it, or tab to it. A card that isn't a link looks the same but doesn't react.",
           },
-          { value: "hover", label: "Hover", explain: "The fill steps up one. Nothing moves." },
-          { value: "pressed", label: "Pressed", explain: "Up one more step, colour only: a card never shrinks." },
-          { value: "focus", label: "Focus", explain: "A 2px ring, shown when it's reached from the keyboard." },
+          { value: "hover", label: "Hover", explain: "Pointing at it makes it a little brighter. Nothing moves." },
+          { value: "pressed", label: "Pressed", explain: "Pressing makes it brighter still. It doesn't shrink." },
+          { value: "focus", label: "Focus", explain: "An outline shows when you reach it with the keyboard." },
         ],
       },
     ],
     start: { state: "rest" },
     tools: {
-      slow: "Quarter speed. Point at the card and press it: the fill steps up in 150ms, and nothing moves.",
-      reduced: "For people who ask for less movement. Nothing changes: a card only changes colour.",
-      taps: "The whole card is the tap area.",
+      slow: "Motion at quarter speed. Point at the card and press it to watch it brighten.",
+      reduced: "For people who ask for less movement. Nothing changes here: the card only changes colour.",
+      taps: "The whole card can be tapped.",
     },
   },
   examples: [

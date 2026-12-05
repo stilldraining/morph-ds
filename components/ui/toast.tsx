@@ -1,4 +1,4 @@
-// morph-ds toast 2816a633. Its guide is toast.md, beside this file: read it before using or changing this component.
+// morph-ds toast c5733b90. Its guide is toast.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
@@ -40,6 +40,12 @@ const manager = Base.createToastManager();
 
 /** Toasts carried off by a swipe, so they leave sideways rather than drifting. */
 const swiped = new Set<string>();
+/**
+ * Toasts already on screen. While a sheet is open the stack renders inside its layer, and back on the
+ * page once it closes, which builds each toast afresh: one already here stays put rather than
+ * arriving again.
+ */
+const arrived = new Set<string>();
 
 const add = (kind: ToastKind, title: string, { description, action }: ToastOptions = {}) => {
   const id: string = manager.add<ToastData>({
@@ -51,7 +57,10 @@ const add = (kind: ToastKind, title: string, { description, action }: ToastOptio
     // Errors are read out at once; the rest wait for a pause.
     priority: kind === "error" ? "high" : "low",
     data: { kind, action },
-    onRemove: () => swiped.delete(id),
+    onRemove: () => {
+      swiped.delete(id);
+      arrived.delete(id);
+    },
   });
   return id;
 };
@@ -165,8 +174,13 @@ function Stack({ label }: { label: string }) {
   const viewport = React.useRef<HTMLDivElement>(null);
   const [heights, setHeights] = React.useState<Record<string, number>>({});
   const modal = useTopModal();
+  // The edge it keeps clear of: an open sheet's. When the sheet goes, its toasts stay where they were
+  // seen until the stack is empty (the owner's call, 2026-12-05), rather than jumping back to the corner.
+  const [clearOf, setClearOf] = React.useState(modal?.edge ?? null);
+  if (modal && clearOf !== modal.edge) setClearOf(modal.edge);
+  if (!modal && clearOf && toasts.length === 0) setClearOf(null);
   /** Above a bottom sheet the stack sits at the top and grows downwards. */
-  const atTop = modal?.edge === "bottom";
+  const atTop = clearOf === "bottom";
 
   // F8, as the system documents (Base UI's own key is F6): focus moves to the newest toast,
   // remembering where it was.
@@ -218,10 +232,12 @@ function Stack({ label }: { label: string }) {
     // While a sheet is open the page behind it is blocked, so the stack renders inside the sheet's layer.
     <Base.Portal container={modal?.element}>
       <div
+        // While a sheet locks the page's scroll, the scrollbar's space stays the stack's, so it doesn't shift as the lock lets go.
+        style={{ marginRight: "var(--scroll-lock-gap, 0px)" }}
         className={cn(
           "pointer-events-none fixed inset-x-0 z-toast flex px-gutter",
           atTop ? "top-0 justify-center pt-4" : "bottom-0 pb-gutter",
-          !atTop && (modal?.edge === "right" ? "justify-start" : "justify-end"),
+          !atTop && (clearOf === "right" ? "justify-start" : "justify-end"),
         )}
       >
         <Base.Viewport
@@ -266,13 +282,21 @@ function ToastItem({ toast: t, slot, atTop, onHeight, refocus }: ToastItemProps)
   React.useLayoutEffect(() => {
     if (leaving && item.current?.contains(document.activeElement)) refocus(id);
   }, [leaving, id, refocus]);
-  const [arrived, setArrived] = React.useState(false);
 
   // A leaving toast keeps the last place it had.
   const key = slot ? `${slot.y}|${slot.scale}|${slot.height}|${slot.shown}|${slot.content}` : null;
   const [kept, setKept] = React.useState({ key, slot });
   if (slot && key !== kept.key) setKept({ key, slot });
   const s = slot ?? kept.slot ?? { y: 0, scale: 1, height: undefined, shown: true, content: true };
+  // Its first place is where it arrives, on the notify role; any later move (a newer toast arriving,
+  // the stack fanning out) is the layout role. Moved mid-entrance, it turns toward the new place.
+  // Once moved it stays moved: a stack that fans out and folds back lands it on its first place again.
+  const [first] = React.useState(key);
+  const [movedOnce, setMovedOnce] = React.useState(false);
+  if (!movedOnce && key !== first) setMovedOnce(true);
+  const moved = movedOnce || key !== first;
+  const [again] = React.useState(() => arrived.has(id));
+  React.useEffect(() => void arrived.add(id), [id]);
 
   // Its natural height, measured from the content, which the deck never squeezes.
   React.useLayoutEffect(() => {
@@ -291,7 +315,7 @@ function ToastItem({ toast: t, slot, atTop, onHeight, refocus }: ToastItemProps)
   const sized = s.height !== undefined && !reduce ? { height: s.height } : {};
   const target = leaving
     ? { ...faded, ...(leaving === "swipe" ? { x: "100%" } : { y: s.y + Number(drift) }), transition: leaveTransition }
-    : { opacity: s.shown ? 1 : 0, y: s.y, scale: s.scale, ...sized, transition: arrived ? { default: motionRole.layout, opacity: motionRole.fade } : notify.animate.transition };
+    : { opacity: s.shown ? 1 : 0, y: s.y, scale: s.scale, ...sized, transition: moved ? { default: motionRole.layout, opacity: motionRole.fade } : notify.animate.transition };
 
   return (
     <Base.Root
@@ -307,9 +331,8 @@ function ToastItem({ toast: t, slot, atTop, onHeight, refocus }: ToastItemProps)
       className={cn("absolute inset-x-0 focus-ring", atTop ? "top-0 origin-bottom" : "bottom-0 origin-top", surface)}
       render={
         <motion.div
-          initial={notify.initial}
+          initial={again ? false : notify.initial}
           animate={target}
-          onAnimationComplete={() => !leaving && setArrived(true)}
           drag={leaving ? false : "x"}
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={{ left: 0.2, right: 1 }}

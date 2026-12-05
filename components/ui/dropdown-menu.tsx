@@ -1,14 +1,14 @@
-// morph-ds dropdown-menu d213d11c. Its guide is dropdown-menu.md, beside this file: read it before using or changing this component.
+// morph-ds dropdown-menu 7a2d5c92. Its guide is dropdown-menu.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
 import { Menu } from "@base-ui/react/menu";
+import { useReducedMotionConfig } from "motion/react";
 import { Check, ChevronRight } from "lucide-react";
-import { animate, useReducedMotionConfig } from "motion/react";
 
-import { lengthOf, sideOf } from "@/lib/anchor";
+import { lengthOf } from "@/lib/anchor";
 import { cn } from "@/lib/cn";
-import { motionRole, timing, type Side } from "@/lib/motion";
+import { timing, type Side } from "@/lib/motion";
 import { useTopModal } from "@/lib/overlays";
 import { Icon, type IconElement } from "@/components/ui/icon";
 import { Kbd, type KeyName } from "@/components/ui/kbd";
@@ -51,14 +51,6 @@ const use = <T,>(context: React.Context<T | null>, part: string) => {
   return value;
 };
 
-/**
- * Closing waits for the exit animation: Base UI keeps a closing level on screen until
- * Surface calls unmount, so the reveal fade plays every time, whatever closed it.
- */
-const holdForExit = (open: boolean, details: Menu.Root.ChangeEventDetails) => {
-  if (!open) details.preventUnmountOnClose();
-};
-
 /* ---------- The menu ---------- */
 
 export type DropdownMenuProps = {
@@ -91,15 +83,7 @@ export function DropdownMenu({ children, open: controlled, defaultOpen = false, 
   );
   const value = React.useMemo(() => ({ open, actions, close: () => actions.current?.close() }), [open]);
   return (
-    <Menu.Root
-      open={open}
-      modal={false}
-      actionsRef={actions}
-      onOpenChange={(next, details) => {
-        holdForExit(next, details);
-        setOpen(next);
-      }}
-    >
+    <Menu.Root open={open} modal={false} actionsRef={actions} onOpenChange={setOpen}>
       <Root.Provider value={value}>{children}</Root.Provider>
     </Menu.Root>
   );
@@ -133,7 +117,7 @@ export function DropdownMenuPreview({ children, className }: { children: React.R
   );
 }
 
-type SurfaceProps = LevelValue & {
+type SurfaceProps = {
   side: Side;
   align: "start" | "end";
   submenu?: boolean;
@@ -144,50 +128,15 @@ type SurfaceProps = LevelValue & {
 /**
  * One level of the menu: bg-surface-4, a hairline, shadow-level-4 and rounded-card, with
  * a 6px inset around its rounded-control items. It opens on the reveal role from the side
- * it lands on, even after a flip, growing from its trigger, and closes with the reveal fade.
- * Inside an open sheet it renders into the sheet's layer, so it counts as part of the sheet.
+ * it lands on, even after a flip, growing from its trigger, and closes with the reveal fade:
+ * the reveal role in CSS (app/globals.css), switched by Base UI's own marks, which also keep a
+ * closing level on screen until its fade ends, whatever closed it. Inside an open sheet it renders into the sheet's layer, so it counts as part of the sheet.
  */
-function Surface({ open, actions, side, align, submenu = false, className, children }: SurfaceProps) {
-  // Base UI mounts the popup a moment after this renders (its portal comes first), so the
-  // motion follows the element itself, not this component.
-  const [popup, setPopup] = React.useState<HTMLDivElement | null>(null);
-  const reduce = useReducedMotionConfig();
-  const run = React.useRef(0);
+function Surface({ side, align, submenu = false, className, children }: SurfaceProps) {
   const sub = React.useContext(Sub);
   const modal = useTopModal();
-
-  React.useLayoutEffect(() => {
-    if (!popup) return;
-    const current = ++run.current;
-    if (!open) {
-      const { transition: leave, ...to } = motionRole.reveal(sideOf(popup, "bottom")).exit;
-      animate(popup, to, leave).then(() => {
-        if (current === run.current) actions.current?.unmount();
-      });
-      return;
-    }
-    // Base UI keeps the popup hidden until it's placed; the entrance waits for that, so it
-    // knows the side it landed on.
-    popup.style.opacity = "0";
-    let frame = requestAnimationFrame(function start() {
-      const positioner = popup.parentElement;
-      if (positioner && getComputedStyle(positioner).opacity === "0") {
-        frame = requestAnimationFrame(start);
-        return;
-      }
-      const reveal = motionRole.reveal(sideOf(popup, "bottom"));
-      const { transition: enter, ...to } = reveal.animate;
-      if (reduce) {
-        // Reduced motion: it fades in where it will rest.
-        animate(popup, { x: 0, y: 0, scale: 1 }, enter).complete();
-        animate(popup, { opacity: [0, 1] }, enter);
-      } else {
-        const from = reveal.initial as Record<string, unknown>;
-        animate(popup, Object.fromEntries(Object.entries(to).map(([key, value]) => [key, [from[key] ?? value, value]])), enter);
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [open, popup, actions, reduce]);
+  // Reduced motion as Motion has it (the device's, or MotionRoot's in-app setting): the popup's CSS role reads it from data-reduce.
+  const reduce = useReducedMotionConfig();
 
   // A submenu rises by its menu's inset, so its first item sits level with the item that
   // opened it, and stands --submenu-gap clear of the menu.
@@ -205,14 +154,7 @@ function Surface({ open, actions, side, align, submenu = false, className, child
         alignOffset={submenu ? () => -inset() : 0}
         className="z-popover outline-none"
       >
-        <Menu.Popup
-          ref={setPopup}
-          // The entrance grows from the trigger's middle, on the side the menu landed.
-          style={{ transformOrigin: "var(--transform-origin)" }}
-          className={cn(surface, className)}
-        >
-          {children}
-        </Menu.Popup>
+        <Menu.Popup data-reduce={reduce || undefined} className={cn(surface, "motion-reveal", className)}>{children}</Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>
   );
@@ -229,9 +171,8 @@ export type DropdownMenuContentProps = {
 
 /** The menu itself. Clicking outside, Esc or Tab closes it; choosing an item closes it and returns focus to the trigger. */
 export function DropdownMenuContent({ children, side = "bottom", align = "start", className }: DropdownMenuContentProps) {
-  const { open, actions } = use(Root, "DropdownMenuContent");
   return (
-    <Surface open={open} actions={actions} side={side} align={align} className={className}>
+    <Surface side={side} align={align} className={className}>
       {children}
     </Surface>
   );
@@ -604,14 +545,7 @@ function LiveSub({ children }: { children: React.ReactNode }) {
     [open],
   );
   return (
-    <Menu.SubmenuRoot
-      open={open}
-      actionsRef={actions}
-      onOpenChange={(next, details) => {
-        holdForExit(next, details);
-        setOpen(next);
-      }}
-    >
+    <Menu.SubmenuRoot open={open} actionsRef={actions} onOpenChange={setOpen}>
       <Sub.Provider value={value}>{children}</Sub.Provider>
     </Menu.SubmenuRoot>
   );
@@ -658,10 +592,9 @@ export function DropdownMenuSubTrigger({ children, icon, disabled = false, class
 
 /** The submenu. Beside its item, its first item level with it; Esc or ← closes it and returns to that item. */
 export function DropdownMenuSubContent({ children, className }: { children: React.ReactNode; className?: string }) {
-  const { open, actions } = use(Sub, "DropdownMenuSubContent");
   if (React.useContext(Still)) return <StillSurface className={className}>{children}</StillSurface>;
   return (
-    <Surface open={open} actions={actions} side="right" align="start" submenu className={className}>
+    <Surface side="right" align="start" submenu className={className}>
       {children}
     </Surface>
   );

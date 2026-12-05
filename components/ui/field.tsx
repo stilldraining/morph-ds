@@ -1,10 +1,10 @@
-// morph-ds field 412813e4. Its guide is field.md, beside this file: read it before using or changing this component.
+// morph-ds field feab40ad. Its guide is field.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
 import { Field as BaseField } from "@base-ui/react/field";
 import { CircleAlert } from "lucide-react";
-import { motion, useReducedMotionConfig, type HTMLMotionProps } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig, type HTMLMotionProps } from "motion/react";
 
 import { cn } from "@/lib/cn";
 import { motionRole } from "@/lib/motion";
@@ -160,51 +160,36 @@ export function FieldError({ match, children }: FieldErrorProps) {
 }
 
 /**
- * One error's space and words. Arriving, the space opens and the words follow. Leaving, the
- * words fade, then the space closes around them, and only then do they go, so the space
- * shrinks smoothly from its full height.
+ * One error's space and words, on Motion's own sequencing. Arriving, the space opens and the
+ * words follow (their delay); leaving, the words fade and only then does the space close around
+ * them (when: "afterChildren"). An error already there when the field first appears (one from the
+ * server) is simply there.
  */
 function ErrorMessage({ shown, children }: { shown: boolean; children: React.ReactNode }) {
   const reduce = useReducedMotionConfig();
-  const [present, setPresent] = React.useState(shown);
-  const [open, setOpen] = React.useState(shown);
-  // An error already there when the field first appears (an error from the server) is simply there; one that arrives later moves in.
-  const [arrives, setArrives] = React.useState(!shown);
-  if (shown && !present) setPresent(true);
-  if (shown && !open) setOpen(true);
+  const closed = motionRole.message.space(false, reduce);
+  const space = {
+    open: motionRole.message.space(true, reduce),
+    closed: { ...closed, transition: { ...closed.transition, when: "afterChildren" } },
+  };
+  const words = { open: motionRole.message.text.animate, closed: motionRole.message.text.exit };
   return (
-    // The space: it sits against the field's gap, so while closed it takes no room at all.
-    <motion.div
-      initial={false}
-      animate={motionRole.message.space(open, reduce)}
-      onAnimationComplete={() => {
-        if (open) return;
-        setPresent(false);
-        setArrives(true);
-      }}
-      className="-mt-related"
-    >
-      <div className="pt-related">
-        {present && (
-          <BaseField.Error
-            match
-            render={(props) => (
-              <motion.div
-                {...(props as HTMLMotionProps<"div">)}
-                initial={arrives ? motionRole.message.text.initial : false}
-                animate={shown ? motionRole.message.text.animate : motionRole.message.text.exit}
-                onAnimationComplete={() => {
-                  if (!shown) setOpen(false);
-                }}
-              />
-            )}
-            className="flex items-start gap-1.5 text-body-sm text-fg-danger"
-          >
-            <Icon icon={<CircleAlert />} />
-            <span>{children}</span>
-          </BaseField.Error>
-        )}
-      </div>
-    </motion.div>
+    <AnimatePresence initial={false}>
+      {shown && (
+        // The space: it sits against the field's gap, so while closed it takes no room at all.
+        <motion.div key="error" variants={space} initial="closed" animate="open" exit="closed" className="-mt-related">
+          <div className="pt-related">
+            <BaseField.Error
+              match
+              render={(props) => <motion.div {...(props as HTMLMotionProps<"div">)} variants={words} />}
+              className="flex items-start gap-1.5 text-body-sm text-fg-danger"
+            >
+              <Icon icon={<CircleAlert />} />
+              <span>{children}</span>
+            </BaseField.Error>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -1,4 +1,4 @@
-import { Toaster } from "@/components/ui/toast";
+import { StageToaster } from "@/app/(docs)/components/[name]/stage-toaster";
 
 import { componentsNav } from "./components/pages";
 import { DocsShell } from "./docs-shell";
@@ -12,7 +12,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
       <DocsShell docs={docsNav(docFacts())} components={componentsNav()}>
         {children}
       </DocsShell>
-      <Toaster />
+      <StageToaster />
     </>
   );
 }

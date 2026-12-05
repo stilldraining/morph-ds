@@ -6,7 +6,7 @@ The install command for every package manager, with the reader's choice remember
 
 Also called: package manager tabs, install tabs, npm command, install snippet, package install, pnpm npm yarn bun. Use it to: show how to install a package; let people pick their package manager; show a setup command for every package manager.
 
-Version 0.1.0, stamp `9f36e7fb`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.1.1, stamp `9f36e7fb`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -113,4 +113,5 @@ It brings the theme and `components/ui/install-command-frame.tsx`, `lib/cn.ts`, 
 
 ## Changes
 
+- 0.1.1 (2026-12-05): A switch crossfades the old command into the new one in place, so the card never changes height and the pill no longer dips below its row.
 - 0.1.0 (2026-11-19): First version, before the first release: the Code block's commands, as a component of its own.

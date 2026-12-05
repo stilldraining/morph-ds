@@ -12,7 +12,7 @@ const cases = [
       const dock = t.qa('#preview [role=toolbar][aria-label="Configure the breadcrumb"]').find((d) => t.rect(d).width > 0);
       dock.scrollIntoView({ block: "center" });
       await t.wait(300);
-      const tip = () => t.qa("[role=tooltip]").find((e) => t.rect(e).width > 0 && +getComputedStyle(e.parentElement).opacity > 0)?.textContent ?? null;
+      const tip = () => t.qa("[role=tooltip]").find((e) => t.rect(e).width > 0 && !e.hasAttribute("data-ending-style") && +getComputedStyle(e.parentElement).opacity > 0)?.textContent ?? null;
       const names = [];
       for (const control of [...dock.children].filter((c) => c.tagName === "DIV")) {
         const b = t.rect(control);
@@ -70,7 +70,7 @@ const cases = [
         box.borderLeftStyle === "dashed" && box.borderRightStyle === "dashed" && box.backgroundColor === "rgba(0, 0, 0, 0)",
         [box.borderLeftStyle, box.backgroundColor],
       );
-      t.check("the corner says it measures its own container", /measures its own/.test(t.q("[aria-live=polite]", stage).innerText));
+      t.check("the corner says it does this by itself", /does this by itself/.test(t.q("[aria-live=polite]", stage).innerText));
       t.check("and the code is the same", wide.code === folded.code);
       await t.click(narrow());
       await t.wait(200);

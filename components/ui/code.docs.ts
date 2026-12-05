@@ -42,9 +42,9 @@ export const codeDocs: ComponentDocs = {
         key: "tone",
         name: "Tone",
         options: [
-          { value: "default", label: "Default", explain: "Code in running text: a command, a file name, a prop." },
-          { value: "brand", label: "Brand", explain: 'tone="brand": a type or a value in an API table.' },
-          { value: "secondary", label: "Secondary", explain: 'tone="secondary": a default value, quieter than the type beside it.' },
+          { value: "default", label: "Default", explain: "A bit of code inside a sentence: a command, a file name, a setting." },
+          { value: "brand", label: "Brand", explain: "Coloured, for a type or a value in a table of options." },
+          { value: "secondary", label: "Secondary", explain: "Quieter, for a default value next to its type." },
         ],
       },
     ],

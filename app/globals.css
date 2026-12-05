@@ -641,6 +641,11 @@
   scrollbar-color: var(--line-default) transparent;
 }
 
+/* Scrolls without a scrollbar, for a strip too narrow to give one room: the sidebar's rail. */
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+}
+
 /*
  * The scrollbar's space kept on both sides, so content centred in a scrolling region looks
  * centred: without it the right side reads wider by the scrollbar's width. Also stops the
@@ -651,9 +656,17 @@
 }
 
 /* A collapsed long block fades out at its foot, whatever surface it sits on. */
-@utility mask-fade-bottom {
-  /* Gone by 3rem from the foot, so nothing shows through a button sitting there. */
-  mask-image: linear-gradient(to bottom, rgb(0 0 0) calc(100% - 6rem), transparent calc(100% - 3rem));
+/*
+ * Long code folded: it fades out toward its foot, gone by --fade-foot (3rem) from the bottom, so
+ * nothing shows through a button sitting there. Opening shortens the fade to nothing as the code grows.
+ */
+@property --fade-foot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 3rem;
+}
+@utility mask-fade-foot {
+  mask-image: linear-gradient(to bottom, rgb(0 0 0) calc(100% - 2 * var(--fade-foot, 3rem)), transparent calc(100% - var(--fade-foot, 3rem)));
 }
 
 /*
@@ -692,15 +705,20 @@
   }
 }
 
-/* A row in a list, such as a menu item: the small control height, growing to the tap size on touch screens. */
+/*
+ * A row in a list, such as a menu item: the small control height on every screen, and the whole
+ * row is its tap area. It doesn't grow on touch screens (2026-12-04, the owner's call, as shadcn
+ * does): 32px is above Apple's 28pt minimum, and rows only 2px apart can't take wider areas.
+ */
 @utility touch-row {
-  min-height: max(var(--control-sm), var(--touch-target));
+  min-height: var(--control-sm);
 }
 
-/* Outlines every tap area inside, at the touch size: the component page's Tap area tool. */
+/* Outlines every tap area inside, at the touch size: the component page's Tap area tool. A row is its own tap area. */
 @utility show-touch-targets {
   --touch-target: 2.75rem;
-  & .touch-target::after {
+  & .touch-target::after,
+  & .touch-row {
     outline: 1px dashed var(--line-strong);
     outline-offset: -1px;
     border-radius: var(--radius-control);
@@ -819,12 +837,24 @@
 
   /* Between siblings that arrive as a group; capped at six siblings. */
   --stagger-step: 30ms;
+
+  /*
+   * Springs as CSS curves, for the moves the browser runs (popups): each is Motion's own
+   * spring for that duration, with no bounce, as "<time to rest> linear(…)". Generated
+   * from the durations above by npm run tokens:sync; don't edit by hand.
+   */
+  /* springs:start */
+  --spring-250: 500ms linear(0, 0.1402, 0.3764, 0.584, 0.7361, 0.838, 0.9029, 0.9428, 0.9668, 0.9809, 0.9892, 0.9939, 0.9966, 0.9981, 0.9989, 0.9994, 1);
+  --spring-300: 600ms linear(0, 0.1061, 0.3018, 0.4922, 0.6466, 0.7613, 0.8422, 0.8975, 0.9342, 0.9582, 0.9737, 0.9836, 0.9898, 0.9937, 0.9961, 0.9976, 0.9985, 0.9991, 1, 1);
+  --spring-350: 650ms linear(0, 0.0792, 0.2371, 0.4044, 0.5525, 0.6726, 0.7652, 0.8341, 0.8842, 0.9199, 0.9451, 0.9626, 0.9747, 0.9829, 0.9886, 0.9924, 0.9949, 0.9966, 0.9978, 0.9985, 0.999, 1);
+  --spring-400: 750ms linear(0, 0.064, 0.1977, 0.3472, 0.4867, 0.6061, 0.7032, 0.7795, 0.838, 0.8821, 0.9148, 0.9389, 0.9564, 0.969, 0.9781, 0.9846, 0.9892, 0.9924, 0.9947, 0.9963, 0.9974, 0.9982, 0.9988, 0.9991, 1);
+  /* springs:end */
 }
 
 /*
  * State changes: surface, border, text colour and the shadow channel follow the
  * pointer in 150ms, and a press lands in 50ms. Opacity and transforms are left to
- * Motion, so the two never fight over one property.
+ * the movement roles, so the two never fight over one property.
  */
 @utility transition-state {
   transition-property: background-color, border-color, color, box-shadow;
@@ -833,6 +863,187 @@
   &:active {
     transition-duration: var(--duration-50);
     transition-timing-function: var(--ease-in);
+  }
+}
+
+/*
+ * Popups: the roles that move them, run by the browser and switched by Base UI's own marks, as
+ * shadcn's Base UI parts are. Base UI sets data-starting-style for the first frame of an
+ * entrance and data-ending-style through an exit, keeps the popup until the exit's transitions
+ * end, and puts data-side on it for the side it landed on (after any flip). Transitions, not
+ * keyframes, so a popup reopened as it leaves turns back from where it is. Reduced motion
+ * leaves only the fades: transforms stop transitioning, so they're already in place when the popup
+ * can be seen. It comes from the device's setting, or from data-reduce on the popup, which the
+ * component sets from Motion's own reduced-motion setting (MotionRoot's), so an in-app setting
+ * reaches exactly the popups of what it holds: a stage's switch, its component's, not the stage's.
+ */
+
+/* Menus, popovers, tooltips and select lists: fade and grow from the trigger, from 96% and 4px toward it; leaving, fade. */
+@utility motion-reveal {
+  transform-origin: var(--transform-origin, center);
+  transition-property: opacity, scale, translate;
+  transition-duration: var(--duration-150);
+  transition-timing-function: var(--ease-out);
+  /* How far it grows and moves: 4px toward its trigger, whichever side it landed on. */
+  --reveal-scale: 0.96;
+  &[data-side="bottom"] {
+    --reveal-from: 0 -4px;
+  }
+  &[data-side="top"] {
+    --reveal-from: 0 4px;
+  }
+  &:is([data-side="right"], [data-side="inline-end"]) {
+    --reveal-from: -4px 0;
+  }
+  &:is([data-side="left"], [data-side="inline-start"]) {
+    --reveal-from: 4px 0;
+  }
+  &[data-starting-style] {
+    opacity: 0;
+    scale: var(--reveal-scale);
+    translate: var(--reveal-from, 0 0);
+  }
+  &[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--duration-100);
+    transition-timing-function: var(--ease-in);
+  }
+  /* A tooltip taking over from its neighbour is just there, and the one it replaces just goes.
+     (Base UI also marks a menu closed by Esc or a click outside, "dismiss"; it still fades.) */
+  &[data-instant="delay"] {
+    transition-duration: 0ms;
+  }
+  /* Reduced motion: it waits where it rests, at full size, and only fades. */
+  @media (prefers-reduced-motion: reduce) {
+    &[data-side] {
+      --reveal-scale: 1;
+      --reveal-from: 0 0;
+    }
+  }
+  &[data-reduce][data-side] {
+    --reveal-scale: 1;
+    --reveal-from: 0 0;
+  }
+}
+
+/*
+ * Drawers and side panels: slide in from their edge (data-side, set by the component) on the
+ * sheet spring while fading in; leave the same way on the ease-in curve.
+ */
+@utility motion-sheet {
+  transition:
+    opacity var(--duration-150) var(--ease-out),
+    translate var(--spring-350);
+  /* Where it waits, off its edge. */
+  &[data-side="right"] {
+    --sheet-away: 100% 0;
+  }
+  &[data-side="left"] {
+    --sheet-away: -100% 0;
+  }
+  &[data-side="top"] {
+    --sheet-away: 0 -100%;
+  }
+  &[data-side="bottom"] {
+    --sheet-away: 0 100%;
+  }
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    translate: var(--sheet-away, 0 0);
+  }
+  &[data-ending-style] {
+    transition:
+      opacity var(--duration-250) var(--ease-in),
+      translate var(--duration-250) var(--ease-in);
+  }
+  /* Reduced motion: it waits where it rests, and only fades. */
+  @media (prefers-reduced-motion: reduce) {
+    &[data-side] {
+      --sheet-away: 0 0;
+    }
+  }
+  &[data-reduce][data-side] {
+    --sheet-away: 0 0;
+  }
+}
+
+/*
+ * The phone's bottom sheet (Base UI's Drawer): the sheet role from the bottom edge, and while a
+ * finger swipes it, it follows the finger at once (Base UI sets the distance and data-swiping).
+ * Let go past the point, it leaves as fast as it was flicked: swipe strength shortens the exit.
+ */
+@utility motion-drawer {
+  /* transform, not translate: Base UI moves the sheet by an inline transform while it's swiped, which then replaces this rather than adding to it. */
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition:
+    opacity var(--duration-150) var(--ease-out),
+    transform var(--spring-350);
+  &[data-starting-style] {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  /* Leaving, it slides out whole: a fade would outrun a flicked exit, and it would vanish mid-screen. */
+  &[data-ending-style] {
+    transform: translateY(100%);
+    transition: transform calc(var(--drawer-swipe-strength, 1) * var(--duration-250)) var(--ease-in);
+  }
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+  /* Reduced motion: it arrives where it rests and leaves from wherever the finger left it, only fading. */
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      transform: translateY(var(--drawer-swipe-movement-y, 0px));
+      /* The exit's own transition names transform only, scaled by the swipe: here it fades, at its full length. */
+      transition-property: opacity;
+      transition-duration: var(--duration-250);
+    }
+  }
+  &[data-reduce] {
+    transition-property: opacity;
+  }
+  &[data-reduce]:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: translateY(var(--drawer-swipe-movement-y, 0px));
+    transition-property: opacity;
+    transition-duration: var(--duration-250);
+  }
+}
+
+/*
+ * The layout role in CSS, for a move the browser runs: position and size on the layout spring
+ * (Motion's motionRole.layout, as a curve). For a small part that just slides between two places,
+ * such as a switch's knob, off Motion's clock. Reduced motion: it jumps.
+ */
+@utility motion-layout {
+  transition:
+    translate var(--spring-300),
+    scale var(--spring-300);
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0ms;
+  }
+  &[data-reduce] {
+    transition-duration: 0ms;
+  }
+}
+
+/* The backdrop behind an overlay or a modal sheet: it clears with the sheet, not before it. */
+@utility motion-scrim {
+  /* Behind a bottom sheet being swiped, it clears as the sheet goes down, with the finger. */
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--duration-200) var(--ease-out);
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+  &[data-ending-style] {
+    transition: opacity var(--duration-250) var(--ease-in);
   }
 }
 

@@ -13,7 +13,7 @@ const cases = [
       const dock = t.qa('#preview [role=toolbar][aria-label="Configure the segmented control"]').find((d) => t.rect(d).width > 0);
       dock.scrollIntoView({ block: "center", behavior: "instant" });
       await t.wait(300);
-      const tip = () => t.qa("[role=tooltip]").find((e) => t.rect(e).width > 0 && +getComputedStyle(e.parentElement).opacity > 0)?.textContent ?? null;
+      const tip = () => t.qa("[role=tooltip]").find((e) => t.rect(e).width > 0 && !e.hasAttribute("data-ending-style") && +getComputedStyle(e.parentElement).opacity > 0)?.textContent ?? null;
       const names = [];
       for (const control of [...dock.children].filter((c) => c.tagName === "DIV")) {
         // Away first, so the last control's name has gone before this one is read.

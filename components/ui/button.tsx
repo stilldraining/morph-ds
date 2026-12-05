@@ -1,12 +1,12 @@
-// morph-ds button a5b9afac. Its guide is button.md, beside this file: read it before using or changing this component.
+// morph-ds button 28ec7987. Its guide is button.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
 import { LoaderCircle } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 
 import { cn } from "@/lib/cn";
-import { motionRole } from "@/lib/motion";
+import { motionRole, timing } from "@/lib/motion";
 import { Icon, type IconElement, type IconSize } from "@/components/ui/icon";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -95,11 +95,11 @@ function useVisibleBusy(loading: boolean) {
       const timer = setTimeout(() => {
         shownAt.current = performance.now();
         setShown(true);
-      }, 150);
+      }, timing.spinnerWait);
       return () => clearTimeout(timer);
     }
     if (!shown) return;
-    const timer = setTimeout(() => setShown(false), Math.max(0, 400 - (performance.now() - shownAt.current)));
+    const timer = setTimeout(() => setShown(false), Math.max(0, timing.spinnerHold - (performance.now() - shownAt.current)));
     return () => clearTimeout(timer);
   }, [loading, shown]);
   return shown;
@@ -306,6 +306,8 @@ export function Button(props: ButtonProps) {
     </>
   );
 
+  // Under reduced motion a press changes colour only, as Apple's Reduce Motion does: no shrink.
+  const reduce = useReducedMotionConfig();
   const shared = {
     className: classes,
     // Icon only: the label names it. Otherwise its text does, unless an aria-label is given
@@ -315,7 +317,7 @@ export function Button(props: ButtonProps) {
     "aria-pressed": isToggle ? Boolean(pressed) : undefined,
     // For ButtonGroup's join colour.
     "data-variant": variant,
-    whileTap: live && !grouped ? motionRole.press.whileTap : undefined,
+    whileTap: live && !grouped && !reduce ? motionRole.press.whileTap : undefined,
     transition: motionRole.press.transition,
   };
 

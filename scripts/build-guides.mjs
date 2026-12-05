@@ -151,7 +151,15 @@ const motionSource = readFileSync(join(base, "lib/motion.ts"), "utf8");
 const motionRoles = [...(/export const motionRole = \{([\s\S]*?)\n\};/.exec(motionSource)?.[1] ?? "").matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]);
 if (!motionRoles.length) problems.push("lib/motion.ts: can't read the motionRole names");
 const registryItems = JSON.parse(readFileSync(join(base, "registry.json"), "utf8")).items;
-const classRoles = { state: /(?<![\w-])transition-state(?![\w-])/, spin: /(?<![\w-])animate-spin(?![\w-])/, pulse: /(?<![\w-])animate-pulse(?![\w-])/ };
+// Roles that live in CSS: the state colours, the loops, and the popups' movement (app/globals.css).
+const classRoles = {
+  state: /(?<![\w-])transition-state(?![\w-])/,
+  spin: /(?<![\w-])animate-spin(?![\w-])/,
+  pulse: /(?<![\w-])animate-pulse(?![\w-])/,
+  reveal: /(?<![\w-])motion-reveal(?![\w-])/,
+  sheet: /(?<![\w-])motion-(?:sheet|drawer)(?![\w-])/,
+  scrim: /(?<![\w-])motion-scrim(?![\w-])/,
+};
 for (const stem of stems) {
   const item = registryItems.find((i) => i.files?.some((f) => f.path === `components/ui/${stem}.tsx`));
   if (!item) continue;
@@ -163,7 +171,8 @@ for (const stem of stems) {
     .flatMap((it) => it.files.filter((f) => f.path.endsWith(".tsx")))
     .map((f) => readFileSync(join(base, f.path), "utf8"))
     .join("\n");
-  const used = new Set([...code.matchAll(/motionRole\.(\w+)/g)].map((m) => m[1]));
+  // instant isn't a move (something changing at once), so write-ups don't list it.
+  const used = new Set([...code.matchAll(/motionRole\.(\w+)/g)].map((m) => m[1]).filter((r) => r !== "instant"));
   for (const [role, re] of Object.entries(classRoles)) if (re.test(code)) used.add(role);
   const named = new Set();
   for (const move of docsOf[stem].motion.moves) {

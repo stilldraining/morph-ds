@@ -6,7 +6,7 @@ A short label for a control, shown on hover or keyboard focus: what it does, and
 
 Also called: hint, hover text, title text, info tip. Use it to: name an icon-only button; show a control's shortcut.
 
-Version 0.1.0, stamp `40bba580`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.2.0, stamp `2dda0162`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -132,4 +132,5 @@ It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `l
 
 ## Changes
 
+- 0.2.0 (2026-12-05): Moves on the reveal role in CSS, which Base UI's own marks switch (shadcn's Base UI way), instead of code of its own: the same entrance, exit and hand-over between neighbours.
 - 0.1.0 (2026-11-06): First version, before the first release.

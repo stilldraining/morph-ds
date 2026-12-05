@@ -6,7 +6,7 @@ A list of actions or choices that opens from one Button.
 
 Also called: dropdown menu, dropdown, action menu, overflow menu, more menu, kebab menu. Use it to: offer more actions from one button; choose one of several options from a button; hold a row's actions in a list or table.
 
-Version 0.1.0, stamp `d213d11c`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.2.0, stamp `7a2d5c92`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -225,7 +225,7 @@ export function ListDisplay() {
 - The WAI-ARIA menu button pattern: the trigger says it opens a menu and whether it's open; items are menuitem, menuitemcheckbox or menuitemradio with aria-checked.
 - A label inside a group names it for screen readers.
 - Labels are secondary text: tertiary falls below 4.5:1 on surface 4.
-- Items are 32px with a mouse and grow to 44px on touch screens; a tap opens a submenu.
+- Items are 32px on every screen, the whole row tappable; a tap opens a submenu.
 - Keys: Enter: on the trigger, opens the menu on its first item (Space and ↓ too; ↑ opens on the last one that can be chosen). On an item, chooses it; ↑ + ↓: move between items, wrapping round. Disabled items can be reached, not chosen; Home: the first item; End, the last. A letter jumps to the next item starting with it; →: opens a submenu on its first item; ← closes it and returns to its item; Space: changes a tick or radio and leaves the menu open, so several can be set; Esc: closes this level and returns focus to what opened it. Tab closes every level and moves on.
 - Motion: grows out of its trigger: fades in from 96% and 4px toward the trigger, from the side it lands on (opening); the same, from the side it opens on (100ms of pointing, a click, or →); on at once, with no fade, so it keeps up with a fast hand (pointer or arrow keys); takes the pressed colour at once while held; on release the menu closes at once (pressing it); fades out; an open submenu goes with it (choosing, Esc, Tab or a click outside). With reduced motion: menus fade in and out where they rest; nothing grows or moves. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
 
@@ -263,4 +263,6 @@ It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `l
 
 ## Changes
 
+- 0.2.0 (2026-12-05): Moves on the reveal role in CSS, which Base UI's own marks switch, instead of code of its own. It fades out whatever closes it, Esc and a click outside included.
+- 0.1.1 (2026-12-04): Items stay 32px on touch screens instead of growing to 44px, as shadcn's do; the whole row is the tap area.
 - 0.1.0 (2026-11-06): First version, before the first release.

@@ -1,0 +1,32 @@
+# Every pull request to main: the checks, the build and every component's behaviour, from a fresh
+# install, on Windows, where the tests find Edge. main requires this job ("test") to pass.
+#
+# The full motion audit isn't here: on GitHub's small machines it ran past two hours (2026-12-05).
+# It runs on the owner's machine (npm run motion:test), which marks the commit it tested with the
+# "motion-audit" status; main requires that too.
+name: Checks and behaviour
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Build
+        shell: bash
+        # Next may stop a build once to show an upgrade notice; the second run builds.
+        run: npx next build || npx next build
+      - run: npm run behaviour:test

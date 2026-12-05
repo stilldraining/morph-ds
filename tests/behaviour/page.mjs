@@ -95,7 +95,7 @@ const cases = [
       // The dock has no words of its own: pointing at a control names it.
       const size = t.rect(group("Size"));
       await t.move(size.left + size.width / 2, size.top + size.height / 2);
-      const named = await t.until(() => t.qa("[role=tooltip]").find((e) => t.rect(e).width > 0 && +getComputedStyle(e.parentElement).opacity > 0), 1500);
+      const named = await t.until(() => t.qa("[role=tooltip]").find((e) => t.rect(e).width > 0 && !e.hasAttribute("data-ending-style") && +getComputedStyle(e.parentElement).opacity > 0), 1500);
       t.check("pointing at a dock control names it in a tooltip", named?.textContent === "Size", named?.textContent);
       // It holds every state's label (so its width never changes) and shows the current one: innerText is what can be seen.
       const stateTrigger = t.qa("button[aria-haspopup=menu]").find((b) => t.rect(b).width > 0 && b.textContent.includes("Pressed"));
@@ -115,6 +115,56 @@ const cases = [
       t.check("the next-state button moves on", shownState() === "Pressed", shownState());
       // Its reserve holds every state's name: as wide as the widest, whatever it shows.
       t.check("the state button never changes width", t.rect(stateTrigger).width === width && width < 96, [width, t.rect(stateTrigger).width]);
+    },
+  },
+  {
+    name: "slow motion slows the component only: the dock's pill still lands at once and its colours keep their speed",
+    path,
+    run: async (t) => {
+      const stage = t.q("#preview");
+      stage.scrollIntoView({ block: "center", behavior: "instant" });
+      await t.wait(200);
+      const dock = t.qa('[role=toolbar][aria-label="Configure the button"]', stage).find((d) => t.rect(d).width > 0);
+      const group = (name) => t.q(`[role=radiogroup][aria-label="${name}"]`, dock);
+      // The pill: one shape, drawn inside the chosen option and moved there by a shared layout animation.
+      const pill = () => t.qa("*", group("Size")).find((e) => getComputedStyle(e).position === "absolute" && e.className.includes?.("bg-lift-pressed"));
+      const radio = (g, name) =>
+        t.qa("[role=radio]", group(g)).find((r) => r.getAttribute("aria-label") === name || r.textContent.trim() === name || r.textContent.includes(name));
+      const button = () => t.q("[data-stage-component] button", stage);
+      await t.click(t.q('[role=toolbar][aria-label="Preview tools"] button[aria-label="Slow motion"]', stage));
+      await t.wait(200);
+      const fillBefore = getComputedStyle(button()).backgroundColor;
+      await t.click(radio("Size", "Large"));
+      await t.wait(120);
+      t.check("the dock's pill is already on Large", !!pill() && Math.abs(t.rect(pill()).left - t.rect(radio("Size", "Large")).left) <= 2, pill() && [t.rect(pill()).left, t.rect(radio("Size", "Large")).left]);
+      await t.click(radio("Variant", "Danger"));
+      await t.wait(300);
+      const mid = { fill: getComputedStyle(button()).backgroundColor };
+      await t.wait(1200);
+      const fillAfter = getComputedStyle(button()).backgroundColor;
+      t.check("the button's colour was still changing, at a quarter speed", fillBefore !== fillAfter && mid.fill !== fillAfter, [fillBefore, mid.fill, fillAfter]);
+      await t.click(t.q('[role=toolbar][aria-label="Preview tools"] button[aria-label="Reset"]', stage));
+    },
+  },
+  {
+    // The owner caught the stage's own tools following its Reduced motion switch (2026-12-05): the
+    // switch is the component's, so the stage's tooltips keep their full entrance.
+    name: "reduced motion reaches the component only: the stage's own tooltips still grow in",
+    path,
+    run: async (t) => {
+      const stage = t.q("#preview");
+      stage.scrollIntoView({ block: "center", behavior: "instant" });
+      await t.wait(200);
+      const rail = t.q('[role=toolbar][aria-label="Preview tools"]', stage);
+      await t.click(t.q('button[aria-label="Reduced motion"]', rail));
+      await t.move(2, 2);
+      await t.wait(600);
+      const tool = t.rect(t.q('button[aria-label="Tap area"]', rail));
+      await t.move(tool.left + tool.width / 2, tool.top + tool.height / 2);
+      const tip = await t.until(() => t.qa("[role=tooltip]").find((e) => e.textContent.trim() === "Tap area" && t.rect(e).width > 0), 1500);
+      t.check("the switch is on: the component's motion is reduced", document.documentElement.dataset.motion === "reduce");
+      t.check("the tool's tooltip still grows in from 96%, as with the switch off", !!tip && parseFloat(getComputedStyle(tip).getPropertyValue("--reveal-scale")) < 1);
+      await t.click(t.q('button[aria-label="Reset"]', rail));
     },
   },
   {

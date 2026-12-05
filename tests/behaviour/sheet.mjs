@@ -119,9 +119,10 @@ const cases = [
       await t.drag(h.left + h.width / 2, h.top + 4, 0, 60);
       await t.wait(700);
       t.check("a short drag springs back", !!t.q("[role=dialog]") && t.near(t.rect(t.q("[role=dialog]")).top, 56, 2), t.q("[role=dialog]") && t.rect(t.q("[role=dialog]")).top);
-      await t.drag(h.left + h.width / 2, h.top + 4, 0, 380);
+      // Base UI's Drawer: past half its height, or flicked.
+      await t.drag(h.left + h.width / 2, h.top + 4, 0, 480);
       await t.until(() => !t.q("[role=dialog]"), 1500);
-      t.check("a long drag closes it", !t.q("[role=dialog]"));
+      t.check("a drag past half its height closes it", !t.q("[role=dialog]"));
     },
   },
   {
