@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Box, Calendar, FolderKanban, Inbox, Settings } from "lucide-react";
+import { Archive, Box, Calendar, ChartColumn, FileText, FolderKanban, Inbox, Settings, Users } from "lucide-react";
 
 import { Icon } from "@/components/ui/icon";
 import {
@@ -15,9 +15,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
@@ -30,18 +27,24 @@ import type { ComponentPreview, PreviewState, Token } from "./types";
  * dock is Open or Closed, then one switch for the setting that matters in that state (the dock's
  * follow control): Open, Persistent; Closed, Show icons (off, it hides). The page opens Open. The
  * window's own trigger (or Ctrl B while focus is in it) changes the state too, and the dock
- * follows it. Choosing a place moves the current page's fill; Projects opens its pages. Which screen
+ * follows it. Choosing a place moves the current page's fill and the title. Which screen
  * it's on (laptop, tablet, phone) it reads from the window, not its space, so the stage can't fake
- * it: on a tablet it starts in the rail, and on a phone the trigger opens the real bottom sheet.
+ * it: the stage controls its state, which a tablet follows as a laptop does, and on a phone the
+ * trigger opens the real bottom sheet.
  */
 type Collapse = "icon" | "offcanvas" | "none";
 const kind = (s: PreviewState): Collapse => (s.state !== "collapsed" && s.persist === "persistent" ? "none" : s.fold === "icons" ? "icon" : "offcanvas");
 
-const projects = [
-  { id: "website", label: "Website" },
-  { id: "mobile", label: "Mobile app" },
+const titles: Record<string, string> = { inbox: "Inbox", projects: "Projects", calendar: "Calendar", settings: "Settings" };
+/* A second group, so the window's list is longer than its height: it scrolls, and the footer's line
+   shows while places are hidden under it. */
+const team = [
+  { id: "people", label: "People", icon: <Users /> },
+  { id: "reports", label: "Reports", icon: <ChartColumn /> },
+  { id: "files", label: "Files", icon: <FileText /> },
+  { id: "archive", label: "Archive", icon: <Archive /> },
 ];
-const titles: Record<string, string> = { inbox: "Inbox", calendar: "Calendar", website: "Website", mobile: "Mobile app", settings: "Settings" };
+for (const place of team) titles[place.id] = place.label;
 
 type ShellProps = { collapse: Collapse; open: boolean; setOpen: (open: boolean) => void; current: string; setCurrent: (place: string) => void };
 
@@ -63,25 +66,27 @@ function Shell({ collapse, open, setOpen, current, setCurrent }: ShellProps) {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                {/* Choosing Projects goes to its first page, which opens its pages under it. */}
-                <SidebarMenuButton icon={<FolderKanban />} onClick={() => setCurrent("website")}>
+                <SidebarMenuButton icon={<FolderKanban />} isActive={current === "projects"} onClick={() => setCurrent("projects")}>
                   Projects
                 </SidebarMenuButton>
-                <SidebarMenuSub>
-                  {projects.map((p) => (
-                    <SidebarMenuSubItem key={p.id}>
-                      <SidebarMenuSubButton isActive={current === p.id} onClick={() => setCurrent(p.id)}>
-                        {p.label}
-                      </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                  ))}
-                </SidebarMenuSub>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton icon={<Calendar />} isActive={current === "calendar"} onClick={() => setCurrent("calendar")}>
                   Calendar
                 </SidebarMenuButton>
               </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>Team</SidebarGroupLabel>
+            <SidebarMenu>
+              {team.map((place) => (
+                <SidebarMenuItem key={place.id}>
+                  <SidebarMenuButton icon={place.icon} isActive={current === place.id} onClick={() => setCurrent(place.id)}>
+                    {place.label}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>

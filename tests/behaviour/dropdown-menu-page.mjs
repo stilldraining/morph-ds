@@ -17,7 +17,7 @@ const cases = [
       const dock = t.qa('#preview [role=toolbar][aria-label="Configure the menu"]').find((d) => t.rect(d).width > 0);
       dock.scrollIntoView({ block: "center", behavior: "instant" });
       await t.wait(300);
-      const tip = () => t.qa("[role=tooltip]").find((e) => t.rect(e).width > 0 && +getComputedStyle(e.parentElement).opacity > 0)?.textContent ?? null;
+      const tip = () => t.qa("[role=tooltip]").find((e) => t.rect(e).width > 0 && !e.hasAttribute("data-ending-style") && +getComputedStyle(e.parentElement).opacity > 0)?.textContent ?? null;
       const names = [];
       for (const control of [...dock.children].filter((c) => c.tagName === "DIV")) {
         await t.move(2, 2);
@@ -104,14 +104,11 @@ const cases = [
         !!r && t.near(r.left, box.left, 1) && t.near(r.top, box.top, 1) && t.near(r.width, box.width, 1),
         r && [r.left, box.left, r.top, box.top],
       );
-      t.check(
-        "the held one steps aside",
-        getComputedStyle(held.parentElement.parentElement).visibility === "hidden" || getComputedStyle(held).visibility === "hidden",
-      );
+      t.check("the held one fades aside", t.seen(held) < 0.05);
       await t.press("Escape");
       await t.until(() => !t.qa("[role=menu]").some((m) => m !== held && t.rect(m).width > 0), 1500);
       await t.wait(200);
-      t.check("closed, the held one is back", getComputedStyle(held).visibility === "visible");
+      t.check("closed, the held one fades back", (await t.until(() => t.seen(held) > 0.95, 800)) === true);
     },
   },
   {

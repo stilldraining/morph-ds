@@ -49,6 +49,10 @@ export const timing = {
   menuSubOpen: duration[100] * 1000,
   /** Pointing at another item closes an open submenu after this long, so the pointer can cut across on its way to it. */
   menuSubClose: duration[150] * 1000,
+  /** A loading button waits this long before its spinner shows, so a quick action never flashes one. */
+  spinnerWait: duration[150] * 1000,
+  /** Once shown, the spinner stays at least this long, so it's seen rather than flickered. */
+  spinnerHold: duration[400] * 1000,
   /** After copying, the tick stays this long before the copy icon returns. */
   copied: 2000,
   /** A toast stays this long to be read. Hover, focus and a hidden page pause it. */
@@ -104,11 +108,11 @@ export const motionRole = {
     exit: { opacity: 0, scale: 0.98, transition: tween(150, "in") },
   } satisfies Presence,
 
-  /** The backdrop behind an overlay or a modal sheet. */
+  /** The backdrop behind an overlay or a modal sheet. It clears with the sheet (250ms), not before it. */
   scrim: {
     initial: { opacity: 0 },
     animate: { opacity: 1, transition: tween(200, "out") },
-    exit: { opacity: 0, transition: tween(150, "in") },
+    exit: { opacity: 0, transition: tween(250, "in") },
   } satisfies Presence,
 
   /** Drawers, side panels and bottom sheets: slide in from their edge and back. */
@@ -132,10 +136,17 @@ export const motionRole = {
   fade: tween(150, "out"),
 
   /**
+   * At once, for something that changes out of sight (labels while a hidden sidebar arrives) or a
+   * move reduced motion turns off (a height that grows). Not a move: write-ups don't list it.
+   */
+  instant: { duration: 0 } satisfies Transition,
+
+  /**
    * A message that arrives in its own space under what it's about, such as a field's
    * error. The space opens first (`space`, on the element that grows); the message
    * follows (`text`), 4px from where it belongs, fading in as it settles. Leaving
-   * reverses it: the message goes, and once it has gone the component closes the space.
+   * reverses it: the message goes, and once it has gone the space closes (AnimatePresence, with
+   * when: "afterChildren" on the closed space: Motion orders it, no code waits on an animation).
    * With reduced motion the space opens and closes at once and the message only fades.
    */
   message: {

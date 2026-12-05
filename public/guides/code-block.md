@@ -6,7 +6,7 @@ Code people read and copy, coloured with the system's syntax tokens.
 
 Also called: code snippet, pre, syntax highlighting, copy code, snippet, source code, code sample. Use it to: show code people read and copy; show a file with its changed lines marked; show the code under a preview.
 
-Version 0.2.0, stamp `a18b327d`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.2.1, stamp `a18b327d`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -134,5 +134,6 @@ It brings the theme and `components/ui/code-block-frame.tsx`, `lib/cn.ts`, `lib/
 
 ## Changes
 
+- 0.2.1 (2026-12-05): Show all and View code open at once: what opened them fades where it was, focus moves to copy straight away, and the fade at the foot shortens to nothing as the code grows instead of snapping off at the end.
 - 0.2.0 (2026-11-19): Install commands moved to InstallCommand, the one-line form to CommandLine and Code to its own file (components/ui/code.tsx).
 - 0.1.0 (2026-11-06): First version, before the first release.

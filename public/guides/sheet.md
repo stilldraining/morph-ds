@@ -6,7 +6,7 @@ A panel that slides in from the edge of the screen for a task that needs room.
 
 Also called: drawer, side panel, slide-over, off-canvas, bottom sheet. Use it to: edit a record without leaving the page; show filters or settings; show an item's full details.
 
-Version 0.1.0, stamp `62eb4eab`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.2.0, stamp `a1b7f9b2`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -15,7 +15,7 @@ Version 0.1.0, stamp `62eb4eab`: the stamp is in the comment at the top of the c
 - SheetContent takes side ("right" by default, "left", "top", "bottom"), size for left and right sheets ("sm", "md" the default, "lg") and showClose. Don't set its width, padding, background or a close button of your own.
 - The body between SheetHeader and SheetFooter scrolls by itself; header and footer stay put. Put the content straight in; don't wrap it in a ScrollArea or set heights.
 - Controlled with open and onOpenChange on Sheet. To close after saving, set open to false; SheetClose closes it from a Button.
-- On phones it's always a bottom sheet you can drag down: don't build a mobile version.
+- On phones it's always a bottom sheet you can swipe down: don't build a mobile version.
 - Its motion, scrim, focus handling and scroll lock come with it. Don't animate it or add an overlay.
 
 ## Rules
@@ -172,7 +172,7 @@ export function OrderDetails({ order }: { order: Order }) {
 - Menus and tooltips opened inside it sit above it; toasts render inside its layer while it's open, so their buttons still work, and move out of its way.
 - The page behind doesn't scroll while it's open.
 - Keys: Enter: on the trigger, opens the sheet; focus moves to its first field or control; Tab: moves through the sheet; the page behind can't be reached while it's open; Esc: closes it; focus returns to what opened it.
-- Motion: slides in from its edge on a spring, fading in as it starts (opening); dims under the scrim, and back (opening and closing); arrives with the sheet, all at once: a form is ready when the sheet lands (opening); slides back to its edge (Esc, close, Cancel or a click on the dimmed page); follows the finger; past a quarter of its height or flicked it closes, otherwise springs back (dragging its handle or header). With reduced motion: it fades in and out where it rests; the scrim still fades. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
+- Motion: slides in from its edge on a spring, fading in as it starts (opening); dims under the scrim, and back, clearing with the sheet as it leaves (opening and closing); arrives with the sheet, all at once: a form is ready when the sheet lands (opening); slides back to its edge (Esc, close, Cancel or a click on the dimmed page); follows the finger, the scrim clearing with it; past half its height or flicked it closes, otherwise springs back (swiping it down from its handle). With reduced motion: it fades in and out where it rests; the scrim still fades. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
 
 ## Related
 
@@ -207,4 +207,5 @@ It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `l
 
 ## Changes
 
+- 0.2.0 (2026-12-05): Moves on the sheet and scrim roles in CSS, which Base UI switches, as shadcn's Base UI parts do; on phones it's Base UI's Drawer, swiped down from its handle and closing past half its height or on a flick. The scrim clears with the sheet, and the page no longer shifts as it opens.
 - 0.1.0 (2026-11-06): First version, before the first release.

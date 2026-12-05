@@ -105,7 +105,13 @@ export type ComponentDocs = {
     /** One line, in a person's words. */
     feeling: string;
     /** Each thing that moves. Empty when nothing does, which is a decision too. */
-    moves: { part: string; trigger: string; change: string; role: string }[];
+    /**
+     * Each thing that moves, and the motion audit's step that plays it (tests/motion/live.mjs): a step
+     * of this component's, "dock: <control>" for a change of a stage control, "<composition> / <step>"
+     * for where it meets another component (app/stages/compose), or "none" only with an exception the
+     * owner approved in tests/motion/exceptions.mjs.
+     */
+    moves: { part: string; trigger: string; change: string; role: string; audit: string }[];
     /** What stays with reduced motion on. */
     reduced: string;
     donts: string[];

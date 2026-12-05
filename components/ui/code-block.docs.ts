@@ -7,6 +7,11 @@ export const codeBlockDocs: ComponentDocs = {
   jobs: ["show code people read and copy", "show a file with its changed lines marked", "show the code under a preview"],
   changes: [
     {
+      version: "0.2.1",
+      date: "2026-12-05",
+      note: "Show all and View code open at once: what opened them fades where it was, focus moves to copy straight away, and the fade at the foot shortens to nothing as the code grows instead of snapping off at the end.",
+    },
+    {
       version: "0.2.0",
       date: "2026-11-19",
       note: "Install commands moved to InstallCommand, the one-line form to CommandLine and Code to its own file (components/ui/code.tsx).",
@@ -33,15 +38,22 @@ export const codeBlockDocs: ComponentDocs = {
   motion: {
     feeling: "Quiet: only the parts you touch answer, and the code itself never moves.",
     moves: [
-      { part: "copy icon", trigger: "copying", change: "crossfades to a tick, and back after two seconds", role: "fade" },
-      { part: "toast", trigger: "copying, with copiedNote", change: "the Toast arrives, saying where to paste it", role: "Toast's" },
+      { part: "copy icon", trigger: "copying", change: "crossfades to a tick, and back after two seconds", role: "fade", audit: "copy" },
+      { part: "toast", trigger: "copying, with copiedNote", change: "the Toast arrives, saying where to paste it", role: "Toast's", audit: "copy" },
       {
         part: "body",
         trigger: "Show all, or View code when attached",
         change: "opens to its full height and stays open; the fade goes; focus moves to copy",
         role: "layout",
+        audit: "show all",
       },
-      { part: "fade over attached code", trigger: "View code", change: "fades out as the code opens", role: "fade" },
+      {
+        part: "fade over attached code",
+        trigger: "View code",
+        change: "fades out as the code opens",
+        role: "fade",
+        audit: "compose-attached-code / open it with View code",
+      },
     ],
     reduced: "The height jumps; the crossfades stay.",
     donts: ["Don't animate the code in: it's there to be read.", "Don't make the tick a special case: it's the same crossfade as everywhere else."],
@@ -68,16 +80,16 @@ export const codeBlockDocs: ComponentDocs = {
         key: "numbers",
         name: "Line numbers",
         options: [
-          { value: "off", label: "Off", explain: "The code alone. Long code folds to a peek; Show all opens it." },
-          { value: "on", label: "On", explain: "lineNumbers: each line numbered in tertiary text, for code the text around it refers to by line." },
+          { value: "off", label: "Off", explain: "The code alone. Long code is cut short; Show all opens the rest." },
+          { value: "on", label: "On", explain: "Each line is numbered, for when the text around it mentions a line." },
         ],
       },
     ],
     start: { numbers: "off" },
     tools: {
-      slow: "Quarter speed. Copy: the icon crossfades to a tick and back. Show all: the code opens to its full height.",
-      reduced: "For people who ask for less movement: the code opens at once; the crossfades stay.",
-      taps: "Copy and Show all each have a 44px tap area.",
+      slow: "Motion at quarter speed. Press copy to watch the icon turn into a tick, or Show all to watch the code open.",
+      reduced: "For people who ask for less movement: the code opens at once. The copy icon still fades.",
+      taps: "Copy and Show all are each easy to tap, at least 44px.",
     },
   },
   related: [

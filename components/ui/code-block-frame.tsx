@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { FileCode } from "lucide-react";
-import { AnimatePresence, motion, useAnimate, useReducedMotionConfig } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 
 import { cn } from "@/lib/cn";
 import { motionRole } from "@/lib/motion";
@@ -38,38 +38,30 @@ export function CodeBlockFrame(props: CodeBlockFrameProps) {
 }
 
 /*
- * Opening, in both forms: the code grows to its full height on the layout role; with
- * reduced motion it jumps. Once open it stays open, and focus moves from the button that
- * opened it (now gone) to the copy button.
+ * Opening, in both forms: the code grows to its full height on the layout role (Motion animates
+ * the height to "auto"); with reduced motion it jumps. It opens on the click, so what opened it
+ * fades where it was, nothing can be pressed twice mid-grow, and focus moves at once from that
+ * button (now gone) to the copy button. Once open it stays open, and nothing caps its height, so
+ * a change of code resizes it.
  */
-function useOpening<E extends HTMLElement>(copyArea: React.RefObject<HTMLElement | null>) {
+function useOpening(copyArea: React.RefObject<HTMLElement | null>) {
   const reduce = useReducedMotionConfig();
-  const [body, animate] = useAnimate<E>();
   const [open, setOpen] = React.useState(false);
   React.useEffect(() => {
     if (open) copyArea.current?.querySelector("button")?.focus({ preventScroll: true });
   }, [open, copyArea]);
-  const openAll = (property: "height" | "maxHeight") => {
-    const el = body.current;
-    if (!el || reduce) return setOpen(true);
-    const from = el.getBoundingClientRect().height;
-    if (property === "height") setOpen(true);
-    // Once the spring settles nothing caps the height, so a change of code resizes it.
-    animate(el, { [property]: [from, el.scrollHeight] }, motionRole.layout).then(() => {
-      el.style[property] = "";
-      setOpen(true);
-    });
-  };
-  return { body, open, openAll };
+  const grow = reduce ? motionRole.instant : motionRole.layout;
+  return { open, openAll: () => setOpen(true), grow };
 }
 
 function StandaloneFrame({ title, html, text, peek = 12, lineNumbers = false, copiedNote, className }: CodeBlockFrameProps) {
   const header = React.useRef<HTMLDivElement>(null);
-  const { body, open, openAll } = useOpening<HTMLDivElement>(header);
+  const { open, openAll, grow } = useOpening(header);
   const lines = text.split("\n").length;
   // Only worth folding when more than a few lines would be hidden.
   const folds = peek !== false && lines > peek + 4;
   const collapsed = folds && !open;
+  const peekHeight = `calc(${peek} * var(--leading-14) + 0.75rem)`;
 
   return (
     <div className={cn("relative overflow-hidden rounded-card border border-line-subtle bg-lift text-fg-default", className)}>
@@ -82,20 +74,32 @@ function StandaloneFrame({ title, html, text, peek = 12, lineNumbers = false, co
         <CopyButton text={text} copiedNote={copiedNote} />
       </div>
       <div className="relative">
-        <div
-          ref={body}
-          className={cn("code-body", lineNumbers && "code-numbers", collapsed && "mask-fade-bottom overflow-hidden")}
-          style={collapsed ? { maxHeight: `calc(${peek} * var(--leading-14) + 0.75rem)` } : undefined}
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
-        {/* At the foot, where the code has already faded out. */}
-        {collapsed && (
-          <div className="absolute inset-x-0 bottom-3 flex justify-center">
-            <Button size="sm" aria-expanded={false} onClick={() => openAll("maxHeight")}>
-              {`Show all ${lines} lines`}
-            </Button>
-          </div>
-        )}
+        {/* Folded, the code fades out toward its foot. Opening, the fade rides the growing edge and
+            shortens to nothing as it arrives, so the last lines are revealed rather than snapping in.
+            The fold clips here, so the code keeps its own sideways scroll. */}
+        <motion.div
+          initial={false}
+          animate={folds ? { height: open ? "auto" : peekHeight, "--fade-foot": open ? "0rem" : "3rem" } : undefined}
+          transition={grow}
+          className={cn(folds && "mask-fade-foot overflow-hidden")}
+        >
+          <div className={cn("code-body", lineNumbers && "code-numbers")} dangerouslySetInnerHTML={{ __html: html }} />
+        </motion.div>
+        {/* At the foot of the fold, where the code has already faded out. It stays there as it fades. */}
+        <AnimatePresence initial={false}>
+          {collapsed && (
+            <motion.div
+              exit={{ opacity: 0 }}
+              transition={motionRole.fade}
+              className="pointer-events-none absolute inset-x-0 top-0 flex items-end justify-center pb-3"
+              style={{ height: peekHeight }}
+            >
+              <Button size="sm" aria-expanded={false} onClick={openAll} className="pointer-events-auto">
+                {`Show all ${lines} lines`}
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
@@ -110,9 +114,15 @@ function StandaloneFrame({ title, html, text, peek = 12, lineNumbers = false, co
 function AttachedFrame({ html, text, copiedNote, className }: CodeBlockFrameProps) {
   const id = React.useId();
   const copyArea = React.useRef<HTMLDivElement>(null);
-  const { body, open, openAll } = useOpening<HTMLDivElement>(copyArea);
+  const { open, openAll, grow } = useOpening(copyArea);
   return (
-    <div ref={body} id={id} className={cn("relative overflow-hidden border-t border-line-subtle bg-surface-1", !open && "h-32", className)}>
+    <motion.div
+      id={id}
+      initial={false}
+      animate={{ height: open ? "auto" : "8rem" }}
+      transition={grow}
+      className={cn("relative overflow-hidden border-t border-line-subtle bg-surface-1", className)}
+    >
       <div className="code-body pr-12" dangerouslySetInnerHTML={{ __html: html }} />
       <div ref={copyArea} className="absolute top-2 right-3">
         <CopyButton text={text} copiedNote={copiedNote} />
@@ -126,13 +136,13 @@ function AttachedFrame({ html, text, copiedNote, className }: CodeBlockFrameProp
           >
             {/* A solid plate, so code under the see-through Secondary fill never shows through. */}
             <span className="pointer-events-auto inline-flex rounded-control bg-surface-1">
-              <Button size="sm" aria-expanded={false} aria-controls={id} onClick={() => openAll("height")}>
+              <Button size="sm" aria-expanded={false} aria-controls={id} onClick={openAll}>
                 View code
               </Button>
             </span>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

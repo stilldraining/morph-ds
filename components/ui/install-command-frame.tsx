@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Terminal } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 
 import { cn } from "@/lib/cn";
 import { motionRole } from "@/lib/motion";
@@ -25,8 +25,6 @@ export type InstallCommandFrameProps = {
  */
 export function InstallCommandFrame({ commands, copiedNote, className }: InstallCommandFrameProps) {
   const manager = usePackageManager();
-  // The first command shows at once; a switch fades the new one in.
-  const [first] = React.useState(manager);
   const shown = commands[manager];
   return (
     <div className={cn("@container relative overflow-hidden rounded-card border border-line-subtle bg-lift text-fg-default", className)}>
@@ -49,9 +47,22 @@ export function InstallCommandFrame({ commands, copiedNote, className }: Install
         />
         <CopyButton text={shown.text} what="command" copiedNote={copiedNote} />
       </div>
-      <motion.div key={manager} initial={manager !== first ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={motionRole.fade}>
-        <div className="code-body" dangerouslySetInnerHTML={{ __html: shown.html }} />
-      </motion.div>
+      {/* A switch crossfades the commands in place: both share one grid cell while the old one fades
+          out, so the card keeps its height and nothing around it moves. The first shows at once. */}
+      <div className="grid">
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={manager}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={motionRole.fade}
+            className="[grid-area:1/1]"
+          >
+            <div className="code-body" dangerouslySetInnerHTML={{ __html: shown.html }} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

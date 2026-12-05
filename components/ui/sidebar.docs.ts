@@ -7,6 +7,16 @@ export const sidebarDocs: ComponentDocs = {
   jobs: ["move between the app's main places", "show where you are in the app"],
   changes: [
     {
+      version: "0.2.1",
+      date: "2026-12-05",
+      note: "Its width, the content's slide and the fill's wait run on motion values, so they can't drift apart, and a reversal starts from where it is. The fill waits until the sidebar has arrived, and under reduced motion labels never show in the rail.",
+    },
+    {
+      version: "0.2.0",
+      date: "2026-12-04",
+      note: "Pages under a place are taken out until they're designed: SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton and SidebarMenuItem's defaultOpen are gone. A controlled open now counts on tablets as on laptops. Hiding slides the content out with the edge instead of fading it, and the current page's fill crossfades instead of travelling. The footer's line shows only while places are hidden under it. Places stay 32px on touch screens instead of growing to 44px.",
+    },
+    {
       version: "0.1.1",
       date: "2026-11-20",
       note: "No one-frame flash of the new width when it collapses or expands; a change of collapsible moves the items instead of rebuilding them; a shell inside another answers Ctrl B only while focus is in it and leaves the app's cookie alone.",
@@ -14,9 +24,9 @@ export const sidebarDocs: ComponentDocs = {
     { version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." },
   ],
   use: [
-    "An app's main navigation: its places, in groups, with up to one level of pages under a place.",
-    "Parts follow shadcn's names: SidebarProvider around the app, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, SidebarFooter, SidebarInset for the content and SidebarTrigger in its header.",
-    "SidebarMenuButton takes href, icon (an icon element, <Inbox />), isActive, badge and tooltip. Pass the app's link component once, <SidebarProvider link={Link}>, so pages change without a reload and the marker can travel.",
+    "An app's main navigation: its places, in groups.",
+    "Parts follow shadcn's names: SidebarProvider around the app, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarInset for the content and SidebarTrigger in its header.",
+    "SidebarMenuButton takes href, icon (an icon element, <Inbox />), isActive, badge and tooltip. Pass the app's link component once, <SidebarProvider link={Link}>, so pages change without a reload and the fill can crossfade.",
     'Sidebar takes collapsible: "icon" (the 64px rail; every top-level item needs an icon), "offcanvas" (hides; for a sidebar without icons) or "none".',
     "For long pages, <SidebarSections sections={[{ id, label }]} /> under the current page lists its sections and follows the one in view.",
     "Pass the sidebar_state cookie's value as defaultOpen, so a remembered rail renders as a rail at once.",
@@ -28,48 +38,76 @@ export const sidebarDocs: ComponentDocs = {
     { when: "Phones with up to five places", use: "Bottom tab bar" },
   ],
   motion: {
-    feeling: "Used all day, so it moves little and never makes you wait; the current page's fill travels so you see where you went.",
+    feeling:
+      "Used all day, so it moves little and never makes you wait; the current page's fill crossfades rather than travelling, so nothing flies across the gaps between groups.",
     moves: [
-      { part: "the current page's fill", trigger: "choosing a page", change: "travels from the page you left to the one you chose", role: "layout" },
+      {
+        part: "the current page's fill",
+        trigger: "choosing a page",
+        change: "fades out on the page you left and in on the one you chose; it never travels",
+        role: "fade",
+        audit: "choose Calendar",
+      },
       {
         part: "sidebar",
         trigger: "collapsing and expanding (the trigger, Ctrl B)",
         change: "narrows to the rail and back; icons stay where they are",
         role: "layout",
+        audit: "collapse with its button",
       },
       {
         part: "a hidden sidebar's content",
         trigger: "hiding and showing (collapsible offcanvas)",
-        change: "moves out whole: keeps its layout, slides out with the edge and fades, then back",
+        change: "moves out whole: keeps its layout and slides out with the edge, clipped by it, then back; it doesn't fade, so it's seen to leave",
         role: "layout",
+        audit: "dock: State",
       },
-      { part: "labels, group labels, counts", trigger: "collapsing and expanding", change: "fade out and back in", role: "fade" },
       {
-        part: "a place's pages",
-        trigger: "its chevron, or one of them becoming current",
-        change: "fold open and shut; the chevron swaps by crossfade",
-        role: "layout",
+        part: "labels, group labels, counts",
+        trigger: "collapsing and expanding",
+        change: "fade out and back in",
+        role: "fade",
+        audit: "collapse with its button",
       },
       {
         part: "the page's sections",
         trigger: "arriving on the page; scrolling it",
         change: "open beneath it; a line beside them follows the section in view",
         role: "layout",
+        audit: "compose-sidebar-sections / scroll the page: the line follows",
       },
-      { part: "rail tooltips", trigger: "hover or focus in the rail", change: "the Tooltip's own entrance and timing", role: "Tooltip's" },
-      { part: "on phones", trigger: "the trigger; choosing a page", change: "opens as a bottom sheet; closes at once on choosing", role: "Sheet's" },
-      { part: "links and close buttons", trigger: "hover", change: "their text and fill brighten", role: "state" },
+      {
+        part: "rail tooltips",
+        trigger: "hover or focus in the rail",
+        change: "the Tooltip's own entrance and timing",
+        role: "Tooltip's",
+        audit: "point at a place in the rail: its name",
+      },
+      {
+        part: "on phones",
+        trigger: "the trigger; choosing a page",
+        change: "opens as a bottom sheet; closes at once on choosing",
+        role: "Sheet's",
+        audit: "open the navigation",
+      },
+      {
+        part: "the footer's line",
+        trigger: "places scrolling under the footer, or back into view",
+        change: "fades in while some are hidden under it, and out again",
+        role: "state",
+        audit: "scroll the places: the footer's line",
+      },
+      { part: "links and close buttons", trigger: "hover", change: "their text and fill brighten", role: "state", audit: "point at a place" },
     ],
-    reduced: "The fill, the width and the folds jump; the fades stay.",
+    reduced: "The width jumps, and the labels go with it as the rail is reached; the other fades stay, the fill's crossfade among them.",
     donts: [
       "Don't animate hover: colour only, through transition-state.",
-      "Don't rotate the chevron: icons crossfade.",
       "Don't float it or give it its own surface: those are morph treatments; the base sits on the canvas.",
     ],
   },
   keyboard: [
-    { keys: ["Tab"], does: "Moves through the places, their chevrons and the sections." },
-    { keys: ["Enter"], does: "Goes to the place; on a chevron, opens or shuts its pages." },
+    { keys: ["Tab"], does: "Moves through the places and the sections." },
+    { keys: ["Enter"], does: "Goes to the place." },
     {
       keys: ["mod", "B"],
       does: "Collapses or expands it (opens it on phones); ignored while typing in a field. A shell inside another (a preview of an app) answers only while focus is inside it.",
@@ -79,16 +117,14 @@ export const sidebarDocs: ComponentDocs = {
   accessibility: [
     'A <nav> landmark, named by label ("Main" by default). Groups are named by their label.',
     'The current page\'s link has aria-current="page"; the section in view aria-current="location".',
-    "Chevrons are buttons that say whether a place's pages are open (aria-expanded) and which list they control.",
     "In the rail each item is named by its label (aria-label) and shows it in a tooltip, which isn't read out twice.",
     "Collapsing keeps every item mounted, so focus stays where it was.",
     "On phones the sheet's title names it, and the current page takes focus when it opens.",
   ],
   rules: [
     { rule: "Every top-level item in an icon sidebar has an icon: the rail shows nothing else." },
-    { rule: "One level of pages under a place, no deeper." },
     { rule: "Mark exactly one page isActive: the one being shown." },
-    { rule: "Pass the app's link component to SidebarProvider; plain links reload the page, and the marker can't travel." },
+    { rule: "Pass the app's link component to SidebarProvider; plain links reload the page, and the fill can't crossfade." },
     {
       rule: "className is for placement only, with one exception: SidebarContent takes top padding, to line its first title up with the page's own header. Never colour, edges, corners or type.",
       checkedBy: 22,
@@ -100,11 +136,11 @@ export const sidebarDocs: ComponentDocs = {
         key: "state",
         name: "State",
         options: [
-          { value: "expanded", label: "Open", explain: "Open, as an app starts. The button beside the title closes it; so does Ctrl B." },
+          { value: "expanded", label: "Open", explain: "The full sidebar, as the app first appears. Close it with the button beside the title, or Ctrl B." },
           {
             value: "collapsed",
             label: "Closed",
-            explain: "Closed. defaultOpen={false} starts it here; the button beside the title opens it again.",
+            explain: "The app starts with the sidebar closed. Open it with the button beside the title, or Ctrl B.",
           },
         ],
       },
@@ -115,12 +151,12 @@ export const sidebarDocs: ComponentDocs = {
           {
             value: "collapsible",
             label: "Not persistent",
-            explain: "The button beside the title closes it: the usual app sidebar.",
+            explain: "It can be closed with the button beside the title. The usual choice.",
           },
           {
             value: "persistent",
             label: "Persistent",
-            explain: 'collapsible="none". Always open, so there\'s no button to close it. Choosing Closed turns it off.',
+            explain: "It's always open, so there's no button to close it. Choosing Closed switches this off.",
           },
         ],
       },
@@ -131,22 +167,22 @@ export const sidebarDocs: ComponentDocs = {
           {
             value: "hidden",
             label: "Hidden",
-            explain: 'collapsible="offcanvas". Closed, it slides out whole, leaving an 8px edge, as this page\'s own sidebar does.',
+            explain: "When closed, it slides away completely, leaving only a thin edge.",
           },
           {
             value: "icons",
             label: "Show icons",
-            explain: 'collapsible="icon", the default. Closed, it leaves a 64px rail of icons, each named in a tooltip.',
+            explain: "When closed, it shrinks to a narrow strip of icons. Point at one to see its name.",
           },
         ],
       },
     ],
     start: { state: "expanded", persist: "collapsible", fold: "hidden" },
-    phone: "It's a bottom sheet, whatever is chosen: the trigger opens it, and choosing a place closes it.",
+    phone: "On phones, the button beside the title opens it from the bottom of the screen. Choosing a place closes it.",
     tools: {
-      slow: "Quarter speed. Collapsing: the width springs and labels fade. Choosing a place: the fill travels; Projects opens its pages.",
-      reduced: "For people who ask for less movement: the width, the fill and the folds jump; the fades stay.",
-      taps: "On touch, each place is 44px tall.",
+      slow: "Motion at quarter speed, to watch the sidebar open and close and the highlight move between places.",
+      reduced: "For people who ask for less movement: the sidebar opens and closes at once. Fades still play.",
+      taps: "Each place's whole row is its tap area, 32px tall on every screen.",
     },
   },
   related: [
@@ -164,11 +200,11 @@ export const sidebarDocs: ComponentDocs = {
     "A count is badge, the rail's tooltip is tooltip (the label when it's text), the current page is isActive. There's no SidebarMenuBadge, SidebarMenuAction, SidebarRail, SidebarSeparator or SidebarMenuSkeleton.",
     "Collapsing is built in: SidebarTrigger, Ctrl B (⌘ B on a Mac), the remembered sidebar_state cookie, the rail on tablets and a bottom sheet on phones. Pass the cookie's value as defaultOpen; don't build a mobile menu.",
     "The page's content goes in SidebarInset, which scrolls on its own raised panel. Don't wrap the app in your own flex layout around them.",
-    "Sub-pages are SidebarMenuSub with SidebarMenuSubItem and SidebarMenuSubButton (href, isActive), inside the place's SidebarMenuItem; they open by themselves while one is current. No Collapsible.",
+    "There are no pages under a place yet: no SidebarMenuSub, SidebarMenuSubItem or SidebarMenuSubButton. Give each page its own place, or link to them from the place's page.",
   ],
   examples: [
     {
-      title: "An app's layout: groups, a place with pages, the remembered state",
+      title: "An app's layout: groups, a count, the remembered state",
       code: `import Link from "next/link";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
@@ -185,9 +221,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
@@ -213,18 +246,6 @@ export async function AppShell({ path, children }: { path: string; children: Rea
                 <SidebarMenuButton href="/bills" icon={<FileText />} badge={4} isActive={path === "/bills"}>
                   Bills
                 </SidebarMenuButton>
-                <SidebarMenuSub>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton href="/bills/due" isActive={path === "/bills/due"}>
-                      Due
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton href="/bills/paid" isActive={path === "/bills/paid"}>
-                      Paid
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                </SidebarMenuSub>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>

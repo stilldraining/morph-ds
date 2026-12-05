@@ -5,7 +5,14 @@ export const tooltipDocs: ComponentDocs = {
   summary: "A short label for a control, shown on hover or keyboard focus: what it does, and its shortcut.",
   aliases: ["hint", "hover text", "title text", "info tip"],
   jobs: ["name an icon-only button", "show a control's shortcut"],
-  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
+  changes: [
+    {
+      version: "0.2.0",
+      date: "2026-12-05",
+      note: "Moves on the reveal role in CSS, which Base UI's own marks switch (shadcn's Base UI way), instead of code of its own: the same entrance, exit and hand-over between neighbours.",
+    },
+    { version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." },
+  ],
   use: [
     "Naming an icon-only control, and showing its keyboard shortcut.",
     'A few words of plain text. Wrap the one trigger: <Tooltip content="Copy" shortcut={["mod", "C"]}><Button ... /></Tooltip>.',
@@ -20,9 +27,21 @@ export const tooltipDocs: ComponentDocs = {
   motion: {
     feeling: "Quick and quiet. It waits a moment, rises from its trigger, and is gone the instant you leave.",
     moves: [
-      { part: "tooltip", trigger: "after the hover or focus wait", change: "fades in, growing from 96% and 4px toward its trigger", role: "reveal" },
-      { part: "tooltip", trigger: "hover or focus ends", change: "fades out", role: "reveal" },
-      { part: "tooltip", trigger: "moving to another trigger soon after one closes", change: "shows at once, with no entrance", role: "none" },
+      {
+        part: "tooltip",
+        trigger: "after the hover or focus wait",
+        change: "fades in, growing from 96% and 4px toward its trigger",
+        role: "reveal",
+        audit: "point at the button: the tooltip arrives",
+      },
+      { part: "tooltip", trigger: "hover or focus ends", change: "fades out", role: "reveal", audit: "stop pointing: the tooltip goes" },
+      {
+        part: "tooltip",
+        trigger: "moving to another trigger soon after one closes",
+        change: "shows at once, with no entrance",
+        role: "none",
+        audit: "compose-tooltips / point along the row: each tooltip takes over at once",
+      },
     ],
     reduced: "It fades in where it rests; nothing grows or moves.",
     donts: [
@@ -61,35 +80,35 @@ export const tooltipDocs: ComponentDocs = {
           {
             value: "top",
             label: "Top",
-            explain: "The default; it flips when there's no room. Point at the button for the real one: it waits, then rises here.",
+            explain: "Above its button, the usual place. If there's no room, it flips. Point at the button for the real one.",
           },
-          { value: "right", label: "Right", explain: "For a control at the left edge, such as a sidebar's rail." },
-          { value: "bottom", label: "Bottom", explain: "For a control along the top of the screen." },
-          { value: "left", label: "Left", explain: "For a control at the right edge, such as a tool rail." },
+          { value: "right", label: "Right", explain: "To the right, for a button at the left edge of the screen." },
+          { value: "bottom", label: "Bottom", explain: "Below, for a button along the top of the screen." },
+          { value: "left", label: "Left", explain: "To the left, for a button at the right edge of the screen." },
         ],
       },
       {
         key: "align",
         name: "Align",
         options: [
-          { value: "start", label: "Start", explain: "Lined up with the trigger's start edge: for a wide trigger whose text starts there." },
-          { value: "center", label: "Centre", explain: "Centred on its trigger, the default." },
-          { value: "end", label: "End", explain: "Lined up with the trigger's end edge." },
+          { value: "start", label: "Start", explain: "Lines up with the button's left edge, for a wide button." },
+          { value: "center", label: "Centre", explain: "Centred on its button, the usual way." },
+          { value: "end", label: "End", explain: "Lines up with the button's right edge." },
         ],
       },
       {
         key: "shortcut",
         name: "Shortcut",
         options: [
-          { value: "on", label: "Keys", explain: "shortcut: the keys after the words, in the reader's own computer's keys." },
-          { value: "off", label: "No keys", explain: "Words only. Here they repeat the button's own label, so screen readers don't hear them twice." },
+          { value: "on", label: "Keys", explain: "Shows the keyboard shortcut after the words, using your computer's keys." },
+          { value: "off", label: "No keys", explain: "Words only." },
         ],
       },
     ],
     start: { side: "top", align: "center", shortcut: "on" },
     tools: {
-      slow: "Quarter speed. Point at the button: the real one waits, then grows from 96% and 4px toward its trigger as it fades in.",
-      reduced: "For people who ask for less movement: it fades in where it rests; nothing grows or moves.",
+      slow: "Motion at quarter speed. Point at the button to watch the tooltip wait, then grow in.",
+      reduced: "For people who ask for less movement: the tooltip fades in without growing or moving.",
     },
   },
   usage:

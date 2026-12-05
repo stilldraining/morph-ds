@@ -54,10 +54,15 @@ if (!docsAddresses.includes("/docs")) throw new Error("The /docs page's sidebar 
 const docsNames = docsAddresses.map((address) => [address === "/docs" ? "introduction" : address.slice("/docs/".length), address]);
 const clash = docsNames.find(([name]) => componentNames.includes(name));
 if (clash) throw new Error(`The Docs page ${clash[1]} and a component page would both be saved as ${clash[0]}.html.`);
+// Every stage on one page (app/stages), saved only when asked for with --only stages.
+const stages = ["stages", "/stages"];
 const all = [...docsNames, ...componentNames.map((name) => [name, `/components/${name}`])];
 const asked = process.argv[process.argv.indexOf("--first") + 1];
 if (process.argv.includes("--first") && !all.some(([name]) => name === asked)) throw new Error(`No page named ${asked}; there are ${all.map(([n]) => n).join(", ")}.`);
-const pages = Object.fromEntries(process.argv.includes("--first") ? [all.find(([n]) => n === asked), ...all.filter(([n]) => n !== asked)] : all);
+// --only stages saves that page alone, framed by its own index: Morph Stages.
+const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+if (only && only !== "stages") throw new Error(`--only takes stages, not ${only}.`);
+const pages = Object.fromEntries(only ? [stages] : process.argv.includes("--first") ? [all.find(([n]) => n === asked), ...all.filter(([n]) => n !== asked)] : all);
 // Links between saved pages point at the saved files instead of the app's addresses.
 const links = Object.entries(pages).map(([name, address]) => [address, `${name}.html`]);
 // The Markdown the pages open (View as Markdown): component guides and Docs pages, saved
@@ -138,7 +143,7 @@ for (const [name, address] of Object.entries(pages)) {
 const first = Object.keys(pages)[0];
 writeFileSync(
   join(out, "index.html"),
-  `<title>Morph Docs</title>
+  `<title>${only ? "Morph Stages" : "Morph Docs"}</title>
 <style>
 :root, :root > body { margin: 0; height: 100%; background: #0b0b0d; color-scheme: dark; }
 iframe { display: block; width: 100%; height: 100dvh; border: 0; }

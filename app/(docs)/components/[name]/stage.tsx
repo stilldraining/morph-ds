@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Accessibility, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, FoldHorizontal, RotateCcw, Scan, Snail } from "lucide-react";
-import { motion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 
 import { Button } from "@/components/ui/button";
 import { CodeBlockFrame } from "@/components/ui/code-block-frame";
@@ -141,8 +141,8 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
   const corner = cornerSet ?? said;
   const shown = pointing ?? chosen;
 
-  // Slow motion is the whole page's clock: switch it off again when the page goes.
-  React.useEffect(() => () => setSlowMotion(false), []);
+  // Slow motion runs on the whole page's clock: this stage stops asking for it when it goes.
+  React.useEffect(() => () => setSlowMotion(slug, false), [slug]);
 
   // also: other choices made in the same click, when one choice needs another.
   const choose = (key: string, value: string, also: PreviewState = {}) => {
@@ -166,7 +166,7 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
   const toggle = (tool: keyof Tools) => {
     const next = { ...tools, [tool]: !tools[tool] };
     setTools(next);
-    if (tool === "slow") setSlowMotion(next.slow);
+    if (tool === "slow") setSlowMotion(slug, next.slow);
     const note = next[tool]
       ? {
           title: toolNames[tool],
@@ -180,7 +180,7 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
     setChosen(null);
     setPointing(null);
     setTools(off);
-    setSlowMotion(false);
+    setSlowMotion(slug, false);
     setSaid(null);
     setCorner(null);
     setResets((n) => n + 1);
@@ -192,7 +192,11 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
   const onPhone = offered.filter((tool) => tool !== "narrow");
   const code = preview.code(shown);
   return (
-    <>
+    // While slow motion is on, the stage's own controls (corner, rail, dock, code) take reduced
+    // motion: the clock slow motion slows is the whole page's, so their moves jump rather than
+    // crawl, and their fades and colours keep their speed (slow-motion.ts). The component's own
+    // MotionRoot, below, sets its motion back.
+    <MotionConfig reducedMotion={tools.slow ? "always" : "user"}>
       <section id="preview" aria-label="Preview" className="mt-group overflow-hidden rounded-panel border border-line-subtle bg-surface-0">
         {/* The preview spans one column that can shrink, and centres itself in it: so a preview can
             take a share of the stage (a header as wide as reading text, or less on a narrow stage). */}
@@ -232,6 +236,7 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
             {/* Narrow: the component in a 320px container, its edges dashed like the tap areas, with nothing drawn behind. */}
             <div
               key={resets}
+              data-stage-component=""
               className={cn(
                 "flex flex-col items-center",
                 tools.taps && "show-touch-targets",
@@ -318,7 +323,7 @@ export function Stage({ slug, name, docs }: { slug: string; name: string; docs: 
         </div>
         <CodeBlockFrame attached title={preview.file} html={toHtml(code)} text={toText(code)} copiedNote="Paste it into the file where it goes." />
       </section>
-    </>
+    </MotionConfig>
   );
 }
 
@@ -583,12 +588,11 @@ function FollowControl({ control, docs, chosen, choose, toggles }: ItemProps & {
                     on ? "border-line-brand bg-brand" : "border-line-strong",
                   )}
                 >
-                  <motion.span
-                    initial={false}
-                    animate={{ x: on ? 12 : 0 }}
-                    transition={motionRole.layout}
-                    className={cn("size-2.5 rounded-full bg-current transition-state", on ? "text-fg-on-brand" : "text-fg-secondary")}
-                  />
+                  {/* The knob slides on the layout spring in CSS, off Motion's clock, so the stage's
+                      slow motion (which slows that clock) never reaches the stage's own controls. */}
+                  <span className={cn("motion-layout flex", on && "translate-x-3")}>
+                    <span className={cn("size-2.5 rounded-full bg-current transition-state", on ? "text-fg-on-brand" : "text-fg-secondary")} />
+                  </span>
                 </span>
               </motion.button>
             );

@@ -103,8 +103,9 @@ const cases = [
         t.qa("[role=tooltip]").find((e) => e !== drawn && e.textContent.startsWith("Copy") && t.rect(e).width > 0 && +getComputedStyle(e).opacity > 0.05);
       const b = t.rect(button);
       await t.move(b.left + b.width / 2, b.top + b.height / 2);
-      await t.wait(150);
-      t.check("pointing: the drawing steps aside, and the real one waits", getComputedStyle(drawn).visibility === "hidden" && !live());
+      // The drawing fades aside (150ms) while the real one is still waiting.
+      const aside = (await t.until(() => t.seen(drawn) < 0.05, 600)) === true;
+      t.check("pointing: the drawing fades aside, and the real one waits", aside && !live());
       const tip = await t.until(live, 1500);
       await t.wait(300);
       const r = tip && t.rect(tip);
@@ -114,7 +115,7 @@ const cases = [
         r && [r.left, box.left, r.top, box.top],
       );
       await t.move(2, 2);
-      t.check("leaving: it goes, and the drawing is back", (await t.until(() => !live(), 1500)) === true && getComputedStyle(drawn).visibility === "visible");
+      t.check("leaving: it goes, and the drawing fades back", (await t.until(() => !live(), 1500)) === true && (await t.until(() => t.seen(drawn) > 0.95, 800)) === true);
     },
   },
   {

@@ -6,7 +6,7 @@ The app's main navigation: its places in groups, the current one marked, folding
 
 Also called: navigation, nav, side nav, navigation rail, app navigation, left nav. Use it to: move between the app's main places; show where you are in the app.
 
-Version 0.1.1, stamp `b0b9bc3b`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.2.1, stamp `0cd03471`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -15,14 +15,13 @@ Version 0.1.1, stamp `b0b9bc3b`: the stamp is in the comment at the top of the c
 - A count is badge, the rail's tooltip is tooltip (the label when it's text), the current page is isActive. There's no SidebarMenuBadge, SidebarMenuAction, SidebarRail, SidebarSeparator or SidebarMenuSkeleton.
 - Collapsing is built in: SidebarTrigger, Ctrl B (⌘ B on a Mac), the remembered sidebar_state cookie, the rail on tablets and a bottom sheet on phones. Pass the cookie's value as defaultOpen; don't build a mobile menu.
 - The page's content goes in SidebarInset, which scrolls on its own raised panel. Don't wrap the app in your own flex layout around them.
-- Sub-pages are SidebarMenuSub with SidebarMenuSubItem and SidebarMenuSubButton (href, isActive), inside the place's SidebarMenuItem; they open by themselves while one is current. No Collapsible.
+- There are no pages under a place yet: no SidebarMenuSub, SidebarMenuSubItem or SidebarMenuSubButton. Give each page its own place, or link to them from the place's page.
 
 ## Rules
 
 - Every top-level item in an icon sidebar has an icon: the rail shows nothing else.
-- One level of pages under a place, no deeper.
 - Mark exactly one page isActive: the one being shown.
-- Pass the app's link component to SidebarProvider; plain links reload the page, and the marker can't travel.
+- Pass the app's link component to SidebarProvider; plain links reload the page, and the fill can't crossfade.
 - className is for placement only, with one exception: SidebarContent takes top padding, to line its first title up with the page's own header. Never colour, edges, corners or type. The rule check enforces it (rule 22).
 
 ## Use
@@ -48,7 +47,7 @@ import { Sidebar, SidebarContent, SidebarInset, SidebarMenu, SidebarMenuButton, 
 
 ## Examples
 
-### An app's layout: groups, a place with pages, the remembered state
+### An app's layout: groups, a count, the remembered state
 
 ```tsx
 import Link from "next/link";
@@ -67,9 +66,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
@@ -95,18 +91,6 @@ export async function AppShell({ path, children }: { path: string; children: Rea
                 <SidebarMenuButton href="/bills" icon={<FileText />} badge={4} isActive={path === "/bills"}>
                   Bills
                 </SidebarMenuButton>
-                <SidebarMenuSub>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton href="/bills/due" isActive={path === "/bills/due"}>
-                      Due
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton href="/bills/paid" isActive={path === "/bills/paid"}>
-                      Paid
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                </SidebarMenuSub>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
@@ -187,15 +171,9 @@ export function MainPlaces() {
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `defaultOpen` | `boolean` | `true` | Expanded on laptops when nothing is remembered. Pass the sidebar_state cookie's value here to render the remembered width at once. |
-| `open` | `boolean` |  | Controlled expanded state, on laptops. |
+| `open` | `boolean` |  | Controlled expanded state, on laptops and tablets. Left out, a tablet starts in the rail whatever defaultOpen says. |
 | `onOpenChange` | `(open: boolean) => void` |  | Runs with the new state when it's expanded or collapsed: the trigger, Ctrl B, or the rail. |
-| `link` | `React.ElementType` | `"a"` | The app's link component, so pages change without a reload and the marker can travel: Next's Link. Plain <a> by default. |
-
-### SidebarMenuItem
-
-| Prop | Type | Default | What it does |
-| --- | --- | --- | --- |
-| `defaultOpen` | `boolean` | `false` | Its pages start open. They also open by themselves while one of them is current. |
+| `link` | `React.ElementType` | `"a"` | The app's link component, so pages change without a reload and the fill can crossfade: Next's Link. Plain <a> by default. |
 
 ### SidebarMenuButton
 
@@ -203,7 +181,7 @@ export function MainPlaces() {
 | --- | --- | --- | --- |
 | `href` | `string` |  | Where it goes. Without href it's a button (onClick). |
 | `icon` | `IconElement` |  | A Lucide icon element, <Inbox />. Every top-level item needs one for the rail. Example: `<Download />`. |
-| `isActive` | `boolean` | `false` | The current page: the marker sits on it and links say aria-current="page". |
+| `isActive` | `boolean` | `false` | The current page: the fill sits on it and links say aria-current="page". |
 | `badge` | `React.ReactNode` |  | A count at the end, in tertiary text. |
 | `tooltip` | `string` |  | The name shown in the rail's tooltip; the label when it's text. |
 | `onClick` | `(event: React.MouseEvent) => void` |  | Runs when it's pressed: for a button; with href, a link goes there too. |
@@ -218,12 +196,11 @@ export function MainPlaces() {
 
 - A <nav> landmark, named by label ("Main" by default). Groups are named by their label.
 - The current page's link has aria-current="page"; the section in view aria-current="location".
-- Chevrons are buttons that say whether a place's pages are open (aria-expanded) and which list they control.
 - In the rail each item is named by its label (aria-label) and shows it in a tooltip, which isn't read out twice.
 - Collapsing keeps every item mounted, so focus stays where it was.
 - On phones the sheet's title names it, and the current page takes focus when it opens.
-- Keys: Tab: moves through the places, their chevrons and the sections; Enter: goes to the place; on a chevron, opens or shuts its pages; mod + B: collapses or expands it (opens it on phones); ignored while typing in a field. A shell inside another (a preview of an app) answers only while focus is inside it; Esc: on phones, closes the sheet.
-- Motion: travels from the page you left to the one you chose (choosing a page); narrows to the rail and back; icons stay where they are (collapsing and expanding (the trigger, Ctrl B)); moves out whole: keeps its layout, slides out with the edge and fades, then back (hiding and showing (collapsible offcanvas)); fade out and back in (collapsing and expanding); fold open and shut; the chevron swaps by crossfade (its chevron, or one of them becoming current); open beneath it; a line beside them follows the section in view (arriving on the page; scrolling it); the Tooltip's own entrance and timing (hover or focus in the rail); opens as a bottom sheet; closes at once on choosing (the trigger; choosing a page); their text and fill brighten (hover). With reduced motion: the fill, the width and the folds jump; the fades stay. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
+- Keys: Tab: moves through the places and the sections; Enter: goes to the place; mod + B: collapses or expands it (opens it on phones); ignored while typing in a field. A shell inside another (a preview of an app) answers only while focus is inside it; Esc: on phones, closes the sheet.
+- Motion: fades out on the page you left and in on the one you chose; it never travels (choosing a page); narrows to the rail and back; icons stay where they are (collapsing and expanding (the trigger, Ctrl B)); moves out whole: keeps its layout and slides out with the edge, clipped by it, then back; it doesn't fade, so it's seen to leave (hiding and showing (collapsible offcanvas)); fade out and back in (collapsing and expanding); open beneath it; a line beside them follows the section in view (arriving on the page; scrolling it); the Tooltip's own entrance and timing (hover or focus in the rail); opens as a bottom sheet; closes at once on choosing (the trigger; choosing a page); fades in while some are hidden under it, and out again (places scrolling under the footer, or back into view); their text and fill brighten (hover). With reduced motion: the width jumps, and the labels go with it as the rail is reached; the other fades stay, the fill's crossfade among them. That needs `<MotionRoot>` from `@/components/ui/motion-root` once, in the root layout.
 
 ## Related
 
@@ -258,5 +235,7 @@ It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `c
 
 ## Changes
 
+- 0.2.1 (2026-12-05): Its width, the content's slide and the fill's wait run on motion values, so they can't drift apart, and a reversal starts from where it is. The fill waits until the sidebar has arrived, and under reduced motion labels never show in the rail.
+- 0.2.0 (2026-12-04): Pages under a place are taken out until they're designed: SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton and SidebarMenuItem's defaultOpen are gone. A controlled open now counts on tablets as on laptops. Hiding slides the content out with the edge instead of fading it, and the current page's fill crossfades instead of travelling. The footer's line shows only while places are hidden under it. Places stay 32px on touch screens instead of growing to 44px.
 - 0.1.1 (2026-11-20): No one-frame flash of the new width when it collapses or expands; a change of collapsible moves the items instead of rebuilding them; a shell inside another answers Ctrl B only while focus is in it and leaves the app's cookie alone.
 - 0.1.0 (2026-11-06): First version, before the first release.

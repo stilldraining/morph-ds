@@ -31,6 +31,19 @@ const cases = [
       t.check("moving down the rail, the next shows at once", !!next && next.opacity === 1, next);
     },
   },
+  {
+    name: "tablets: left to itself, it starts in the rail, and Ctrl B opens it",
+    path,
+    width: 900,
+    run: async (t) => {
+      const nav = t.q('nav[aria-label="Bench"]');
+      t.check("it starts in the 64px rail", t.near(t.rect(nav).width, 64, 2), t.rect(nav).width);
+      document.body.focus();
+      await t.press("b", { ctrl: true });
+      await t.wait(700);
+      t.check("Ctrl B opens the whole sidebar", t.near(t.rect(nav).width, 240, 2), t.rect(nav).width);
+    },
+  },
 ];
 
 export default cases;

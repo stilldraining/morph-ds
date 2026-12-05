@@ -14,7 +14,11 @@ import { root } from "./lib/css.mjs";
 const base = fileURLToPath(root);
 const durations = durationsIn(readFileSync(join(base, "app/globals.css"), "utf8"));
 // Rule 21: the system's own product code (the app, the demos, the guides' examples) has every component.
-const allComponents = new Set(readdirSync(join(base, "components/ui")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")));
+const allComponents = new Set(
+  readdirSync(join(base, "components/ui"))
+    .filter((f) => f.endsWith(".tsx"))
+    .map((f) => f.replace(/\.tsx$/, "")),
+);
 
 // components/ui is the published surface and gets every rule. The app shell may
 // import Next and its own CSS, but still follows the visual rules.
@@ -31,12 +35,19 @@ const targets = [
 const roleOf = (where) =>
   where === "components/ui/icon.tsx" ? "icon" : where === "components/ui/motion-root.tsx" ? "motion-root" : where.endsWith(".docs.ts") ? "docs" : null;
 
+/*
+ * The docs' stage sets the motion policy for what it shows, as MotionRoot does for an app: its own
+ * controls jump while slow motion runs, and the toast stack follows its Reduced motion switch. So
+ * MotionConfig is allowed there (rule 14), and nowhere else outside MotionRoot.
+ */
+const setsMotionPolicy = new Set(["app/(docs)/components/[name]/stage.tsx", "app/(docs)/components/[name]/stage-toaster.tsx"]);
+
 /** One file's problems, as "path:line  rule N: message (snippet)". */
 function checkFile(path, { strict, cssImports, components = allComponents }) {
   const where = relative(base, path).replaceAll("\\", "/");
-  return checkSource(readFileSync(path, "utf8"), { file: where, durations, strict, cssImports, next: true, ts, role: roleOf(where), components }).map(
-    (p) => `${relative(base, path)}:${p.line}  rule ${p.rule}: ${p.message} (${p.snippet})`,
-  );
+  return checkSource(readFileSync(path, "utf8"), { file: where, durations, strict, cssImports, next: true, ts, role: roleOf(where), components })
+    .filter((p) => !(setsMotionPolicy.has(where) && p.rule === 14 && /<MotionConfig/.test(p.snippet)))
+    .map((p) => `${relative(base, path)}:${p.line}  rule ${p.rule}: ${p.message} (${p.snippet})`);
 }
 
 // --files a.tsx b.tsx: check just these files as product code and print the problems as JSON.

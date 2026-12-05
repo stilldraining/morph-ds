@@ -99,12 +99,12 @@ export function ShortcutList() {
         key: "computer",
         name: "Computer",
         options: [
-          { value: "mac", label: "Mac", explain: "⌘ and ⇧ as symbols, read out as Command and Shift. The page starts on your own computer." },
+          { value: "mac", label: "Mac", explain: "Keys as Mac symbols, such as ⌘ and ⇧. The page starts on the kind of computer you're using." },
           {
             value: "other",
             label: "Windows",
             short: "Win",
-            explain: 'Ctrl and Shift as words, from the same "mod". The code is the same on both.',
+            explain: "Keys as words, such as Ctrl and Shift. The code is the same for both.",
           },
         ],
       },

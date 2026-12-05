@@ -5,7 +5,14 @@ export const fieldDocs: ComponentDocs = {
   summary: "A form field's label, hint and errors, wired to its control.",
   aliases: ["form", "form field", "label", "form item", "validation", "error message", "helper text"],
   jobs: ["label a form control", "give a control a hint", "check a field and show what's wrong"],
-  changes: [{ version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." }],
+  changes: [
+    {
+      version: "0.1.1",
+      date: "2026-12-05",
+      note: "The error's space and words are ordered by Motion itself (AnimatePresence and its variants), not by code waiting for each animation to end: the same motion, and an error that comes back as it leaves turns around.",
+    },
+    { version: "0.1.0", date: "2026-11-06", note: "First version, before the first release." },
+  ],
   use: [
     "Every control in a form sits in a Field: a FieldLabel above, an optional FieldDescription (a hint), the control, and a FieldError for each check that can fail.",
     "The checks are the browser's, on the control: required, type, minLength, pattern. A check of your own goes in validate, returning the message; an error from outside (the server) sets invalid.",
@@ -19,12 +26,19 @@ export const fieldDocs: ComponentDocs = {
   motion: {
     feeling: "Quiet until it has something to say, then it says it under the field without a jolt.",
     moves: [
-      { part: "error's space", trigger: "an error arrives or goes", change: "opens first and closes last, the fields below making room", role: "message" },
+      {
+        part: "error's space",
+        trigger: "an error arrives or goes",
+        change: "opens first and closes last, the fields below making room",
+        role: "message",
+        audit: "leave it empty: the error arrives",
+      },
       {
         part: "error message",
         trigger: "an error arrives or goes",
         change: "slides 4px down from the field as it fades in; fades and lifts as it goes",
         role: "message",
+        audit: "leave it empty: the error arrives",
       },
     ],
     reduced: "The space opens and closes at once; the message only fades, and the space waits for it before closing.",
@@ -60,16 +74,16 @@ export const fieldDocs: ComponentDocs = {
         key: "label",
         name: "Label",
         options: [
-          { value: "required", label: "Required", explain: "Required fields aren't marked: no asterisk. The control says required, so the browser checks it." },
-          { value: "optional", label: "Optional", explain: "FieldLabel optional adds (optional), read out with the label." },
+          { value: "required", label: "Required", explain: "Required fields aren't marked with an asterisk. The browser still checks them." },
+          { value: "optional", label: "Optional", explain: "The label says (optional), and screen readers read it out." },
         ],
       },
       {
         key: "hint",
         name: "Hint",
         options: [
-          { value: "on", label: "Hint", explain: "A FieldDescription between the label and the control, read out with it. It stays while an error shows." },
-          { value: "off", label: "No hint", explain: "Label, control and error only. Most fields need no hint." },
+          { value: "on", label: "Hint", explain: "A hint under the label helps people fill it in. It stays when an error shows." },
+          { value: "off", label: "No hint", explain: "Just the label, the box and any error. Most fields don't need a hint." },
         ],
       },
       {
@@ -80,23 +94,22 @@ export const fieldDocs: ComponentDocs = {
             value: "rest",
             label: "Rest",
             explain:
-              "It's live: leave it empty, or type something that isn't an email, and leave the field. Each failure has its own message, and it clears as you fix it.",
+              "Try it: leave it empty, or type something that isn't an email, then click away. Each mistake gets its own message, which goes as you fix it.",
           },
-          { value: "focus", label: "Focus", explain: "The control's ring, on its edge. The label, hint and error are read out with it." },
+          { value: "focus", label: "Focus", explain: "An outline shows around the box. Screen readers read the label, hint and any error with it." },
           {
             value: "invalid",
             label: "Invalid",
-            explain:
-              "invalid, for an error from outside, such as the server's: the FieldError with no match shows. Its space opens first, then the message slides 4px down as it fades in.",
+            explain: "An error from elsewhere, such as the server. Space opens first, then the message slides in.",
           },
-          { value: "disabled", label: "Disabled", explain: "disabled on the Field turns off everything in it, and the label dims." },
+          { value: "disabled", label: "Disabled", explain: "The whole field is greyed out and can't be used." },
         ],
       },
     ],
     start: { label: "required", hint: "on", state: "rest" },
     tools: {
-      slow: "Quarter speed. Step to Invalid and back: the space opens before the message arrives, and closes only after it has gone.",
-      reduced: "For people who ask for less movement: the space opens and closes at once, and the message only fades.",
+      slow: "Motion at quarter speed. Switch to Invalid and back to watch the space open before the message arrives.",
+      reduced: "For people who ask for less movement: the space opens and closes at once, and the message just fades.",
     },
   },
   usage:

@@ -542,7 +542,7 @@ const codeTiming = tableOf("Code block timing", ["Moment", "Time", "From"], [
 // Sidebar: the real parts, in a stage of their own height instead of the whole screen.
 const sb = sidebarParts;
 const L = lucide;
-const appNav = (current, { open = true, subOpen = false } = {}) =>
+const appNav = (current, { open = true } = {}) =>
   h(sb.SidebarProvider, { defaultOpen: open, className: "h-full" },
     h(sb.Sidebar, null,
       h(sb.SidebarHeader, null, h("span", { className: "size-4 rounded-inline bg-brand" }), h("span", { className: "text-label-md text-fg-default" }, "Northwind")),
@@ -552,9 +552,7 @@ const appNav = (current, { open = true, subOpen = false } = {}) =>
           h(sb.SidebarMenu, null,
             h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.House), isActive: current === "home" }, "Home")),
             h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.Inbox), badge: 3, isActive: current === "inbox" }, "Inbox")),
-            h(sb.SidebarMenuItem, { defaultOpen: subOpen },
-              h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.Folder), isActive: current === "projects" }, "Projects"),
-              h(sb.SidebarMenuSub, null, ...["Atlas", "Borealis", "Cascade"].map((p) => h(sb.SidebarMenuSubItem, { key: p }, h(sb.SidebarMenuSubButton, { href: "#sidebar", isActive: current === p }, p))))),
+            h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.Folder), isActive: current === "projects" }, "Projects")),
             h(sb.SidebarMenuItem, null, h(sb.SidebarMenuButton, { href: "#sidebar", icon: h(L.CalendarDays), isActive: current === "calendar" }, "Calendar")))),
         h(sb.SidebarGroup, null,
           h(sb.SidebarGroupLabel, null, "Team"),
@@ -566,8 +564,7 @@ const appNav = (current, { open = true, subOpen = false } = {}) =>
       h("header", { className: "flex h-header shrink-0 items-center gap-related border-b border-line-subtle px-3" }, h(sb.SidebarTrigger, null), h("span", { className: "text-label-md text-fg-default" }, "Inbox"))));
 const sbStage = (el) => `<div class="sbstage">${render(el)}</div>`;
 const sidebarOpen = sbStage(appNav("inbox"));
-const sidebarRail = sbStage(appNav("Atlas", { open: false }));
-const sidebarSub = sbStage(appNav("Atlas"));
+const sidebarRail = sbStage(appNav("projects", { open: false }));
 const docsSections = ["Preview", "Installation", "API", "Keyboard", "Accessibility"].map((label) => ({ id: `sb-${label.toLowerCase()}`, label }));
 const sidebarDocs = sbStage(
   h(sb.SidebarProvider, { className: "h-full" },
@@ -1107,8 +1104,7 @@ ${forcedCss}
       <h2>Sidebar</h2>
       <p class="note">Rendered from <code>components/ui/sidebar.tsx</code>, each in a stage of its own height. In an app it fills the screen beside the content; Ctrl B folds it to the rail, and on phones it opens as a bottom sheet.</p>
       <div class="spec"><h3>Expanded, the default (240)</h3>${sidebarOpen}</div>
-      <div class="spec"><h3>A place's pages, one of them current</h3>${sidebarSub}</div>
-      <div class="spec"><h3>Collapsed to the rail (64): the fill sits on the place of the current page</h3>${sidebarRail}</div>
+      <div class="spec"><h3>Collapsed to the rail (64): the fill sits on the current place</h3>${sidebarRail}</div>
       <div class="spec"><h3>Without icons, with the page's sections (the component page)</h3>${sidebarDocs}</div>
       <div class="spec"><h3>Item states</h3><div class="sbgrid">${sidebarStates}</div></div>
       <div class="spec"><h3>Timing, from the code</h3>${sidebarTiming}</div>

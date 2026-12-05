@@ -6,7 +6,7 @@ A form field's label, hint and errors, wired to its control.
 
 Also called: form, form field, label, form item, validation, error message, helper text. Use it to: label a form control; give a control a hint; check a field and show what's wrong.
 
-Version 0.1.0, stamp `412813e4`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.1.1, stamp `feab40ad`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -187,4 +187,5 @@ It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `c
 
 ## Changes
 
+- 0.1.1 (2026-12-05): The error's space and words are ordered by Motion itself (AnimatePresence and its variants), not by code waiting for each animation to end: the same motion, and an error that comes back as it leaves turns around.
 - 0.1.0 (2026-11-06): First version, before the first release.

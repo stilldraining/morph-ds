@@ -3,7 +3,13 @@
 //
 //   node scripts/sync-motion.mjs           rewrite lib/motion-tokens.ts
 //   node scripts/sync-motion.mjs --check   fail if lib/motion-tokens.ts is out of date
+//
+// It also writes the springs the browser runs (CSS transitions on popups) into globals.css, between
+// its springs markers: each Motion's own spring() for that duration with no bounce, as a CSS curve,
+// so CSS and Motion move on the same spring.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+import { spring } from "motion";
 
 import { readTokens, root } from "./lib/css.mjs";
 
@@ -59,14 +65,35 @@ ${curves.map(([key, p]) => `  ${key}: [${p.join(", ")}],`).join("\n")}
 export const staggerStep = ${staggerStep};
 `;
 
+// The springs CSS uses: the steps of the motion roles that run on a spring.
+const springSteps = [250, 300, 350, 400];
+const globals = new URL("app/globals.css", root);
+const css = readFileSync(globals, "utf8");
+const eol = css.includes("\r\n") ? "\r\n" : "\n";
+const springBlock = springSteps
+  .map((step) => {
+    const d = durations.find(([s]) => s === step);
+    if (!d) throw new Error(`no --duration-${step} for the spring of that step`);
+    return `  --spring-${step}: ${spring(d[1], 0).toString()};`;
+  })
+  .join(eol);
+const markers = /(\/\* springs:start \*\/\r?\n)[\s\S]*?([ \t]*\/\* springs:end \*\/)/;
+if (!markers.test(css)) throw new Error("app/globals.css has no /* springs:start */ … /* springs:end */ block");
+const nextCss = css.replace(markers, (_, a, b) => a + springBlock + eol + b);
+
 const current = existsSync(out) ? readFileSync(out, "utf8") : "";
 if (process.argv.includes("--check")) {
   if (current !== ts) {
     console.error("lib/motion-tokens.ts is out of date with app/globals.css. Run: npm run tokens:sync");
     process.exit(1);
   }
+  if (nextCss !== css) {
+    console.error("The springs in app/globals.css are out of date with its durations. Run: npm run tokens:sync");
+    process.exit(1);
+  }
   console.log(`lib/motion-tokens.ts matches app/globals.css (${durations.length} durations, ${curves.length} curves).`);
 } else {
   writeFileSync(out, ts);
+  if (nextCss !== css) writeFileSync(globals, nextCss);
   console.log(current === ts ? "lib/motion-tokens.ts already up to date." : "lib/motion-tokens.ts regenerated from app/globals.css.");
 }

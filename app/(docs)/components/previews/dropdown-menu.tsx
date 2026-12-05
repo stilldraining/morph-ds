@@ -84,7 +84,14 @@ function Example({ s }: { s: PreviewState }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {/* Held open where the real one opens; it steps aside while the real one is open. */}
-      <div ref={ref} className={cn(open && "invisible")} aria-hidden={open || undefined} onPointerMove={point} onPointerLeave={() => setPointed(null)}>
+      <div
+        ref={ref}
+        // It fades as the real one opens, and back once that has gone (its 100ms fade).
+        className={cn("transition-opacity duration-150 ease-out", open ? "pointer-events-none opacity-0" : "delay-100")}
+        aria-hidden={open || undefined}
+        onPointerMove={point}
+        onPointerLeave={() => setPointed(null)}
+      >
         <DropdownMenuPreview>
           <Items />
         </DropdownMenuPreview>

@@ -34,10 +34,27 @@ This repository is a design system that lives in code. It produces user interfac
 - **Every decision is a token or a rule, and every rule is a check.** If it is not enforced by a script, assume it will drift.
 - **Tokens are edited in one place,** `app/globals.css`. The registry's theme is generated from it.
 
+## Motion: how components move
+
+Never hand-build motion. The tools already exist; pick the one that fits:
+
+- **Popups** (tooltip, menu, sheet, and later popover, select, dialog): the CSS roles `motion-reveal`, `motion-sheet` (with `data-side`), `motion-drawer` and `motion-scrim` on the Base UI parts. Base UI switches them and waits for the exit. Add no animation code.
+- **Inside a component**, Motion's declarative tools with a role from `@/lib/motion`:
+  - `animate` and `transition` props;
+  - `<AnimatePresence>` for anything that leaves (crossfade in place by stacking both in one grid cell);
+  - `layoutId` for a highlight moving between options;
+  - `height: "auto"` for something that grows;
+  - motion values with `useTransform` for values that move together (`animate()` on a motion value is fine).
+- **Banned:** `animate()` on an element, `useAnimate`, `requestAnimationFrame`, starting things after an animation ends (`.then`, `onComplete`), holding Base UI's unmount, writing styles by hand, timers off `timing.*`, and setting state when an animation completes. `npm run motion:check` enforces this. An exception goes in `tests/motion/exceptions.mjs` and needs the owner's approval.
+- **Every move a component declares** (`motion.moves` in its `.docs.ts`) names the audit step that plays it, in `tests/motion/live.mjs`. `npm run motion:test -- <component>` plays every change frame by frame and fails on any break of the motion rules. Run it in the background and read only its result line; on a failure, watch its review page before fixing.
+- **A new component, or a new move,** gets an independent evaluator that compares its code with its stage and its `motion.moves`, asking what moves that isn't declared or played. The owner then watches the stage before its first merge: what moves, how fast, and what reduced motion leaves.
+- **Every slip the owner catches** becomes a judge rule (`tests/motion/judge.mjs`) or an audit step, so it can't come back.
+- **The full audit runs on GitHub** for every pull request to `main` (`.github/workflows/test.yml`), with the behaviour tests: no waiting and no tokens here. Locally, test only the components a change touches.
+
 ## Before finishing any change
 
 ```bash
-npm run check              # typecheck, lint, rules, tokens, and the docs data and guides
+npm run check              # typecheck, lint, rules, motion (no hand-built motion; every move has its audit step), tokens, and the docs data and guides
 npx next build             # then:
 npm run classes:check      # token classes exist in the built CSS
 npm run docs:build         # regenerate the component pages' data (props, install, contrast)
@@ -45,6 +62,7 @@ npm run guides:build       # regenerate the components' AI guides (public/guides
 npm run registry:build     # regenerate the theme and registry files, with JavaScript copies (after the guides: the registry ships them)
 npm run registry:test      # install every component with morph-ds (plain, T3, own folders, monorepo, JavaScript) and shadcn, and prove each works
 npm run behaviour:test     # every component's behaviour in a real browser, on its bench in app/test
+npm run motion:test -- <changed components>   # their motion, frame by frame (tests/motion), in the background; the full run is GitHub's, on every pull request
 npm run library:build      # regenerate the library page (public/library.html)
 ```
 

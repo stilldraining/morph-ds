@@ -65,7 +65,9 @@ function Example({ s }: { s: PreviewState }) {
         "relative inline-flex [&>[role=tooltip]]:absolute [&>[role=tooltip]]:w-max",
         sides[s.side],
         s.side === "top" || s.side === "bottom" ? across[s.align] : down[s.align],
-        live && "[&>[role=tooltip]]:invisible",
+        // The drawing fades as the real one takes the spot, and back once it has gone (its 100ms fade).
+        "[&>[role=tooltip]]:transition-opacity [&>[role=tooltip]]:duration-150 [&>[role=tooltip]]:ease-out",
+        live ? "[&>[role=tooltip]]:opacity-0" : "[&>[role=tooltip]]:delay-100",
       )}
     >
       <TooltipPreview content={content} shortcut={keys}>

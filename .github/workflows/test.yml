@@ -1,0 +1,38 @@
+# Every pull request to main: the checks, the build, every component's behaviour and the full motion
+# audit, frame by frame (npm run motion:test). Here rather than on the owner's machine, it costs no
+# waiting and no AI tokens; once its results are shown to match a local run, it becomes a required
+# check, so a branch that moves wrongly can't be merged. On Windows, where the tests find Edge.
+name: Behaviour and motion
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Build
+        shell: bash
+        # Next may stop a build once to show an upgrade notice; the second run builds.
+        run: npx next build || npx next build
+      - run: npm run behaviour:test
+      - run: npm run motion:test
+      - name: Keep the motion review pages
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-review
+          path: ${{ runner.temp }}/motion-test-*
+          if-no-files-found: ignore

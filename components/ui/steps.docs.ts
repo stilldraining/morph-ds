@@ -43,7 +43,7 @@ export const stepsDocs: ComponentDocs = {
     controls: [],
     start: {},
     tools: {
-      narrow: "A 320px space, as in a side panel: the numbers stand above their titles. From 448px they sit beside them.",
+      narrow: "In a narrow space, such as a side panel, the numbers move above the titles.",
     },
   },
   related: [

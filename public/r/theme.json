@@ -303,6 +303,10 @@
       "--duration-800": "800ms",
       "--duration-1600": "1600ms",
       "--stagger-step": "30ms",
+      "--spring-250": "500ms linear(0, 0.1402, 0.3764, 0.584, 0.7361, 0.838, 0.9029, 0.9428, 0.9668, 0.9809, 0.9892, 0.9939, 0.9966, 0.9981, 0.9989, 0.9994, 1)",
+      "--spring-300": "600ms linear(0, 0.1061, 0.3018, 0.4922, 0.6466, 0.7613, 0.8422, 0.8975, 0.9342, 0.9582, 0.9737, 0.9836, 0.9898, 0.9937, 0.9961, 0.9976, 0.9985, 0.9991, 1, 1)",
+      "--spring-350": "650ms linear(0, 0.0792, 0.2371, 0.4044, 0.5525, 0.6726, 0.7652, 0.8341, 0.8842, 0.9199, 0.9451, 0.9626, 0.9747, 0.9829, 0.9886, 0.9924, 0.9949, 0.9966, 0.9978, 0.9985, 0.999, 1)",
+      "--spring-400": "750ms linear(0, 0.064, 0.1977, 0.3472, 0.4867, 0.6061, 0.7032, 0.7795, 0.838, 0.8821, 0.9148, 0.9389, 0.9564, 0.969, 0.9781, 0.9846, 0.9892, 0.9924, 0.9947, 0.9963, 0.9974, 0.9982, 0.9988, 0.9991, 1)",
       "--typeface-geist": "var(--font-geist-sans, \"Geist\"), system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "--typeface-geist-mono": "var(--font-geist-mono, \"Geist Mono\"), ui-monospace, \"Cascadia Mono\", Consolas, monospace",
       "--typeface-system": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
@@ -535,11 +539,14 @@
       "scrollbar-width": "thin",
       "scrollbar-color": "var(--line-default) transparent"
     },
+    "@utility scrollbar-hidden": {
+      "scrollbar-width": "none"
+    },
     "@utility scrollbar-balanced": {
       "scrollbar-gutter": "stable both-edges"
     },
-    "@utility mask-fade-bottom": {
-      "mask-image": "linear-gradient(to bottom, rgb(0 0 0) calc(100% - 6rem), transparent calc(100% - 3rem))"
+    "@utility mask-fade-foot": {
+      "mask-image": "linear-gradient(to bottom, rgb(0 0 0) calc(100% - 2 * var(--fade-foot, 3rem)), transparent calc(100% - var(--fade-foot, 3rem)))"
     },
     "@utility button-group": {
       "display": "inline-flex",
@@ -570,11 +577,11 @@
       }
     },
     "@utility touch-row": {
-      "min-height": "max(var(--control-sm), var(--touch-target))"
+      "min-height": "var(--control-sm)"
     },
     "@utility show-touch-targets": {
       "--touch-target": "2.75rem",
-      "& .touch-target::after": {
+      "& .touch-target::after, & .touch-row": {
         "outline": "1px dashed var(--line-strong)",
         "outline-offset": "-1px",
         "border-radius": "var(--radius-control)"
@@ -642,6 +649,118 @@
       "&:active": {
         "transition-duration": "var(--duration-50)",
         "transition-timing-function": "var(--ease-in)"
+      }
+    },
+    "@utility motion-reveal": {
+      "transform-origin": "var(--transform-origin, center)",
+      "transition-property": "opacity, scale, translate",
+      "transition-duration": "var(--duration-150)",
+      "transition-timing-function": "var(--ease-out)",
+      "--reveal-scale": "0.96",
+      "&[data-side=\"bottom\"]": {
+        "--reveal-from": "0 -4px"
+      },
+      "&[data-side=\"top\"]": {
+        "--reveal-from": "0 4px"
+      },
+      "&:is([data-side=\"right\"], [data-side=\"inline-end\"])": {
+        "--reveal-from": "-4px 0"
+      },
+      "&:is([data-side=\"left\"], [data-side=\"inline-start\"])": {
+        "--reveal-from": "4px 0"
+      },
+      "&[data-starting-style]": {
+        "opacity": "0",
+        "scale": "var(--reveal-scale)",
+        "translate": "var(--reveal-from, 0 0)"
+      },
+      "&[data-ending-style]": {
+        "opacity": "0",
+        "transition-duration": "var(--duration-100)",
+        "transition-timing-function": "var(--ease-in)"
+      },
+      "&[data-instant=\"delay\"]": {
+        "transition-duration": "0ms"
+      },
+      "@media (prefers-reduced-motion: reduce)": {},
+      "&[data-reduce][data-side]": {
+        "--reveal-scale": "1",
+        "--reveal-from": "0 0"
+      }
+    },
+    "@utility motion-sheet": {
+      "transition": "opacity var(--duration-150) var(--ease-out), translate var(--spring-350)",
+      "&[data-side=\"right\"]": {
+        "--sheet-away": "100% 0"
+      },
+      "&[data-side=\"left\"]": {
+        "--sheet-away": "-100% 0"
+      },
+      "&[data-side=\"top\"]": {
+        "--sheet-away": "0 -100%"
+      },
+      "&[data-side=\"bottom\"]": {
+        "--sheet-away": "0 100%"
+      },
+      "&[data-starting-style], &[data-ending-style]": {
+        "opacity": "0",
+        "translate": "var(--sheet-away, 0 0)"
+      },
+      "&[data-ending-style]": {
+        "transition": "opacity var(--duration-250) var(--ease-in), translate var(--duration-250) var(--ease-in)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {},
+      "&[data-reduce][data-side]": {
+        "--sheet-away": "0 0"
+      }
+    },
+    "@utility motion-drawer": {
+      "transform": "translateY(var(--drawer-swipe-movement-y, 0px))",
+      "transition": "opacity var(--duration-150) var(--ease-out), transform var(--spring-350)",
+      "&[data-starting-style]": {
+        "opacity": "0",
+        "transform": "translateY(100%)"
+      },
+      "&[data-ending-style]": {
+        "transform": "translateY(100%)",
+        "transition": "transform calc(var(--drawer-swipe-strength, 1) * var(--duration-250)) var(--ease-in)"
+      },
+      "&[data-swiping]": {
+        "transition-duration": "0ms"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "transition-property": "opacity"
+      },
+      "&[data-reduce]": {
+        "transition-property": "opacity"
+      },
+      "&[data-reduce]:is([data-starting-style], [data-ending-style])": {
+        "opacity": "0",
+        "transform": "translateY(var(--drawer-swipe-movement-y, 0px))",
+        "transition-property": "opacity",
+        "transition-duration": "var(--duration-250)"
+      }
+    },
+    "@utility motion-layout": {
+      "transition": "translate var(--spring-300), scale var(--spring-300)",
+      "@media (prefers-reduced-motion: reduce)": {
+        "transition-duration": "0ms"
+      },
+      "&[data-reduce]": {
+        "transition-duration": "0ms"
+      }
+    },
+    "@utility motion-scrim": {
+      "opacity": "calc(1 - var(--drawer-swipe-progress, 0))",
+      "transition": "opacity var(--duration-200) var(--ease-out)",
+      "&[data-swiping]": {
+        "transition-duration": "0ms"
+      },
+      "&[data-starting-style], &[data-ending-style]": {
+        "opacity": "0"
+      },
+      "&[data-ending-style]": {
+        "transition": "opacity var(--duration-250) var(--ease-in)"
       }
     },
     "@utility focus-ring": {

@@ -244,16 +244,16 @@ Runtime: [Motion](https://motion.dev) (`motion`, pinned at 14.0.0). Import from 
 | --- | --- | --- |
 | `state` | Hover, press, selection, validity | `transition-state` (CSS): 150ms ease-out on background, border, text color and shadow; 50ms on press |
 | `press` | Buttons and anything acting as one | `<motion.button {...motionRole.press}>`: shrinks to 97% while held, springs back |
-| `reveal` | Menus, popovers, tooltips, select lists | `{...motionRole.reveal("bottom")}`: the side it opens on; fades and grows toward its trigger in 150ms, fades out in 100ms |
+| `reveal` | Menus, popovers, tooltips, select lists | `motion-reveal` (CSS) on the Base UI popup: fades and grows from 96%, 4px toward its trigger from the side it landed on, in 150ms; fades out in 100ms; a tooltip taking over from its neighbour is just there. `motionRole.reveal(side)` is the same in Motion |
 | `overlay` | Dialogs, command palette | `{...motionRole.overlay}` on the panel, `{...motionRole.scrim}` on the backdrop |
-| `sheet` | Drawers, side panels, bottom sheets | `{...motionRole.sheet("right")}`: the edge it belongs to |
+| `sheet` | Drawers, side panels, bottom sheets | `motion-sheet` (CSS) on a Base UI Dialog popup with `data-side` set to its edge, `motion-scrim` on its backdrop, which clears with it; `motion-drawer` on Base UI's Drawer for a bottom sheet that's swiped. `motionRole.sheet(edge)` and `motionRole.scrim` are the same in Motion |
 | `layout` | Size and position changes, hand-offs, neighbours | `<motion.div layout transition={motionRole.layout}>`; shared highlights use `layoutId` |
 | `notify` | Toasts and banners that arrive unasked | `{...motionRole.notify("right")}` |
 | `fade` | Opacity inside a component (a label giving way to a spinner, an icon swap) | `transition={motionRole.fade}` on the fading element |
-| `message` | A message arriving in its own space, such as a field's error | `animate={motionRole.message.space(open, reduce)}` on the space, then `{...motionRole.message.text}` on the words: the space opens, the words slide 4px from where they belong and fade in; leaving, the words go and then the space closes |
+| `message` | A message arriving in its own space, such as a field's error | In `<AnimatePresence initial={false}>`, the space as a `motion.div` with variants `{ open: motionRole.message.space(true, reduce), closed: motionRole.message.space(false, reduce) }` and `transition: { when: "afterChildren" }` on closed, and the words with variants `{ open: motionRole.message.text.animate, closed: motionRole.message.text.exit }`: the space opens, the words slide 4px from where they belong and fade in; leaving, the words go and then the space closes. No `onAnimationComplete` |
 | `loop` | Spinners, skeletons | `animate-spin` (800ms, keeps turning under reduced motion), `animate-pulse` (1600ms, stops under reduced motion) (CSS) |
 
-Presence roles (`reveal`, `overlay`, `scrim`, `sheet`, `notify`) need `<AnimatePresence>` around the conditional element so they can leave.
+The CSS roles run on Base UI's own marks (`data-starting-style`, `data-ending-style`, `data-side`), and Base UI keeps a closing popup until its transition ends: nothing else to add. Motion's presence roles need `<AnimatePresence>` around the conditional element so they can leave. Never move a component with `animate()` on an element, `requestAnimationFrame`, `.then` after an animation or a hand-held unmount: `npm run motion:check` rejects them.
 
 **In context**: things come from where they belong (trigger, edge, centre, corner). A selection moving between siblings slides with `layoutId`. Siblings make room with `layout`. A container arrives first, its items follow with `staggerDelay`; leaving is all at once. Every animation can be interrupted, never blocks input, and focus moves immediately. Only position, size and opacity move; colours change through states.
 
@@ -458,7 +458,7 @@ Built on the foundations above, each with every state. The library page (`npm ru
 - Wraps one trigger that takes focus. Shows after `timing.tooltipShow` (400ms) on mouse hover or keyboard focus; never on touch, so it only repeats or adds to what's on screen. Hides at once. Within `timing.tooltipSkip` (300ms) of one closing, the next shows at once with no entrance.
 - Esc closes it without moving focus; the pointer can move onto it; it stays while hovered or focused (WCAG 1.4.13). The trigger is described by it (`aria-describedby`) unless it only repeats the trigger's label.
 - Dark (`bg-surface-4`, hairline, `shadow-level-4`), `text-caption` in default text, `rounded-inline`, wraps at 240px whatever it sits inside, no arrow. Opens on `side` (default `top`), 6px away, and flips when there's no room. Above or below, `align="start"` or `"end"` lines it up with the trigger's edge instead of centring it, for a wide trigger whose text starts at its edge.
-- Enters on `motionRole.reveal` from the side it landed on; with reduced motion it fades in place.
+- Enters on the reveal role (`motion-reveal`) from the side it landed on; with reduced motion it fades in place.
 - Built on Base UI's Tooltip. `<MotionRoot>` groups every tooltip on the page, so the next shows at once.
 - `disabled` keeps it mounted but never showing, for a trigger whose own label is in view (a sidebar item outside the rail); switching it on doesn't rebuild the trigger.
 
@@ -528,8 +528,8 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 - Submenus: `DropdownMenuSub` holding a `DropdownMenuSubTrigger` and a `DropdownMenuSubContent`.
 - Opens below its trigger, lined up with its start edge, and flips when there's no room. Keyboard: Enter, Space or ↓ opens; arrows move; → and ← open and close a submenu; letters jump; Esc closes.
 - `DropdownMenuContent` takes `side` (`"bottom"` or `"top"`) and `align` (`"start"` or `"end"`).
-- Look: the popover surface (`bg-surface-4`, hairline, `shadow-level-4`, `rounded-card`) with a 6px inset; items 32px (44px on touch screens) with `rounded-control`. A chosen tick or radio shows a tick at the row's end, so every label starts at the same edge. The highlight is on at once, with no fade; pressing an item shows the pressed colour. Labels are secondary text.
-- Motion: opens and closes on `motionRole.reveal`, growing out of its trigger from the side it lands on; a submenu opens after `timing.menuSubOpen` (100ms) of pointing and closes `timing.menuSubClose` (150ms) after the pointer moves to another item. Reduced motion: it fades in place.
+- Look: the popover surface (`bg-surface-4`, hairline, `shadow-level-4`, `rounded-card`) with a 6px inset; items 32px on every screen (the whole row is the tap area; they don't grow on touch) with `rounded-control`. A chosen tick or radio shows a tick at the row's end, so every label starts at the same edge. The highlight is on at once, with no fade; pressing an item shows the pressed colour. Labels are secondary text.
+- Motion: opens and closes on the reveal role (`motion-reveal`), growing out of its trigger from the side it lands on, and fades whatever closes it; a submenu opens after `timing.menuSubOpen` (100ms) of pointing and closes `timing.menuSubClose` (150ms) after the pointer moves to another item. Reduced motion: it fades in place.
 - A shortcut is only shown; make the keys work elsewhere too.
 
 ### Sheet
@@ -557,7 +557,7 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 - `side`: `"right"` (default), `"left"`, `"top"`, `"bottom"`. `size` for left and right sheets: `sm` 320, `md` 480 (default), `lg` 640. `showClose` (default true) shows the close button. Controlled with `open` and `onOpenChange`.
 - Flush against its edge: `bg-surface-1`, hairline, `shadow-level-3`, square corners. On phones it's always a bottom sheet with rounded top corners and a handle, dragged down to close.
 - Modal, built on Base UI's Dialog: the page behind is dimmed (`bg-scrim`), blocked, hidden from screen readers and doesn't scroll. Esc, the close button, `SheetClose` or a click on the dimmed page close it. Focus goes to the first field or control (an element marked `data-autofocus` wins; opened by touch, the sheet itself, so no keyboard springs up) and returns to the trigger.
-- Motion: `motionRole.sheet(edge)` with `motionRole.scrim`; content arrives all at once. Reduced motion: fades in place.
+- Motion: the sheet role (`motion-sheet`) with the scrim (`motion-scrim`), which clears with it; content arrives all at once; the page behind doesn't shift. On phones it's Base UI's Drawer (`motion-drawer`): swiped down from its handle it follows the finger, and past half its height or flicked it closes. Reduced motion: fades in place.
 - While it's open, toasts render inside it and move out of its way; menus and tooltips inside it sit above it.
 
 ### Code block
@@ -616,7 +616,7 @@ toast.dismiss(id)                         // or toast.dismiss() for all
 
 ### Sidebar
 
-[sidebar](/r/sidebar.json): `components/ui/sidebar.tsx`. `import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, SidebarSections, SidebarFooter, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"`.
+[sidebar](/r/sidebar.json): `components/ui/sidebar.tsx`. `import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSections, SidebarFooter, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"`.
 
 ```tsx
 // app/layout.tsx (a server component): the remembered state, read where it can be
@@ -634,11 +634,6 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton href="/projects" icon={<Folder />} isActive={path === "/projects"}>Projects</SidebarMenuButton>
-            <SidebarMenuSub>
-              <SidebarMenuSubItem>
-                <SidebarMenuSubButton href="/projects/atlas" isActive={path === "/projects/atlas"}>Atlas</SidebarMenuSubButton>
-              </SidebarMenuSubItem>
-            </SidebarMenuSub>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>
@@ -652,15 +647,14 @@ const open = (await cookies()).get("sidebar_state")?.value !== "false";
 </SidebarProvider>
 ```
 
-- The app's main navigation: places in groups, one level of pages under a place. Actions are a Menu; views within a page a Segmented control.
-- shadcn's part names, with the system's props: `SidebarMenuButton` takes `href` (else it's a button with `onClick`), `icon` (an icon element, `<Inbox />`), `isActive`, `badge` and `tooltip` (the rail's name; the label when it's text). There is no `asChild`: pass the app's link component once, `<SidebarProvider link={Link}>`; plain `<a>` reloads the page and the marker can't travel.
+- The app's main navigation: places in groups. There are no pages under a place yet (no `SidebarMenuSub`): give each page its own place, or link to them from the place's page. Actions are a Menu; views within a page a Segmented control.
+- shadcn's part names, with the system's props: `SidebarMenuButton` takes `href` (else it's a button with `onClick`), `icon` (an icon element, `<Inbox />`), `isActive`, `badge` and `tooltip` (the rail's name; the label when it's text). There is no `asChild`: pass the app's link component once, `<SidebarProvider link={Link}>`; plain `<a>` reloads the page and the fill can't crossfade.
 - `Sidebar` `collapsible`: `"icon"` (default) folds to the 64px rail, so every top-level item needs an icon; `"offcanvas"` hides it to an 8px sliver, so `SidebarInset` keeps its margin, for a sidebar without icons (the component page); `"none"` never collapses. `label` names the `<nav>` ("Main").
 - Collapsing: `SidebarTrigger` or Ctrl B / ⌘ B (ignored while typing). Remembered in the `sidebar_state` cookie; pass its value as `defaultOpen` so it renders right at once. `useSidebar()` returns `state`, `isMobile`, `toggleSidebar`, `openMobile`, `setOpenMobile`.
-- Screens: the sidebar (`w-sidebar`, 240) from `lg`; the rail (`w-rail`, 64) on tablets, expandable; on phones, under `md`, a bottom sheet (the Sheet) opened by `SidebarTrigger`, closing as soon as a page is chosen.
-- `SidebarMenuSub`: a place's pages, folding open with a chevron; they open by themselves while one of them is current. `defaultOpen` on `SidebarMenuItem` starts them open.
+- Screens: the sidebar (`w-sidebar`, 240) from `lg`; the rail (`w-rail`, 64) on tablets, expandable (an app that controls `open` sets it on tablets too); on phones, under `md`, a bottom sheet (the Sheet) opened by `SidebarTrigger`, closing as soon as a page is chosen.
 - `<SidebarSections sections={[{ id, label }]} />` inside the current page's `SidebarMenuItem`: its sections on a hairline; a line follows the one in view as any area scrolls; each links to `#id`.
-- Look: on the canvas, no fill or edge of its own; items as Menu items (32px, 44 on touch, `text-body-sm` in secondary text, 16px icons, `rounded-control`, hover `lift`); the current page on a `lift-hover` fill with default text; group labels `text-label-sm` tertiary. `SidebarInset` is the content on a raised `bg-surface-1` panel (`rounded-panel`, hairline) that scrolls; flush on phones.
-- Motion: the current page's fill travels on `motionRole.layout` (a shared layoutId); collapsing to the rail narrows on `layout` while labels fade on `fade`; hiding (`offcanvas`) moves the content out whole, sliding on `layout` and fading on `fade`, so nothing reflows; pages and sections fold on `layout`. Reduced motion: the fill, width and folds jump; fades stay.
+- Look: on the canvas, no fill or edge of its own; items as Menu items (32px on every screen, `text-body-sm` in secondary text, 16px icons, `rounded-control`, hover `lift`); the current page on a `lift-hover` fill with default text; group labels `text-label-sm` tertiary; `SidebarFooter`'s hairline shows only while places scroll under it. `SidebarInset` is the content on a raised `bg-surface-1` panel (`rounded-panel`, hairline) that scrolls; flush on phones.
+- Motion: the current page's fill crossfades on `motionRole.fade` (out where it was, in where it lands; it never travels); collapsing to the rail narrows on `layout` while labels fade on `fade`; hiding (`offcanvas`) moves the content out whole, sliding on `layout` with the edge, clipped by it and not fading, so nothing reflows and it's seen to leave; sections fold on `layout`. Reduced motion: the width and folds jump; fades stay, the fill's crossfade among them.
 
 ## Rules for agents editing these components
 

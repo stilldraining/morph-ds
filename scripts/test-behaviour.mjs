@@ -168,8 +168,14 @@ const helpers = `(() => {
       const [code, keyCode] = keys[key] ?? ["Key" + key.toUpperCase(), key.toUpperCase().charCodeAt(0)];
       window.__key(JSON.stringify({ key, code, keyCode, shift, ctrl })); await t.wait(90);
     },
-    /** Opacity and transform, for a frame of an animation. */
-    look(el) { const s = getComputedStyle(el); const m = s.transform === "none" ? null : new DOMMatrix(s.transform); return { opacity: +s.opacity, scale: m ? m.a : 1, x: m ? m.e : 0, y: m ? m.f : 0 }; },
+    /** How visible it is: its opacity through every element that holds it. */
+    seen(el) { let o = 1; for (let p = el; p && p !== document.documentElement; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; },
+    /** Opacity, scale and movement, for a frame of an animation: from transform (Motion) and from scale and translate (the CSS roles). */
+    look(el) {
+      const s = getComputedStyle(el); const m = s.transform === "none" ? null : new DOMMatrix(s.transform);
+      const scale = s.scale === "none" ? 1 : parseFloat(s.scale); const [tx = 0, ty = 0] = s.translate === "none" ? [] : s.translate.split(" ").map(parseFloat);
+      return { opacity: +s.opacity, scale: (m ? m.a : 1) * scale, x: (m ? m.e : 0) + tx, y: (m ? m.f : 0) + ty };
+    },
   };
   window.t = t;
 })()`;

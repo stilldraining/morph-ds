@@ -1,21 +1,23 @@
-// morph-ds tooltip 40bba580. Its guide is tooltip.md, beside this file: read it before using or changing this component.
+// morph-ds tooltip 2dda0162. Its guide is tooltip.md, beside this file: read it before using or changing this component.
 "use client";
 
 import * as React from "react";
 import { Tooltip as Base } from "@base-ui/react/tooltip";
-import { animate, useReducedMotionConfig } from "motion/react";
+import { useReducedMotionConfig } from "motion/react";
 
-import { lengthOf, sideOf, type Align } from "@/lib/anchor";
+import { lengthOf, type Align } from "@/lib/anchor";
 import { cn } from "@/lib/cn";
-import { motionRole, timing, type Side } from "@/lib/motion";
+import { timing, type Side } from "@/lib/motion";
 import { useTopModal } from "@/lib/overlays";
 import { Kbd, type KeyName } from "@/components/ui/kbd";
 
 /*
  * Base UI's Tooltip does the behaviour: the wait before it shows, and the next one showing at
  * once (through the Provider in MotionRoot); hover and keyboard focus, not a click; Esc; the
- * pointer crossing onto it; nothing on touch; and placement with flipping. This file is the
- * system's part: its API, its look, the description screen readers hear, and its motion.
+ * pointer crossing onto it; nothing on touch; and placement with flipping. It also runs its
+ * motion: the reveal role in CSS (app/globals.css), which Base UI's own marks switch on and
+ * off, waiting for the fade before it hides the tooltip. This file is the system's part: its
+ * API, its look and the description screen readers hear.
  */
 
 /** What the tooltip reads from its trigger: its label, and any description it already has. */
@@ -61,86 +63,27 @@ function describedBy(trigger: TriggerProps, content: string, shortcut: TooltipPr
  */
 export function Tooltip({ content, shortcut, side = "top", align = "center", disabled = false, children }: TooltipProps) {
   const tipId = `${React.useId()}-tooltip`;
-  const [open, setOpen] = React.useState(false);
-  const actions = React.useRef<Base.Root.Actions | null>(null);
-  // Base UI mounts the popup a moment after this renders (its portal comes first), so the
-  // motion follows the element itself.
-  const [popup, setPopup] = React.useState<HTMLDivElement | null>(null);
-  const shown = React.useRef(false);
-  const run = React.useRef(0);
-  const reduce = useReducedMotionConfig();
   const modal = useTopModal();
-
-  React.useLayoutEffect(() => {
-    if (!popup) return;
-    const current = ++run.current;
-    // Taking over from a neighbour within the skip window, Base UI marks both tooltips
-    // data-instant="delay": no entrance, and the old one goes at once. The mark arrives a
-    // frame after the change, so it's read then.
-    const instant = () => popup.getAttribute("data-instant") === "delay";
-    if (!open) {
-      if (!shown.current) return;
-      shown.current = false;
-      const frame = requestAnimationFrame(() => {
-        if (instant()) return actions.current?.unmount();
-        const { transition: leave, ...to } = motionRole.reveal(sideOf(popup, "top")).exit;
-        animate(popup, to, leave).then(() => {
-          if (current === run.current) actions.current?.unmount();
-        });
-      });
-      return () => cancelAnimationFrame(frame);
-    }
-    shown.current = true;
-    popup.style.opacity = "0";
-    // Base UI keeps the popup hidden until it's placed; the entrance waits for that, so it
-    // knows the side it landed on.
-    let frame = requestAnimationFrame(function start() {
-      const positioner = popup.parentElement;
-      if (positioner && getComputedStyle(positioner).opacity === "0") {
-        frame = requestAnimationFrame(start);
-        return;
-      }
-      const reveal = motionRole.reveal(sideOf(popup, "top"));
-      const { transition: enter, ...to } = reveal.animate;
-      if (instant()) animate(popup, to, enter).complete();
-      else if (reduce) {
-        // Reduced motion: it fades in where it will rest.
-        animate(popup, { x: 0, y: 0, scale: 1 }, enter).complete();
-        animate(popup, { opacity: [0, 1] }, enter);
-      } else {
-        const from = reveal.initial as Record<string, unknown>;
-        animate(popup, Object.fromEntries(Object.entries(to).map(([key, value]) => [key, [from[key] ?? value, value]])), enter);
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [open, popup, reduce]);
+  // Reduced motion as Motion has it (the device's, or MotionRoot's in-app setting): the popup's CSS role reads it from data-reduce.
+  const reduce = useReducedMotionConfig();
 
   const trigger = React.cloneElement(children, { "aria-describedby": disabled ? children.props["aria-describedby"] : describedBy(children.props, content, shortcut, tipId) });
 
   return (
-    <Base.Root
-      open={open}
-      disabled={disabled}
-      actionsRef={actions}
-      onOpenChange={(next, details) => {
-        // Closing waits for the fade: Base UI keeps the tooltip until the motion calls unmount.
-        if (!next) details.preventUnmountOnClose();
-        setOpen(next);
-      }}
-    >
+    <Base.Root disabled={disabled}>
       <Base.Trigger render={trigger} delay={timing.tooltipShow} />
       {/* Kept in the page while hidden, so the trigger's description is always there to read.
           Inside an open sheet it renders into the sheet's layer, so it counts as part of it. */}
       <Base.Portal keepMounted container={modal?.element}>
         <Base.Positioner side={side} align={align} sideOffset={() => lengthOf("--anchor-gap")} className="z-tooltip">
           <Base.Popup
-            ref={setPopup}
             id={tipId}
+            data-reduce={reduce || undefined}
             role="tooltip"
-            // The entrance grows from the trigger's middle, on the side it landed.
-            style={{ transformOrigin: "var(--transform-origin)" }}
-            // An invisible margin bridges the gap, so the pointer can cross onto the tooltip.
-            className={cn(surface, "before:absolute before:-inset-2")}
+            // The reveal role: it grows from the trigger on the side it landed and fades out; taking
+            // over from a neighbour it's just there. An invisible margin bridges the gap, so the
+            // pointer can cross onto the tooltip.
+            className={cn(surface, "motion-reveal before:absolute before:-inset-2")}
           >
             <span>{content}</span>
             {shortcut && <Kbd keys={shortcut} />}

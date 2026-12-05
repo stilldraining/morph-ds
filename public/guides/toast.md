@@ -6,7 +6,7 @@ A short message that arrives on its own, says what just happened, and leaves.
 
 Also called: snackbar, notification, flash message, sonner. Use it to: say an action worked; offer Undo after an action; report something that went wrong in the background.
 
-Version 0.1.0, stamp `2816a633`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
+Version 0.1.1, stamp `c5733b90`: the stamp is in the comment at the top of the component beside this guide. If the two differ, the component has changed since this guide was written, and where they disagree, the component's code is what runs.
 
 ## Not what you may remember
 
@@ -149,4 +149,5 @@ It brings the theme and `lib/cn.ts`, `lib/motion.ts`, `lib/motion-tokens.ts`, `c
 
 ## Changes
 
+- 0.1.1 (2026-12-05): A toast tells its arrival from a later move by its place, not by waiting for its entrance to end, so one moved mid-entrance turns smoothly toward its new place. When a sheet that pushed the stack aside closes, its toasts stay where they were seen until they've gone, rather than jumping back to the corner, and the stack no longer shifts as the sheet lets the page scroll again.
 - 0.1.0 (2026-11-06): First version, before the first release.

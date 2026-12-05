@@ -1250,7 +1250,7 @@
             "example": null,
             "default": null,
             "required": false,
-            "does": "Controlled expanded state, on laptops."
+            "does": "Controlled expanded state, on laptops and tablets. Left out, a tablet starts in the rail whatever defaultOpen says."
           },
           {
             "name": "onOpenChange",
@@ -1266,20 +1266,7 @@
             "example": null,
             "default": "\"a\"",
             "required": false,
-            "does": "The app's link component, so pages change without a reload and the marker can travel: Next's Link. Plain <a> by default."
-          }
-        ]
-      },
-      {
-        "name": "SidebarMenuItem",
-        "api": [
-          {
-            "name": "defaultOpen",
-            "type": "boolean",
-            "example": null,
-            "default": "false",
-            "required": false,
-            "does": "Its pages start open. They also open by themselves while one of them is current."
+            "does": "The app's link component, so pages change without a reload and the fill can crossfade: Next's Link. Plain <a> by default."
           }
         ]
       },
@@ -1308,7 +1295,7 @@
             "example": null,
             "default": "false",
             "required": false,
-            "does": "The current page: the marker sits on it and links say aria-current=\"page\"."
+            "does": "The current page: the fill sits on it and links say aria-current=\"page\"."
           },
           {
             "name": "badge",
